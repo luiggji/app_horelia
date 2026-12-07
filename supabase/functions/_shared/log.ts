@@ -9,7 +9,7 @@ export interface LogFields {
   deliveryId?: string;
   /** The id of a row of private.review_media_purges, never its bucket or path. */
   purgeId?: string;
-  step?: "analytics" | "apple";
+  step?: "analytics" | "apple" | "second_factor";
   code?: string;
   processed?: number;
   failed?: number;

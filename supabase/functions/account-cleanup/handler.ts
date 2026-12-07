@@ -11,7 +11,12 @@
 // already gone counts as deleted. The step runs after the accounts and
 // never holds them; no bucket or file path ever reaches the log or Sentry,
 // only the id of the queue row and a short code.
+// Spec 010 (T053) adds the second factor step: the TOTP factors of the
+// deleted account leave Auth through its admin API. Deleting the row of
+// auth.users already takes them; the step makes sure, and is harmless when
+// they are gone. It runs only when the database marks it pending.
 import { z } from "zod";
+import { deleteAllFactors } from "../_shared/auth_admin.ts";
 import { errorResponse, jsonResponse } from "../_shared/http.ts";
 import { logEvent } from "../_shared/log.ts";
 import { safeEqual } from "../_shared/secret.ts";
@@ -25,9 +30,11 @@ export interface CleanupRow {
   apple_pending: boolean;
   apple_refresh_token_ciphertext: string | null;
   apple_key_version: number | null;
+  /** Spec 010: the TOTP factors are still to be deleted. Missing means no. */
+  second_factor_pending?: boolean;
 }
 
-export type CleanupStep = "analytics" | "apple";
+export type CleanupStep = "analytics" | "apple" | "second_factor";
 export type CleanupOutcome = "done" | "not_configured" | "no_token" | "failed";
 
 /** One row of public.claim_review_media_purges (spec 007, contracts/rpc-salao-e-admin.md). */
@@ -90,7 +97,10 @@ export interface CleanupConfig {
   cleanupSecret?: string;
   /** Present only when the three PostHog secrets are set. */
   posthog?: PosthogConfig;
-  /** Present when the project gives its URL and service role: the photo step runs. */
+  /**
+   * Present when the project gives its URL and service role: the photo step
+   * and the second factor step (Auth admin) run.
+   */
   storage?: StorageConfig;
 }
 
@@ -198,6 +208,11 @@ async function cleanup(req: Request, deps: CleanupDeps, reporter: Reporter): Pro
     if (row.apple_pending) {
       const result = revokeApple(row);
       rowFailed = !(await record(deps.store, reporter, row.deletion_id, "apple", result)) ||
+        rowFailed;
+    }
+    if (row.second_factor_pending === true) {
+      const result = await deleteSecondFactors(row.profile_id, deps);
+      rowFailed = !(await record(deps.store, reporter, row.deletion_id, "second_factor", result)) ||
         rowFailed;
     }
     if (rowFailed) {
@@ -442,6 +457,20 @@ async function deletePosthogPerson(distinctId: string, deps: CleanupDeps): Promi
   } catch {
     return { outcome: "failed", errorCode: "posthog_network" };
   }
+}
+
+/**
+ * Deletes the TOTP factors of the deleted account (spec 010, T053). Without
+ * the project URL and service role the step is not_configured, kept
+ * pending by the database.
+ */
+async function deleteSecondFactors(profileId: string, deps: CleanupDeps): Promise<StepResult> {
+  const project = deps.config.storage;
+  if (!project) {
+    return { outcome: "not_configured" };
+  }
+  const code = await deleteAllFactors(profileId, project, deps.fetch);
+  return code === undefined ? { outcome: "done" } : { outcome: "failed", errorCode: code };
 }
 
 /**

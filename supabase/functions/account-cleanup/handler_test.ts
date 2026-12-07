@@ -714,3 +714,108 @@ Deno.test("contract: the step deletes every file of the example answer and confi
     purgeFixture.map((r) => ({ purgeId: r.purge_id, ok: true, errorCode: undefined })),
   );
 });
+
+// ------------------------------------------------- second factor (010) --
+
+const AUTH_SERVICE_KEY = "service-role-fake-auth-0123456789";
+const FACTOR = "f1000000-0000-4000-8000-000000000001";
+
+function factorConfig(withProject = true): CleanupConfig {
+  return {
+    cleanupSecret: SECRET,
+    posthog: { apiKey: POSTHOG_KEY, projectId: "1", apiHost: "https://posthog.test" },
+    storage: withProject
+      ? { url: "https://proj.supabase.test", serviceRoleKey: AUTH_SERVICE_KEY }
+      : undefined,
+  };
+}
+
+function authRoute(answer: (method: string, path: string) => Response): Route {
+  return (url, init) =>
+    url.pathname.startsWith("/auth/v1/admin/")
+      ? answer(init?.method ?? "GET", url.pathname)
+      : personFound(url, init);
+}
+
+Deno.test("second factor: the factors of the deleted account leave Auth, then done", async () => {
+  const { deps, finished, calls } = fakeDeps(
+    [row("del-1", PROFILE_A, { analytics_pending: false, second_factor_pending: true })],
+    {
+      config: factorConfig(),
+      route: authRoute((method) =>
+        method === "GET" ? Response.json([{ id: FACTOR }]) : new Response(null, { status: 200 })
+      ),
+    },
+  );
+  await handleCleanup(request(), deps);
+  deepStrictEqual(finished, [{
+    deletionId: "del-1",
+    step: "second_factor",
+    outcome: "done",
+    errorCode: undefined,
+  }]);
+  deepStrictEqual(calls.map((c) => [c.method, new URL(c.url).pathname]), [
+    ["GET", `/auth/v1/admin/users/${PROFILE_A}/factors`],
+    ["DELETE", `/auth/v1/admin/users/${PROFILE_A}/factors/${FACTOR}`],
+  ]);
+});
+
+Deno.test("second factor: an account Auth no longer has is done, so a second run is harmless", async () => {
+  const pending = row("del-1", PROFILE_A, {
+    analytics_pending: false,
+    second_factor_pending: true,
+  });
+  const { deps, finished } = fakeDeps([pending, pending], {
+    config: factorConfig(),
+    route: authRoute(() => new Response("{}", { status: 404 })),
+  });
+  await handleCleanup(request(), deps);
+  await handleCleanup(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.step, f.outcome]), [
+    ["second_factor", "done"],
+    ["second_factor", "done"],
+  ]);
+});
+
+Deno.test("second factor: not pending, or a row of the database before 010, is not touched", async () => {
+  const { deps, finished, calls } = fakeDeps(
+    [row("del-1", PROFILE_A), row("del-2", PROFILE_B, { second_factor_pending: false })],
+    { config: factorConfig() },
+  );
+  await handleCleanup(request(), deps);
+  ok(!finished.some((f) => f.step === "second_factor"));
+  ok(!calls.some((c) => c.url.includes("/auth/v1/")));
+});
+
+Deno.test("second factor: without the project config it stays pending as not_configured", async () => {
+  const { deps, finished } = fakeDeps(
+    [row("del-1", PROFILE_A, { analytics_pending: false, second_factor_pending: true })],
+    { config: factorConfig(false) },
+  );
+  await handleCleanup(request(), deps);
+  deepStrictEqual(finished.map((f) => [f.step, f.outcome]), [["second_factor", "not_configured"]]);
+});
+
+Deno.test("second factor: a failure of Auth fails the step, goes to Sentry, never with the account id", async () => {
+  const sentry = fakeSentryFetch();
+  const { deps, finished } = fakeDeps(
+    [row("del-1", PROFILE_A, { second_factor_pending: true })],
+    {
+      config: factorConfig(),
+      route: authRoute(() => new Response(null, { status: 503 })),
+      reporter: createReporter({ dsn: "https://k@o0.ingest.sentry.io/1", fetch: sentry.fetch }),
+    },
+  );
+  const { result, output } = await captureConsole(() => handleCleanup(request(), deps));
+  deepStrictEqual(await result.json(), { processed: 1, failed: 1, purged: 0, purge_failed: 0 });
+  deepStrictEqual(finished.map((f) => [f.step, f.outcome, f.errorCode]), [
+    ["analytics", "done", undefined],
+    ["second_factor", "failed", "auth_5xx"],
+  ]);
+  const sent = JSON.stringify(sentry.events);
+  for (const secret of [PROFILE_A, AUTH_SERVICE_KEY, FACTOR]) {
+    ok(!output.includes(secret), `the log must not carry ${secret}`);
+    ok(!sent.includes(secret), `Sentry must not get ${secret}`);
+  }
+  ok(sent.includes("auth_5xx"));
+});
