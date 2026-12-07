@@ -21,7 +21,7 @@ class UploadCatalogPhoto {
   ) async {
     if (!details.authorized) {
       return const Failure(
-        ConflictFailure(code: PhotoCodes.authorizationRequired),
+        ConflictFailure(code: ConflictCodes.photoAuthorizationRequired),
       );
     }
     final uploaded = await _files.upload(establishmentId, target, photo);

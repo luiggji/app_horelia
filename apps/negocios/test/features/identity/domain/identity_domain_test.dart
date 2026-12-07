@@ -134,7 +134,7 @@ void main() {
       );
       expect(
         result.failureOrNull,
-        const ConflictFailure(code: PhotoCodes.authorizationRequired),
+        const ConflictFailure(code: ConflictCodes.photoAuthorizationRequired),
       );
       verifyZeroInteractions(files);
       verifyZeroInteractions(photos);
@@ -153,7 +153,10 @@ void main() {
           .thenAnswer((_) async => const Success(uploadedPhoto));
       when(() => photos.add('e', target, uploadedPhoto, details)).thenAnswer(
         (_) async => const Failure(
-          ConflictFailure(code: PhotoCodes.limitReached, detail: 'gallery'),
+          ConflictFailure(
+            code: ConflictCodes.photoLimitReached,
+            detail: 'gallery',
+          ),
         ),
       );
       final result = await upload('e', target, preparedPhoto, details);

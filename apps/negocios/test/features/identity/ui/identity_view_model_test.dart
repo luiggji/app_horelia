@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
-import 'package:horelia_negocios/features/identity/domain/entities/photo_upload.dart';
 import 'package:horelia_negocios/features/identity/domain/entities/salon_identity.dart';
 import 'package:horelia_negocios/features/identity/domain/repositories/salon_identity_repository.dart';
 import 'package:horelia_negocios/features/identity/ui/view_models/identity_state.dart';
@@ -173,7 +172,7 @@ void main() {
       setUp: () {
         when(() => repository.suggestColor('#ZZZZZZ')).thenAnswer(
           (_) async => const Failure(
-            ConflictFailure(code: PhotoCodes.invalidAccentColor),
+            ConflictFailure(code: ConflictCodes.invalidAccentColor),
           ),
         );
         when(() => repository.suggestColor('#000000'))
@@ -185,7 +184,7 @@ void main() {
         await vm.chooseColor('#zzzzzz');
         expect(
           (vm.state as IdentityEditing).errors[IdentityField.color],
-          PhotoCodes.invalidAccentColor,
+          ConflictCodes.invalidAccentColor,
         );
         await vm.chooseColor('#000000');
       },
@@ -273,23 +272,23 @@ void main() {
         IdentityField.description,
       ),
       (
-        const ConflictFailure(code: PhotoCodes.invalidInstagram),
+        const ConflictFailure(code: ConflictCodes.invalidInstagram),
         IdentityField.instagram,
       ),
       (
-        const ConflictFailure(code: PhotoCodes.invalidInitials),
+        const ConflictFailure(code: ConflictCodes.invalidInitials),
         IdentityField.initials,
       ),
       (
-        const ConflictFailure(code: PhotoCodes.invalidTagline),
+        const ConflictFailure(code: ConflictCodes.invalidTagline),
         IdentityField.tagline,
       ),
       (
-        const ConflictFailure(code: PhotoCodes.invalidDescription),
+        const ConflictFailure(code: ConflictCodes.invalidDescription),
         IdentityField.description,
       ),
       (
-        const ConflictFailure(code: PhotoCodes.invalidAccentColor),
+        const ConflictFailure(code: ConflictCodes.invalidAccentColor),
         IdentityField.color,
       ),
       (const ConflictFailure(code: 'vetoed_term', detail: 'name'), null),

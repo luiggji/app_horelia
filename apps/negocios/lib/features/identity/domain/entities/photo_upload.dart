@@ -6,26 +6,14 @@ import 'package:horelia_negocios/features/identity/domain/entities/catalog_photo
 part 'photo_upload.freezed.dart';
 
 /// The refusals the screen tells before anything is sent (ADR-0028,
-/// ADR-0037), as `ConflictFailure` codes, beside the ones of the database.
+/// ADR-0037), as `ConflictFailure` codes. They never come from the
+/// database: its refusals are in `ConflictCodes` (`horelia_core`).
 abstract final class PhotoCodes {
   /// Not JPEG, PNG nor WebP, or the browser cannot open it (HEIC).
   static const String formatNotAccepted = 'photo_format_not_accepted';
 
   /// Over 15 MB.
   static const String tooLarge = 'photo_too_large';
-
-  // The database (spec 004).
-  static const String limitReached = 'photo_limit_reached';
-  static const String authorizationRequired = 'photo_authorization_required';
-  static const String invalidMediaPath = 'invalid_media_path';
-  static const String portfolioServiceRequired = 'portfolio_service_required';
-  static const String portfolioServiceNotDone = 'portfolio_service_not_done';
-  static const String titleRequired = 'title_required';
-  static const String invalidAccentColor = 'invalid_accent_color';
-  static const String invalidTagline = 'invalid_tagline';
-  static const String invalidDescription = 'invalid_description';
-  static const String invalidInstagram = 'invalid_instagram';
-  static const String invalidInitials = 'invalid_initials';
 }
 
 /// The rules of the file chosen (ADR-0028): what is accepted before it is

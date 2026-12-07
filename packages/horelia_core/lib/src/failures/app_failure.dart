@@ -277,7 +277,7 @@ abstract final class ConflictCodes {
   /// A professional of another salon, or one that does not do the service.
   static const String staffServiceMismatch = 'staff_service_mismatch';
 
-  /// A weekday out of 0 to 6.
+  /// A weekday out of 1 (Monday) to 7 (Sunday), as the database counts.
   static const String invalidWeekday = 'invalid_weekday';
 
   /// A time range ends before it starts or after midnight; the detail is the
@@ -309,6 +309,39 @@ abstract final class ConflictCodes {
 
   /// The account is already linked to a professional of the salon.
   static const String accountAlreadyLinked = 'account_already_linked';
+
+  // Identity and photos of the salon (spec 004 add_photo and identity,
+  // spec 009 NGW-14 and NGW-15).
+
+  /// The gallery or the portfolio is full; the detail is which.
+  static const String photoLimitReached = 'photo_limit_reached';
+
+  /// The file is not in the place of its kind, or its size is out of range.
+  static const String invalidMediaPath = 'invalid_media_path';
+
+  /// A photo of the portfolio needs the service it shows.
+  static const String portfolioServiceRequired = 'portfolio_service_required';
+
+  /// The service of a photo of the portfolio is not one she does.
+  static const String portfolioServiceNotDone = 'portfolio_service_not_done';
+
+  /// The photo needs a title.
+  static const String titleRequired = 'title_required';
+
+  /// The color of the salon is not a color the screens take.
+  static const String invalidAccentColor = 'invalid_accent_color';
+
+  /// The phrase of the salon is too long.
+  static const String invalidTagline = 'invalid_tagline';
+
+  /// The description of the salon is too long.
+  static const String invalidDescription = 'invalid_description';
+
+  /// The Instagram handle is not one.
+  static const String invalidInstagram = 'invalid_instagram';
+
+  /// The initials of the salon are not one to three letters.
+  static const String invalidInitials = 'invalid_initials';
 
   // Booking for the client and the client record by the salon (spec 008,
   // contracts/rpc-salao.md and contracts/rpc-cliente.md).

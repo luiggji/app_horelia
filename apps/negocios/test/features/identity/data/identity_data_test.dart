@@ -311,7 +311,7 @@ void main() {
       );
       expect(
         (await repository.suggestColor('x')).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.invalidAccentColor),
+        const ConflictFailure(code: ConflictCodes.invalidAccentColor),
       );
     });
   });
@@ -367,7 +367,10 @@ void main() {
           uploadedPhoto,
           const PhotoDetails(authorized: true),
         )).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.limitReached, detail: 'gallery'),
+        const ConflictFailure(
+          code: ConflictCodes.photoLimitReached,
+          detail: 'gallery',
+        ),
       );
     });
 
@@ -452,11 +455,11 @@ void main() {
       );
       expect(
         await save(const IdentityDraft(instagramHandle: 'A B')),
-        const ConflictFailure(code: PhotoCodes.invalidInstagram),
+        const ConflictFailure(code: ConflictCodes.invalidInstagram),
       );
       expect(
         await save(const IdentityDraft(initials: '12')),
-        const ConflictFailure(code: PhotoCodes.invalidInitials),
+        const ConflictFailure(code: ConflictCodes.invalidInitials),
       );
       expect(await save(const IdentityDraft(tagline: 'Nova frase')), isNull);
       expect(
@@ -479,7 +482,7 @@ void main() {
       );
       expect(
         (await identityRepository.suggestColor('rosa')).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.invalidAccentColor),
+        const ConflictFailure(code: ConflictCodes.invalidAccentColor),
       );
     });
 
@@ -500,7 +503,7 @@ void main() {
           _files(bela, 'gallery'),
           const PhotoDetails(),
         )).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.authorizationRequired),
+        const ConflictFailure(code: ConflictCodes.photoAuthorizationRequired),
       );
       for (var i = 0; i < 8; i++) {
         await photos.add(
@@ -517,7 +520,10 @@ void main() {
           _files(bela, 'gallery'),
           const PhotoDetails(authorized: true),
         )).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.limitReached, detail: 'gallery'),
+        const ConflictFailure(
+          code: ConflictCodes.photoLimitReached,
+          detail: 'gallery',
+        ),
       );
       // The photo of a service replaces the one before.
       final service = await photos.add(
@@ -540,7 +546,7 @@ void main() {
           staffFiles,
           const PhotoDetails(authorized: true),
         )).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.portfolioServiceRequired),
+        const ConflictFailure(code: ConflictCodes.portfolioServiceRequired),
       );
       expect(
         (await photos.add(
@@ -549,7 +555,7 @@ void main() {
           staffFiles,
           const PhotoDetails(authorized: true, serviceId: DemoIds.manicure),
         )).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.portfolioServiceNotDone),
+        const ConflictFailure(code: ConflictCodes.portfolioServiceNotDone),
       );
       expect(
         (await photos.add(
@@ -558,7 +564,7 @@ void main() {
           staffFiles,
           const PhotoDetails(authorized: true, serviceId: DemoIds.corte),
         )).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.titleRequired),
+        const ConflictFailure(code: ConflictCodes.titleRequired),
       );
       final work = await photos.add(
         bela,
@@ -589,7 +595,7 @@ void main() {
           PhotoKind.portfolio,
           const PhotoDetails(title: 'Bob'),
         )).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.portfolioServiceRequired),
+        const ConflictFailure(code: ConflictCodes.portfolioServiceRequired),
       );
       expect(
         (await photos.update(
@@ -597,7 +603,7 @@ void main() {
           PhotoKind.portfolio,
           const PhotoDetails(title: 'Bob', serviceId: DemoIds.manicure),
         )).failureOrNull,
-        const ConflictFailure(code: PhotoCodes.portfolioServiceNotDone),
+        const ConflictFailure(code: ConflictCodes.portfolioServiceNotDone),
       );
       final list = (await photos.portfolio(
         bela,
