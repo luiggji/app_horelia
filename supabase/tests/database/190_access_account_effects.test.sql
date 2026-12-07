@@ -40,7 +40,7 @@ insert into v values
 -- Her data of spec 010.
 select tests.act_as_session(pg_temp.v('marta'), gen_random_uuid(), 'aal2', tests.totp_amr(0));
 select public.create_recovery_codes();
-select public.register_web_push_subscription('https://push.test/marta/1', rpad('B', 87, 'x'), 'YXV0aHNlY3JldDEy', 'Chrome no Mac');
+select public.register_web_push_subscription('https://fcm.googleapis.com/fcm/send/marta/1', rpad('B', 87, 'x'), 'YXV0aHNlY3JldDEy', 'Chrome no Mac');
 select public.mark_shared_device_session();
 select public.skip_onboarding_item(pg_temp.v('salon'), 'install', true);
 select tests.act_as_postgres();
@@ -98,7 +98,7 @@ select results_eq(
   'the copy has her invitations (masked), her acceptances, her browsers and whether she has a second factor'
 );
 select ok(
-  (private.account_data_export(pg_temp.v('marta')) -> 'negocios_access')::text !~* '(push\.test|YXV0aHNl|code_hash|\$2a\$|segredo|marta@saida|nova@saida)',
+  (private.account_data_export(pg_temp.v('marta')) -> 'negocios_access')::text !~* '(fcm\.googleapis|YXV0aHNl|code_hash|\$2a\$|segredo|marta@saida|nova@saida)',
   'and no secret: no endpoint, key, code, factor nor e-mail in clear'
 );
 

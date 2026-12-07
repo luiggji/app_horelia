@@ -14,9 +14,13 @@
 -- computer of the salon and accepting an invitation; it deletes her
 -- browsers; the notices in the browser go only to whoever passes the door.
 -- The client app keeps its hour (owner, 07/12/2026).
+--
+-- M3 and B1: a browser registers only an address https of a known push
+-- service, at most 10 per person; an address of another person changes of
+-- owner only with the same keys; a session ended registers nothing.
 begin;
 
-select plan(32);
+select plan(43);
 
 select tests.create_user('marta@revisao.test', 'Marta Souza', '19100000-0000-4000-8000-000000000001');
 select tests.create_user('socia@revisao.test', 'Sócia Souza', '19100000-0000-4000-8000-000000000002');
@@ -237,6 +241,89 @@ select is(
   '"Sair de todos os lugares" deletes her browsers'
 );
 select is(pg_temp.targets(pg_temp.v('n')), '{}'::text[], 'and nobody is left for the notice');
+
+-- ===========================================================================
+-- M3 and B1: the subscriptions of the browsers
+-- ===========================================================================
+
+select tests.act_as_session(pg_temp.v('fora'), gen_random_uuid());
+select results_eq(
+  $$ select tests.error_message(format('select public.register_web_push_subscription(%L, %L, %L, %L)',
+       e, pg_temp.key('x'), 'YXV0aHNlY3JldDEy', 'Chrome'))
+     from unnest(array[
+       'https://atacante.tld/x', 'https://169.254.169.254/latest', 'https://fcm.googleapis.com.atacante.tld/x',
+       'https://user@fcm.googleapis.com/x', 'https://fcm.googleapis.com:8443/x', 'https://notify.windows.com.atacante.tld/x'
+     ]) with ordinality as u (e, i) order by i $$,
+  $$ values ('invalid_push_endpoint'), ('invalid_push_endpoint'), ('invalid_push_endpoint'),
+            ('invalid_push_endpoint'), ('invalid_push_endpoint'), ('invalid_push_endpoint') $$,
+  'an address that is not of a known push service is refused (M3)'
+);
+select results_eq(
+  $$ select tests.error_message(format('select public.register_web_push_subscription(%L, %L, %L, %L)',
+       e, pg_temp.key(e), 'YXV0aHNlY3JldDEy', 'Navegador'))
+     from unnest(array[
+       'https://fcm.googleapis.com/fcm/send/fora-1', 'https://updates.push.services.mozilla.com/wpush/v2/fora-2',
+       'https://web.push.apple.com/fora-3', 'https://wns2-by3p.notify.windows.com/w/?token=fora-4'
+     ]) with ordinality as u (e, i) order by i $$,
+  $$ values (null::text), (null::text), (null::text), (null::text) $$,
+  'the push services of Chrome, Firefox, Safari and Edge are accepted'
+);
+select tests.act_as_postgres();
+update public.web_push_subscriptions set created_at = now() - interval '1 day' * (5 - position(right(endpoint, 1) in '1234'))
+where profile_id = pg_temp.v('fora');
+select tests.act_as_session(pg_temp.v('fora'), gen_random_uuid());
+select pg_temp.sub('fora-extra-' || n) from generate_series(1, 7) as n;
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.web_push_subscriptions where profile_id = pg_temp.v('fora')), 10,
+  'at most 10 browsers per person'
+);
+select is(
+  (select count(*)::int from public.web_push_subscriptions where endpoint = 'https://fcm.googleapis.com/fcm/send/fora-1'), 0,
+  'the oldest leaves'
+);
+
+-- B1: an address of another person.
+select tests.act_as_session(pg_temp.v('pri'), gen_random_uuid());
+select is(
+  tests.error_message(format('select public.register_web_push_subscription(%L, %L, %L, %L)',
+    'https://web.push.apple.com/fora-3', pg_temp.key('outra chave'), 'b3V0cmFjaGF2ZTEy', 'Safari')),
+  'push_subscription_taken', 'an address of another person with other keys is refused (B1)'
+);
+select tests.act_as_postgres();
+select is(
+  (select profile_id from public.web_push_subscriptions where endpoint = 'https://web.push.apple.com/fora-3'),
+  pg_temp.v('fora'), 'and the address stays with its owner'
+);
+select tests.act_as_session(pg_temp.v('pri'), gen_random_uuid());
+select lives_ok(
+  format('select public.register_web_push_subscription(%L, %L, %L, %L)',
+    'https://web.push.apple.com/fora-3', pg_temp.key('https://web.push.apple.com/fora-3'), 'YXV0aHNlY3JldDEy', 'Safari'),
+  'with the same keys (the same browser), it passes to the person of now'
+);
+select tests.act_as_postgres();
+select is(
+  (select profile_id from public.web_push_subscriptions where endpoint = 'https://web.push.apple.com/fora-3'),
+  pg_temp.v('pri'), 'as before'
+);
+
+-- M2: a session ended registers nothing.
+select tests.act_as_session(pg_temp.v('pri'), pg_temp.v('s9'));
+select is(
+  tests.error_message($$ select pg_temp.sub('pri-depois') $$), 'session_ended',
+  'a session ended by "Sair de todos os lugares" registers no browser'
+);
+select tests.act_as_postgres();
+select ok(
+  not private.is_known_push_endpoint('http://fcm.googleapis.com/x')
+    and not private.is_known_push_endpoint('https://fcm.googleapis.com')
+    and private.is_known_push_endpoint('https://FCM.googleapis.com/fcm/send/x'),
+  'the host is read without a path, in any case, and only with https'
+);
+select ok(
+  not has_function_privilege('authenticated', 'private.is_known_push_endpoint(text)', 'execute'),
+  'the check is private'
+);
 
 -- ===========================================================================
 -- With the account (rule 12)
