@@ -137,10 +137,24 @@ class AgendaDay {
 /// The client as the salon sees her: only the current name and WhatsApp of
 /// the account, both null when the account was deleted.
 class AgendaClient {
-  const AgendaClient({this.name, this.whatsappE164});
+  const AgendaClient({this.name, this.whatsappE164, this.hasApp = true});
 
   final String? name;
   final String? whatsappE164;
+
+  /// Whether she has the app (spec 008): false for a record the salon made
+  /// without an account ("sem app"). Never says more about the account
+  /// (choice 5).
+  final bool hasApp;
+}
+
+/// Who booked an appointment (spec 008, `source`).
+enum BookingSource {
+  /// The client, in the app.
+  app,
+
+  /// Someone of the salon, in Horélia Negócios ("Pelo salão").
+  establishment,
 }
 
 /// A piece of the agenda (rpc-salao.md, `entries`).
@@ -172,6 +186,9 @@ final class AppointmentEntry extends AgendaEntry {
     this.addonNames = const [],
     this.note,
     this.flags = const {},
+    this.clientId,
+    this.source = BookingSource.app,
+    this.fitIn = false,
   });
 
   final String appointmentId;
@@ -184,6 +201,18 @@ final class AppointmentEntry extends AgendaEntry {
   final Attendance attendance;
   final String? note;
   final Set<AppointmentFlag> flags;
+
+  /// The client record in the salon (spec 008).
+  final String? clientId;
+
+  /// Who booked it (spec 008): "Pelo salão" when the salon did.
+  final BookingSource source;
+
+  /// Booked as a fit-in, outside the free slots (spec 008, "Encaixe").
+  final bool fitIn;
+
+  /// Whether the client has the app ("sem app" when not).
+  bool get hasApp => client.hasApp;
 }
 
 /// The cleaning time after a service.
@@ -244,11 +273,15 @@ class UnclosedAppointment {
     required this.staffMemberIds,
     this.clientName,
     this.serviceName,
+    this.clientId,
   });
 
   final String appointmentId;
   final DateTime startsAt;
   final List<String> staffMemberIds;
+
+  /// The client record in the salon (spec 008).
+  final String? clientId;
 
   /// Not in the contract yet (question to the owner): the list shows the
   /// client and the service when the server sends them, or when the

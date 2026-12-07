@@ -50,6 +50,16 @@ enum HistoryAction {
   noShow,
   corrected,
   other,
+
+  /// Booked by the salon (spec 008, `appointment.booked_by_establishment`).
+  bookedByEstablishment,
+
+  /// Booked by the salon as a fit-in (`appointment.fit_in`).
+  fitIn,
+
+  /// Rescheduled by the salon
+  /// (`appointment.rescheduled_by_establishment`).
+  rescheduledByEstablishment,
 }
 
 /// A line of the history of the appointment.
@@ -84,6 +94,8 @@ class AppointmentActions {
     this.canComplete = false,
     this.canMarkNoShow = false,
     this.canCorrect = false,
+    this.canReschedule = false,
+    this.canOpenRecord = false,
   });
 
   static const AppointmentActions none = AppointmentActions();
@@ -93,7 +105,15 @@ class AppointmentActions {
   final bool canMarkNoShow;
   final bool canCorrect;
 
-  bool get any => canCancel || canComplete || canMarkNoShow || canCorrect;
+  /// Open, before the start, the salon approved and the role allows it
+  /// (spec 008, NGW-26).
+  final bool canReschedule;
+
+  /// The client record is alive and she sees it (spec 008, NGW-25).
+  final bool canOpenRecord;
+
+  bool get any =>
+      canCancel || canComplete || canMarkNoShow || canCorrect || canReschedule;
 }
 
 /// The detail of an appointment for the salon (NGW-04).
@@ -113,6 +133,11 @@ class SalonAppointment {
     this.clientReason,
     this.flags = const {},
     this.history = const [],
+    this.clientId,
+    this.source = BookingSource.app,
+    this.fitIn = false,
+    this.bookedByName,
+    this.staffNote,
   });
 
   final String id;
@@ -136,4 +161,20 @@ class SalonAppointment {
 
   /// Newest first.
   final List<AgendaHistoryItem> history;
+
+  /// The client record in the salon (spec 008).
+  final String? clientId;
+
+  /// Who booked it (spec 008).
+  final BookingSource source;
+
+  /// Booked as a fit-in (spec 008).
+  final bool fitIn;
+
+  /// The name of whoever of the salon booked it, when the salon did.
+  final String? bookedByName;
+
+  /// The note of the salon for the team ("Recado da equipe"); never for the
+  /// client.
+  final String? staffNote;
 }
