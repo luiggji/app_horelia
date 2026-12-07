@@ -31,6 +31,9 @@ List<RouteBase> get $appRoutes => [
   $clientRoute,
   $rescheduleRoute,
   $updateRoute,
+  $salonHomeRoute,
+  $inviteRoute,
+  $joinRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -841,6 +844,99 @@ mixin $UpdateRoute on GoRouteData {
   String get location => GoRouteData.$location(
     '/update',
     queryParams: {if (_self.from != null) 'from': _self.from},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $salonHomeRoute => GoRouteData.$route(
+  path: '/e/:establishmentId',
+  hasOverriddenOnExit: false,
+  factory: $SalonHomeRoute._fromState,
+);
+
+mixin $SalonHomeRoute on GoRouteData {
+  static SalonHomeRoute _fromState(GoRouterState state) =>
+      SalonHomeRoute(establishmentId: state.pathParameters['establishmentId']!);
+
+  SalonHomeRoute get _self => this as SalonHomeRoute;
+
+  @override
+  String get location =>
+      GoRouteData.$location('/e/${Uri.encodeComponent(_self.establishmentId)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $inviteRoute => GoRouteData.$route(
+  path: '/invite/:invitationId',
+  hasOverriddenOnExit: false,
+  factory: $InviteRoute._fromState,
+);
+
+mixin $InviteRoute on GoRouteData {
+  static InviteRoute _fromState(GoRouterState state) =>
+      InviteRoute(invitationId: state.pathParameters['invitationId']!);
+
+  InviteRoute get _self => this as InviteRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/invite/${Uri.encodeComponent(_self.invitationId)}',
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $joinRoute => GoRouteData.$route(
+  path: '/join',
+  hasOverriddenOnExit: false,
+  factory: $JoinRoute._fromState,
+);
+
+mixin $JoinRoute on GoRouteData {
+  static JoinRoute _fromState(GoRouterState state) =>
+      JoinRoute(token: state.uri.queryParameters['token']);
+
+  JoinRoute get _self => this as JoinRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/join',
+    queryParams: {if (_self.token != null) 'token': _self.token},
   );
 
   @override

@@ -88,7 +88,7 @@ void main() {
         'invited_by_name': 'Marina Alves',
         'email_masked': 'ca•••@email.com',
       });
-      expect(view.state, InvitationState.pending);
+      expect(view.state, InvitationStatus.pending);
       expect(view.role, MembershipRole.professional);
       expect(view.expiresAt, DateTime.utc(2026, 12, 10, 2, 59, 59));
       expect(view.expiresOnLocal, DateTime.utc(2026, 12, 9));
@@ -112,11 +112,11 @@ void main() {
 
     test('reads every state', () {
       for (final (raw, state) in [
-        ('expired', InvitationState.expired),
-        ('cancelled', InvitationState.cancelled),
-        ('used', InvitationState.used),
-        ('other_email', InvitationState.otherEmail),
-        ('establishment_closed', InvitationState.establishmentClosed),
+        ('expired', InvitationStatus.expired),
+        ('cancelled', InvitationStatus.cancelled),
+        ('used', InvitationStatus.used),
+        ('other_email', InvitationStatus.otherEmail),
+        ('establishment_closed', InvitationStatus.establishmentClosed),
       ]) {
         final view = AccessMapper.invitationFromJson({
           'state': raw,
@@ -232,7 +232,7 @@ void main() {
       'the owner invitation opens a salon in draft with the terms',
       () async {
         final view = await invitations.get(DemoIds.lirioInvitation);
-        expect(view.valueOrNull?.state, InvitationState.pending);
+        expect(view.valueOrNull?.state, InvitationStatus.pending);
         expect(view.valueOrNull?.isOwnerInvitation, isTrue);
         expect(view.valueOrNull?.expiresOnLocal, DateTime.utc(2026, 12, 10));
         final accepted = await invitations.accept(DemoIds.lirioInvitation);
@@ -247,7 +247,7 @@ void main() {
         final after = await establishments.getAccess(DemoIds.lirio);
         expect(after.valueOrNull?.terms, TermsNeed.ok);
         final used = await invitations.get(DemoIds.lirioInvitation);
-        expect(used.valueOrNull?.state, InvitationState.used);
+        expect(used.valueOrNull?.state, InvitationStatus.used);
         expect(used.valueOrNull?.alreadyMember, isTrue);
         final again = await invitations.accept(DemoIds.lirioInvitation);
         expect(
@@ -267,7 +267,7 @@ void main() {
       final accepted = await invitations.acceptLink(DemoIds.linkToken);
       expect(accepted.valueOrNull, const AwaitingOwnerConfirmation());
       final used = await invitations.getByToken(DemoIds.linkToken);
-      expect(used.valueOrNull?.state, InvitationState.used);
+      expect(used.valueOrNull?.state, InvitationStatus.used);
       expect(
         (await invitations.acceptLink(DemoIds.linkToken)).failureOrNull,
         isA<ConflictFailure>(),
@@ -285,7 +285,7 @@ void main() {
     test('other invitations', () async {
       expect(
         (await invitations.get(DemoIds.expiredInvitation)).valueOrNull?.state,
-        InvitationState.expired,
+        InvitationStatus.expired,
       );
       expect(
         (await invitations.get('outro')).failureOrNull,

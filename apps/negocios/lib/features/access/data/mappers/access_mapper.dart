@@ -57,13 +57,13 @@ abstract final class AccessMapper {
   }
 
   /// The state named [value], or null for one the app does not know.
-  static InvitationState? stateOf(Object? value) => switch (value) {
-    'pending' => InvitationState.pending,
-    'expired' => InvitationState.expired,
-    'cancelled' => InvitationState.cancelled,
-    'used' => InvitationState.used,
-    'other_email' => InvitationState.otherEmail,
-    'establishment_closed' => InvitationState.establishmentClosed,
+  static InvitationStatus? stateOf(Object? value) => switch (value) {
+    'pending' => InvitationStatus.pending,
+    'expired' => InvitationStatus.expired,
+    'cancelled' => InvitationStatus.cancelled,
+    'used' => InvitationStatus.used,
+    'other_email' => InvitationStatus.otherEmail,
+    'establishment_closed' => InvitationStatus.establishmentClosed,
     _ => null,
   };
 

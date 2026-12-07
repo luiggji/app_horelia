@@ -14,6 +14,7 @@ import 'package:horelia_negocios/features/access/domain/repositories/invitations
 import 'package:horelia_negocios/features/access/ui/view_models/code_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/establishments_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/human_check_view_model.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/invitation_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_view_model.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -68,6 +69,13 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
           }
           await getIt<EstablishmentsRepository>().markSharedDevice();
         },
+      ),
+    )
+    ..registerFactoryParam<InvitationViewModel, String?, String?>(
+      (invitationId, token) => InvitationViewModel(
+        getIt(),
+        invitationId: invitationId,
+        token: token,
       ),
     )
     ..registerFactory<HumanCheckViewModel>(
