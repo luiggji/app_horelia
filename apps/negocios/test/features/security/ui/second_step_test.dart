@@ -309,6 +309,12 @@ void main() {
       await tester.enterText(find.byType(EditableText), '000000');
       await tester.pumpAndSettle();
       expect(find.text(l10n.secondStepLockedMessage('10:47')), findsOneWidget);
+      expect(find.text(l10n.secondStepUseRecovery), findsNothing);
+      await tester.tap(find.text(l10n.secondStepLostAll));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.secondStepLostMessage), findsOneWidget);
+      await tester.tap(find.text(l10n.secondStepUseApp));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.secondStepUseRecovery));
       await tester.pumpAndSettle();
       expect(find.text(l10n.secondStepRecoveryTitle), findsOneWidget);
