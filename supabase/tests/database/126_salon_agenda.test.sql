@@ -329,7 +329,7 @@ select results_eq(
   $$ values (array['actions', 'appointment', 'history', 'items'],
              array['attendance', 'booked_by_name', 'client', 'client_id', 'client_reason', 'ends_at', 'establishment_id', 'fit_in', 'flags',
                    'id', 'note', 'source', 'staff_note', 'starts_at', 'status', 'timezone'],
-             array['addon_names', 'buffer_minutes', 'ends_at', 'id', 'service_name', 'staff_display_name', 'staff_member_id', 'starts_at', 'variant_name']) $$,
+             array['addon_names', 'buffer_minutes', 'ends_at', 'id', 'service_id', 'service_name', 'staff_display_name', 'staff_member_id', 'starts_at', 'variant_name']) $$,
   'get_salon_appointment has the shape of the contract'
 );
 select is(

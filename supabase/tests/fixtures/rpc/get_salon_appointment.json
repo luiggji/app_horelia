@@ -1,9 +1,10 @@
 {
     "items": [
         {
-            "id": "49072477-7fd2-438a-88a5-e702ef07f5f0",
+            "id": "1ead4cca-89ea-44d4-80d0-f1f2a613e61e",
             "ends_at": "2026-12-14T13:00:00+00:00",
             "starts_at": "2026-12-14T12:00:00+00:00",
+            "service_id": "5eed0004-0000-4000-8000-000000000101",
             "addon_names": [
             ],
             "service_name": "Corte feminino",
@@ -23,7 +24,7 @@
     },
     "history": [
         {
-            "at": "2026-12-07T19:20:01.090875+00:00",
+            "at": "2026-12-07T19:58:36.697102+00:00",
             "late": false,
             "action": "appointment.booked",
             "reason": null,
@@ -33,7 +34,7 @@
             "from_status": null
         },
         {
-            "at": "2026-12-07T19:21:43.451642+00:00",
+            "at": "2026-12-07T19:58:38.519205+00:00",
             "late": false,
             "action": "appointment.reminder_changed",
             "reason": null,
@@ -43,7 +44,7 @@
             "from_status": null
         },
         {
-            "at": "2026-12-07T19:21:43.451642+00:00",
+            "at": "2026-12-07T19:58:38.519205+00:00",
             "late": false,
             "action": "appointment.rescheduled",
             "reason": null,
@@ -53,7 +54,7 @@
             "from_status": "confirmed"
         },
         {
-            "at": "2026-12-07T19:21:43.451642+00:00",
+            "at": "2026-12-07T19:58:38.519205+00:00",
             "late": false,
             "action": "appointment.cancelled_by_client",
             "reason": null,
@@ -64,7 +65,7 @@
         }
     ],
     "appointment": {
-        "id": "39faaafd-0d6d-4fe8-a859-19cd073b80e6",
+        "id": "7a85199b-f6c5-4abe-8f4e-2c5b1812f469",
         "note": "Recado de teste",
         "flags": [
         ],
@@ -78,7 +79,7 @@
         "status": "cancelled_by_client",
         "ends_at": "2026-12-14T13:00:00+00:00",
         "timezone": "America/Sao_Paulo",
-        "client_id": "a9de079a-5c79-41a8-bf97-f041bd257f0c",
+        "client_id": "4eee5ca8-1253-4a0e-867f-5cb8a5302a65",
         "starts_at": "2026-12-14T12:00:00+00:00",
         "attendance": "not_requested",
         "staff_note": null,
