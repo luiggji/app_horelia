@@ -10,12 +10,12 @@
     },
     "state": "reviewed",
     "review": {
-        "id": "e3714130-15cc-46c8-bda4-29c3b8c9244d",
+        "id": "bd603970-d49b-4d3b-a72f-983244b2a62e",
         "body": "Amei o resultado!",
         "reply": null,
         "photos": [
             {
-                "id": "ad8f4235-8f01-4e78-8420-e631c6db230d",
+                "id": "949d37cc-b1e5-45b6-938a-e964c7e339c8",
                 "path": "5eed0007-0000-4000-8000-0000000000a1.jpg",
                 "width": 1536,
                 "height": 2048,
@@ -30,18 +30,18 @@
             "punctuality"
         ],
         "author_name": "Cliente A.",
-        "published_at": "2026-12-07T17:03:01.849989+00:00",
+        "published_at": "2026-12-02T02:14:40.377047+00:00",
         "service_names": [
             "Esmaltação em gel"
         ],
-        "appointment_id": "f6617e1c-697b-4e9e-b55d-bdfb12c39752",
+        "appointment_id": "1fed3483-728a-4a29-aab7-ecf8f9618fd0",
         "taken_down_reason": null,
         "replaced_review_id": null,
         "replaced_by_published_at": null
     },
-    "deadline": "2027-01-05T03:00:00+00:00",
+    "deadline": "2026-12-30T03:00:00+00:00",
     "services": [
         "Esmaltação em gel"
     ],
-    "appointment_id": "f6617e1c-697b-4e9e-b55d-bdfb12c39752"
+    "appointment_id": "1fed3483-728a-4a29-aab7-ecf8f9618fd0"
 }

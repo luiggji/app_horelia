@@ -2,18 +2,18 @@
     "role": "owner",
     "reviews": [
         {
-            "id": "e3714130-15cc-46c8-bda4-29c3b8c9244d",
+            "id": "aeb8bcd4-19e0-4734-9993-cc2c1e13390b",
             "body": "Amei o resultado!",
             "reply": {
                 "body": "Obrigada pelo carinho! Volte sempre.",
                 "edited": false,
                 "public": true,
-                "updated_at": "2026-12-07T17:03:01.849989+00:00",
+                "updated_at": "2026-12-02T21:26:10.947238+00:00",
                 "not_public_reason": null
             },
             "photos": [
                 {
-                    "id": "ad8f4235-8f01-4e78-8420-e631c6db230d",
+                    "id": "5103a0ed-9a80-4902-aeeb-09920a0c90c1",
                     "path": "5eed0007-0000-4000-8000-0000000000a1.jpg",
                     "width": 1536,
                     "height": 2048,
@@ -23,10 +23,10 @@
             ],
             "rating": 5,
             "report": {
-                "id": "86bf148f-4119-4a64-b295-ef6ea6c1b548",
+                "id": "b4175d9e-69f7-4919-8fc9-bffc4fad8da1",
                 "reason": "other",
                 "status": "open",
-                "created_at": "2026-12-07T17:03:01.849989+00:00",
+                "created_at": "2026-12-02T21:26:10.947238+00:00",
                 "decided_at": null,
                 "decision_reason": null
             },
@@ -37,7 +37,7 @@
                 "punctuality"
             ],
             "author_name": "Cliente A.",
-            "published_at": "2026-12-07T17:03:01.849989+00:00",
+            "published_at": "2026-12-02T21:26:10.947238+00:00",
             "service_names": [
                 "Esmaltação em gel"
             ],
@@ -45,18 +45,18 @@
             "author_account_deleted": false
         },
         {
-            "id": "9630ee78-4dcd-47b8-ae82-d56549653934",
+            "id": "e000be21-9c42-4c26-a539-8a18ff06bfa8",
             "body": "Esmaltação impecável e no horário certinho.",
             "reply": {
                 "body": "Obrigada pelo carinho, Juliana!",
                 "edited": false,
                 "public": true,
-                "updated_at": "2026-12-07T16:57:28.733165+00:00",
+                "updated_at": "2026-12-02T21:10:55.451006+00:00",
                 "not_public_reason": null
             },
             "photos": [
                 {
-                    "id": "8aa43027-4a74-4a57-9fda-92aa243f6f54",
+                    "id": "36586f41-aaf0-4f3d-a8b4-93981cf06769",
                     "path": "5eed0007-0000-4000-8000-0000000000f1.jpg",
                     "width": 1536,
                     "height": 2048,
@@ -73,7 +73,7 @@
                 "result"
             ],
             "author_name": "Juliana M.",
-            "published_at": "2026-12-04T18:00:00+00:00",
+            "published_at": "2026-11-29T18:00:00+00:00",
             "service_names": [
                 "Esmaltação em gel"
             ],
@@ -81,7 +81,7 @@
             "author_account_deleted": false
         },
         {
-            "id": "8d091e32-e3f1-4f66-adad-50bf8122c32c",
+            "id": "97f0f319-068a-486f-bafc-be8c58d60dbb",
             "body": "Corte lindo, ambiente acolhedor.",
             "reply": null,
             "photos": [
@@ -95,7 +95,7 @@
                 "ambience"
             ],
             "author_name": "Lívia S.",
-            "published_at": "2026-12-02T18:00:00+00:00",
+            "published_at": "2026-11-27T18:00:00+00:00",
             "service_names": [
                 "Corte feminino"
             ],
@@ -103,7 +103,7 @@
             "author_account_deleted": false
         },
         {
-            "id": "6141e0a2-b48e-4bc2-9b48-9878bd77e739",
+            "id": "2f5c1f98-014b-40ec-acd5-453001e63812",
             "body": null,
             "reply": null,
             "photos": [
@@ -116,7 +116,7 @@
                 "result"
             ],
             "author_name": "Patrícia G.",
-            "published_at": "2026-12-01T18:00:00+00:00",
+            "published_at": "2026-11-26T18:00:00+00:00",
             "service_names": [
                 "Escova modelada"
             ],
@@ -124,7 +124,7 @@
             "author_account_deleted": false
         },
         {
-            "id": "34f63550-8b63-4cd4-b28b-50c6ffa2442d",
+            "id": "6c0050eb-b4b7-4617-a4c3-42acda6c848a",
             "body": "Rápida e caprichosa.",
             "reply": null,
             "photos": [
@@ -138,7 +138,7 @@
                 "fair_price"
             ],
             "author_name": "Renata D.",
-            "published_at": "2026-11-29T23:00:00+00:00",
+            "published_at": "2026-11-24T23:00:00+00:00",
             "service_names": [
                 "Manicure"
             ],
@@ -146,7 +146,7 @@
             "author_account_deleted": false
         },
         {
-            "id": "f403c791-1bd8-4ec8-95d4-252d48953239",
+            "id": "cd8b18a8-b5e0-4915-8a1e-8cac826c8ede",
             "body": "Gostei, mas atrasou um pouco.",
             "reply": null,
             "photos": [
@@ -158,7 +158,7 @@
             "highlights": [
             ],
             "author_name": "Bruna",
-            "published_at": "2026-11-27T23:00:00+00:00",
+            "published_at": "2026-11-22T23:00:00+00:00",
             "service_names": [
                 "Corte feminino"
             ],

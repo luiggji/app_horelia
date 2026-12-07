@@ -15,9 +15,9 @@
         "cancelled_by_establishment": 0
     },
     "client": {
-        "id": "b9488e71-4e44-4864-91d0-47e5f6dd31f5",
+        "id": "b6b0f3b4-6e7e-464b-874c-e85b4429132b",
         "name": null,
-        "since": "2026-12-07T17:03:01.849989+00:00",
+        "since": "2026-12-07T17:07:50.219544+00:00",
         "has_app": true,
         "timezone": "America/Sao_Paulo",
         "whatsapp_e164": null,

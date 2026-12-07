@@ -707,8 +707,9 @@ update public.establishments set status = 'closed' where id = '5eed0009-0000-400
 -- Spec 008 (Negócios: booking for the client and the client record), at
 -- Studio Bela Flor: Dona Cida without an account (six visits with Carla and a
 -- time to come booked by the salon, with a note of the salon), Lívia with an
--- account (a visit by the app) and a record of paper with her phone (the
--- suggested pair of the merge), and a fit-in out of the schedule. Written as
+-- account (a visit and a time to come by the app) and a record of paper
+-- with her phone (six visits and a time to come: the suggested pair of the
+-- merge), and a fit-in out of the schedule. Written as
 -- postgres, relative to the day of the reset; never in the cloud.
 -- ---------------------------------------------------------------------------
 
@@ -760,10 +761,17 @@ begin
       (v_cida, -14, time '14:00', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000106'::uuid, 'completed', false, 'establishment'),
       (v_cida, 7, time '16:00', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000105'::uuid, 'confirmed', false, 'establishment'),
       (v_cida, 9, time '19:30', '5eed0004-0000-4000-8000-00000000f102'::uuid, '5eed0004-0000-4000-8000-000000000105'::uuid, 'confirmed', true, 'establishment'),
-      -- Lívia: a visit by the app; her record of paper, two visits.
+      -- Lívia: a visit and a time to come by the app; her record of paper,
+      -- six visits and a time to come booked by the salon.
       (v_livia, -10, time '10:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000101'::uuid, 'completed', false, 'app'),
-      (v_paper, -50, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment'),
-      (v_paper, -35, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment')
+      (v_livia, 6, time '10:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000101'::uuid, 'confirmed', false, 'app'),
+      (v_paper, -77, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment'),
+      (v_paper, -63, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment'),
+      (v_paper, -49, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment'),
+      (v_paper, -35, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment'),
+      (v_paper, -21, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment'),
+      (v_paper, -7, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'completed', false, 'establishment'),
+      (v_paper, 13, time '15:00', '5eed0004-0000-4000-8000-00000000f103'::uuid, '5eed0004-0000-4000-8000-000000000102'::uuid, 'confirmed', false, 'establishment')
     ) as x (client, plus, at, staff, service, status, fit_in, source)
   loop
     select * into v_service from public.services where id = v_line.service;

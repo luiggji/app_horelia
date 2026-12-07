@@ -2,7 +2,7 @@
     "code": "P0001",
     "detail": {
         "starts_at": "2026-12-16T21:30:00+00:00",
-        "appointment_id": "dc5c4d4b-2836-4e97-b212-4f7da4942e38"
+        "appointment_id": "7559bf6c-9e54-4049-bfc0-73abdfb11c06"
     },
     "message": "client_overlap"
 }

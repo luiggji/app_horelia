@@ -1,7 +1,7 @@
 {
     "note": {
         "body": "Prefere esmalte claro e horário de manhã.",
-        "updated_at": "2026-12-07T16:57:28.733165+00:00",
+        "updated_at": "2026-12-07T17:07:48.25753+00:00",
         "updated_by_name": "Marina Alves"
     },
     "merge": {
@@ -21,7 +21,7 @@
     "client": {
         "id": "5eed0008-0000-4000-8000-0000000000c1",
         "name": "Dona Cida",
-        "since": "2026-09-08T16:57:28.733165+00:00",
+        "since": "2026-09-08T17:07:48.25753+00:00",
         "has_app": false,
         "timezone": "America/Sao_Paulo",
         "whatsapp_e164": "+5543988887777",
@@ -46,7 +46,7 @@
                 "Manicure"
             ],
             "starts_at": "2026-12-16T22:30:00+00:00",
-            "appointment_id": "0a866846-84f8-4e9d-be04-ade4e16bb131",
+            "appointment_id": "a5362b4b-4c17-4bd2-b989-d964b479edb8",
             "display_status": "confirmed",
             "staff_display_names": [
                 "Carla"
@@ -60,7 +60,7 @@
                 "Manicure"
             ],
             "starts_at": "2026-12-14T19:00:00+00:00",
-            "appointment_id": "11b4a4bc-48f1-409b-99d7-97db6850feb1",
+            "appointment_id": "5b6a4806-0391-4e6b-ac46-3af7184267f4",
             "display_status": "confirmed",
             "staff_display_names": [
                 "Carla"
@@ -74,7 +74,7 @@
                 "Esmaltação em gel"
             ],
             "starts_at": "2026-11-23T17:00:00+00:00",
-            "appointment_id": "71ef704e-ac5a-4b54-a204-13e83107c1db",
+            "appointment_id": "245fac25-179c-4d86-aba5-361a541eff78",
             "display_status": "completed",
             "staff_display_names": [
                 "Carla"
@@ -88,7 +88,7 @@
                 "Manicure"
             ],
             "starts_at": "2026-11-09T17:00:00+00:00",
-            "appointment_id": "4562e851-62a2-4b4b-8adc-ad1dee9f3691",
+            "appointment_id": "ecff5eb8-bfd5-4a62-b45f-21b9741d74f8",
             "display_status": "completed",
             "staff_display_names": [
                 "Carla"
@@ -102,7 +102,7 @@
                 "Manicure"
             ],
             "starts_at": "2026-10-26T17:00:00+00:00",
-            "appointment_id": "5c60f6f2-680b-4620-81c8-b8e289b4d58b",
+            "appointment_id": "47c67956-0f98-4ce8-aa9e-2045c6775475",
             "display_status": "completed",
             "staff_display_names": [
                 "Carla"
@@ -116,7 +116,7 @@
                 "Esmaltação em gel"
             ],
             "starts_at": "2026-10-12T17:00:00+00:00",
-            "appointment_id": "7c5c936b-a805-46c1-b05f-16774c5f79d5",
+            "appointment_id": "ecbca6c2-98b4-4795-9645-76ba9cc02276",
             "display_status": "completed",
             "staff_display_names": [
                 "Carla"
@@ -130,7 +130,7 @@
                 "Manicure"
             ],
             "starts_at": "2026-09-28T17:00:00+00:00",
-            "appointment_id": "e8552417-a7b0-4e51-96c6-ebc00ea26576",
+            "appointment_id": "961c4253-3120-43df-8434-b543f5775c27",
             "display_status": "completed",
             "staff_display_names": [
                 "Carla"
@@ -144,7 +144,7 @@
                 "Manicure"
             ],
             "starts_at": "2026-09-14T17:00:00+00:00",
-            "appointment_id": "4eb408b5-1873-492a-8c86-11e94965a663",
+            "appointment_id": "80cbfab7-ae10-40b9-9195-43fa201abbc3",
             "display_status": "completed",
             "staff_display_names": [
                 "Carla"
