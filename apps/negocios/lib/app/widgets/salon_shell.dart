@@ -7,6 +7,7 @@ import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/salon/salon_shell_view_model.dart';
 import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
+import 'package:horelia_negocios/app/widgets/panel_banners.dart';
 import 'package:horelia_negocios/app/widgets/skip_to_content.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/agenda/ui/widgets/agenda_toolbar.dart';
@@ -147,8 +148,16 @@ class _SalonFrame extends StatelessWidget {
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Spec 010 (NGW-38): the banners; the situation of the salon is
+        // the notice of spec 009 above.
+        PanelBanners(
+          establishmentId: shell.establishmentId,
+          showSituation: false,
+        ),
         ?notice,
-        Expanded(child: SkipToContent.target(child: shell.child)),
+        Expanded(
+          child: SkipToContent.target(child: OfflineGate(child: shell.child)),
+        ),
       ],
     );
     return Scaffold(
