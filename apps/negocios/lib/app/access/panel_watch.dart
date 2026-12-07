@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/web/browser.dart';
 
@@ -68,10 +67,11 @@ class AccessWatch {
   final AccessGate _gate;
   final String? Function() _currentSalon;
   late final PanelTicker _ticker;
-  final StreamController<String> _lost = StreamController<String>.broadcast();
 
-  /// The salon she was in when her access went.
-  Stream<String> get lost => _lost.stream;
+  /// The salon on screen when her access went (the gate tells; only the
+  /// salon she is in counts).
+  Stream<String> get lost =>
+      _gate.lost.where((establishmentId) => establishmentId == _currentSalon());
 
   void start() => _ticker.start();
 
@@ -79,18 +79,10 @@ class AccessWatch {
   Future<void> check() async {
     final id = _currentSalon();
     if (id == null) return;
-    final result = await _gate.refresh(id);
-    if (result case Failure(
-      failure: NotFoundFailure() || PermissionFailure(),
-    )) {
-      if (_currentSalon() == id && !_lost.isClosed) _lost.add(id);
-    }
+    await _gate.refresh(id);
   }
 
-  void dispose() {
-    _ticker.dispose();
-    unawaited(_lost.close());
-  }
+  void dispose() => _ticker.dispose();
 }
 
 /// The build of the panel against the one published (ADR-0040, FR-040).
