@@ -4778,7 +4778,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientNoteSaved => 'Observação salva.';
 
   @override
-  String get clientNoteTheirs => 'A outra versão';
+  String get clientNoteTheirs => 'A versão dela';
 
   @override
   String get clientNoteMine => 'O seu texto';
@@ -4787,7 +4787,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get clientNoteKeepMine => 'Salvar o meu';
 
   @override
-  String get clientNoteKeepTheirs => 'Ficar com a outra';
+  String get clientNoteKeepTheirs => 'Ficar com o dela';
 
   @override
   String get clientNoteFailed =>
@@ -5035,5 +5035,65 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String clientHistoryLine(String services, String staff) {
     return '$services · com $staff';
+  }
+
+  @override
+  String get rescheduleTitle => 'Remarcar horário';
+
+  @override
+  String get rescheduleServicesFixed =>
+      'Para trocar o serviço, cancele e marque de novo.';
+
+  @override
+  String get rescheduleDayAndTime => 'Dia e hora';
+
+  @override
+  String get rescheduleBefore => 'Antes';
+
+  @override
+  String get rescheduleAfter => 'Agora';
+
+  @override
+  String get rescheduleStarted => 'Este horário já começou';
+
+  @override
+  String get rescheduleCancelled => 'Este horário foi cancelado';
+
+  @override
+  String get rescheduleClosed => 'Este horário já foi fechado';
+
+  @override
+  String get rescheduleNotAllowed => 'Você não pode remarcar este horário';
+
+  @override
+  String get rescheduleUnavailableMessage =>
+      'Veja o detalhe para saber o que aconteceu.';
+
+  @override
+  String get rescheduleSeeDetail => 'Ver o detalhe';
+
+  @override
+  String get rescheduleDone => 'Horário remarcado.';
+
+  @override
+  String get rescheduleConfirmYes => 'Remarcar mesmo assim';
+
+  @override
+  String get rescheduleBackToDetail => 'Voltar ao detalhe';
+
+  @override
+  String get rescheduleLoading => 'Carregando o horário';
+
+  @override
+  String get rescheduleServiceLocked => 'O serviço fica o mesmo';
+
+  @override
+  String rescheduleNotice(String name) {
+    return '$name recebe o aviso \"Seu horário mudou\".';
+  }
+
+  @override
+  String rescheduleMoment(String day, String start, String staff) {
+    return '$day, $start · $staff';
   }
 }

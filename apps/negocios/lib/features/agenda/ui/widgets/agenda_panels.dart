@@ -24,6 +24,7 @@ import 'package:horelia_negocios/features/agenda/ui/view_models/release_block_st
 import 'package:horelia_negocios/features/agenda/ui/view_models/release_block_view_model.dart';
 import 'package:horelia_negocios/features/agenda/ui/view_models/salon_appointment_state.dart';
 import 'package:horelia_negocios/features/agenda/ui/view_models/salon_appointment_view_model.dart';
+import 'package:horelia_negocios/features/salon_booking/ui/widgets/reschedule_panel.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -79,6 +80,21 @@ final class BlockDetailRequest extends AgendaPanel {
 
   @override
   int get hashCode => block.blockId.hashCode;
+}
+
+/// "Remarcar horário" (spec 008, NGW-26) of [appointmentId].
+@immutable
+final class ReschedulePanelRequest extends AgendaPanel {
+  const ReschedulePanelRequest(this.appointmentId);
+
+  final String appointmentId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReschedulePanelRequest && other.appointmentId == appointmentId;
+
+  @override
+  int get hashCode => Object.hash('reschedule', appointmentId);
 }
 
 /// One line for the refusals of the salon's functions (rpc-salao.md).
@@ -198,6 +214,7 @@ class AgendaPanelView extends StatelessWidget {
             onDone: done,
             onChanged: () =>
                 unawaited(context.read<AgendaViewModel>().refresh()),
+            onReschedule: () => onOpen(ReschedulePanelRequest(appointmentId)),
           ),
         ),
       ),
@@ -233,6 +250,17 @@ class AgendaPanelView extends StatelessWidget {
           onDone: done,
         ),
       ),
+      ReschedulePanelRequest(:final appointmentId) => ReschedulePanel(
+        establishmentId: establishmentId,
+        appointmentId: appointmentId,
+        wide: wide,
+        onClose: onClose,
+        onBack: () => onOpen(AppointmentPanelRequest(appointmentId)),
+        onDone: () {
+          unawaited(context.read<AgendaViewModel>().refresh());
+          onOpen(AppointmentPanelRequest(appointmentId));
+        },
+      ),
       _ => const SizedBox.shrink(),
     };
   }
@@ -251,6 +279,7 @@ class _AppointmentPanel extends StatefulWidget {
     required this.onClose,
     required this.onDone,
     required this.onChanged,
+    required this.onReschedule,
   });
 
   final String appointmentId;
@@ -258,6 +287,9 @@ class _AppointmentPanel extends StatefulWidget {
   final bool actionsOff;
   final VoidCallback onClose;
   final VoidCallback onDone;
+
+  /// Opens "Remarcar horário" (spec 008).
+  final VoidCallback onReschedule;
 
   /// The appointment changed without this panel closing: the agenda behind
   /// is read again.
@@ -441,12 +473,7 @@ class _AppointmentPanelState extends State<_AppointmentPanel> {
         HButton.outline(
           label: l10n.detailReschedule,
           leadingIcon: HoreliaIcons.refresh,
-          onPressed: off || busy
-              ? null
-              : () => RescheduleRoute(
-                  establishmentId: appointment.establishmentId,
-                  appointmentId: appointment.id,
-                ).go(context),
+          onPressed: off || busy ? null : widget.onReschedule,
         ),
         const SizedBox(height: HoreliaSpacing.s8),
       ],

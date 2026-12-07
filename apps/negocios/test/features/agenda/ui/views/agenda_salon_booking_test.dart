@@ -193,16 +193,11 @@ void main() {
       expect(path(router), '$salon/clients/$_cidaRecord');
     });
 
-    testWidgets('"Remarcar" opens the reschedule of the appointment', (
-      tester,
-    ) async {
-      final router = await open(
-        tester,
-        '$salon/appointments/$_cidaAppointment',
-      );
+    testWidgets('"Remarcar" opens the reschedule panel', (tester) async {
+      await open(tester, '$salon/appointments/$_cidaAppointment');
       await tester.tap(find.text(l10n.detailReschedule));
       await tester.settle();
-      expect(path(router), '$salon/appointments/$_cidaAppointment/reschedule');
+      expect(find.text(l10n.rescheduleTitle), findsOneWidget);
     });
 
     testWidgets('without the actions, neither the link nor "Remarcar"', (

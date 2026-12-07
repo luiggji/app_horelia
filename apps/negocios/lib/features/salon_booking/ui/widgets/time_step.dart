@@ -445,20 +445,69 @@ class _FreeSlots extends StatelessWidget {
       text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 }
 
-class _FitIn extends StatefulWidget {
+class _FitIn extends StatelessWidget {
   const _FitIn({required this.flow, required this.date});
 
   final BookingFlow flow;
   final SalonDate date;
 
   @override
-  State<_FitIn> createState() => _FitInState();
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final viewModel = context.read<SalonBookingViewModel>();
+    final noStaff = flow.lines.any((line) => line.staffMemberId == null);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _DayTitle(date: date, subtitle: l10n.bookFitInHint),
+        const SizedBox(height: HoreliaSpacing.s12),
+        FitInTimeField(
+          initial: flow.fitInTime,
+          date: date,
+          duration: flow.duration,
+          zone: flow.catalog.zone,
+          onChanged: viewModel.setFitInTime,
+        ),
+        if (noStaff) ...[
+          const SizedBox(height: HoreliaSpacing.s12),
+          HAlert(
+            tone: HAlertTone.warning,
+            message: l10n.bookFitInStaffRequired,
+          ),
+        ],
+      ],
+    );
+  }
 }
 
-class _FitInState extends State<_FitIn> {
-  late final FitInViewModel _field = FitInViewModel(
-    initial: widget.flow.fitInTime,
-  );
+/// The start of a fit-in typed in the salon's clock, and the end it gives
+/// with [duration] ("Começa" and "Termina", NGW-22 and NGW-26).
+class FitInTimeField extends StatefulWidget {
+  const FitInTimeField({
+    required this.initial,
+    required this.date,
+    required this.duration,
+    required this.zone,
+    required this.onChanged,
+    this.enabled = true,
+    super.key,
+  });
+
+  final FitInTime? initial;
+  final SalonDate date;
+  final Duration duration;
+  final EstablishmentTimeZone zone;
+
+  /// The hour typed, or null while the field does not hold one.
+  final ValueChanged<FitInTime?> onChanged;
+  final bool enabled;
+
+  @override
+  State<FitInTimeField> createState() => _FitInTimeFieldState();
+}
+
+class _FitInTimeFieldState extends State<FitInTimeField> {
+  late final FitInViewModel _field = FitInViewModel(initial: widget.initial);
   late final TextEditingController _text = TextEditingController(
     text: _field.state.text,
   );
@@ -474,79 +523,61 @@ class _FitInState extends State<_FitIn> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
-    final flow = widget.flow;
-    final viewModel = context.read<SalonBookingViewModel>();
-    final noStaff = flow.lines.any((line) => line.staffMemberId == null);
     return BlocBuilder<FitInViewModel, FitInFieldState>(
       bloc: _field,
       builder: (context, field) {
         final time = field.time;
         final end = time == null
             ? null
-            : fitInEnd(widget.date, time, flow.duration, flow.catalog.zone);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+            : fitInEnd(widget.date, time, widget.duration, widget.zone);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: HoreliaSpacing.s12,
           children: [
-            _DayTitle(date: widget.date, subtitle: l10n.bookFitInHint),
-            const SizedBox(height: HoreliaSpacing.s12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: HoreliaSpacing.s12,
-              children: [
-                Expanded(
-                  child: HTextField(
-                    label: l10n.bookFitInStart,
-                    controller: _text,
-                    hintText: '08:30',
-                    leadingIcon: HoreliaIcons.time,
-                    keyboardType: TextInputType.datetime,
-                    errorText: field.invalid ? l10n.bookFitInInvalid : null,
-                    onChanged: (text) {
-                      _field.edit(text);
-                      viewModel.setFitInTime(_field.state.time);
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: HoreliaSpacing.s4,
-                    children: [
-                      Text(
-                        l10n.bookFitInEnd,
-                        style: HoreliaTextStyles.label.copyWith(
-                          color: colors.ink,
-                        ),
-                      ),
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          end ?? '—',
-                          style: HoreliaTextStyles.titleMd.copyWith(
-                            color: colors.plum,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        l10n.bookFitInLength(
-                          formatServiceDuration(flow.duration),
-                        ),
-                        style: HoreliaTextStyles.caption.copyWith(
-                          color: colors.muted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (noStaff) ...[
-              const SizedBox(height: HoreliaSpacing.s12),
-              HAlert(
-                tone: HAlertTone.warning,
-                message: l10n.bookFitInStaffRequired,
+            Expanded(
+              child: HTextField(
+                label: l10n.bookFitInStart,
+                controller: _text,
+                enabled: widget.enabled,
+                hintText: '08:30',
+                leadingIcon: HoreliaIcons.time,
+                keyboardType: TextInputType.datetime,
+                errorText: field.invalid ? l10n.bookFitInInvalid : null,
+                onChanged: (text) {
+                  _field.edit(text);
+                  widget.onChanged(_field.state.time);
+                },
               ),
-            ],
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: HoreliaSpacing.s4,
+                children: [
+                  Text(
+                    l10n.bookFitInEnd,
+                    style: HoreliaTextStyles.label.copyWith(color: colors.ink),
+                  ),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      end ?? '—',
+                      style: HoreliaTextStyles.titleMd.copyWith(
+                        color: colors.plum,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    l10n.bookFitInLength(
+                      formatServiceDuration(widget.duration),
+                    ),
+                    style: HoreliaTextStyles.caption.copyWith(
+                      color: colors.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         );
       },

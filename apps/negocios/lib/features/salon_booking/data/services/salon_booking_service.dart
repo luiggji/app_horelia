@@ -42,6 +42,28 @@ abstract interface class SalonBookingService {
     required String requestId,
     String? staffNote,
   });
+
+  Future<Object?> getSalonRescheduleMonth({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    required int year,
+    required int month,
+  });
+
+  Future<Object?> getSalonRescheduleSlots({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    required String date,
+  });
+
+  Future<Object?> rescheduleAppointmentByEstablishment({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    DateTime? startsAt,
+    String? localDate,
+    String? localTime,
+    bool confirmOutsideHours = false,
+  });
 }
 
 /// [SalonBookingService] on Supabase.
@@ -135,6 +157,56 @@ class SupabaseSalonBookingService implements SalonBookingService {
       'p_confirm_outside_hours': confirmOutsideHours,
       'p_request_id': requestId,
       'p_staff_note': staffNote,
+    },
+  );
+
+  @override
+  Future<Object?> getSalonRescheduleMonth({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    required int year,
+    required int month,
+  }) => _client.rpc<Object?>(
+    'get_salon_reschedule_month',
+    params: {
+      'p_appointment_id': appointmentId,
+      'p_year': year,
+      'p_month': month,
+      'p_moves': moves,
+    },
+  );
+
+  @override
+  Future<Object?> getSalonRescheduleSlots({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    required String date,
+  }) => _client.rpc<Object?>(
+    'get_salon_reschedule_slots',
+    params: {
+      'p_appointment_id': appointmentId,
+      'p_date': date,
+      'p_moves': moves,
+    },
+  );
+
+  @override
+  Future<Object?> rescheduleAppointmentByEstablishment({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    DateTime? startsAt,
+    String? localDate,
+    String? localTime,
+    bool confirmOutsideHours = false,
+  }) => _client.rpc<Object?>(
+    'reschedule_appointment_by_establishment',
+    params: {
+      'p_appointment_id': appointmentId,
+      'p_moves': moves,
+      'p_starts_at': startsAt?.toUtc().toIso8601String(),
+      'p_local_date': localDate,
+      'p_local_time': localTime,
+      'p_confirm_outside_hours': confirmOutsideHours,
     },
   );
 }

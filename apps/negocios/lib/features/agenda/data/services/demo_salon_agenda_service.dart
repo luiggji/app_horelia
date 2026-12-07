@@ -433,6 +433,9 @@ class DemoSalonAgendaService implements SalonAgendaService, AgendaSignals {
     return await getSalonAppointment(id);
   }
 
+  /// The name of the professional [staffMemberId] of the demonstration.
+  String staffNameOf(String staffMemberId) => _staffName(staffMemberId);
+
   /// The services of the appointment [appointmentId] for the reschedule:
   /// each one with its professional and length; null when unknown.
   List<
