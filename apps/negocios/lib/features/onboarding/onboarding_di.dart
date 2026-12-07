@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/access/access_gate.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/access/data/services/demo_establishments_service.dart';
 import 'package:horelia_negocios/features/access/data/services/establishments_service.dart';
 import 'package:horelia_negocios/features/onboarding/data/repositories/supabase_onboarding_repository.dart';
@@ -47,6 +48,9 @@ void registerOnboardingFeature(GetIt getIt, {SupabaseClient? supabase}) {
         registration: getIt.isRegistered<RegistrationRepository>()
             ? getIt<RegistrationRepository>()
             : null,
+        analytics: getIt.isRegistered<Analytics>()
+            ? getIt<Analytics>()
+            : const DisabledAnalytics(),
       ),
     )
     ..registerFactoryParam<TermsViewModel, String, void>(

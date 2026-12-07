@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 import 'package:horelia_negocios/app/config.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/app/observability/panel_events.dart';
 import 'package:horelia_negocios/features/web_notifications/data/repositories/browser_web_push_repository.dart';
 import 'package:horelia_negocios/features/web_notifications/data/services/web_push_bridge.dart';
 import 'package:horelia_negocios/features/web_notifications/data/services/web_push_service.dart';
@@ -19,8 +23,11 @@ bool webNoticesEnabled() =>
 void registerWebNotificationsFeature(
   GetIt getIt, {
   SupabaseClient? supabase,
-  void Function()? onEnabled,
+  Analytics analytics = const DisabledAnalytics(),
 }) {
+  WebPushBridge bridge() => getIt.isRegistered<WebPushBridge>()
+      ? getIt<WebPushBridge>()
+      : currentWebPushBridge();
   getIt
     ..registerLazySingleton<WebPushService>(
       () => supabase == null
@@ -29,9 +36,7 @@ void registerWebNotificationsFeature(
     )
     ..registerLazySingleton<WebPushRepository>(
       () => BrowserWebPushRepository(
-        bridge: getIt.isRegistered<WebPushBridge>()
-            ? getIt<WebPushBridge>()
-            : currentWebPushBridge(),
+        bridge: bridge(),
         service: getIt(),
         vapidPublicKey: getIt.isRegistered<NegociosConfig>()
             ? getIt<NegociosConfig>().webPushVapidPublicKey
@@ -39,6 +44,14 @@ void registerWebNotificationsFeature(
       ),
     )
     ..registerFactory<WebNotificationsViewModel>(
-      () => WebNotificationsViewModel(getIt(), onEnabled: onEnabled),
+      () => WebNotificationsViewModel(
+        getIt(),
+        onEnabled: () => unawaited(
+          analytics.track(
+            PanelEvents.webPushEnabled,
+            properties: {'platform': bridge().platform},
+          ),
+        ),
+      ),
     );
 }

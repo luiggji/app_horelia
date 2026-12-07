@@ -114,6 +114,7 @@ class VersionWatch extends Cubit<VersionState> {
     required this.build,
     required this._browser,
     this.keepDrafts,
+    this.onReload,
     Duration every = const Duration(minutes: 5),
   }) : super(const VersionState()) {
     _ticker = PanelTicker(onTick: () => unawaited(check()), every: every);
@@ -125,6 +126,9 @@ class VersionWatch extends Cubit<VersionState> {
 
   /// Keeps the forms' drafts before a reload.
   final VoidCallback? keepDrafts;
+
+  /// Told just before "Atualizar" reloads (the event of T089).
+  final VoidCallback? onReload;
   late final PanelTicker _ticker;
 
   /// Starts the checks; a development build (0) has nothing to compare.
@@ -144,6 +148,7 @@ class VersionWatch extends Cubit<VersionState> {
     if (state.updating) return;
     emit(VersionState(newVersion: state.newVersion, updating: true));
     keepDrafts?.call();
+    onReload?.call();
     _browser.reloadAt(location);
   }
 

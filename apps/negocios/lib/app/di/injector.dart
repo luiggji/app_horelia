@@ -12,6 +12,7 @@ import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/app/observability/analytics_identity_binder.dart';
+import 'package:horelia_negocios/app/observability/panel_events.dart';
 import 'package:horelia_negocios/app/salon/salon_shell_view_model.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
 import 'package:horelia_negocios/app/session/cross_tab_sign_out.dart';
@@ -181,7 +182,11 @@ void configureDependencies({
   registerRegistrationFeature(locator, supabase: data);
   registerTeamAccessFeature(locator, supabase: data);
   registerSummaryFeature(locator, supabase: data);
-  registerWebNotificationsFeature(locator, supabase: data);
+  registerWebNotificationsFeature(
+    locator,
+    supabase: data,
+    analytics: locator<Analytics>(),
+  );
 }
 
 /// The gate of spec 010: when the database says the session ended, it ends
@@ -224,6 +229,9 @@ void registerAccessGate(GetIt locator) {
         build: locator<NegociosConfig>().build,
         browser: browser,
         keepDrafts: () => UnsavedChangesGuard.keepDrafts(drafts),
+        onReload: () => unawaited(
+          locator<Analytics>().track(PanelEvents.newVersionReloaded),
+        ),
       ),
       dispose: (watch) => unawaited(watch.close()),
     )
@@ -239,6 +247,8 @@ void registerAccessGate(GetIt locator) {
             ? locator<InstallBridge>()
             : currentInstallBridge(),
         browser: browser,
+        onInstalled: () =>
+            unawaited(locator<Analytics>().track(PanelEvents.pwaInstalled)),
         mark: (establishmentId) async {
           await locator<OnboardingRepository>().skip(
             establishmentId,
