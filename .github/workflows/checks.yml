@@ -112,6 +112,7 @@ jobs:
               - 'supabase/functions/**'
               - 'supabase/tests/fixtures/rpc/**'
               - 'supabase/config.toml'
+              - 'tools/web_push/**'
             deploy:
               - 'supabase/functions/**'
               - 'supabase/config.toml'
@@ -206,7 +207,7 @@ jobs:
 
   # The Edge Functions (spec 003, ADR-0027): format, lint, type check and the
   # deno tests, with fake fetch and database. Deno in the major version of the
-  # edge runtime in supabase/config.toml.
+  # edge runtime in supabase/config.toml. Also tools/web_push (spec 010).
   functions:
     needs: changes
     if: needs.changes.outputs.functions == 'true'
@@ -229,3 +230,12 @@ jobs:
         run: deno check --frozen */index.ts
       - name: Tests
         run: deno test --frozen --allow-env
+      # Spec 010, T096: the VAPID key generator, with the same Deno. No
+      # permission: the tests prove it needs no network and writes no file.
+      - name: VAPID generator (format, lint, types, tests)
+        working-directory: tools/web_push
+        run: |
+          deno fmt --check
+          deno lint
+          deno check --frozen *.ts
+          deno test --frozen

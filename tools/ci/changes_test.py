@@ -119,6 +119,11 @@ class WorkflowFiltersTest(unittest.TestCase):
     def test_markdown_inside_functions_is_formatted_by_deno(self):
         self.assertEqual(self.areas("supabase/functions/README.md"), {"functions", "deploy"})
 
+    def test_vapid_generator_runs_the_functions_job_only(self):
+        # Spec 010, T096: the functions job checks tools/web_push; nothing to deploy.
+        self.assertEqual(self.areas("tools/web_push/generate_vapid_keys.ts"), {"functions"})
+        self.assertEqual(self.areas("tools/web_push/deno.lock"), {"functions"})
+
     def test_negocios_web_runs_for_the_panel_and_its_checks(self):
         # Spec 010, T101: the site, the packages, the CSP check and wrangler.
         self.assertEqual(self.areas("apps/negocios/web/_headers"), {"flutter", "negocios_web"})
