@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/demo/demo_ids.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/onboarding/data/mappers/onboarding_mapper.dart';
 import 'package:horelia_negocios/features/onboarding/data/repositories/supabase_onboarding_repository.dart';
@@ -98,26 +99,30 @@ void main() {
         clock: FixedClock(DateTime.utc(2026, 12, 7)),
       );
       final repository = SupabaseOnboardingRepository(service);
-      final first = (await repository.state('s1')).valueOrNull!;
+      final first = (await repository.state(DemoIds.lirio)).valueOrNull!;
       expect(first.missing, ['document', 'address', 'cover']);
-      final refused = await repository.submit('s1');
+      final refused = await repository.submit(DemoIds.lirio);
       expect(
         refused.failureOrNull,
         isA<ConflictFailure>()
             .having((f) => f.code, 'code', 'establishment_incomplete')
             .having((f) => f.detail, 'detail', 'document,address,cover'),
       );
-      await repository.skip('s1', RecommendedItem.install);
+      await repository.skip(DemoIds.lirio, RecommendedItem.install);
       expect(
-        (await repository.state('s1')).valueOrNull!.recommended
+        (await repository.state(DemoIds.lirio)).valueOrNull!.recommended
             .firstWhere((r) => r.item == RecommendedItem.install)
             .skipped,
         isTrue,
       );
-      await repository.skip('s1', RecommendedItem.install, skip: false);
+      await repository.skip(
+        DemoIds.lirio,
+        RecommendedItem.install,
+        skip: false,
+      );
       service.fillRegistration();
-      expect(await repository.submit('s1'), isA<Success<void>>());
-      final after = (await repository.state('s1')).valueOrNull!;
+      expect(await repository.submit(DemoIds.lirio), isA<Success<void>>());
+      final after = (await repository.state(DemoIds.lirio)).valueOrNull!;
       expect(after.status, EstablishmentStatus.pendingReview);
       expect(after.ready, isTrue);
     });

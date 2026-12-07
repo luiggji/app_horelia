@@ -11,6 +11,7 @@ import 'package:horelia_negocios/features/onboarding/domain/repositories/onboard
 import 'package:horelia_negocios/features/onboarding/domain/repositories/terms_repository.dart';
 import 'package:horelia_negocios/features/onboarding/ui/view_models/onboarding_view_model.dart';
 import 'package:horelia_negocios/features/onboarding/ui/view_models/terms_view_model.dart';
+import 'package:horelia_negocios/features/registration/domain/repositories/registration_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers the terms and the first steps of a salon (spec 010, NGW-32
@@ -40,8 +41,13 @@ void registerOnboardingFeature(GetIt getIt, {SupabaseClient? supabase}) {
       () => SupabaseOnboardingRepository(getIt()),
     )
     ..registerFactoryParam<OnboardingViewModel, String, void>(
-      (establishmentId, _) =>
-          OnboardingViewModel(getIt(), establishmentId: establishmentId),
+      (establishmentId, _) => OnboardingViewModel(
+        getIt(),
+        establishmentId: establishmentId,
+        registration: getIt.isRegistered<RegistrationRepository>()
+            ? getIt<RegistrationRepository>()
+            : null,
+      ),
     )
     ..registerFactoryParam<TermsViewModel, String, void>(
       (establishmentId, _) => TermsViewModel(
