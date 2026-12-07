@@ -205,8 +205,12 @@ ganha `client_id`. A marca `outside_schedule` passa a valer também em dia fecha
     "source": "app | establishment", "fit_in": false,
     "booked_by_name": "Carla", "staff_note": "prefere esmalte claro" },
   "actions": { "...": "como na 005",
-    "can_reschedule": true, "can_open_record": true } }
+    "can_reschedule": true, "can_open_record": true },
+  "items": [ { "...": "como na 005", "service_id": "uuid" } ] }
 ```
+
+Cada `items[]` ganha `service_id`, o serviço do salão daquele item, para o Remarcar do
+Horélia Negócios listar só as profissionais que fazem cada serviço. Nada mais muda nos itens.
 
 `history[]` ganha as ações `appointment.booked_by_establishment`, `appointment.fit_in` e
 `appointment.rescheduled_by_establishment`. Só nesta última, cada item traz também
