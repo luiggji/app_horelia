@@ -6369,24 +6369,6 @@ abstract class AppLocalizations {
   /// **'Sem app'**
   String get clientNoApp;
 
-  /// No description provided for @legendBySalon.
-  ///
-  /// In pt, this message translates to:
-  /// **'Pelo salão: marcado pela equipe'**
-  String get legendBySalon;
-
-  /// No description provided for @legendFitIn.
-  ///
-  /// In pt, this message translates to:
-  /// **'Encaixe: fora dos horários livres'**
-  String get legendFitIn;
-
-  /// No description provided for @legendNoApp.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sem app: a cliente não recebe avisos'**
-  String get legendNoApp;
-
   /// No description provided for @detailReschedule.
   ///
   /// In pt, this message translates to:

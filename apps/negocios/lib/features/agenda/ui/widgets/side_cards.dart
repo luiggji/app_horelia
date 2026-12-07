@@ -294,6 +294,9 @@ class LegendCard extends StatelessWidget {
       ('markNoShow', false),
       ('markAutoClosed', false),
       ('markAccountDeleted', false),
+      ('clientNoApp', false),
+      ('agendaBySalon', false),
+      ('agendaFitIn', false),
     ];
     String markText(String key) => switch (key) {
       'markUnclosed' => l10n.markUnclosed,
@@ -304,6 +307,9 @@ class LegendCard extends StatelessWidget {
       'markLateReschedule' => l10n.markLateReschedule,
       'markNoShow' => l10n.markNoShow,
       'markAutoClosed' => l10n.markAutoClosed,
+      'clientNoApp' => l10n.clientNoApp,
+      'agendaBySalon' => l10n.agendaBySalon,
+      'agendaFitIn' => l10n.agendaFitIn,
       _ => l10n.markAccountDeleted,
     };
     return _Card(

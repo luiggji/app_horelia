@@ -2987,9 +2987,6 @@
   "agendaFitIn": "Encaixe",
   "clientHasApp": "Tem o app",
   "clientNoApp": "Sem app",
-  "legendBySalon": "Pelo salão: marcado pela equipe",
-  "legendFitIn": "Encaixe: fora dos horários livres",
-  "legendNoApp": "Sem app: a cliente não recebe avisos",
   "detailReschedule": "Remarcar",
   "detailOpenRecordSemantic": "Abrir a ficha de {name}",
   "@detailOpenRecordSemantic": {

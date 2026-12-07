@@ -108,8 +108,8 @@ class LiveIndicator extends StatelessWidget {
 }
 
 /// The bar over the agenda on a wide screen: Hoje, before and after, the
-/// day or the week, the unclosed in the week, Dia/Semana, the professional
-/// and "Bloquear horário".
+/// day or the week, the unclosed in the week, Dia/Semana, the professional,
+/// "Bloquear horário" and "Marcar" (spec 008).
 class AgendaToolbar extends StatelessWidget {
   const AgendaToolbar({
     required this.query,
@@ -117,6 +117,7 @@ class AgendaToolbar extends StatelessWidget {
     required this.today,
     required this.actionsOff,
     required this.onBlockTime,
+    required this.onBook,
     this.onOpenUnclosed,
     this.compactActions = false,
     super.key,
@@ -127,9 +128,13 @@ class AgendaToolbar extends StatelessWidget {
   final SalonDate today;
   final bool actionsOff;
   final VoidCallback onBlockTime;
+
+  /// Opens "Marcar" for a client (spec 008, NGW-20).
+  final VoidCallback onBook;
   final VoidCallback? onOpenUnclosed;
 
-  /// With the side panel open, only "Bloquear horário" stays on the right.
+  /// With the side panel open, only "Bloquear horário" and "Marcar" stay on
+  /// the right.
   final bool compactActions;
 
   @override
@@ -218,14 +223,42 @@ class AgendaToolbar extends StatelessWidget {
               if (agenda.viewer.seesEveryone)
                 StaffPicker(agenda: agenda, selected: query.staffMemberId),
             ],
-            HButton.primary(
+            HButton.outline(
               label: l10n.blockTimeButton,
               size: HButtonSize.compact,
+              leadingIcon: HoreliaIcons.locked,
               onPressed: actionsOff ? null : onBlockTime,
             ),
+            BookButton(onPressed: actionsOff ? null : onBook),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// "Marcar": the primary action of the agenda and of the record of a client
+/// (spec 008). Off while offline or in a salon only to consult.
+class BookButton extends StatelessWidget {
+  const BookButton({required this.onPressed, super.key});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      label: l10n.bookActionSemantic,
+      button: true,
+      enabled: onPressed != null,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: HButton.primary(
+        label: l10n.bookAction,
+        size: HButtonSize.compact,
+        leadingIcon: HoreliaIcons.calendarAdd,
+        onPressed: onPressed,
+      ),
     );
   }
 }

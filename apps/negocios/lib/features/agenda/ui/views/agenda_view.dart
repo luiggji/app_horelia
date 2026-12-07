@@ -372,6 +372,13 @@ class _Loaded extends StatelessWidget {
     void openAppointment(String id) => onOpen(AppointmentPanelRequest(id));
     void openBlock() =>
         onOpen(BlockPanelRequest(query.date, query.staffMemberId));
+    // "Marcar" opens on the day shown and, for a professional, with
+    // herself (spec 008, T063).
+    void openBook() => BookRoute(
+      establishmentId: context.read<AgendaViewModel>().establishmentId,
+      date: query.date.toIso(),
+      staff: agenda.viewer.seesEveryone ? null : agenda.viewer.staffMemberId,
+    ).go(context);
     final empty = state is AgendaEmpty;
 
     final notices = <Widget>[
@@ -395,6 +402,7 @@ class _Loaded extends StatelessWidget {
         onOpenAppointment: openAppointment,
         onOpenBlock: (block) => onOpen(BlockDetailRequest(block)),
         onBlockTime: openBlock,
+        onBook: openBook,
       );
     }
 
@@ -433,6 +441,7 @@ class _Loaded extends StatelessWidget {
             compactActions: panel != null,
             actionsOff: actionsOff,
             onBlockTime: openBlock,
+            onBook: openBook,
             onOpenUnclosed: agenda.unclosed.isEmpty
                 ? null
                 : () => openAppointment(agenda.unclosed.first.appointmentId),
