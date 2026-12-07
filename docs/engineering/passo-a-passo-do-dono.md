@@ -9,7 +9,13 @@ configuração do seu computador ou no painel (Supabase, GitHub, Google).
 
 ---
 
-## 0. Urgente: o CI do GitHub parou (07/12/2026)
+## 0. CI do GitHub: liberado em 07/12/2026 (repositório público por um tempo)
+
+**Feito.** O dono deixou o repositório público para o Actions voltar a rodar. Recomendação: voltar
+para privado depois desta rodada de envios e pôr o limite de gasto abaixo (US$ 10 a 15 por mês).
+Antes de entrar salão de verdade, o repositório tem de estar privado.
+
+### Como era
 
 Os minutos grátis do GitHub Actions do mês acabaram (aviso: "recent account payments have
 failed or your spending limit needs to be increased"). Sem o CI, nada novo é conferido nem
@@ -98,7 +104,7 @@ As prévias das pranchas estão em `docs/design/previas/008/`, `009/` e `010/`.
 7. **Colar a chave no seu computador:** copie a chave (Mostrar chave), abra
    `apps\cliente\config\dev.json` e cole no campo `"GOOGLE_MAPS_ANDROID_KEY": ""`, entre as
    aspas. Salve. Esse arquivo não vai para o git. **Não mande a chave no chat.**
-8. Diga **"chave do mapa criada"**. O orquestrador avisa quando ligar o celular no USB
+8. **Feito em 07/12/2026** (chave criada, restrita e salva no `dev.json`). Diga **"chave do mapa criada"**. O orquestrador avisa quando ligar o celular no USB
    (scrcpy), e a bancada roda os passos M1 a M9 de `bancada-no-celular.md`, seção 4.4. Se o
    mapa abrir cinza, sem ruas, a chave ou a restrição está errada.
 

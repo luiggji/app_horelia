@@ -581,22 +581,22 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
 
 ### US2 · a lista de primeiros passos
 
-- [ ] T077 [US2] `negocios/onboarding/`: `OnboardingRepository` (`state`, `skip`, `submit`),
+- [x] T077 **No ramo `feat/010-negocios-access` (F90, parte 2, 07/12/2026; último commit `53b9bfd4`); entra na `main` depois do banco da 010.** [US2] `negocios/onboarding/`: `OnboardingRepository` (`state`, `skip`, `submit`),
   entidades, mappers e ViewModel (recarrega ao voltar de uma tela, FR-009); cada item
   obrigatório aponta para a rota da 009 ou para a NGW-34 (**Espera a 009: rotas tipadas**);
   com `SALON_SETTINGS_ENABLED` desligada ou sem a rota, o item mostra "A Horélia preenche para
   você"; o item `install` é pulado pelo app quando o navegador diz que está instalado;
   `bloc_test` de todos os estados
-- [ ] T078 [US2] NGW-33 Primeiros passos (`/e/:id/start`; **Espera T002**): rascunho com itens;
+- [x] T078 **No ramo `feat/010-negocios-access` (F90, parte 2, 07/12/2026; último commit `53b9bfd4`); entra na `main` depois do banco da 010.** [US2] NGW-33 Primeiros passos (`/e/:id/start`; **Espera T002**): rascunho com itens;
   tudo pronto; enviando (travado); recusado com o que o banco disse; em análise (2 dias úteis);
   devolvido com o motivo no alto; aprovado uma vez ("está no ar" e "Aparecer na busca"); visão de
   quem não é dona (FR-013); widget tests e teste de rota
 
 ### US9 · dados de cadastro do salão
 
-- [ ] T079 [US9] `negocios/registration/`: `RegistrationRepository` (`get`, `save` com
+- [x] T079 **No ramo `feat/010-negocios-access` (F90, parte 2, 07/12/2026; último commit `53b9bfd4`); entra na `main` depois do banco da 010.** [US9] `negocios/registration/`: `RegistrationRepository` (`get`, `save` com
   `p_request_id`, `setListed`), entidades, mappers e ViewModel; `bloc_test`
-- [ ] T080 [US9] **(P1)** NGW-34 Dados do salão (`/e/:id/registration`; **Espera T002**): dona
+- [x] T080 **No ramo `feat/010-negocios-access` (F90, parte 2, 07/12/2026; último commit `53b9bfd4`); entra na `main` depois do banco da 010.** [US9] **(P1)** NGW-34 Dados do salão (`/e/:id/registration`; **Espera T002**): dona
   editando, salvando, campo recusado em destaque com o motivo (o que foi digitado fica),
   gerência só leitura (sem documento e e-mail), profissional "só da dona", atendimento em
   domicílio, "Aparecer na busca" só aprovado; **com a P1-A**, sem mapa e com "A Horélia confere o
@@ -605,23 +605,23 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
 
 ### US3 e US10 · convidar a equipe e dar acesso à profissional
 
-- [ ] T081 [US3] [US10] `negocios/team_access/`: `TeamAccessRepository` (`list`, `invite`,
+- [x] T081 **No ramo `feat/010-negocios-access` (F90, parte 2, 07/12/2026; último commit `53b9bfd4`); entra na `main` depois do banco da 010.** [US3] [US10] `negocios/team_access/`: `TeamAccessRepository` (`list`, `invite`,
   `resend`, `cancel`, `confirm`, `decline`, `changeRole`, `deactivate`, `reactivate`, `leave`),
   entidades com as quatro situações, mappers e ViewModel; trocar o papel de profissional para
   gerência limpa o cadastro escolhido (regra 14); `bloc_test`
-- [ ] T082 [US3] [US4] NGW-35 Acesso da equipe (`/e/:id/team`; **Espera T002**): pessoas,
+- [x] T082 **No ramo `feat/010-negocios-access` (F90, parte 2, 07/12/2026; último commit `53b9bfd4`); entra na `main` depois do banco da 010.** [US3] [US4] NGW-35 Acesso da equipe (`/e/:id/team`; **Espera T002**): pessoas,
   convites e quem aceitou por link; convidar por e-mail ou link; "E-mail não enviado" e "Copiar
   link"; mandar de novo, cancelar, confirmar, recusar, mudar papel, tirar e devolver com diálogo;
   limite do plano com o plano seguinte; última dona explicada; salão suspenso; outros papéis "só
   da dona"; regra 13 em cada ação; widget tests
-- [ ] T083 [US10] Bloco "Acesso ao Negócios" na ficha da profissional da 009 (**Espera a 009:
+- [x] T083 **No ramo `feat/010-negocios-access` (F90, parte 2, 07/12/2026; último commit `53b9bfd4`); entra na `main` depois do banco da 010.** [US10] Bloco "Acesso ao Negócios" na ficha da profissional da 009 (**Espera a 009:
   NGW-10** e **Espera T004**): a situação, "Dar acesso" (convite ligado ao cadastro), "Tirar
   acesso", "Devolver"; "convidar como profissional nova" chama `save_staff_member` da 009 antes
   do convite (FR-059); widget tests
 
 ### US4 · tirar o acesso sem perder a agenda
 
-- [ ] T084 [US4] Perder o acesso com a tela aberta: o `AccessWatch` e as recusas `not_found` e
+- [x] T084 **No ramo `feat/010-negocios-access` (F90, parte 2, 07/12/2026; último commit `53b9bfd4`); entra na `main` depois do banco da 010.** [US4] Perder o acesso com a tela aberta: o `AccessWatch` e as recusas `not_found` e
   `forbidden` levam à escolha do salão com o aviso, nas duas abas (FR-019); "Sair deste salão"
   no menu para quem não é a única dona (FR-020, `last_owner` explicado); testes com duas abas
   simuladas
@@ -772,7 +772,7 @@ banco ir para a nuvem. Tarefas do orquestrador e do dono.
   que ainda não existe (achado A9)
 - [ ] T106 Orquestrador: decidir se a M5 sobe antes (com `salon_second_step = false`, dando à
   008 a porta final para testar, como o plano sugere) ou junto do resto da frente A
-- [ ] T107 **Em andamento: F94, ramo `docs/010-db-security-review`, aberta em 07/12/2026.** **Revisão de segurança independente** (frente nova, só leitura, sem ver as conclusões
+- [ ] T107 **F94, 07/12/2026 (`16850fbe`): "não pode enviar", com quatro achados médios (M1 a M4) e sete baixos (B1 a B7). As correções estão com a F93 (banco), a F95 (funções, `horelia_auth` e ferramenta) e a F90 (B4 e B7 no Negócios); depois, a F94 confere de novo.** **Revisão de segurança independente** (frente nova, só leitura, sem ver as conclusões
   das frentes): `/security-review` e `anthropic-skills:supabase-security` sobre M1 a M9, as três
   functions, o `_headers`, o `push-sw.js`, a `turnstile.html`, a ferramenta e o
   `BrowserSessionStorage`: tabelas sem política e sem GRANT; `search_path` e `revoke` em cada

@@ -784,6 +784,33 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 - `get_invitation`: no "já usado" de quem já é da equipe, o banco manda `establishment_id` e `already_member`, para o botão "Ir para o salão" (pedido à F91).
 - Fica com o orquestrador, para uma frente de CI: o job `negocios-web` do `main.yml` deve passar `--build-number` no `flutter build web` (sem isso, o `version.json` não traz o número e "versão nova" nunca aparece) e incluir `HORELIA_CONTACT_WHATSAPP` e `HORELIA_CONTACT_EMAIL` na configuração gerada.
 
+### Respostas do dono na noite de 07/12/2026
+
+- **"Pode enviar o banco da 008"**: as dez migrations revisadas pela F89 ("pode enviar" e nova conferência). Vão depois do lote e do banco da 009. A T123 (aviso de junção) vai depois, com o banco da 010.
+- **"CI liberado"**: o dono deixou o repositório público por um tempo, para o GitHub Actions voltar a rodar. Nenhum segredo está no repositório (gitleaks em todo commit; as chaves ficam nos Environments do GitHub e no Supabase). Recomendação do orquestrador: voltar para privado depois desta rodada de envios, com um limite de gasto de US$ 10 a 15 por mês no Actions, e estar privado antes de entrar salão de verdade.
+- **Chave do mapa**: criada, restrita ao app Android e ao Maps SDK, e salva no `config/dev.json` do computador do dono. Falta a prova no celular (bancada 4.4, M1 a M9).
+
+### Revisão de segurança do banco da 010 (F94, 07/12/2026)
+
+- Veredito: "não pode enviar". Achados médios:
+  - M1: a trava de 5 erros do segundo passo se contornava chamando o Auth direto;
+  - M2: "Sair de todos os lugares" só valia no salão;
+  - M3: o endereço do aviso no navegador sem lista de serviços, e o `fetch` seguia redirecionamento;
+  - M4: o e-mail de contato em claro no `audit_log`, por um gatilho da 001.
+- M1: o orquestrador decidiu corrigir, em vez de aceitar o risco, porque a FR-025 pede a trava. Correção: a função `second-step` grava uma marca por sessão (`private.second_step_sessions`, por `record_second_step_session`), e a porta só abre com essa marca. A primeira verificação do aplicativo autenticador e a entrada da ferramenta do admin passam pela função.
+- M2: a saída vale na hora em todo o painel (funções do admin, códigos de recuperação, avisos no navegador). No app da cliente continua valendo em até 1 hora, como o dono aceitou ("Respostas do dono", item 7).
+- Ponto no mapa (P1-A): quem põe é a Horélia, na análise. O ponto deixa de travar o envio e passa a ser exigido na aprovação.
+- "Aprovado uma vez" (EST-10): a primeira entrada da dona depois da aprovação abre a tela de "salão no ar" uma vez.
+
+### Negócios da spec 010, parte 2 (F90, 07/12/2026)
+
+- Acesso da equipe (NGW-35) em `/e/:id/access`, porque `/e/:id/team` já é a Equipe da 009.
+- Grupo "Seu salão" na lista lateral, por papel. A dona vê Primeiros passos (no rascunho e em análise), Dados do salão e Acesso da equipe; a gerência vê Dados do salão. Os itens da 009 continuam atrás de `SALON_SETTINGS_ENABLED`.
+- A dona com o salão em rascunho ou em análise entra por `/e/:id/start`.
+- "Profissional nova" cria o cadastro pelo `save_staff_member` da 009 antes do convite.
+- "Sair deste salão" fica em Conta e segurança, aberta a partir do salão. O banco recusa a única dona (`last_owner`).
+- Os DTOs da parte 2 foram escritos antes das respostas de exemplo do banco. Na parte 3, a F90 os acerta pelas respostas geradas pela F91.
+
 ### Banco da spec 010, parte 3 (F91, 07/12/2026)
 
 - Na aprovação, o banco cria a assinatura (plano Botão) se o salão não tem e começa o teste de 30 dias.
