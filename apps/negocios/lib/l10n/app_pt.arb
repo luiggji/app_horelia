@@ -4343,5 +4343,135 @@
   "leaveSalonConfirmTitle": "Sair do salão?",
   "leaveSalonConfirmMessage": "Você perde o acesso agora. Para voltar, a dona precisa convidar de novo.",
   "leaveSalonStay": "Ficar",
-  "leaveSalonDone": "Você saiu do salão."
+  "leaveSalonDone": "Você saiu do salão.",
+  "salonAreaSummary": "Resumo",
+  "summaryTitle": "Resumo",
+  "summaryTrialTitle": "Teste grátis",
+  "summaryTrialLeft": "{days, plural, =0{acaba hoje} =1{falta 1 dia} other{faltam {days} dias}}",
+  "@summaryTrialLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryTrialUntil": "Até {date}. Nenhum cartão foi pedido.",
+  "@summaryTrialUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryTrialEnding": "Até {date}. A Horélia vai combinar o plano com você.",
+  "@summaryTrialEnding": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryTrialEnded": "O teste acabou. A Horélia vai falar com você para ativar o plano. Tudo segue funcionando.",
+  "summaryPlanTitle": "Plano {name}",
+  "@summaryPlanTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryPlanActivated": "Ativado pela Horélia em {date}.",
+  "@summaryPlanActivated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryStaffTitle": "Profissionais ativas",
+  "summaryStaffCount": "{count, plural, =1{1 profissional ativa} other{{count} profissionais ativas}}",
+  "@summaryStaffCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryStaffLimit": "{count} de {limit} profissionais ativas",
+  "@summaryStaffLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryNoLimit": "Sem limite de profissionais.",
+  "summaryOverLimit": "O salão está acima do limite do plano. A Horélia vai falar com você.",
+  "summaryMonthTitle": "Números do mês",
+  "summaryMonthName": "{month} de {year}",
+  "@summaryMonthName": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryPrevMonth": "Mês anterior",
+  "summaryNextMonth": "Mês seguinte",
+  "summaryBooked": "agendados",
+  "summaryCompleted": "concluídos",
+  "summaryNoShow": "faltas",
+  "summaryCancelledClient": "cancelados pela cliente",
+  "summaryCancelledLate": "{count} em cima da hora",
+  "@summaryCancelledLate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryCancelledSalon": "cancelados pelo salão",
+  "summaryNoShowRate": "taxa de faltas",
+  "summaryNoShowRateDetail": "{noShow} faltas em {finished} atendimentos que terminaram",
+  "@summaryNoShowRateDetail": {
+    "placeholders": {
+      "noShow": {
+        "type": "int"
+      },
+      "finished": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryLateRate": "cancelados em cima da hora",
+  "summaryLateRateDetail": "{late} de {booked} agendados",
+  "@summaryLateRateDetail": {
+    "placeholders": {
+      "late": {
+        "type": "int"
+      },
+      "booked": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryNoAppointments": "ainda sem atendimentos",
+  "summaryPercent": "{value}%",
+  "@summaryPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryLoadFailed": "Não deu para carregar o resumo. Tente de novo em instantes.",
+  "summaryOwnerOnlyTitle": "O resumo é da dona",
+  "summaryOwnerOnlyMessage": "Só a dona vê o teste, o plano e os números do salão.",
+  "bannerTrialDismiss": "Fechar por hoje"
 }

@@ -43,6 +43,11 @@ String formatLongDay(AppLocalizations l10n, SalonDate date) => _capitalize(
 String formatDayMonth(AppLocalizations l10n, SalonDate date) =>
     l10n.dateLong(date.day, l10n.monthName('m${date.month}'));
 
+/// "31/12", as the trial reads its last day (spec 010, NGW-36).
+String formatShortDay(SalonDate date) =>
+    '${date.day.toString().padLeft(2, '0')}/'
+    '${date.month.toString().padLeft(2, '0')}';
+
 /// "1 de dezembro" for an instant in [zone].
 String formatInstantDay(
   AppLocalizations l10n,

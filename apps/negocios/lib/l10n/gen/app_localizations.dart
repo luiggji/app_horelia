@@ -10376,6 +10376,210 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Você saiu do salão.'**
   String get leaveSalonDone;
+
+  /// No description provided for @salonAreaSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo'**
+  String get salonAreaSummary;
+
+  /// No description provided for @summaryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo'**
+  String get summaryTitle;
+
+  /// No description provided for @summaryTrialTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Teste grátis'**
+  String get summaryTrialTitle;
+
+  /// No description provided for @summaryTrialLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =0{acaba hoje} =1{falta 1 dia} other{faltam {days} dias}}'**
+  String summaryTrialLeft(int days);
+
+  /// No description provided for @summaryTrialUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até {date}. Nenhum cartão foi pedido.'**
+  String summaryTrialUntil(String date);
+
+  /// No description provided for @summaryTrialEnding.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até {date}. A Horélia vai combinar o plano com você.'**
+  String summaryTrialEnding(String date);
+
+  /// No description provided for @summaryTrialEnded.
+  ///
+  /// In pt, this message translates to:
+  /// **'O teste acabou. A Horélia vai falar com você para ativar o plano. Tudo segue funcionando.'**
+  String get summaryTrialEnded;
+
+  /// No description provided for @summaryPlanTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano {name}'**
+  String summaryPlanTitle(String name);
+
+  /// No description provided for @summaryPlanActivated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ativado pela Horélia em {date}.'**
+  String summaryPlanActivated(String date);
+
+  /// No description provided for @summaryStaffTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissionais ativas'**
+  String get summaryStaffTitle;
+
+  /// No description provided for @summaryStaffCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 profissional ativa} other{{count} profissionais ativas}}'**
+  String summaryStaffCount(int count);
+
+  /// No description provided for @summaryStaffLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} de {limit} profissionais ativas'**
+  String summaryStaffLimit(int count, int limit);
+
+  /// No description provided for @summaryNoLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem limite de profissionais.'**
+  String get summaryNoLimit;
+
+  /// No description provided for @summaryOverLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão está acima do limite do plano. A Horélia vai falar com você.'**
+  String get summaryOverLimit;
+
+  /// No description provided for @summaryMonthTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Números do mês'**
+  String get summaryMonthTitle;
+
+  /// No description provided for @summaryMonthName.
+  ///
+  /// In pt, this message translates to:
+  /// **'{month} de {year}'**
+  String summaryMonthName(String month, int year);
+
+  /// No description provided for @summaryPrevMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês anterior'**
+  String get summaryPrevMonth;
+
+  /// No description provided for @summaryNextMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês seguinte'**
+  String get summaryNextMonth;
+
+  /// No description provided for @summaryBooked.
+  ///
+  /// In pt, this message translates to:
+  /// **'agendados'**
+  String get summaryBooked;
+
+  /// No description provided for @summaryCompleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'concluídos'**
+  String get summaryCompleted;
+
+  /// No description provided for @summaryNoShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'faltas'**
+  String get summaryNoShow;
+
+  /// No description provided for @summaryCancelledClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'cancelados pela cliente'**
+  String get summaryCancelledClient;
+
+  /// No description provided for @summaryCancelledLate.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} em cima da hora'**
+  String summaryCancelledLate(int count);
+
+  /// No description provided for @summaryCancelledSalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'cancelados pelo salão'**
+  String get summaryCancelledSalon;
+
+  /// No description provided for @summaryNoShowRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'taxa de faltas'**
+  String get summaryNoShowRate;
+
+  /// No description provided for @summaryNoShowRateDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{noShow} faltas em {finished} atendimentos que terminaram'**
+  String summaryNoShowRateDetail(int noShow, int finished);
+
+  /// No description provided for @summaryLateRate.
+  ///
+  /// In pt, this message translates to:
+  /// **'cancelados em cima da hora'**
+  String get summaryLateRate;
+
+  /// No description provided for @summaryLateRateDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'{late} de {booked} agendados'**
+  String summaryLateRateDetail(int late, int booked);
+
+  /// No description provided for @summaryNoAppointments.
+  ///
+  /// In pt, this message translates to:
+  /// **'ainda sem atendimentos'**
+  String get summaryNoAppointments;
+
+  /// No description provided for @summaryPercent.
+  ///
+  /// In pt, this message translates to:
+  /// **'{value}%'**
+  String summaryPercent(String value);
+
+  /// No description provided for @summaryLoadFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para carregar o resumo. Tente de novo em instantes.'**
+  String get summaryLoadFailed;
+
+  /// No description provided for @summaryOwnerOnlyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O resumo é da dona'**
+  String get summaryOwnerOnlyTitle;
+
+  /// No description provided for @summaryOwnerOnlyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a dona vê o teste, o plano e os números do salão.'**
+  String get summaryOwnerOnlyMessage;
+
+  /// No description provided for @bannerTrialDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar por hoje'**
+  String get bannerTrialDismiss;
 }
 
 class _AppLocalizationsDelegate
