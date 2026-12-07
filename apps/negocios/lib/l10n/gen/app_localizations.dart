@@ -6554,6 +6554,768 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Este horário cruza com outro compromisso.'**
   String get bookRefusalAgendaConflict;
+
+  /// No description provided for @bookTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar horário'**
+  String get bookTitle;
+
+  /// No description provided for @bookStepClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente'**
+  String get bookStepClient;
+
+  /// No description provided for @bookStepServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get bookStepServices;
+
+  /// No description provided for @bookStepTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia e horário'**
+  String get bookStepTime;
+
+  /// No description provided for @bookStepReview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revisão'**
+  String get bookStepReview;
+
+  /// No description provided for @bookBackToAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar para a agenda'**
+  String get bookBackToAgenda;
+
+  /// No description provided for @bookBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar'**
+  String get bookBack;
+
+  /// No description provided for @bookContinue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get bookContinue;
+
+  /// No description provided for @bookSummaryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo'**
+  String get bookSummaryTitle;
+
+  /// No description provided for @bookSummaryClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente'**
+  String get bookSummaryClient;
+
+  /// No description provided for @bookSummaryServices.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get bookSummaryServices;
+
+  /// No description provided for @bookSummaryStaff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional'**
+  String get bookSummaryStaff;
+
+  /// No description provided for @bookSummaryTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia e horário'**
+  String get bookSummaryTime;
+
+  /// No description provided for @bookSummaryNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não escolhido'**
+  String get bookSummaryNone;
+
+  /// No description provided for @bookClientTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para quem é o horário?'**
+  String get bookClientTitle;
+
+  /// No description provided for @bookClientHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Busque pelo nome ou por um pedaço do celular. Aparecem só as clientes do seu salão.'**
+  String get bookClientHint;
+
+  /// No description provided for @bookClientSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar cliente'**
+  String get bookClientSearch;
+
+  /// No description provided for @bookClientSearchClear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar a busca'**
+  String get bookClientSearchClear;
+
+  /// No description provided for @bookClientLastVisit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última visita'**
+  String get bookClientLastVisit;
+
+  /// No description provided for @bookClientNeverCame.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não veio'**
+  String get bookClientNeverCame;
+
+  /// No description provided for @bookClientNotFound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não achou?'**
+  String get bookClientNotFound;
+
+  /// No description provided for @bookClientNoResult.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma cliente encontrada com esta busca.'**
+  String get bookClientNoResult;
+
+  /// No description provided for @bookClientNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão ainda não tem clientes. Comece com uma cliente nova.'**
+  String get bookClientNone;
+
+  /// No description provided for @bookClientSearching.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscando clientes'**
+  String get bookClientSearching;
+
+  /// No description provided for @bookNewClientBackToSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar nas fichas'**
+  String get bookNewClientBackToSearch;
+
+  /// No description provided for @bookNewClientIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'A ficha nasce no seu salão, marcada \"Sem app\". A Horélia não manda mensagem para ela.'**
+  String get bookNewClientIntro;
+
+  /// No description provided for @bookNewClientName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get bookNewClientName;
+
+  /// No description provided for @bookNewClientPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Celular com WhatsApp'**
+  String get bookNewClientPhone;
+
+  /// No description provided for @bookNewClientForeign.
+  ///
+  /// In pt, this message translates to:
+  /// **'Celular de outro país'**
+  String get bookNewClientForeign;
+
+  /// No description provided for @bookNewClientForeignHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comece com + e o código do país, como +351.'**
+  String get bookNewClientForeignHint;
+
+  /// No description provided for @bookNewClientResponsibility.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão é responsável pelos dados que registra. Use nome e celular só para atender a cliente.'**
+  String get bookNewClientResponsibility;
+
+  /// No description provided for @bookNewClientCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar ficha'**
+  String get bookNewClientCreate;
+
+  /// No description provided for @bookNameRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o nome da cliente.'**
+  String get bookNameRequired;
+
+  /// No description provided for @bookNameTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use até 80 letras.'**
+  String get bookNameTooLong;
+
+  /// No description provided for @bookPhoneInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o celular, com o DDD.'**
+  String get bookPhoneInvalid;
+
+  /// No description provided for @bookPhoneForeignInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use + e o código do país, com até 15 números.'**
+  String get bookPhoneForeignInvalid;
+
+  /// No description provided for @bookServicesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviços'**
+  String get bookServicesTitle;
+
+  /// No description provided for @bookServicesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até 5 serviços no mesmo horário, um depois do outro.'**
+  String get bookServicesHint;
+
+  /// No description provided for @bookServicesSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar serviço'**
+  String get bookServicesSearch;
+
+  /// No description provided for @bookServicesSearchClear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar a busca'**
+  String get bookServicesSearchClear;
+
+  /// No description provided for @bookServicesPick.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha um serviço na lista.'**
+  String get bookServicesPick;
+
+  /// No description provided for @bookServicesMax.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já são 5 serviços: tire um para pôr outro.'**
+  String get bookServicesMax;
+
+  /// No description provided for @bookWho.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem atende'**
+  String get bookWho;
+
+  /// No description provided for @bookNoPreference.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem preferência'**
+  String get bookNoPreference;
+
+  /// No description provided for @bookOptionRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha uma opção.'**
+  String get bookOptionRequired;
+
+  /// No description provided for @bookOnlyYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você marca na sua própria agenda.'**
+  String get bookOnlyYou;
+
+  /// No description provided for @bookStaffInactive.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está desativada. Escolha outra profissional.'**
+  String bookStaffInactive(Object name);
+
+  /// No description provided for @bookEmptyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum serviço no ar'**
+  String get bookEmptyTitle;
+
+  /// No description provided for @bookEmptyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Coloque um serviço no ar, com quem atende, para marcar horários.'**
+  String get bookEmptyMessage;
+
+  /// No description provided for @bookInvalidClientTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos esta cliente'**
+  String get bookInvalidClientTitle;
+
+  /// No description provided for @bookInvalidStaffTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta profissional não está disponível'**
+  String get bookInvalidStaffTitle;
+
+  /// No description provided for @bookInvalidMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Volte para a agenda e comece de novo.'**
+  String get bookInvalidMessage;
+
+  /// No description provided for @bookTimeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia e horário'**
+  String get bookTimeTitle;
+
+  /// No description provided for @bookFreeSlots.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários livres'**
+  String get bookFreeSlots;
+
+  /// No description provided for @bookSameAsApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'os mesmos horários que a cliente vê no app'**
+  String get bookSameAsApp;
+
+  /// No description provided for @bookMorning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manhã'**
+  String get bookMorning;
+
+  /// No description provided for @bookAfternoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarde'**
+  String get bookAfternoon;
+
+  /// No description provided for @bookEvening.
+  ///
+  /// In pt, this message translates to:
+  /// **'Noite'**
+  String get bookEvening;
+
+  /// No description provided for @bookNoSlots.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum horário livre neste dia.'**
+  String get bookNoSlots;
+
+  /// No description provided for @bookUseFitIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar o encaixe'**
+  String get bookUseFitIn;
+
+  /// No description provided for @bookFitInTip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Precisa de outro horário? Use o encaixe: qualquer minuto livre, mesmo fora das regras do app.'**
+  String get bookFitInTip;
+
+  /// No description provided for @bookFitInStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começa'**
+  String get bookFitInStart;
+
+  /// No description provided for @bookFitInEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termina'**
+  String get bookFitInEnd;
+
+  /// No description provided for @bookFitInInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Use a hora no formato 08:30.'**
+  String get bookFitInInvalid;
+
+  /// No description provided for @bookFitInStaffRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'No encaixe, escolha quem atende cada serviço.'**
+  String get bookFitInStaffRequired;
+
+  /// No description provided for @bookSlotsLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscando horários'**
+  String get bookSlotsLoading;
+
+  /// No description provided for @bookPreviousMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês anterior'**
+  String get bookPreviousMonth;
+
+  /// No description provided for @bookNextMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximo mês'**
+  String get bookNextMonth;
+
+  /// No description provided for @bookDayAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'com horários'**
+  String get bookDayAvailable;
+
+  /// No description provided for @bookDayFew.
+  ///
+  /// In pt, this message translates to:
+  /// **'poucos horários'**
+  String get bookDayFew;
+
+  /// No description provided for @bookDayFull.
+  ///
+  /// In pt, this message translates to:
+  /// **'lotado'**
+  String get bookDayFull;
+
+  /// No description provided for @bookDayClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'fechado'**
+  String get bookDayClosed;
+
+  /// No description provided for @bookLegendAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com horários'**
+  String get bookLegendAvailable;
+
+  /// No description provided for @bookLegendFew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Poucos'**
+  String get bookLegendFew;
+
+  /// No description provided for @bookLegendFull.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lotado'**
+  String get bookLegendFull;
+
+  /// No description provided for @bookNearest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse horário acabou de ser marcado. Os mais próximos:'**
+  String get bookNearest;
+
+  /// No description provided for @bookConflictBusy.
+  ///
+  /// In pt, this message translates to:
+  /// **'em outro lugar'**
+  String get bookConflictBusy;
+
+  /// No description provided for @bookConflictBlock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bloqueado'**
+  String get bookConflictBlock;
+
+  /// No description provided for @bookConflictTimeOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Folga'**
+  String get bookConflictTimeOff;
+
+  /// No description provided for @bookConflictFoot.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encaixe por cima não existe. Escolha outra hora ou outra profissional.'**
+  String get bookConflictFoot;
+
+  /// No description provided for @bookReviewTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira e marque'**
+  String get bookReviewTitle;
+
+  /// No description provided for @bookReviewSide.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar'**
+  String get bookReviewSide;
+
+  /// No description provided for @bookReviewDuration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duração'**
+  String get bookReviewDuration;
+
+  /// No description provided for @bookReviewPrice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Valor no salão'**
+  String get bookReviewPrice;
+
+  /// No description provided for @bookReviewPricePaid.
+  ///
+  /// In pt, this message translates to:
+  /// **'pago no salão, como sempre'**
+  String get bookReviewPricePaid;
+
+  /// No description provided for @bookReviewPriceUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'A combinar no salão'**
+  String get bookReviewPriceUnknown;
+
+  /// No description provided for @bookReviewNoApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ela não recebe aviso: está sem o app. Combine pelo WhatsApp do salão.'**
+  String get bookReviewNoApp;
+
+  /// No description provided for @bookStaffNoteOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'(opcional)'**
+  String get bookStaffNoteOptional;
+
+  /// No description provided for @bookChange.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar e mudar'**
+  String get bookChange;
+
+  /// No description provided for @bookSubmitting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcando…'**
+  String get bookSubmitting;
+
+  /// No description provided for @bookOutsideMark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fora da jornada'**
+  String get bookOutsideMark;
+
+  /// No description provided for @bookConfirmYes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar mesmo assim'**
+  String get bookConfirmYes;
+
+  /// No description provided for @bookConfirmNo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher outro horário'**
+  String get bookConfirmNo;
+
+  /// No description provided for @bookConfirmClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get bookConfirmClose;
+
+  /// No description provided for @bookConfirmBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O horário entra na agenda com a marca \"Fora da jornada\".'**
+  String get bookConfirmBody;
+
+  /// No description provided for @bookStepSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passo {current} de 4: {name}'**
+  String bookStepSemantic(int current, String name);
+
+  /// No description provided for @bookClientCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 cliente} other{{count} clientes}}'**
+  String bookClientCount(int count);
+
+  /// No description provided for @bookServicesCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} de 5'**
+  String bookServicesCount(int count);
+
+  /// No description provided for @bookRemoveService.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar {name}'**
+  String bookRemoveService(String name);
+
+  /// No description provided for @bookPriceFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'a partir de {price}'**
+  String bookPriceFrom(String price);
+
+  /// No description provided for @bookTimeRange.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} às {end}'**
+  String bookTimeRange(String start, String end);
+
+  /// No description provided for @bookConflictLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'{start} às {end} · {what}'**
+  String bookConflictLine(String start, String end, String what);
+
+  /// No description provided for @bookDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário marcado para {name}.'**
+  String bookDone(String name);
+
+  /// No description provided for @bookServiceWith.
+  ///
+  /// In pt, this message translates to:
+  /// **'com {name} · {start} às {end}'**
+  String bookServiceWith(String name, String start, String end);
+
+  /// No description provided for @bookDaySemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, {state}'**
+  String bookDaySemantic(String day, String state);
+
+  /// No description provided for @bookStaffNoteCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/300'**
+  String bookStaffNoteCount(int count);
+
+  /// No description provided for @bookNameCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count}/80'**
+  String bookNameCount(int count);
+
+  /// No description provided for @bookFitInLength.
+  ///
+  /// In pt, this message translates to:
+  /// **'{duration}, a duração dos serviços'**
+  String bookFitInLength(String duration);
+
+  /// No description provided for @bookNewClient.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cliente nova'**
+  String get bookNewClient;
+
+  /// No description provided for @bookUseExisting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar esta ficha'**
+  String get bookUseExisting;
+
+  /// No description provided for @bookFitIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encaixe'**
+  String get bookFitIn;
+
+  /// No description provided for @bookFitInHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha qualquer hora livre. As regras do app não valem para o encaixe.'**
+  String get bookFitInHint;
+
+  /// No description provided for @bookConflict.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário cruza com:'**
+  String get bookConflict;
+
+  /// No description provided for @bookBusyElsewhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocupado'**
+  String get bookBusyElsewhere;
+
+  /// No description provided for @bookStartInPast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário já passou.'**
+  String get bookStartInPast;
+
+  /// No description provided for @bookInvalidLocalTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário não existe por causa do horário de verão.'**
+  String get bookInvalidLocalTime;
+
+  /// No description provided for @bookStaffNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recado para a equipe'**
+  String get bookStaffNote;
+
+  /// No description provided for @bookStaffNoteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a equipe vê. Não vai para a cliente.'**
+  String get bookStaffNoteHint;
+
+  /// No description provided for @bookTimezone.
+  ///
+  /// In pt, this message translates to:
+  /// **'horário de Brasília'**
+  String get bookTimezone;
+
+  /// No description provided for @bookPhoneExists.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já existe uma ficha com este celular: {name}'**
+  String bookPhoneExists(String name);
+
+  /// No description provided for @bookOutsideHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fora da jornada de {names}. Marcar mesmo assim?'**
+  String bookOutsideHours(String names);
+
+  /// No description provided for @bookClosedDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'O salão não abre neste dia. Marcar mesmo assim?'**
+  String get bookClosedDay;
+
+  /// No description provided for @bookClientOverlap.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} já tem um horário neste salão às {time}.'**
+  String bookClientOverlap(String name, String time);
+
+  /// No description provided for @bookWeekdayInitial.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day, select, d1{S} d2{T} d3{Q} d4{Q} d5{S} d6{S} d7{D} other{}}'**
+  String bookWeekdayInitial(String day);
+
+  /// No description provided for @bookMonthYear.
+  ///
+  /// In pt, this message translates to:
+  /// **'{month} de {year}'**
+  String bookMonthYear(String month, String year);
+
+  /// No description provided for @bookDayToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'hoje'**
+  String get bookDayToday;
+
+  /// No description provided for @bookDaySelected.
+  ///
+  /// In pt, this message translates to:
+  /// **'escolhido'**
+  String get bookDaySelected;
 }
 
 class _AppLocalizationsDelegate

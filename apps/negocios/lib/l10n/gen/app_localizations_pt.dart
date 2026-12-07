@@ -4223,4 +4223,455 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get bookRefusalAgendaConflict =>
       'Este horário cruza com outro compromisso.';
+
+  @override
+  String get bookTitle => 'Marcar horário';
+
+  @override
+  String get bookStepClient => 'Cliente';
+
+  @override
+  String get bookStepServices => 'Serviços';
+
+  @override
+  String get bookStepTime => 'Dia e horário';
+
+  @override
+  String get bookStepReview => 'Revisão';
+
+  @override
+  String get bookBackToAgenda => 'Voltar para a agenda';
+
+  @override
+  String get bookBack => 'Voltar';
+
+  @override
+  String get bookContinue => 'Continuar';
+
+  @override
+  String get bookSummaryTitle => 'Resumo';
+
+  @override
+  String get bookSummaryClient => 'Cliente';
+
+  @override
+  String get bookSummaryServices => 'Serviços';
+
+  @override
+  String get bookSummaryStaff => 'Profissional';
+
+  @override
+  String get bookSummaryTime => 'Dia e horário';
+
+  @override
+  String get bookSummaryNone => 'Ainda não escolhido';
+
+  @override
+  String get bookClientTitle => 'Para quem é o horário?';
+
+  @override
+  String get bookClientHint =>
+      'Busque pelo nome ou por um pedaço do celular. Aparecem só as clientes do seu salão.';
+
+  @override
+  String get bookClientSearch => 'Buscar cliente';
+
+  @override
+  String get bookClientSearchClear => 'Limpar a busca';
+
+  @override
+  String get bookClientLastVisit => 'Última visita';
+
+  @override
+  String get bookClientNeverCame => 'Ainda não veio';
+
+  @override
+  String get bookClientNotFound => 'Não achou?';
+
+  @override
+  String get bookClientNoResult => 'Nenhuma cliente encontrada com esta busca.';
+
+  @override
+  String get bookClientNone =>
+      'O salão ainda não tem clientes. Comece com uma cliente nova.';
+
+  @override
+  String get bookClientSearching => 'Buscando clientes';
+
+  @override
+  String get bookNewClientBackToSearch => 'Buscar nas fichas';
+
+  @override
+  String get bookNewClientIntro =>
+      'A ficha nasce no seu salão, marcada \"Sem app\". A Horélia não manda mensagem para ela.';
+
+  @override
+  String get bookNewClientName => 'Nome';
+
+  @override
+  String get bookNewClientPhone => 'Celular com WhatsApp';
+
+  @override
+  String get bookNewClientForeign => 'Celular de outro país';
+
+  @override
+  String get bookNewClientForeignHint =>
+      'Comece com + e o código do país, como +351.';
+
+  @override
+  String get bookNewClientResponsibility =>
+      'O salão é responsável pelos dados que registra. Use nome e celular só para atender a cliente.';
+
+  @override
+  String get bookNewClientCreate => 'Criar ficha';
+
+  @override
+  String get bookNameRequired => 'Escreva o nome da cliente.';
+
+  @override
+  String get bookNameTooLong => 'Use até 80 letras.';
+
+  @override
+  String get bookPhoneInvalid => 'Confira o celular, com o DDD.';
+
+  @override
+  String get bookPhoneForeignInvalid =>
+      'Use + e o código do país, com até 15 números.';
+
+  @override
+  String get bookServicesTitle => 'Serviços';
+
+  @override
+  String get bookServicesHint =>
+      'Até 5 serviços no mesmo horário, um depois do outro.';
+
+  @override
+  String get bookServicesSearch => 'Buscar serviço';
+
+  @override
+  String get bookServicesSearchClear => 'Limpar a busca';
+
+  @override
+  String get bookServicesPick => 'Escolha um serviço na lista.';
+
+  @override
+  String get bookServicesMax => 'Já são 5 serviços: tire um para pôr outro.';
+
+  @override
+  String get bookWho => 'Quem atende';
+
+  @override
+  String get bookNoPreference => 'Sem preferência';
+
+  @override
+  String get bookOptionRequired => 'Escolha uma opção.';
+
+  @override
+  String get bookOnlyYou => 'Você marca na sua própria agenda.';
+
+  @override
+  String bookStaffInactive(Object name) {
+    return '$name está desativada. Escolha outra profissional.';
+  }
+
+  @override
+  String get bookEmptyTitle => 'Nenhum serviço no ar';
+
+  @override
+  String get bookEmptyMessage =>
+      'Coloque um serviço no ar, com quem atende, para marcar horários.';
+
+  @override
+  String get bookInvalidClientTitle => 'Não encontramos esta cliente';
+
+  @override
+  String get bookInvalidStaffTitle => 'Esta profissional não está disponível';
+
+  @override
+  String get bookInvalidMessage => 'Volte para a agenda e comece de novo.';
+
+  @override
+  String get bookTimeTitle => 'Dia e horário';
+
+  @override
+  String get bookFreeSlots => 'Horários livres';
+
+  @override
+  String get bookSameAsApp => 'os mesmos horários que a cliente vê no app';
+
+  @override
+  String get bookMorning => 'Manhã';
+
+  @override
+  String get bookAfternoon => 'Tarde';
+
+  @override
+  String get bookEvening => 'Noite';
+
+  @override
+  String get bookNoSlots => 'Nenhum horário livre neste dia.';
+
+  @override
+  String get bookUseFitIn => 'Usar o encaixe';
+
+  @override
+  String get bookFitInTip =>
+      'Precisa de outro horário? Use o encaixe: qualquer minuto livre, mesmo fora das regras do app.';
+
+  @override
+  String get bookFitInStart => 'Começa';
+
+  @override
+  String get bookFitInEnd => 'Termina';
+
+  @override
+  String get bookFitInInvalid => 'Use a hora no formato 08:30.';
+
+  @override
+  String get bookFitInStaffRequired =>
+      'No encaixe, escolha quem atende cada serviço.';
+
+  @override
+  String get bookSlotsLoading => 'Buscando horários';
+
+  @override
+  String get bookPreviousMonth => 'Mês anterior';
+
+  @override
+  String get bookNextMonth => 'Próximo mês';
+
+  @override
+  String get bookDayAvailable => 'com horários';
+
+  @override
+  String get bookDayFew => 'poucos horários';
+
+  @override
+  String get bookDayFull => 'lotado';
+
+  @override
+  String get bookDayClosed => 'fechado';
+
+  @override
+  String get bookLegendAvailable => 'Com horários';
+
+  @override
+  String get bookLegendFew => 'Poucos';
+
+  @override
+  String get bookLegendFull => 'Lotado';
+
+  @override
+  String get bookNearest =>
+      'Esse horário acabou de ser marcado. Os mais próximos:';
+
+  @override
+  String get bookConflictBusy => 'em outro lugar';
+
+  @override
+  String get bookConflictBlock => 'Bloqueado';
+
+  @override
+  String get bookConflictTimeOff => 'Folga';
+
+  @override
+  String get bookConflictFoot =>
+      'Encaixe por cima não existe. Escolha outra hora ou outra profissional.';
+
+  @override
+  String get bookReviewTitle => 'Confira e marque';
+
+  @override
+  String get bookReviewSide => 'Marcar';
+
+  @override
+  String get bookReviewDuration => 'Duração';
+
+  @override
+  String get bookReviewPrice => 'Valor no salão';
+
+  @override
+  String get bookReviewPricePaid => 'pago no salão, como sempre';
+
+  @override
+  String get bookReviewPriceUnknown => 'A combinar no salão';
+
+  @override
+  String get bookReviewNoApp =>
+      'Ela não recebe aviso: está sem o app. Combine pelo WhatsApp do salão.';
+
+  @override
+  String get bookStaffNoteOptional => '(opcional)';
+
+  @override
+  String get bookChange => 'Voltar e mudar';
+
+  @override
+  String get bookSubmitting => 'Marcando…';
+
+  @override
+  String get bookOutsideMark => 'Fora da jornada';
+
+  @override
+  String get bookConfirmYes => 'Marcar mesmo assim';
+
+  @override
+  String get bookConfirmNo => 'Escolher outro horário';
+
+  @override
+  String get bookConfirmClose => 'Fechar';
+
+  @override
+  String get bookConfirmBody =>
+      'O horário entra na agenda com a marca \"Fora da jornada\".';
+
+  @override
+  String bookStepSemantic(int current, String name) {
+    return 'Passo $current de 4: $name';
+  }
+
+  @override
+  String bookClientCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clientes',
+      one: '1 cliente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookServicesCount(int count) {
+    return '$count de 5';
+  }
+
+  @override
+  String bookRemoveService(String name) {
+    return 'Tirar $name';
+  }
+
+  @override
+  String bookPriceFrom(String price) {
+    return 'a partir de $price';
+  }
+
+  @override
+  String bookTimeRange(String start, String end) {
+    return '$start às $end';
+  }
+
+  @override
+  String bookConflictLine(String start, String end, String what) {
+    return '$start às $end · $what';
+  }
+
+  @override
+  String bookDone(String name) {
+    return 'Horário marcado para $name.';
+  }
+
+  @override
+  String bookServiceWith(String name, String start, String end) {
+    return 'com $name · $start às $end';
+  }
+
+  @override
+  String bookDaySemantic(String day, String state) {
+    return '$day, $state';
+  }
+
+  @override
+  String bookStaffNoteCount(int count) {
+    return '$count/300';
+  }
+
+  @override
+  String bookNameCount(int count) {
+    return '$count/80';
+  }
+
+  @override
+  String bookFitInLength(String duration) {
+    return '$duration, a duração dos serviços';
+  }
+
+  @override
+  String get bookNewClient => 'Cliente nova';
+
+  @override
+  String get bookUseExisting => 'Usar esta ficha';
+
+  @override
+  String get bookFitIn => 'Encaixe';
+
+  @override
+  String get bookFitInHint =>
+      'Escolha qualquer hora livre. As regras do app não valem para o encaixe.';
+
+  @override
+  String get bookConflict => 'Este horário cruza com:';
+
+  @override
+  String get bookBusyElsewhere => 'Ocupado';
+
+  @override
+  String get bookStartInPast => 'Este horário já passou.';
+
+  @override
+  String get bookInvalidLocalTime =>
+      'Este horário não existe por causa do horário de verão.';
+
+  @override
+  String get bookStaffNote => 'Recado para a equipe';
+
+  @override
+  String get bookStaffNoteHint => 'Só a equipe vê. Não vai para a cliente.';
+
+  @override
+  String get bookTimezone => 'horário de Brasília';
+
+  @override
+  String bookPhoneExists(String name) {
+    return 'Já existe uma ficha com este celular: $name';
+  }
+
+  @override
+  String bookOutsideHours(String names) {
+    return 'Fora da jornada de $names. Marcar mesmo assim?';
+  }
+
+  @override
+  String get bookClosedDay => 'O salão não abre neste dia. Marcar mesmo assim?';
+
+  @override
+  String bookClientOverlap(String name, String time) {
+    return '$name já tem um horário neste salão às $time.';
+  }
+
+  @override
+  String bookWeekdayInitial(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'S',
+      'd2': 'T',
+      'd3': 'Q',
+      'd4': 'Q',
+      'd5': 'S',
+      'd6': 'S',
+      'd7': 'D',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String bookMonthYear(String month, String year) {
+    return '$month de $year';
+  }
+
+  @override
+  String get bookDayToday => 'hoje';
+
+  @override
+  String get bookDaySelected => 'escolhido';
 }
