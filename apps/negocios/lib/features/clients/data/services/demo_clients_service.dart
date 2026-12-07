@@ -102,6 +102,17 @@ class DemoClientsService implements ClientsService {
     add('Ana Paula Rocha', '+351912345678', hasApp: false);
   }
 
+  /// The name, the phone and whether she has the app, for the agenda of
+  /// the demonstration (spec 008); null for an unknown or erased record.
+  ({String name, String phone, bool hasApp})? contactOf(String clientId) {
+    _seed();
+    final record = _records[clientId];
+    if (record == null || record.erased || record.mergedInto != null) {
+      return null;
+    }
+    return (name: record.name, phone: record.phone, hasApp: record.hasApp);
+  }
+
   void _checkSalon(String establishmentId) {
     if (establishmentId != DemoIds.belaFlor) throw _notFound;
   }

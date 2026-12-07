@@ -115,11 +115,15 @@ class DemoSalonAgendaService implements SalonAgendaService, AgendaSignals {
               : {
                   'name': appointment.clientName,
                   'whatsapp_e164': appointment.whatsapp,
+                  'has_app': appointment.hasApp,
                 },
           'status': appointment.status,
           'attendance': appointment.attendance,
           'note': appointment.note,
           'flags': _flagsOf(appointment),
+          'client_id': appointment.clientId,
+          'source': appointment.bySalon ? 'establishment' : 'app',
+          'fit_in': appointment.fitIn,
         });
         if (!appointment.cancelled && appointment.status != 'no_show') {
           entries.add({
@@ -248,7 +252,13 @@ class DemoSalonAgendaService implements SalonAgendaService, AgendaSignals {
             : {
                 'name': appointment.clientName,
                 'whatsapp_e164': appointment.whatsapp,
+                'has_app': appointment.hasApp,
               },
+        'client_id': appointment.clientId,
+        'source': appointment.bySalon ? 'establishment' : 'app',
+        'fit_in': appointment.fitIn,
+        'booked_by_name': appointment.bookedByName,
+        'staff_note': appointment.staffNote,
       },
       'items': [
         for (final item in appointment.items)
@@ -289,8 +299,217 @@ class DemoSalonAgendaService implements SalonAgendaService, AgendaSignals {
             appointment.closed &&
             role != 'professional' &&
             _now.isBefore(appointment.startsAt.add(const Duration(days: 7))),
+        'can_reschedule': !readOnly && open && !started,
+        'can_open_record': appointment.clientId != null,
       },
     };
+  }
+
+  // ---- booking by the salon (spec 008) --------------------------------------
+
+  /// The busy intervals of [staffMemberId] in [establishmentId] between
+  /// [from] and [to], with what is there: appointments (with the client's
+  /// name), blocks and the cleaning after each service. [except] leaves an
+  /// appointment out (the one being rescheduled).
+  List<({DateTime startsAt, DateTime endsAt, String kind, String? client})>
+  busyOf(
+    String establishmentId,
+    String staffMemberId,
+    DateTime from,
+    DateTime to, {
+    String? except,
+  }) {
+    _seed();
+    bool overlaps(DateTime a, DateTime b) => a.isBefore(to) && b.isAfter(from);
+    return [
+      for (final appointment in _appointments.values)
+        if (appointment.establishmentId == establishmentId &&
+            appointment.id != except &&
+            !appointment.cancelled &&
+            appointment.status != 'no_show')
+          for (final item in appointment.items)
+            if (item.staffMemberId == staffMemberId &&
+                overlaps(item.startsAt, item.endsAt.add(_buffer)))
+              (
+                startsAt: item.startsAt,
+                endsAt: item.endsAt.add(_buffer),
+                kind: 'appointment',
+                client: appointment.clientName,
+              ),
+      for (final block in _blocks.values)
+        if (block.establishmentId == establishmentId &&
+            block.active &&
+            block.staffMemberId == staffMemberId &&
+            overlaps(block.startsAt, block.endsAt))
+          (
+            startsAt: block.startsAt,
+            endsAt: block.endsAt,
+            kind: block.timeOffKind == null ? 'block' : 'time_off',
+            client: null,
+          ),
+    ];
+  }
+
+  /// Whether the salon opens on the day of [instant] and the working hours
+  /// of [staffMemberId] that day (09:00 to 18:00, or 17:00 for the third
+  /// and fourth professionals), in the salon's zone.
+  ({bool open, DateTime startsAt, DateTime endsAt}) workOf(
+    String staffMemberId,
+    DateTime instant,
+  ) {
+    final local = ZonedDateTime.fromUtc(instant, _zone).startOfDay();
+    final order = [
+      for (final (id, _, order) in _staff)
+        if (id == staffMemberId) order,
+    ].firstOrNull;
+    return (
+      open: _opens(local),
+      startsAt: _at(local, 9),
+      endsAt: _at(local, (order ?? 1) > 2 ? 17 : 18),
+    );
+  }
+
+  /// Books for a client in the agenda of the demonstration, as
+  /// `book_appointment_by_establishment` and `fit_in_appointment` do once
+  /// every rule passed; answers the detail.
+  Future<Object?> bookBySalon({
+    required String establishmentId,
+    required String clientId,
+    required String clientName,
+    required String whatsapp,
+    required bool hasApp,
+    required List<({String staffMemberId, String serviceName, int minutes})>
+    services,
+    required DateTime startsAt,
+    required bool fitIn,
+    required bool outsideSchedule,
+    String? staffNote,
+  }) async {
+    _seed();
+    final id = _id('a0000000');
+    final items = <_Item>[];
+    var at = startsAt;
+    for (final service in services) {
+      final ends = at.add(Duration(minutes: service.minutes));
+      items.add(
+        _Item(
+          id: _id('17e30000'),
+          staffMemberId: service.staffMemberId,
+          serviceName: service.serviceName,
+          startsAt: at,
+          endsAt: ends,
+        ),
+      );
+      at = ends;
+    }
+    _appointments[id] = _Appointment(
+      id: id,
+      establishmentId: establishmentId,
+      clientName: clientName,
+      whatsapp: whatsapp,
+      items: items,
+      status: 'confirmed',
+      attendance: 'not_requested',
+      outsideSchedule: outsideSchedule,
+      clientId: clientId,
+      hasApp: hasApp,
+      bySalon: true,
+      fitIn: fitIn,
+      bookedByName: 'Minha conta',
+      staffNote: staffNote == null || staffNote.isEmpty ? null : staffNote,
+    );
+    _history.add(
+      _History(
+        appointmentId: id,
+        at: _now,
+        actorRole: _viewerOf(establishmentId).$1,
+        actorName: 'Minha conta',
+        action: fitIn
+            ? 'appointment.fit_in'
+            : 'appointment.booked_by_establishment',
+      ),
+    );
+    _changed(establishmentId);
+    return await getSalonAppointment(id);
+  }
+
+  /// The services of the appointment [appointmentId] for the reschedule:
+  /// each one with its professional and length; null when unknown.
+  List<
+    ({String itemId, String staffMemberId, String serviceName, int minutes})
+  >?
+  servicesOf(String appointmentId) {
+    _seed();
+    final appointment = _appointments[appointmentId];
+    if (appointment == null) return null;
+    return [
+      for (final item in appointment.items)
+        (
+          itemId: item.id,
+          staffMemberId: item.staffMemberId,
+          serviceName: item.serviceName,
+          minutes: item.endsAt.difference(item.startsAt).inMinutes,
+        ),
+    ];
+  }
+
+  /// The establishment, the start, the situation and whether it began.
+  ({String establishmentId, DateTime startsAt, bool open})? appointmentState(
+    String appointmentId,
+  ) {
+    _seed();
+    final appointment = _appointments[appointmentId];
+    if (appointment == null) return null;
+    return (
+      establishmentId: appointment.establishmentId,
+      startsAt: appointment.startsAt,
+      open:
+          !appointment.cancelled &&
+          !appointment.closed &&
+          _now.isBefore(appointment.startsAt),
+    );
+  }
+
+  /// Moves the appointment [appointmentId] to [startsAt], with the
+  /// professional of each service in [staffByItem], as
+  /// `reschedule_appointment_by_establishment` does once every rule passed;
+  /// answers the detail.
+  Future<Object?> rescheduleBySalon({
+    required String appointmentId,
+    required DateTime startsAt,
+    required Map<String, String> staffByItem,
+    required bool fitIn,
+  }) async {
+    _seed();
+    final appointment = _appointments[appointmentId]!;
+    var at = startsAt;
+    appointment.items = [
+      for (final item in appointment.items)
+        () {
+          final length = item.endsAt.difference(item.startsAt);
+          final moved = _Item(
+            id: item.id,
+            staffMemberId: staffByItem[item.id] ?? item.staffMemberId,
+            serviceName: item.serviceName,
+            startsAt: at,
+            endsAt: at.add(length),
+          );
+          at = moved.endsAt;
+          return moved;
+        }(),
+    ];
+    appointment.fitIn = appointment.fitIn || fitIn;
+    _history.add(
+      _History(
+        appointmentId: appointmentId,
+        at: _now,
+        actorRole: _viewerOf(appointment.establishmentId).$1,
+        actorName: 'Minha conta',
+        action: 'appointment.rescheduled_by_establishment',
+      ),
+    );
+    _changed(appointment.establishmentId);
+    return await getSalonAppointment(appointmentId);
   }
 
   // ---- actions -------------------------------------------------------------
@@ -849,13 +1068,27 @@ class _Appointment {
     this.lateCancel = false,
     this.lateReschedule = false,
     this.outsideSchedule = false,
+    this.clientId,
+    this.hasApp = true,
+    this.bySalon = false,
+    this.fitIn = false,
+    this.bookedByName,
+    this.staffNote,
   });
 
   final String id;
   final String establishmentId;
   final String clientName;
   final String whatsapp;
-  final List<_Item> items;
+  List<_Item> items;
+
+  // Spec 008: the record, the origin and the note for the team.
+  final String? clientId;
+  final bool hasApp;
+  final bool bySalon;
+  bool fitIn;
+  final String? bookedByName;
+  final String? staffNote;
   String status;
   final String attendance;
   final String? note;
