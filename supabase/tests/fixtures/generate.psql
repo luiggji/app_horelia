@@ -1153,6 +1153,10 @@ create function pg_temp.act_with(p_who uuid, p_extra jsonb, p_build text default
     perform set_config('role', 'none', true);
     insert into auth.sessions (id, user_id, created_at, updated_at, aal)
     values (v_sid, p_who, clock_timestamp(), clock_timestamp(), coalesce(p_extra ->> 'aal', 'aal1')::auth.aal_level);
+    -- A session aal2 went through the function second-step: its mark (M1).
+    if coalesce(p_extra ->> 'aal', '') = 'aal2' then
+      insert into private.second_step_sessions (session_id, profile_id) values (v_sid, p_who);
+    end if;
     perform set_config('request.jwt.claims', (jsonb_build_object('sub', p_who, 'role', 'authenticated',
       'email', (select email from auth.users where id = p_who), 'session_id', v_sid) || coalesce(p_extra, '{}'))::text, true);
     perform set_config('request.jwt.claim.sub', p_who::text, true);
