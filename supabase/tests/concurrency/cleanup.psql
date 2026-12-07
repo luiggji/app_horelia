@@ -75,7 +75,7 @@ select tests.ref(md5(:'run')::uuid, l) as id
 from (
   select x || ':' || s || '-' || n as l
   from unnest(array['salon', 'owner', 'client']) as x,
-    unnest(array['s22', 's23', 's24', 's25', 's26', 's27', 's28', 's29', 's30', 's31']) as s, generate_series(1, 5) as n
+    unnest(array['s22', 's23', 's24', 's25', 's26', 's27', 's28', 's29', 's30', 's31', 's32']) as s, generate_series(1, 10) as n
   union all select unnest(array['client:s29-ana', 'client:s30-livia'])
 ) as t;
 do $$
