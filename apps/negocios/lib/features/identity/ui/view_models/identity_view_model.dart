@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
-import 'package:horelia_negocios/features/identity/domain/entities/photo_upload.dart';
 import 'package:horelia_negocios/features/identity/domain/entities/salon_identity.dart';
 import 'package:horelia_negocios/features/identity/domain/repositories/salon_identity_repository.dart';
 import 'package:horelia_negocios/features/identity/ui/view_models/identity_state.dart';
@@ -162,11 +161,11 @@ class IdentityViewModel extends Cubit<IdentityState> {
   static IdentityField? fieldOf(AppFailure failure) {
     if (failure is! ConflictFailure) return null;
     return switch (failure.code) {
-      PhotoCodes.invalidAccentColor => IdentityField.color,
-      PhotoCodes.invalidTagline => IdentityField.tagline,
-      PhotoCodes.invalidInitials => IdentityField.initials,
-      PhotoCodes.invalidDescription => IdentityField.description,
-      PhotoCodes.invalidInstagram => IdentityField.instagram,
+      ConflictCodes.invalidAccentColor => IdentityField.color,
+      ConflictCodes.invalidTagline => IdentityField.tagline,
+      ConflictCodes.invalidInitials => IdentityField.initials,
+      ConflictCodes.invalidDescription => IdentityField.description,
+      ConflictCodes.invalidInstagram => IdentityField.instagram,
       ConflictCodes.vetoedTerm ||
       ConflictCodes.textTooLong => switch (failure.detail) {
         'tagline' => IdentityField.tagline,
@@ -190,7 +189,7 @@ class IdentityViewModel extends Cubit<IdentityState> {
     final errors = {
       for (final field in form.draft.tooLong) field: ConflictCodes.textTooLong,
       if (form.colorUnreadable)
-        IdentityField.color: PhotoCodes.invalidAccentColor,
+        IdentityField.color: ConflictCodes.invalidAccentColor,
     };
     if (errors.isNotEmpty) {
       emit(IdentityState.editing(form, errors: errors));

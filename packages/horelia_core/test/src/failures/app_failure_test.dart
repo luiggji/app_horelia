@@ -63,6 +63,24 @@ void main() {
       );
     });
 
+    test('the refusals of the identity and photos are known codes', () {
+      const codes = {
+        ConflictCodes.photoLimitReached: 'photo_limit_reached',
+        ConflictCodes.photoAuthorizationRequired:
+            'photo_authorization_required',
+        ConflictCodes.invalidMediaPath: 'invalid_media_path',
+        ConflictCodes.portfolioServiceRequired: 'portfolio_service_required',
+        ConflictCodes.portfolioServiceNotDone: 'portfolio_service_not_done',
+        ConflictCodes.titleRequired: 'title_required',
+        ConflictCodes.invalidAccentColor: 'invalid_accent_color',
+        ConflictCodes.invalidTagline: 'invalid_tagline',
+        ConflictCodes.invalidDescription: 'invalid_description',
+        ConflictCodes.invalidInstagram: 'invalid_instagram',
+        ConflictCodes.invalidInitials: 'invalid_initials',
+      };
+      codes.forEach((code, wire) => expect(code, wire));
+    });
+
     test('the refusals of spec 008 are known codes', () {
       const codes = {
         ConflictCodes.outsideHours: 'outside_hours',

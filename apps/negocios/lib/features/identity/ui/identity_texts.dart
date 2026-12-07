@@ -31,11 +31,11 @@ extension IdentityTexts on AppLocalizations {
       IdentityField.instagram ||
       IdentityField.color => IdentityLimits.instagram,
     }),
-    PhotoCodes.invalidAccentColor => identityColorRefused,
-    PhotoCodes.invalidInstagram => identityInstagramRefused,
-    PhotoCodes.invalidInitials => identityInitialsRefused,
-    PhotoCodes.invalidTagline => identityTaglineRefused,
-    PhotoCodes.invalidDescription => identityDescriptionRefused,
+    ConflictCodes.invalidAccentColor => identityColorRefused,
+    ConflictCodes.invalidInstagram => identityInstagramRefused,
+    ConflictCodes.invalidInitials => identityInitialsRefused,
+    ConflictCodes.invalidTagline => identityTaglineRefused,
+    ConflictCodes.invalidDescription => identityDescriptionRefused,
     _ => salonRefusalLine(this, ConflictFailure(code: code)),
   };
 
@@ -45,15 +45,17 @@ extension IdentityTexts on AppLocalizations {
     return switch (failure.code) {
       PhotoCodes.formatNotAccepted => photoRefusalFormat,
       PhotoCodes.tooLarge => photoRefusalTooLarge,
-      PhotoCodes.limitReached when failure.detail == 'portfolio' =>
+      ConflictCodes.photoLimitReached when failure.detail == 'portfolio' =>
         photoRefusalLimitPortfolio(limits.portfolio),
-      PhotoCodes.limitReached => photoRefusalLimitGallery(limits.gallery),
-      PhotoCodes.authorizationRequired => photoAuthorizationNeeded,
-      PhotoCodes.portfolioServiceRequired ||
-      PhotoCodes.portfolioServiceNotDone => photoRefusalPortfolioService,
-      PhotoCodes.titleRequired => photoRefusalTitle,
+      ConflictCodes.photoLimitReached => photoRefusalLimitGallery(
+        limits.gallery,
+      ),
+      ConflictCodes.photoAuthorizationRequired => photoAuthorizationNeeded,
+      ConflictCodes.portfolioServiceRequired ||
+      ConflictCodes.portfolioServiceNotDone => photoRefusalPortfolioService,
+      ConflictCodes.titleRequired => photoRefusalTitle,
       ConflictCodes.takenDown => photoRefusalTakenDown,
-      PhotoCodes.invalidMediaPath => photoRefusalMedia,
+      ConflictCodes.invalidMediaPath => photoRefusalMedia,
       _ => salonRefusalLine(this, failure),
     };
   }
