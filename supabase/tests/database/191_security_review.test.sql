@@ -22,9 +22,12 @@
 -- M4: the history of the private data of a salon keeps the e-mail masked
 -- and the phone with its last two digits; the lines written before are
 -- masked once by the migration.
+--
+-- B6: the photo of a review taken down is read by the team only through
+-- the door of the salon.
 begin;
 
-select plan(47);
+select plan(50);
 
 select tests.create_user('marta@revisao.test', 'Marta Souza', '19100000-0000-4000-8000-000000000001');
 select tests.create_user('socia@revisao.test', 'Sócia Souza', '19100000-0000-4000-8000-000000000002');
@@ -362,6 +365,27 @@ select throws_ok(
   $$ update public.audit_log set reason = 'x' where table_name = 'establishments_private' $$,
   'P0001', 'audit_log_immutable', 'and the log is immutable again'
 );
+
+-- ===========================================================================
+-- B6: the photos of the reviews, through the door
+-- ===========================================================================
+
+select tests.act_as_postgres();
+insert into v values ('review', gen_random_uuid());
+insert into public.reviews (id, establishment_id, appointment_id, author_profile_id, author_name, rating, service_names, niche_codes)
+values (pg_temp.v('review'), pg_temp.v('salon'), pg_temp.v('appt'), pg_temp.v('livia'), 'Lívia S.', 5, '{"Corte"}', '{"hair"}');
+insert into v values ('photo', gen_random_uuid());
+insert into public.review_photos (establishment_id, review_id, position, path, width, height, byte_size, taken_down_at, taken_down_reason)
+values (pg_temp.v('salon'), pg_temp.v('review'), 1, pg_temp.v('photo')::text || '.jpg', 100, 100, 1000, now(), 'Rosto de outra pessoa');
+select tests.act_as_session(pg_temp.v('pri'), gen_random_uuid());
+select is(public.can_read_review_media(pg_temp.v('photo')::text || '.jpg', null), true,
+  'the professional of the salon, through the door, reads the photo taken down');
+select tests.act_as_session(pg_temp.v('pri'), pg_temp.v('s9'));
+select is(public.can_read_review_media(pg_temp.v('photo')::text || '.jpg', null), false,
+  'with her session ended, no longer (B6)');
+select tests.act_as_session(pg_temp.v('marta'), gen_random_uuid());
+select is(public.can_read_review_media(pg_temp.v('photo')::text || '.jpg', null), false,
+  'nor the owner without the second step, with its switch on');
 
 -- ===========================================================================
 -- With the account (rule 12)
