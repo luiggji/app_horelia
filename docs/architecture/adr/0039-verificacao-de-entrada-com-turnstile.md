@@ -50,7 +50,8 @@ chega no endereço (`?sitekey=`) e é conferida pelo formato antes de ir ao widg
 
 **(b) Quais chamadas o CAPTCHA cobre: provado** na pilha local (Auth `v2.198.0`) com
 `[auth.captcha] enabled = true`, `provider = "turnstile"` e a chave secreta de teste que
-sempre passa (`1x…AA`), numa cópia da configuração fora do repositório.
+sempre passa (documentação do Turnstile, "Testing"), numa cópia da configuração fora do
+repositório.
 
 | Chamada | Sem token | Cobre? |
 |---|---|---|
@@ -85,16 +86,16 @@ mas o widget não apareceu pelo mesmo bloqueio de rede.
 
 **(d) Turnstile num `WebView` Android invisível: não provado.** A sessão da nuvem não tem o
 SDK do Android nem emulador. Roteiro para a bancada no celular do dono
-(`docs/engineering/bancada-no-celular.md`), depois da publicação no Cloudflare e com a chave de
-teste do site que sempre passa (`1x00000000000000000000AA`):
+(`docs/engineering/bancada-no-celular.md`), depois da publicação no Cloudflare e com as chaves de
+teste do site da documentação do Turnstile ("Testing"):
 
 1. Um app de rascunho (fora do repositório) com `webview_flutter` 4.14.1, um `WebView` de
    1 × 1 pixel e transparente, JavaScript ligado e o canal `TurnstileBridge`, carregando
-   `<endereço do Negócios>/turnstile.html?sitekey=1x00000000000000000000AA`.
+   `<endereço do Negócios>/turnstile.html?sitekey=<chave de teste que sempre passa>`.
 2. Esperado: em até 5 segundos chega `{"token":"…"}` pelo canal, sem nada aparecer na tela.
-3. Repetir com a chave que força o desafio (`3x00000000000000000000FF`): anotar se o
+3. Repetir com a chave de teste que força o desafio: anotar se o
    `WebView` invisível precisa virar visível (então o app mostra uma folha com ele).
-4. Repetir com a chave que sempre falha (`2x00000000000000000000AB`): chega `{"error":…}` e o
+4. Repetir com a chave de teste que sempre falha: chega `{"error":…}` e o
    app mostra o erro de verificação, sem travar.
 5. Modo avião: chega `{"error":"timeout"}` ou nada em 10 segundos; o app desiste e avisa.
 6. Anotar o modelo do celular, a versão do Android e do WebView do sistema e o tempo até o
