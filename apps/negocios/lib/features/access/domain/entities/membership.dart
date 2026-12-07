@@ -43,6 +43,7 @@ class MyEstablishment {
     required this.role,
     this.staffMemberId,
     this.accentColor,
+    this.secondStepNeeded = false,
   });
 
   final String id;
@@ -58,9 +59,14 @@ class MyEstablishment {
   /// the salon's reply to a review.
   final int? accentColor;
 
+  /// Entering it asks for the second step (spec 010,
+  /// `second_step_needed`): "Pede o segundo passo" beside it (NGW-02).
+  final bool secondStepNeeded;
+
   @override
   bool operator ==(Object other) =>
       other is MyEstablishment &&
+      other.secondStepNeeded == secondStepNeeded &&
       other.id == id &&
       other.name == name &&
       other.status == status &&
@@ -69,8 +75,15 @@ class MyEstablishment {
       other.accentColor == accentColor;
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, status, role, staffMemberId, accentColor);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    status,
+    role,
+    staffMemberId,
+    accentColor,
+    secondStepNeeded,
+  );
 }
 
 /// An invitation to a salon's team, for the confirmed e-mail of the account
