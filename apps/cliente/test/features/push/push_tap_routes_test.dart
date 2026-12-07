@@ -106,6 +106,59 @@ void main() {
       );
     });
 
+    test('a time the salon booked or moved opens the appointment', () {
+      for (final kind in [
+        PushKind.appointmentBookedByEstablishment,
+        PushKind.appointmentRescheduledByEstablishment,
+      ]) {
+        clock.now = clock.now.add(const Duration(minutes: 1));
+        expect(
+          opener.locationOf(
+            PushTap(
+              kind: kind,
+              notificationId: 'n-${kind.name}',
+              forThisAccount: true,
+              appointmentId: 'a-1',
+            ),
+          ),
+          '/appointments/a-1?from=push',
+        );
+      }
+      expect(analytics.described, [
+        'push_opened {kind: appointment_booked_by_establishment}',
+        'push_opened {kind: appointment_rescheduled_by_establishment}',
+      ]);
+    });
+
+    test('the request of a salon opens it; without its id, the list', () {
+      expect(
+        opener.locationOf(
+          const PushTap(
+            kind: PushKind.clientMergeRequest,
+            notificationId: 'n-5',
+            forThisAccount: true,
+            mergeRequestId: 'm-1',
+          ),
+        ),
+        '/merge-requests/m-1?from=push',
+      );
+      clock.now = clock.now.add(const Duration(minutes: 1));
+      expect(
+        opener.locationOf(
+          const PushTap(
+            kind: PushKind.clientMergeRequest,
+            notificationId: 'n-6',
+            forThisAccount: true,
+          ),
+        ),
+        '/notifications?from=push',
+      );
+      expect(
+        analytics.described.first,
+        'push_opened {kind: client_merge_request}',
+      );
+    });
+
     test('an open time opens its "Quero a vaga"', () {
       expect(
         opener.locationOf(

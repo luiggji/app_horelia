@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:horelia_cliente/features/push/data/mappers/push_message_mapper.dart';
 import 'package:horelia_cliente/features/push/domain/entities/push_message.dart';
 import 'package:horelia_cliente/features/push/domain/entities/push_tap.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -51,20 +52,15 @@ class PushTapOpener {
     unawaited(
       _analytics.track(
         'push_opened',
-        properties: {
-          'kind': switch (tap.kind) {
-            PushKind.appointmentReminder => 'appointment_reminder',
-            PushKind.appointmentCancelled =>
-              'appointment_cancelled_by_establishment',
-            PushKind.waitlistOpening => 'waitlist_opening',
-            PushKind.reviewInvitation => 'review_invitation',
-          },
-        },
+        properties: {'kind': PushMessageMapper.kindName(tap.kind)},
       ),
     );
     final appointmentId = tap.appointmentId;
     return switch (tap.kind) {
-      PushKind.appointmentReminder || PushKind.appointmentCancelled =>
+      PushKind.appointmentReminder ||
+      PushKind.appointmentCancelled ||
+      PushKind.appointmentBookedByEstablishment ||
+      PushKind.appointmentRescheduledByEstablishment =>
         appointmentId == null
             ? const AppointmentsRoute().location
             : AppointmentRoute(id: appointmentId, from: from).location,
@@ -76,6 +72,15 @@ class PushTapOpener {
         appointmentId == null
             ? const AppointmentsRoute(past: true).location
             : ReviewRoute(id: appointmentId, from: from).location,
+      // The request of the salon (CLI-47); without it, the list of
+      // notifications, where the notice is.
+      PushKind.clientMergeRequest => switch (tap.mergeRequestId) {
+        final requestId? => MergeRequestRoute(
+          requestId: requestId,
+          from: from,
+        ).location,
+        null => const NotificationsRoute(from: from).location,
+      },
     };
   }
 

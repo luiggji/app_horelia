@@ -3115,4 +3115,28 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get mergeRequestGuest =>
       'O pedido é para a sua conta. Depois de entrar, você volta direto para ele.';
+
+  @override
+  String pushBookedTitle(String day, String time, String place) {
+    return 'Horário marcado pelo salão: $day às $time · $place';
+  }
+
+  @override
+  String get pushBookedBody => 'Toque para ver os detalhes.';
+
+  @override
+  String pushRescheduledTitle(String day, String time, String place) {
+    return 'Seu horário mudou: $day às $time · $place';
+  }
+
+  @override
+  String get pushRescheduledBody => 'Toque para ver o novo horário.';
+
+  @override
+  String get pushMergeRequestTitle => 'Juntar o seu histórico';
+
+  @override
+  String pushMergeRequest(String place) {
+    return '$place quer juntar o seu histórico de lá à sua conta. Toque para responder.';
+  }
 }

@@ -15,10 +15,21 @@ enum PushKind {
 
   /// "Como foi?": the invitation to review a visit (spec 007), known by
   /// its appointment, with no time of its own.
-  reviewInvitation;
+  reviewInvitation,
+
+  /// A time the salon booked for her (spec 008, FR-026).
+  appointmentBookedByEstablishment,
+
+  /// A time the salon moved (spec 008, FR-026).
+  appointmentRescheduledByEstablishment,
+
+  /// The request of a salon to join the history it typed for her (spec
+  /// 008, FR-024), known by its request.
+  clientMergeRequest;
 
   /// Whether the notice is about one appointment.
-  bool get isAboutAppointment => this != waitlistOpening;
+  bool get isAboutAppointment =>
+      this != waitlistOpening && this != clientMergeRequest;
 }
 
 /// What a push brings to the phone (contracts/envio-push-e-sentry.md): the
@@ -55,5 +66,8 @@ abstract class PushMessage with _$PushMessage {
     /// The part of the day of the open time, as the server wrote it ("de
     /// manhã").
     String? periodLabel,
+
+    /// The request of a salon to join her history (spec 008).
+    String? mergeRequestId,
   }) = _PushMessage;
 }

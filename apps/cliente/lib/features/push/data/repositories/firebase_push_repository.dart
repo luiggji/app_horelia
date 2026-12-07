@@ -171,6 +171,7 @@ class FirebasePushRepository implements PushRepository {
     }
     final kept = await _store.deviceId();
     final appointmentId = payload['appointment_id'];
+    final mergeRequestId = payload['merge_request_id'];
     return PushTap(
       kind: kind,
       notificationId: notificationId,
@@ -178,6 +179,9 @@ class FirebasePushRepository implements PushRepository {
       appointmentId: appointmentId == null || appointmentId.isEmpty
           ? null
           : appointmentId,
+      mergeRequestId: mergeRequestId == null || mergeRequestId.isEmpty
+          ? null
+          : mergeRequestId,
     );
   }
 

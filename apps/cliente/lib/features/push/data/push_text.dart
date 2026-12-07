@@ -25,24 +25,43 @@ class PushText {
     };
     final place = message.establishmentName;
     switch (message.kind) {
-      case PushKind.appointmentReminder || PushKind.appointmentCancelled:
+      case PushKind.appointmentReminder ||
+          PushKind.appointmentCancelled ||
+          PushKind.appointmentBookedByEstablishment ||
+          PushKind.appointmentRescheduledByEstablishment:
         final start = ZonedDateTime.fromUtc(
           message.startsAt ?? message.expiresAt,
           zone,
         );
         final day = dayOf(start);
         final time = formatTime(start);
-        return message.kind == PushKind.appointmentReminder
-            ? (
-                title: _l10n.pushReminderTitle(day, time, place),
-                body: message.askAttendance
-                    ? _l10n.pushReminderAskBody
-                    : _l10n.pushReminderBody,
-              )
-            : (
-                title: _l10n.pushCancelledTitle(day, time, place),
-                body: _l10n.pushCancelledBody,
-              );
+        return switch (message.kind) {
+          PushKind.appointmentReminder => (
+            title: _l10n.pushReminderTitle(day, time, place),
+            body: message.askAttendance
+                ? _l10n.pushReminderAskBody
+                : _l10n.pushReminderBody,
+          ),
+          PushKind.appointmentBookedByEstablishment => (
+            title: _l10n.pushBookedTitle(day, time, place),
+            body: _l10n.pushBookedBody,
+          ),
+          // The new time only: the old one stays in the notice of the list.
+          PushKind.appointmentRescheduledByEstablishment => (
+            title: _l10n.pushRescheduledTitle(day, time, place),
+            body: _l10n.pushRescheduledBody,
+          ),
+          _ => (
+            title: _l10n.pushCancelledTitle(day, time, place),
+            body: _l10n.pushCancelledBody,
+          ),
+        };
+      // The request only, never the counts or the note of the salon.
+      case PushKind.clientMergeRequest:
+        return (
+          title: _l10n.pushMergeRequestTitle,
+          body: _l10n.pushMergeRequest(place),
+        );
       // The same neutral sentence as the notice, without the service
       // (avisos.md).
       case PushKind.reviewInvitation:

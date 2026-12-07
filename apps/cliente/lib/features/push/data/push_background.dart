@@ -71,9 +71,9 @@ class PushMessageHandler {
     return (
       id: stableId(about),
       tag: about,
-      category: message.kind.isAboutAppointment
-          ? PushCategory.appointments
-          : PushCategory.waitlist,
+      category: message.kind == PushKind.waitlistOpening
+          ? PushCategory.waitlist
+          : PushCategory.appointments,
       title: title,
       body: body,
       timeoutAfter: left,
@@ -82,6 +82,7 @@ class PushMessageHandler {
         'kind': PushMessageMapper.kindName(message.kind),
         'device_id': message.deviceId,
         'appointment_id': ?message.appointmentId,
+        'merge_request_id': ?message.mergeRequestId,
       },
     );
   }

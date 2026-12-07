@@ -15,5 +15,8 @@ abstract class PushTap with _$PushTap {
     /// another account opens Início and shows nothing of it (FR-026).
     required bool forThisAccount,
     String? appointmentId,
+
+    /// The request of a salon to join her history (spec 008).
+    String? mergeRequestId,
   }) = PushTapData;
 }

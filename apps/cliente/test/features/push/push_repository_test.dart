@@ -336,6 +336,28 @@ void main() {
       ]);
     });
 
+    test('the request of a salon keeps its id', () async {
+      await store.saveDeviceId('device-1');
+      when(() => notifications.launchPayload()).thenAnswer(
+        (_) async => {
+          'notification_id': 'n-3',
+          'kind': 'client_merge_request',
+          'device_id': 'device-1',
+          'merge_request_id': 'm-1',
+        },
+      );
+      when(() => notifications.taps()).thenAnswer((_) => const Stream.empty());
+
+      expect(await repository.taps().toList(), [
+        const PushTap(
+          kind: PushKind.clientMergeRequest,
+          notificationId: 'n-3',
+          forThisAccount: true,
+          mergeRequestId: 'm-1',
+        ),
+      ]);
+    });
+
     test('a tap of another account, or with no account, is marked', () async {
       await store.saveDeviceId('device-2');
       when(() => notifications.launchPayload())
