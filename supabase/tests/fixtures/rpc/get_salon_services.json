@@ -3,7 +3,7 @@
     "categories": [
         {
             "niche": {
-                "id": "91acce4a-2751-4848-bcf5-56df0efd397f",
+                "id": "adb2de94-3e26-4978-8c9c-c167ad8e52b6",
                 "name": "Cabelo",
                 "slug": "cabelo"
             },
@@ -32,7 +32,7 @@
                     "taken_down": null,
                     "price_cents": 9000,
                     "service_type": {
-                        "id": "41445f71-bf0c-4688-8dca-b97ff5ba4d16",
+                        "id": "338ceb88-510e-4a5f-8c8c-69984c4d3156",
                         "name": "Corte"
                     },
                     "duration_minutes": 60,
@@ -57,7 +57,7 @@
                     "taken_down": null,
                     "price_cents": 7000,
                     "service_type": {
-                        "id": "9a9aa4a5-c803-4d3e-a443-5eccb26cfeee",
+                        "id": "5c752fc1-9907-4c01-97d2-06262ebb085d",
                         "name": "Escova"
                     },
                     "duration_minutes": 50,
@@ -78,7 +78,7 @@
                     "taken_down": null,
                     "price_cents": 15000,
                     "service_type": {
-                        "id": "3072ba09-93c2-4cd6-8f6a-b2bca289e82c",
+                        "id": "9d853c00-cf18-4644-92cc-bfd5978e6fca",
                         "name": "Coloração"
                     },
                     "duration_minutes": 120,
@@ -88,7 +88,7 @@
         },
         {
             "niche": {
-                "id": "9437e3c9-ce27-4181-b0f1-dd6d9eb33223",
+                "id": "a11b049a-25f2-4fc7-9d2d-b2893c2ac802",
                 "name": "Unhas",
                 "slug": "unhas"
             },
@@ -112,7 +112,7 @@
                     "taken_down": null,
                     "price_cents": 4000,
                     "service_type": {
-                        "id": "b4d4a6ef-db95-4bd4-a1c8-1be68dd2055f",
+                        "id": "565851a2-ffaa-4fff-9da3-1f542dd41fd3",
                         "name": "Manicure"
                     },
                     "duration_minutes": 40,
@@ -137,7 +137,7 @@
                     "taken_down": null,
                     "price_cents": 7000,
                     "service_type": {
-                        "id": "27f3d7c1-9311-4372-a616-d453e5c60eb4",
+                        "id": "5af41d8d-dc5c-419d-9487-64f7be89ee98",
                         "name": "Esmaltação em gel"
                     },
                     "duration_minutes": 60,

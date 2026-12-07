@@ -1,13 +1,13 @@
 {
     "entries": [
         {
-            "id": "1da80301-adc1-4b98-b7a0-dd1cc549778d",
+            "id": "69479033-42a1-4ea0-8740-309b1d0c5929",
             "periods": [
                 "morning",
                 "afternoon"
             ],
             "timezone": "America/Sao_Paulo",
-            "local_date": "2026-12-14",
+            "local_date": "2026-12-08",
             "place_name": "Studio Bela Flor",
             "service_name": "Corte feminino",
             "professional_name": "Marina"

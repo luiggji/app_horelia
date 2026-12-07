@@ -3,7 +3,52 @@
     ],
     "appointments": [
         {
-            "id": "d9a0ba98-e349-48d5-8af6-c61a307c4a10",
+            "id": "16a70bf0-35a0-47dc-8d83-ceca08d21da6",
+            "note": null,
+            "place": {
+                "id": "5eed0000-0000-4000-8000-0000000000e1",
+                "name": "Studio Bela Flor",
+                "slug": "teste-studio-bela-flor",
+                "initials": "SF",
+                "logo_path": null,
+                "accent_color": "#B63B64",
+                "address_line": "Rua Rui Barbosa, 120 · Centro",
+                "whatsapp_e164": "+5543900000011",
+                "accepts_bookings": true
+            },
+            "rating": null,
+            "review": null,
+            "ends_at": "2026-12-14T14:00:00+00:00",
+            "services": [
+                {
+                    "name": "Corte feminino",
+                    "starts_at": "2026-12-14T13:00:00+00:00",
+                    "image_path": null,
+                    "price_mode": "fixed",
+                    "addon_names": [
+                    ],
+                    "price_cents": 9000,
+                    "variant_name": null,
+                    "professional_id": "5eed0004-0000-4000-8000-00000000f103",
+                    "duration_minutes": 60,
+                    "professional_name": "Bia"
+                }
+            ],
+            "timezone": "America/Sao_Paulo",
+            "starts_at": "2026-12-14T13:00:00+00:00",
+            "can_review": false,
+            "total_cents": 9000,
+            "reminder_lead": "hours_24",
+            "display_status": "confirmed",
+            "review_deadline": "2027-01-14T03:00:00+00:00",
+            "free_cancel_until": "2026-12-13T13:00:00+00:00",
+            "cancel_notice_hours": 24,
+            "attendance_requested": false,
+            "booked_by_establishment": false,
+            "late_reschedule_available": true
+        },
+        {
+            "id": "00beb943-f2bf-4668-ab39-d0b75c53348e",
             "note": null,
             "place": {
                 "id": "5eed0000-0000-4000-8000-0000000000e1",

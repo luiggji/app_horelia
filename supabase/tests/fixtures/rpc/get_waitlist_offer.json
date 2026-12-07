@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-10",
+    "date": "2026-12-04",
     "slug": "teste-studio-bela-flor",
     "lines": [
         {
@@ -11,8 +11,8 @@
     "periods": [
         "afternoon"
     ],
-    "entry_id": "b55b7121-a581-46db-a5c2-ed6622fe7723",
+    "entry_id": "5195e8c6-f4b1-4c7e-aa0f-9dfbe2278f4e",
     "timezone": "America/Sao_Paulo",
-    "local_date": "2026-12-10",
+    "local_date": "2026-12-04",
     "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"
 }

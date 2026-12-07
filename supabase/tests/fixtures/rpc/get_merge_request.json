@@ -1,8 +1,8 @@
 {
-    "id": "81dfee4e-eb8c-4620-977c-636ac3d934c8",
+    "id": "856c1a12-d457-4d20-aabb-8de10e788049",
     "state": "pending",
     "timezone": "America/Sao_Paulo",
-    "expires_at": "2026-12-14T17:03:01.849989+00:00",
+    "expires_at": "2026-12-14T17:07:50.219544+00:00",
     "answered_at": null,
     "establishment": {
         "id": "5eed0000-0000-4000-8000-0000000000e1",
@@ -11,6 +11,6 @@
         "district": "Centro",
         "logo_path": null
     },
-    "upcoming_count": 0,
-    "completed_count": 2
+    "upcoming_count": 1,
+    "completed_count": 6
 }

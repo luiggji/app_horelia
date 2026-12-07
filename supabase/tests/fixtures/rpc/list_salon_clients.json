@@ -3,7 +3,7 @@
         {
             "name": "Cliente Avaliação",
             "has_app": true,
-            "client_id": "9decd844-e6ce-4c38-9a4c-a718eda617c8",
+            "client_id": "60982254-ab6f-4ff0-8c0e-72951dc02608",
             "last_visit_at": "2026-12-05T17:00:00+00:00",
             "whatsapp_e164": "+5543900000098",
             "possible_duplicate": false
@@ -11,7 +11,7 @@
         {
             "name": "Juliana Martins",
             "has_app": true,
-            "client_id": "30536656-219c-41d9-9cdd-a749df671e68",
+            "client_id": "dcf7302a-b592-4c89-b2f8-993f2d90e103",
             "last_visit_at": "2026-12-04T13:00:00+00:00",
             "whatsapp_e164": "+5543900000101",
             "possible_duplicate": false
@@ -19,7 +19,7 @@
         {
             "name": "Lívia Souza",
             "has_app": true,
-            "client_id": "512a2c9a-d8a6-4907-a71f-c4ddb2c68de5",
+            "client_id": "4873aa2e-3689-42a0-88f3-1912cf4824a9",
             "last_visit_at": "2026-12-02T13:00:00+00:00",
             "whatsapp_e164": "+5543900000102",
             "possible_duplicate": false
@@ -27,7 +27,7 @@
     ],
     "next_cursor": {
         "name": "livia souza",
-        "client_id": "512a2c9a-d8a6-4907-a71f-c4ddb2c68de5",
+        "client_id": "4873aa2e-3689-42a0-88f3-1912cf4824a9",
         "last_visit_at": "2026-12-02T13:00:00+00:00"
     }
 }

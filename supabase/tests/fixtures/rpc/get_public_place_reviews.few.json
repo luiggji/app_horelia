@@ -21,7 +21,7 @@
     ],
     "reviews": [
         {
-            "id": "0ffedf81-61cb-46f6-81f1-e88535e59698",
+            "id": "fa4c95be-d71c-4372-be36-06b39c29d1dc",
             "body": "Pele renovada!",
             "reply": null,
             "photos": [
@@ -33,13 +33,13 @@
                 "service"
             ],
             "author_name": "Juliana M.",
-            "published_at": "2026-11-30T18:00:00+00:00",
+            "published_at": "2026-11-24T18:00:00+00:00",
             "service_names": [
                 "Limpeza de pele"
             ]
         },
         {
-            "id": "515311a9-30d3-4de7-8e61-4d851f1e3b5d",
+            "id": "8e2306b2-f8db-4b8d-bfd5-ef38e2bc3250",
             "body": null,
             "reply": null,
             "photos": [
@@ -50,7 +50,7 @@
                 "ambience"
             ],
             "author_name": "Lívia S.",
-            "published_at": "2026-11-28T18:00:00+00:00",
+            "published_at": "2026-11-22T18:00:00+00:00",
             "service_names": [
                 "Massagem relaxante"
             ]

@@ -40,22 +40,22 @@
             "source": "establishment",
             "status": "confirmed",
             "ends_at": "2026-12-15T13:00:00+00:00",
-            "item_id": "af2f8d8f-cb4b-470b-8ccf-c6bbd20168a2",
-            "client_id": "baff10cd-b9e6-466e-8b45-5df241983865",
+            "item_id": "8c15ec69-a429-4f9d-b901-4bc7f10e91c9",
+            "client_id": "2af41967-f2a2-4fc1-b950-6595873c8708",
             "starts_at": "2026-12-15T12:00:00+00:00",
             "attendance": "not_requested",
             "addon_names": [
             ],
             "service_name": "Corte feminino",
             "variant_name": null,
-            "appointment_id": "d9a0ba98-e349-48d5-8af6-c61a307c4a10",
+            "appointment_id": "00beb943-f2bf-4668-ab39-d0b75c53348e",
             "staff_member_id": "5eed0004-0000-4000-8000-00000000f103"
         },
         {
             "type": "buffer",
             "ends_at": "2026-12-15T13:10:00+00:00",
             "starts_at": "2026-12-15T13:00:00+00:00",
-            "appointment_id": "d9a0ba98-e349-48d5-8af6-c61a307c4a10",
+            "appointment_id": "00beb943-f2bf-4668-ab39-d0b75c53348e",
             "staff_member_id": "5eed0004-0000-4000-8000-00000000f103"
         }
     ],

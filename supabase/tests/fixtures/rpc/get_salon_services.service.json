@@ -3,7 +3,7 @@
         "id": "5eed0009-0000-4000-8000-000000000105",
         "name": "Manicure em gel",
         "niche": {
-            "id": "9437e3c9-ce27-4181-b0f1-dd6d9eb33223",
+            "id": "a11b049a-25f2-4fc7-9d2d-b2893c2ac802",
             "name": "Unhas",
             "slug": "unhas"
         },
@@ -28,7 +28,7 @@
         "description": "Dura até três semanas.",
         "price_cents": 7000,
         "service_type": {
-            "id": "27f3d7c1-9311-4372-a616-d453e5c60eb4",
+            "id": "5af41d8d-dc5c-419d-9487-64f7be89ee98",
             "name": "Esmaltação em gel"
         },
         "options_title": null,
