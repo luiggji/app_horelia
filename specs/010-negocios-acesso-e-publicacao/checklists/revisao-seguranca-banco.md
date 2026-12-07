@@ -1,0 +1,457 @@
+# Revisão de segurança do banco da spec 010 (F94, T107)
+
+**Alvo**: o banco da 010 em `origin/feat/010-db-access` (`HEAD` = `62811751`):
+
+- as migrations `20261205120000` a `20261205120800` (M1 a M9);
+- os pgTAP 181 a 190 e os ampliados (000, 001, 070 e outros);
+- o seed, o `config.toml` e as respostas de exemplo novas.
+
+Também entram:
+
+- as funções de `origin/feat/010-functions`: `second-step`, o canal `web_push` do
+  `dispatch-notifications` (`_shared/web_push.ts`), os e-mails novos e o passo `second_factor`
+  do `account-cleanup`;
+- a ferramenta do admin em `origin/feat/010-admin-tool` (`tools/catalog_import` e
+  `tools/web_push`);
+- a web e os pacotes que já estão no ramo do banco:
+  - `apps/negocios/web/_headers`, `push-sw.js` e `turnstile.html`;
+  - `packages/horelia_data/lib/src/session/browser_session_storage.dart`;
+  - o segundo fator e o "sair de todos os lugares" em `packages/horelia_auth`.
+
+**Data**: 07/12/2026. **Revisão independente**: só leitura e testes, nada corrigido. As
+conclusões das frentes, em `docs/product/decisions.md`, não foram lidas.
+
+**Ambiente**: pilha local, com Docker. O Docker Hub devolveu 429, então `kong`, `mailpit`,
+`postgrest` e `storage-api` vieram do `mirror.gcr.io`, reetiquetados. A pilha subiu sem
+`edge-runtime`, porque o `config.toml` declara `second-step` e a função não está no ramo do
+banco. Nenhum acesso à nuvem, nenhuma chave.
+
+## O que rodou
+
+| Verificação | Resultado |
+|---|---|
+| `npx supabase db reset` (todas as migrations + seed) | ok |
+| `npx supabase test db` | 97 arquivos, **3393 testes, PASS** |
+| `npx supabase db lint --schema public,private --fail-on error` | sem erro |
+| `supabase/tests/concurrency/run.sh` (cenários 1 a 33) | 168 checagens, 0 falhas, nenhum 40P01 cru, "every scenario has exactly one winner" |
+| Cenário 33 (aceite do convite) | 8 checagens verdes (detalhe abaixo) |
+| `deno fmt --check`, `deno lint`, `deno check --frozen */index.ts` (worktree de `feat/010-functions`) | ok, 47 arquivos |
+| `deno test --frozen --allow-env` (mesmo worktree) | **190 passed, 0 failed** |
+| `bash tools/quality/check_negocios_csp_test.sh` e `check_negocios_csp.sh` | ok |
+| `node --test tools/quality/push_sw_test.mjs` | 15 de 15 |
+| Catálogo: `SECURITY DEFINER` sem `search_path=''` em `public`/`private` | nenhuma (lint e leitura das migrations) |
+| Catálogo: tabelas novas (`web_push_subscriptions`, `onboarding_skips`, `establishment_terms_acceptances` e as sete `private.*` da M5) | RLS ligado, nenhuma política, `revoke all` de `public`, `anon` e `authenticated` (as `private.*` também de `service_role`) |
+| Catálogo: funções que leem `public.memberships` sem passar pela porta | ver B6 e as notas |
+| Ataques com `psql` (`set local role` + `request.jwt.claims`, cada um em `begin/rollback`) | abaixo |
+
+O Deno não estava instalado. Usei o binário oficial 2.5.6, a mesma versão do CI, baixado das
+releases do GitHub para a pasta temporária da sessão.
+
+Não rodaram:
+
+- os testes Dart da ferramenta do admin (`tools/catalog_import` no ramo dela). Ficam com o CI;
+- `supabase/tests/fixtures/generate.sh`: as respostas de exemplo não foram regeradas nem
+  comparadas;
+- o Turnstile no `WebView` do Android: o lado Android não está nestes ramos.
+
+Cenário 33 da disputa:
+
+- dez sessões aceitam o mesmo convite por e-mail: uma vira membro, a ficha fica com a conta dela
+  e nove são recusadas;
+- nove pessoas usam o mesmo link: uma fica esperando a dona e oito são recusadas;
+- a dona confirma dez vezes ao mesmo tempo: uma vira membro, a ficha fica só com essa conta e
+  nove são recusadas.
+
+Contas do seed usadas nos ataques:
+
+- Studio Lírio: dona Lívia Prado, gerência Renata Gomes, profissional Paula Nunes;
+- Espaço Dália: dona Dália (a "dona de outro salão"; num ataque, também admin);
+- Salão Jasmim, em análise: dona Joana, com o convite de gerência pendente;
+- Studio Primavera: rascunho sem dona, com o convite da dona pendente;
+- cliente Lívia Santos.
+
+---
+
+## Tabela dos ataques
+
+Cada linha é uma tentativa. "Recusado" é o resultado esperado. "**Passou**" aponta para um
+achado.
+
+| # | Quem | Tentativa | Resultado |
+|---|---|---|---|
+| A1 | `anon` | `get_my_access`, `list_team_access`, `register_web_push_subscription`, `get_invitation_by_token`, `sign_out_everywhere` | recusado: `permission denied for function` |
+| A1 | `anon` | ler `web_push_subscriptions`, `onboarding_skips`, `establishment_terms_acceptances` | recusado: `permission denied for table` |
+| A1 | `anon` | ler `private.second_factor_recovery_codes` | recusado: `permission denied for schema private` |
+| A2 | cliente | `get_my_access`, `list_team_access`, `get_onboarding_state`, `get_salon_summary` do Lírio | recusado: `not_found` |
+| A2 | cliente | `record_second_step_attempt`, `use_recovery_code`, `reset_second_factor`, `second_step_locked_until`, `finish_web_push_target` | recusado: `permission denied` (só `service_role`) |
+| A2 | cliente | `admin_reset_second_factor`, `admin_create_establishment_draft`, `admin_invite_owner`, `create_invitation` | recusado: `forbidden` |
+| A2 | cliente | ler `web_push_subscriptions`, `private.shared_device_sessions` | recusado: `permission denied` |
+| A2 | cliente | ler `invitations` do Lírio | 0 linhas |
+| A3 | dona de outro salão | `get_my_access`, `list_team_access`, `get_onboarding_state`, `get_salon_summary`, `get_establishment_registration`, `skip_onboarding_item`, `set_establishment_listed`, `accept_establishment_terms`, `resend_invitation` no Lírio | recusado: `not_found` |
+| A3 | dona de outro salão | `create_invitation` no Lírio | recusado: `forbidden` |
+| A3 | dona de outro salão | ler `invitations` do Lírio | 0 linhas; `onboarding_skips` dá `permission denied` |
+| A4 | gerência | `create_invitation`, `list_team_access`, `set_establishment_listed`, `save_establishment_registration` | recusado: `forbidden` |
+| A4 | gerência | `get_onboarding_state` | só `{"status"}` (contrato) |
+| A5 | profissional | `list_team_access`, `get_salon_summary`, `create_invitation`, `get_establishment_registration`, `admin_reset_second_factor` | recusado: `forbidden` |
+| A5 | profissional | `get_onboarding_state` | só `{"status"}` |
+| A6 | dona sem o segundo passo (chave ligada, `aal1`) | `get_salon_summary`, `list_team_access`, `create_recovery_codes` | recusado: `second_step_required` |
+| A6 | dona sem o segundo passo | ler `clients` e `appointments` do Lírio | 0 linhas |
+| A6 | dona sem o segundo passo | `get_my_access` | responde `second_step: enroll` (contrato) |
+| A6 | dona com `aal2` e TOTP de 31 dias | as mesmas | recusado: `second_step_required`; 0 linhas |
+| A6 | gerência `aal1` | `get_salon_summary` | recusado: `second_step_required` |
+| A6 | controle: dona `aal2` com TOTP de agora | ler `clients` | 1 linha (passa, como deve) |
+| A7 | painel com versão 49, mínimo 50 | `get_salon_summary` | recusado: `client_outdated`; `get_my_access` diz `client: outdated`; RLS dá 0 linhas |
+| A7 | painel com versão `abc` | `get_salon_summary` | recusado: `client_outdated` |
+| A7 | sem cabeçalho de versão, mínimo 50 | ler `clients` | **passa**. É o desenho (o app da cliente e a ferramenta não mandam o cabeçalho): nota N1 |
+| A8 | dona com sessão encerrada por "sair de todos os lugares" | `get_salon_summary` | recusado: `session_ended`; RLS dá 0 linhas; `get_my_access` diz `session: ended` |
+| A8 | dona com sessão encerrada | `create_recovery_codes` | **passou**: gerou 10 códigos novos e apagou os antigos (M2) |
+| A8 | dona com sessão encerrada | `register_web_push_subscription` | **passou** (M2, B2) |
+| A8 | cliente com sessão encerrada | `list_my_appointments`, ler `appointments` e `profiles` | **passou** (M2) |
+| A9 | conta excluída de verdade (`private.erase_account` da gerência) | `get_salon_summary` | recusado: `not_found`; 0 linhas de `clients` |
+| A9 | conta excluída de verdade | inscrições, códigos, tentativas, saída global e vínculos | 0 de cada |
+| A9 | conta excluída | `register_web_push_subscription`, `create_invitation` | recusado: `account_deleted` |
+| A10 | outra conta | `accept_invitation` da gerência do Jasmim e da dona do Primavera | recusado: `invitation_email_mismatch` |
+| A10 | outra conta | `get_invitation` da gerência do Jasmim | só `other_email`, nome do salão e e-mail mascarado (US-100, cenário 8) |
+| A10 | qualquer conta | `get_invitation` com id aleatório, `get_invitation_by_token` com token errado | recusado: `not_found` |
+| A10 | cliente e dona de outro salão | `resend_invitation` do convite da dona | recusado: `not_found` |
+| A11 | dona do Jasmim (em análise) | `update establishments set status` | recusado: `permission denied` |
+| A11 | dona do Jasmim | escrever em `onboarding_skips`, `establishment_terms_acceptances`, `invitations`, `memberships` | recusado: `permission denied` |
+| A11 | dona do Jasmim | `update establishments set latitude, longitude` pela Data API | **passou** (B5) |
+| A12 | cliente | registrar o `endpoint` de outra pessoa | **passou**: a inscrição muda de dona e de chaves (B1) |
+| A12 | cliente | registrar `https://169.254.169.254/latest` | **passou** (M3) |
+| A13 | admin `aal1`, com a chave do admin ligada | `approve_establishment`, `admin_reset_second_factor` | recusado: `forbidden` |
+| A13 | admin `aal2` com sessão encerrada | ler o `audit_log` inteiro | **passou**: 520 linhas (M2) |
+| A13 | admin `aal2` com sessão encerrada | `admin_extend_trial` | **passou da porta** e parou só na regra (`invalid_status_transition`) (M2) |
+
+---
+
+## Achados
+
+### M1. Médio: a trava de 5 erros (FR-025) se contorna chamando o Auth direto
+
+**Onde**:
+
+- `supabase/migrations/20261205120400_add_salon_gate.sql:186-200`: `private.second_step_ok` aceita
+  qualquer token `aal2` com `totp` no `amr`;
+- `supabase/functions/second-step/handler.ts:181-243` (`feat/010-functions`): a contagem existe
+  só dentro da function.
+
+**Cenário**: quem tem a sessão `aal1`, ou seja, quem conseguiu o código do e-mail, chama
+`/auth/v1/factors/{id}/challenge` e `/verify` direto, sem passar pela function. A contagem de
+`private.second_factor_attempts` nunca anda. O que sobra é o `token_verifications = 30` por 5
+minutos por IP do Auth (`supabase/config.toml:216`), e com vários IPs isso também cai. São
+cerca de 8.600 tentativas por dia por IP, contra as 480 da trava. O `research.md` (R4) admite o
+desvio, mas a FR-025 diz que cinco erros DEVEM travar.
+
+**Correção sugerida** (banco + function):
+
+- quando o `verify` der certo, a function grava `(session_id, totp_at)` numa tabela privada;
+- `second_step_ok` exige essa marca para o `session_id` do token, com o mesmo instante do `amr`;
+- assim, um `aal2` obtido fora da function não abre o salão.
+
+Se o dono preferir manter como está, registrar o risco aceito no ADR-0038 dizendo que a trava
+é contornável com vários IPs.
+
+### M2. Médio: "Sair de todos os lugares" não fecha o app da cliente, o admin nem as funções fora do salão
+
+**Onde**:
+
+- `private.session_is_live` (`20261205120400_add_salon_gate.sql:146`) só é chamada pela porta do
+  salão (`salon_gate`, `gate_ok`);
+- `private.is_platform_admin` (mesmo arquivo, linha 376) não a chama;
+- `public.create_recovery_codes` (linhas 1156-1170) confere só `aal = aal2`. Não chama
+  `session_is_live` nem exige o TOTP de menos de 30 dias de `second_step_ok`;
+- `register_web_push_subscription`, `mark_shared_device_session` e as funções e políticas do app
+  da cliente também não a chamam.
+
+**Prova** (A8 e A13): depois da saída global, com o token antigo:
+
+- a cliente lista os agendamentos e lê o perfil;
+- a dona gera 10 códigos de recuperação novos, o que apaga os dela, e registra uma inscrição de
+  aviso;
+- o admin lê o `audit_log` inteiro e passa da porta em `admin_extend_trial`.
+
+Vale enquanto o token durar, até `jwt_expiry = 3600` (1 hora). Se a chamada global do Auth
+falhar, a sessão continua viva e o refresh renova o token.
+
+**Risco**: a FR-029 manda terminar as sessões "no Negócios e no app da cliente na consulta
+seguinte". O caso real é o celular roubado ou o computador do salão esquecido aberto. Por uma
+hora, quem tem o token troca os códigos de recuperação (some o acesso de volta da dona) e, sendo
+admin, age em qualquer salão.
+
+**Correção sugerida** (banco):
+
+- `is_platform_admin()` e `create_recovery_codes()` passam a exigir `private.session_is_live()`;
+- `create_recovery_codes()` exige `private.second_step_ok()`, e não só `aal2`;
+- para o app da cliente, uma de duas:
+  - pôr `session_is_live()` em `private.assert_profile_active` e nas políticas `*_select_own`;
+  - ou reduzir o `jwt_expiry` e registrar no ADR que "na consulta seguinte" quer dizer "em até N
+    minutos".
+
+### M3. Médio (functions): endereço de aviso sem lista de hosts, e o redirecionamento é seguido (SSRF cego)
+
+**Onde**:
+
+- `20261205120700_add_web_push.sql:71`: `register_web_push_subscription` só confere `^https://`;
+- `supabase/functions/_shared/web_push.ts:308-316`: `buildWebPushRequest` também só confere o
+  `https:`;
+- `supabase/functions/dispatch-notifications/handler.ts:648`: `deps.fetch(request.url, …)` sem
+  `redirect: "manual"`.
+
+**Cenário**: qualquer conta registra `https://atacante.tld/x` (A12 aceitou até
+`https://169.254.169.254/latest`). Quando essa pessoa é da equipe de um salão e sai um aviso, a
+function faz o POST. Uma resposta `302` para um endereço interno é seguida. O corpo é
+descartado, por isso o SSRF é cego. Não conferi se o edge runtime bloqueia faixas privadas.
+
+**Correção sugerida**:
+
+- aceitar só os serviços de push conhecidos (`fcm.googleapis.com`,
+  `updates.push.services.mozilla.com`, `*.push.apple.com`, `*.notify.windows.com`), no banco e
+  na function;
+- `redirect: "manual"`, com 3xx tratado como falha.
+
+Na mesma linha (functions, baixo):
+
+- não há limite de inscrições por pessoa, e o envio é em série, com 10 s por alvo. Uma pessoa
+  com 50 inscrições mudas trava a rodada inteira;
+- `web_push_invalid_target` não apaga a inscrição.
+
+Sugestão: limite de 10 inscrições por pessoa, envio em paralelo com `allSettled` e apagar depois
+de N falhas.
+
+### M4. Médio: o e-mail de contato do salão vai em claro para o `audit_log`
+
+**Onde**:
+
+- `supabase/migrations/20261123192429_add_audit_log.sql:237-240`: o gatilho da spec 001 em
+  `establishments_private` grava `contact_email` inteiro;
+- `public.save_establishment_registration` (`20261205120200_add_registration_rpcs.sql:193-210`)
+  mascara o e-mail no registro dela (`establishment.registration_updated`), mas o `UPDATE` em
+  `establishments_private` dispara o gatilho antigo.
+
+**Prova**: a dona salva `contact_email = dona.pessoal@gmail.com` e ficam duas linhas:
+
+- `establishment.registration_updated`, com o e-mail mascarado;
+- `establishment_private.updated`, com `"contact_email": "dona.pessoal@gmail.com"`.
+
+O seed já tem 32 linhas assim. Nenhuma outra tabela da 010 deixou e-mail em claro: convites e
+reenvios usam `email_masked`, e nenhum aviso tem `@` no conteúdo.
+
+**Risco**: a lista pede "nada de e-mail em claro no `audit_log`". Na profissional autônoma, o
+e-mail de contato costuma ser o pessoal, e o histórico guarda a cópia mesmo depois da troca.
+Quem lê é só a dona e o admin.
+
+**Correção sugerida** (migration nova): recriar `private.audit_establishments_private` com
+`private.mask_email(contact_email)` (e o celular com os dois últimos dígitos). Decidir se as
+linhas antigas são reescritas com `horelia.erasure`.
+
+### B1. Baixo: quem souber o endereço de uma inscrição de aviso toma a inscrição
+
+**Onde**: `20261205120700_add_web_push.sql:79-81`, `on conflict (endpoint) do update set
+profile_id = excluded.profile_id, p256dh = …, auth_secret = …`.
+
+**Prova** (A12): a cliente registra o endereço da dona, e a linha passa a ser da cliente, com as
+chaves dela. A dona para de receber os avisos. O endereço é uma URL longa e aleatória, difícil
+de descobrir. O código diz que é para o navegador compartilhado.
+
+**Correção sugerida**: só trocar de dona quando `p256dh` e `auth` forem os mesmos. Se não forem,
+recusar.
+
+### B2. Baixo: o aviso no navegador não passa pela porta
+
+**Onde**: `20261205120700_add_web_push.sql:105-137` (`private.web_push_targets`) e
+`public.sign_out_everywhere` (`20261205120400_add_salon_gate.sql:1123`).
+
+**Cenário**:
+
+- a saída global não apaga as inscrições, então o aparelho que ficou para trás segue recebendo
+  os avisos (dia, hora e serviço);
+- a dona ou a gerência sem o segundo passo também recebe;
+- com M2, um token encerrado ainda registra inscrição nova.
+
+O conteúdo não tem dado pessoal (FR-044), por isso é baixo.
+
+**Correção sugerida**:
+
+- `sign_out_everywhere` apaga as inscrições da pessoa;
+- ou a inscrição guarda o `session_id` e `web_push_targets` ignora sessões que não estão vivas.
+
+### B3. Baixo (functions): zerar o segundo fator não encerra as sessões `aal2` já emitidas
+
+Isto foi inferido da leitura, não provado.
+
+**Onde**: `second-step/handler.ts:256-258` (`deleteAllFactors`) e `private.reset_second_factor`.
+
+**Cenário**: depois do reset por celular perdido, uma sessão viva que já tinha o `amr` `totp`
+segue passando em `second_step_ok` até 30 dias.
+
+**Correção sugerida**: o reset encerra as sessões da pessoa. Por exemplo, grava
+`account_sign_outs` com `now()`, que a porta já respeita.
+
+### B4. Baixo (app, ainda não ligado): a sessão "só nesta aba" não está ligada no Negócios
+
+**Onde**: `apps/negocios/lib/app/bootstrap.dart:51` chama `HoreliaSupabase.initialize` sem
+`PanelSessionStorage`. `useSharedDevice` não é chamado fora dos testes.
+
+**Cenário**: hoje, na web, a sessão vai para o armazenamento padrão (`localStorage`). A FR-028
+ainda não vale no app. O limite de 8 horas do servidor (`shared_device_sessions`) não depende
+disso.
+
+Ao ligar, cuidar de três coisas (inferido, sem prova no navegador):
+
+- o Chrome restaura o `sessionStorage` em "reabrir aba fechada" e em "duplicar aba";
+- o gotrue espalha a sessão para as outras abas pelo `BroadcastChannel`;
+- o verificador do PKCE fica no `localStorage`.
+
+**Correção sugerida**: frente do Negócios, quando a tela de entrar da 010 entrar.
+
+### B5. Baixo: o GRANT antigo de `UPDATE` em `establishments` e `establishments_private` passa ao largo das funções da 010
+
+**Onde**:
+
+- `20261123191807_add_establishments_and_memberships.sql:463` e `:481`;
+- `20261124190200_add_establishment_public_profile.sql:116`.
+
+A dona escreve direto pela Data API, passando pela porta (`establishments_update_owner`).
+
+**Prova** (A11): a dona do Jasmim, em análise, muda latitude e longitude direto. Escrevendo
+direto, ela evita:
+
+- a recusa `establishment_not_approved` de `set_establishment_listed` (`listed` também está no
+  GRANT);
+- o histórico `establishment.registration_updated`;
+- a regra P1-A, pela qual a Horélia põe o ponto na análise.
+
+A trava de situação (`establishments_guard`) e a validação continuam valendo.
+
+**Correção sugerida**: revogar o `UPDATE` por colunas que as funções da 009 e da 010 cobrem, ao
+menos `listed`, `latitude`, `longitude`, `slug` e as quatro de `establishments_private`. Antes,
+conferir se algum app ainda escreve direto.
+
+### B6. Baixo: foto de avaliação retirada, pelo vínculo sem a porta
+
+**Onde**: `public.can_read_review_media` (`20261202120200_add_reviews_and_photos.sql:624`) lê
+`public.memberships` sem `gate_ok`.
+
+**Cenário**: um membro com sessão encerrada, sem o segundo passo ou com o app desatualizado
+ainda abre as fotos das avaliações `taken_down` do salão no Storage. As publicadas já são
+públicas.
+
+**Correção sugerida**: trocar o `exists` por `private.has_role(v_review.establishment_id,
+'{owner,manager,professional}')`.
+
+### B7. Baixo (web e ferramenta)
+
+- `apps/negocios/web/_headers:15`:
+  - HSTS sem `includeSubDomains`, que deve entrar quando houver domínio próprio;
+  - falta `Cross-Origin-Opener-Policy: same-origin`.
+- `tools/catalog_import/lib/src/cli/connect.dart:181` (`feat/010-admin-tool`): no Windows,
+  `cmd /c start "" <url>` executa `&…` vindo de `TURNSTILE_PAGE_URL`. A fonte é local, do dono.
+  Recusar URL que não seja `https:` ou usar `rundll32 url.dll,FileProtocolHandler`.
+- `tools/web_push/generate_vapid_keys.ts:61` imprime a chave privada no terminal. Não grava
+  arquivo, o que está certo. O README deve dizer que o dono roda o gerador na máquina dele,
+  nunca numa sessão de agente.
+
+### Notas (sem correção pedida)
+
+- **N1.** Sem o cabeçalho `x-horelia-build`, a chamada passa (A7). É o desenho: o app da cliente
+  e a ferramenta não mandam o cabeçalho. A versão mínima é compatibilidade, não segurança.
+- **N2.** Os códigos de recuperação usam `get_byte % 31`, com um viés pequeno em 8 dos 31
+  símbolos. Sobram cerca de 49 bits por código. Ficam só com bcrypt (custo 8), e nenhuma
+  função os devolve.
+- **N3.** `get_invitation` mostra o nome do salão e o e-mail mascarado a quem tiver o id do
+  convite (estado `other_email`). É o cenário 8 da US-100. O id é UUID e só vai no e-mail.
+- **N4.** `get_my_access` responde a quem tem a sessão encerrada ou não fez o segundo passo, com
+  `session: ended` e `second_step: enroll`. É o contrato: é por ela que a tela sabe o que pedir.
+- **N5.** O seed e o `config.toml` não têm chave de verdade. O captcha está `enabled = false`, com
+  a chave pública de teste do Cloudflare. TOTP: `enroll_enabled` e `verify_enabled` ligados.
+  `[functions.second-step]` tem `verify_jwt = true`. As duas chaves de `security_switches`
+  nascem em `false`, e o canal `web_push` nasce desligado.
+
+---
+
+## A lista da T107, item a item
+
+- **Tabela nova com RLS, sem política e sem GRANT**: **ok**. As três de `public` e as sete
+  `private.*` da M5 estão com RLS ligado, sem política e com `revoke all`. A1, A2, A3 e A11 dão
+  `permission denied`.
+- **`security definer`, `search_path = ''`, nomes qualificados, `revoke` e `grant` em cada
+  função**: **ok**.
+  - O lint passou, e nenhuma `SECURITY DEFINER` de `public`/`private` está sem `search_path`.
+  - As `private.*` novas têm `revoke` de `public, anon, authenticated, service_role`. A exceção é
+    `my_staff_member_ids`, apoio de RLS, que segue com `authenticated`.
+  - As públicas têm `revoke` de `public, anon, service_role` e `grant` a `authenticated`.
+- **Só `service_role`**: **ok**. Isso vale para `record_second_step_attempt`,
+  `second_step_locked_until`, `use_recovery_code`, `reset_second_factor`,
+  `finish_web_push_target`, `finish_notification_delivery`, `claim_account_cleanups` e
+  `finish_account_cleanup`. Com `authenticated`, todas dão `permission denied` (A2).
+- **Ordem da porta** (sessão, versão, segundo passo): **ok** em `salon_gate`, `gate_ok`,
+  `has_role`, `establishment_ids_for`, `require_salon_member`, `salon_viewer`,
+  `client_record_access`, `require_review_member`, `my_staff_member_ids` e
+  `membership_for_owner`.
+  - Todas as políticas das tabelas do salão passam por essas funções.
+  - As funções das specs 004 a 009 que leem `memberships` sem a porta são estas:
+    - `get_my_access` e `list_my_establishments`, de propósito;
+    - os gatilhos;
+    - as exportações e a exclusão;
+    - `accept_invitation` e `accept_invitation_link`;
+    - `can_read_review_media` (B6).
+  - Fora da porta, por desenho, ficam o admin, o suporte (`has_support_access`) e as funções da
+    pessoa. M2 mostra o efeito disso na saída global.
+- **Códigos e segredos do segundo fator só com hash**: **ok**. Os códigos ficam em bcrypt, e o
+  segredo do TOTP fica no Auth, nunca no banco.
+- **Trava sem jeito de contornar**: **não**. A trava se contorna pelo Auth direto (M1). A
+  contagem em si não é alcançável pela API (A2).
+- **Convite**: **ok**.
+  - O token tem 244 bits e só o `sha256` fica guardado. Vence em 7 dias, e o reenvio cancela o
+    antigo.
+  - Só aceita quem tem o e-mail confirmado igual ao do convite (A10).
+  - Fora de `pending`, a tela mostra só o nome do salão.
+  - O cenário 33 dá um vencedor em cada corrida.
+- **"Sair de todos os lugares" recusa as sessões antigas na hora**: **só no salão** (A8). O app
+  da cliente, o admin, `create_recovery_codes` e o aviso no navegador continuam (M2, B2).
+- **Aviso no navegador**: **ok** com B1, B2 e M3.
+  - Só a dona, a gerência e a profissional do horário recebem, e nunca quem fez a ação.
+  - O canal nasce desligado.
+  - `endpoint`, `p256dh` e `auth` não saem para ninguém: a tabela não tem GRANT, e
+    `web_push_targets` só serve a `service_role`.
+- **Nada pessoal no log, no Sentry, no `audit_log`, no e-mail e no aviso**: **não**, por M4. O
+  resto está ok:
+  - os logs das functions levam só códigos;
+  - o Sentry usa lista branca;
+  - os e-mails escapam o HTML e levam só links com UUID;
+  - o aviso leva só tipo, data, fuso e serviço;
+  - os convites no `audit_log` vão mascarados.
+- **Exclusão da conta**: **ok**.
+  - `erase_access_of_profile` apaga códigos, tentativas, pedidos de reset, sessões
+    compartilhadas, saída global, inscrições e pulos (A9).
+  - `get_account_deletion_summary` mostra `second_factor` e `web_push_devices`.
+  - `private.account_data_export` traz `negocios_access`.
+  - O `account-cleanup` apaga os fatores no Auth (passo `second_factor`, idempotente).
+- **`config.toml` e seed sem chave**: **ok** (N5).
+- **Cabeçalhos e `sessionStorage`**: **ok** nos cabeçalhos, com B7, e com o desvio de B4 no
+  `sessionStorage`.
+  - A CSP não tem `unsafe-inline` nem `unsafe-eval`; só `wasm-unsafe-eval`.
+  - `frame-src` é só `challenges.cloudflare.com`, e `frame-ancestors 'none'` vale para todas as
+    páginas, `turnstile.html` incluída.
+  - `turnstile.html` não tem script em linha e confere a `sitekey`.
+  - `push-sw.js` monta o link localmente, com UUIDs conferidos.
+  - O `sessionStorage` existe, mas ainda não está ligado no app (B4).
+
+## Veredito
+
+**Não pode enviar.** Antes do push, pedir à frente do banco:
+
+- **M2**: `session_is_live` no admin e em `create_recovery_codes`, e a decisão sobre o app da
+  cliente;
+- **M4**: o e-mail em claro no histórico.
+
+As duas correções cabem numa migration nova sobre M1 a M9.
+
+**M1** precisa de uma decisão do dono: a marca da function no banco, ou o risco aceito escrito
+no ADR-0038.
+
+**M3** é das functions e tem de estar corrigido antes de ligar o canal `web_push` (T116 e
+seguintes). Não segura o banco.
+
+Os baixos podem seguir para depois do envio, com dono e tarefa.
