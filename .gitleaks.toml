@@ -1,0 +1,13 @@
+# gitleaks: the default rules, plus the public test vectors that tests
+# need verbatim. Each entry here is a published example value, never a key
+# of the Horélia.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public example values of RFC 8291 (Web Push encryption) in the web push tests"
+regexes = [
+  '''05305932a1c7eabe13b6cec9fda48882''',
+  '''c9f58f89813e9f8e872e71f42aa64e1757c9254dcc62b72ddc010bb4043ea11c''',
+  '''ab5757a70dd4a53e553a6bbf71ffefea2874ec07a6b379e3c48f895a02dc33de''',
+]
