@@ -304,8 +304,9 @@ select is(
 
 select tests.act_as_postgres();
 select is(private.erase_expired_invitation_emails(now()), 0, 'nothing is erased before 30 days');
+select private.erase_expired_invitation_emails(now() + interval '31 days');
 select is(
-  private.erase_expired_invitation_emails(now() + interval '31 days'),
+  (select count(*)::int from public.invitations where establishment_id = pg_temp.v('salon') and email_erased_at is not null),
   2,
   '31 days later, the e-mails of the cancelled and of the expired invitation are erased, the closed salon included; the pending one waits'
 );

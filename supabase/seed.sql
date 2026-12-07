@@ -805,3 +805,55 @@ begin
   values (v_cida, v_salon, 'Prefere esmalte claro e horário de manhã.', v_owner);
 end;
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Spec 010 (Negócios: first steps, team access and the panel on the web):
+-- a draft opened by Horélia with no owner and the invitation of the owner
+-- for the person of the tests (dona.nova@horelia.test, who signs in with the
+-- e-mail code in Mailpit and accepts it); at Salão Jasmim (no contract
+-- fixture reads it), Júlia in the management (julia.acesso@horelia.test) and
+-- Carla linked to the record of Pri (carla.acesso@horelia.test), and an
+-- invitation that expired; a test
+-- version of the terms of the establishment, only here (the cloud has none
+-- until the lawyer's text); the switches of the second step stay off (M5).
+-- Written as postgres; the e-mails go to the queue as in the app.
+-- ---------------------------------------------------------------------------
+
+insert into auth.users (
+  id, instance_id, aud, role, email, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change, email_change_token_current,
+  phone_change, phone_change_token, reauthentication_token
+)
+select x.id::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', x.email, now(),
+  '{"provider": "email", "providers": ["email"]}', jsonb_build_object('full_name', x.name), now(), now(),
+  '', '', '', '', '', '', '', ''
+from (values
+  ('5eed0010-0000-4000-8000-000000000001', 'julia.acesso@horelia.test', 'Júlia Lima'),
+  ('5eed0010-0000-4000-8000-000000000002', 'carla.acesso@horelia.test', 'Carla Dias')
+) as x (id, email, name);
+
+-- The draft of Horélia, with no owner, and the invitation of the owner.
+insert into public.organizations (id, name, owner_profile_id)
+values ('5eed0010-0000-4000-8000-0000000000a1', 'Studio Primavera', null);
+insert into public.establishments (id, organization_id, slug, name, kind, listed)
+values ('5eed0010-0000-4000-8000-0000000000e1', '5eed0010-0000-4000-8000-0000000000a1',
+  'teste-studio-primavera', 'Studio Primavera', 'studio', false);
+insert into public.establishments_private (establishment_id) values ('5eed0010-0000-4000-8000-0000000000e1');
+select private.invite_owner('5eed0010-0000-4000-8000-0000000000e1', 'dona.nova@horelia.test', '5eed0000-0000-4000-8000-000000000005');
+
+-- Salão Jasmim: Júlia in the management, Carla with the record of Pri, and
+-- an invitation that expired.
+insert into public.memberships (establishment_id, profile_id, role)
+values
+  ('5eed0000-0000-4000-8000-0000000000e4', '5eed0010-0000-4000-8000-000000000001', 'manager'),
+  ('5eed0000-0000-4000-8000-0000000000e4', '5eed0010-0000-4000-8000-000000000002', 'professional');
+update public.staff_members set profile_id = '5eed0010-0000-4000-8000-000000000002'
+where id = '5eed0004-0000-4000-8000-00000000f402';
+insert into public.invitations (establishment_id, role, email, invited_by, expires_at, created_at)
+values ('5eed0000-0000-4000-8000-0000000000e4', 'manager', 'vencida.local@horelia.test',
+  '5eed0000-0000-4000-8000-000000000004', now() - interval '2 days', now() - interval '9 days');
+
+-- The test version of the terms of the establishment (local only).
+insert into private.legal_document_versions (kind, version, published_at, change_summary)
+values ('establishment_terms', '2026-12-teste', now(), 'Versão de teste da pilha local.');
