@@ -1,14 +1,17 @@
-# End-to-end tests (specs 003, 005 and 007; ADR-0026;
+# End-to-end tests (specs 003, 005, 007 and 009; ADR-0026;
 # docs/engineering/WORKFLOW.md, section 5.1): the local Supabase stack with the
 # seed, the app of the client on the Android emulator with Patrol (E1 to E11,
-# E20 to E23, E40 to E43) and, at the same time as the app, Negócios in Chrome
-# with `flutter drive` (E24 and E25, then E44).
+# E20 to E23, E40 to E43), at the same time as the app, Negócios in Chrome
+# with `flutter drive` (E24 and E25, then E44), and then Negócios alone in
+# Chrome (E50 to E53, with the screens of the salon of spec 009 switched on
+# only in its config/e2e.json).
 #
 # Nothing here reaches the cloud project: the stack is the runner's, the
 # configs carry only the local publishable key, and the end-to-end bridge
 # (tools/e2e/bridge.dart) refuses any database but the local one.
 #
-# Cost: about 50 minutes a run, before any cache (private repository, about
+# Cost: about 50 minutes a run before spec 009, and about 15 more with the
+# four web builds of E50 to E53, before any cache (private repository, about
 # 2,000 minutes a month in all). Nightly that would be about 1,500 minutes a
 # month; weekly, about 220. Until the owner picks a schedule, it runs on demand
 # and before each release (spec 003, P8).
@@ -23,7 +26,7 @@ on:
         options: [paired, solo]
         default: paired
       only:
-        description: "Only the scenarios whose file name has this (e.g. catalog/, e5_back, e44); empty runs everything"
+        description: "Only the scenarios whose file name has this (e.g. catalog/, e5_back, e44, e5[0-3]); empty runs everything"
         type: string
         default: ""
 
@@ -37,7 +40,8 @@ concurrency:
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    # Spec 007 added E40 to E44 (about 20 minutes, with a second web build).
+    # Spec 007 added E40 to E44 (about 20 minutes, with a second web build);
+    # spec 009, E50 to E53 (about 15 more, four web builds).
     timeout-minutes: 120
     env:
       E2E_CROSS: ${{ inputs.cross || 'paired' }}
@@ -133,15 +137,19 @@ jobs:
             exit 1
           fi
           # The emulator reaches the computer as 10.0.2.2; Chrome as 127.0.0.1.
+          # The screens of the salon (spec 009) are switched on only here,
+          # for E50 to E53 (the default of the app keeps them off).
           write() {
             jq -n --arg url "$2" --arg key "$key" --arg bridge "$3" --arg cross "$E2E_CROSS" \
+              --argjson salon "$4" \
               '{SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $key, SENTRY_DSN: "",
                 POSTHOG_KEY: "", POSTHOG_HOST: "https://us.i.posthog.com", SENTRY_TEST_EVENT: false,
                 GOOGLE_WEB_CLIENT_ID: "", GOOGLE_IOS_CLIENT_ID: "", TERMS_URL: "", PRIVACY_URL: "",
-                HORELIA_REAL_DATA: true, E2E_BRIDGE_URL: $bridge, E2E_CROSS: $cross}' > "$1"
+                HORELIA_REAL_DATA: true, E2E_BRIDGE_URL: $bridge, E2E_CROSS: $cross,
+                SALON_SETTINGS_ENABLED: $salon}' > "$1"
           }
-          write apps/cliente/config/e2e.json http://10.0.2.2:54321 http://10.0.2.2:54399
-          write apps/negocios/config/e2e.json http://127.0.0.1:54321 http://127.0.0.1:54399
+          write apps/cliente/config/e2e.json http://10.0.2.2:54321 http://10.0.2.2:54399 false
+          write apps/negocios/config/e2e.json http://127.0.0.1:54321 http://127.0.0.1:54399 true
       - name: Start the end-to-end bridge
         run: |
           mkdir -p "$E2E_LOGS"
