@@ -638,6 +638,16 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
   baixo. Ordem de envio, cada um depois do "pode enviar" do dono: o lote de ajustes, depois o
   banco da 009 junto com a ferramenta do admin (a função antiga da importação é revogada).
 
+### Horários e folgas juntos com a Equipe (009, 07/12/2026)
+
+- O texto do erro da jornada fora do horário do salão mudou, porque "no {dia}" ficava "no
+  segunda": agora é "A jornada precisa caber no horário do salão. {dia}: o salão fecha às
+  {hora}.", e um texto à parte para o dia em que o salão não abre. Vai para a rodada de
+  design se o dono quiser outro.
+- O fim do dia é "24:00" só como fim de faixa; como começo continua recusado.
+- A demonstração ainda apaga a folga inteira ao cancelar (o banco corta só o restante,
+  FR-030); não aparece na tela, porque a lista só mostra as folgas por vir ou em curso.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |

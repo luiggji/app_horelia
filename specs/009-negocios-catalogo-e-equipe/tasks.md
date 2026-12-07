@@ -594,30 +594,30 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 
 ### US3 e US4 · Horários do salão e folgas (NGW-11, NGW-12)
 
-- [ ] T064 [P] [US3] Criar o domínio em `negocios/features/schedule/domain/`: `WeekHours`,
+- [x] T064 [P] [US3] Criar o domínio em `negocios/features/schedule/domain/`: `WeekHours`,
   `HourRange` (`WallClockTime`), `Closure`, `HolidayOpening`, `[US4]` `TimeOff`,
   `SalonScheduleRepository` (`load`, `saveBusinessHours(trim)`, `saveWorkSchedule`,
   `addClosure`, `removeClosure`, `setHolidayOpening`, `createTimeOff`, `cancelTimeOff`);
   validações que só antecipam a recusa (faixa invertida, sobreposta, depois da meia-noite);
   testes unitários com o fuso do navegador trocado
-- [ ] T065 [US3] Criar `negocios/features/schedule/data/` (`get_salon_schedule`,
+- [x] T065 [US3] Criar `negocios/features/schedule/data/` (`get_salon_schedule`,
   `update_business_hours`, `set_work_schedule`, `add_establishment_closure`,
   `remove_establishment_closure`, `set_holiday_opening`, `create_time_off`,
   `cancel_time_off`; datas de folga e fechamento como instantes ou `date` calculados no fuso
   do salão) e `schedule_di.dart`; testes do mapper
-- [ ] T066 [US3] Criar `BusinessHoursViewModel` e `[US4]` `TimeOffViewModel` com `bloc_test`:
+- [x] T066 [US3] Criar `BusinessHoursViewModel` e `[US4]` `TimeOffViewModel` com `bloc_test`:
   todos os estados; prévia `business_hours` com o ajuste ("A jornada de Ana e de Paula passa a
   terminar às 14h no sábado") e a contagem fora da jornada; fechamento e feriado com `blocking`
   e a lista; trocar a profissional recarrega a jornada e limpa as datas da folga (regra 14);
   folga em desativada (`staff_inactive`, "Esta profissional está desativada"); cancelar folga
   começada encerra só o resto; `agenda_conflict` refaz a prévia; relógio de teste com o fuso
   do navegador diferente do salão
-- [ ] T067 [US3] **Espera T004 e T053.** Criar a NGW-11 em
+- [x] T067 [US3] **Espera T004 e T053.** Criar a NGW-11 em
   `negocios/features/schedule/ui/views/business_hours_page.dart`: semana com faixas e dia
   fechado, "Horários no {zoneName}" sempre escrito, fechamentos, feriados com "abrir neste
   dia", a prévia do ajuste; widget tests (erro por faixa, salvando, confirmando ajuste,
   recusa de fechamento com lista, só consulta, salão em outro fuso)
-- [ ] T068 [US4] **Espera T004 e T053.** Criar a NGW-12 em
+- [x] T068 [US4] **Espera T004 e T053.** Criar a NGW-12 em
   `negocios/features/schedule/ui/views/time_off_page.dart`: folgas futuras e em curso por
   profissional, lançar (tipo, dia inteiro ou horas, motivo interno), cancelar; motivo só para
   quem pode; widget tests (vazio "Nenhuma folga marcada", recusa por horário marcado com saída
