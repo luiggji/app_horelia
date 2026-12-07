@@ -406,6 +406,17 @@ begin
       perform private.write_appointment_blocks(v_appointment);
       v_done := true;
     exception
+      when deadlock_detected then
+        -- Two sessions wrote the same moment at once and each waited for
+        -- the other in the exclusion; this one was chosen to give way. Once
+        -- more, now waiting for the other to finish (then the exclusion
+        -- answers as usual).
+        if v_attempt >= 5 then
+          if p_fit_in then
+            raise exception 'agenda_conflict' using detail = '[]';
+          end if;
+          raise exception 'slot_unavailable';
+        end if;
       when exclusion_violation then
         if p_fit_in then
           raise exception 'agenda_conflict' using detail = private.lines_conflicts(
