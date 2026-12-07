@@ -6,6 +6,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_state.dart';
+import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 
 /// NGW-01, the e-mail: only the six-digit code in the beta (P5). A second
 /// tap while the code is on its way does nothing (rule 13). When the server
@@ -15,6 +16,7 @@ class SignInViewModel extends Cubit<SignInState> {
     this._auth, {
     this._analytics = const DisabledAnalytics(),
     EndedSessionNotice? notice,
+    this._session,
   }) : super(SignInState.initial(sessionEnded: notice?.take() ?? false)) {
     // The sign-in may open a moment before the end is announced.
     _ended = notice?.ended.listen((_) {
@@ -26,6 +28,9 @@ class SignInViewModel extends Cubit<SignInState> {
 
   final AuthRepository _auth;
   final Analytics _analytics;
+
+  /// Where the session of this sign-in lives (spec 010, FR-028).
+  final SessionRepository? _session;
   StreamSubscription<void>? _ended;
 
   @override
@@ -34,8 +39,15 @@ class SignInViewModel extends Cubit<SignInState> {
     await super.close();
   }
 
-  /// Sends the code to [raw], once it is a valid e-mail.
-  Future<void> submit(String raw) async {
+  /// Sends the code to [raw], once it is a valid e-mail. [captchaToken] is
+  /// the token of the entry check (ADR-0039), when it is on;
+  /// [sharedDevice] keeps the session of this sign-in in the tab ("Este é
+  /// o computador do salão", FR-028).
+  Future<void> submit(
+    String raw, {
+    String? captchaToken,
+    bool sharedDevice = false,
+  }) async {
     if (state is SignInSending) return;
     final parsed = EmailAddress.parse(raw.trim());
     final email = switch (parsed) {
@@ -47,7 +59,10 @@ class SignInViewModel extends Cubit<SignInState> {
       return;
     }
     emit(const SignInState.sending());
-    final result = await _auth.requestEmailCode(email);
+    await _session?.useSharedDevice(shared: sharedDevice);
+    final result = captchaToken == null
+        ? await _auth.requestEmailCode(email)
+        : await _auth.requestEmailCode(email, captchaToken: captchaToken);
     if (isClosed) return;
     unawaited(switch (result) {
       Success() => _analytics.track(
