@@ -58,7 +58,7 @@ void main() {
     blocTest<EnrollViewModel, EnrollState>(
       'a wrong code, a lock, no connection, then the codes',
       build: () {
-        var answers = <Result<void>>[
+        final answers = <Result<void>>[
           const Failure(_wrong),
           Failure(_locked()),
           const Failure(NetworkFailure()),
@@ -141,7 +141,10 @@ void main() {
     blocTest<VerifyViewModel, VerifyState>(
       'a wrong code clears only the code; five lock with the time',
       build: () {
-        var answers = <Result<void>>[const Failure(_wrong), Failure(_locked())];
+        final answers = <Result<void>>[
+          const Failure(_wrong),
+          Failure(_locked()),
+        ];
         when(() => repository.verify(any()))
             .thenAnswer((_) async => answers.removeAt(0));
         return VerifyViewModel(repository);
@@ -180,7 +183,7 @@ void main() {
     blocTest<VerifyViewModel, VerifyState>(
       'a recovery code: wrong, no connection, then spent',
       build: () {
-        var answers = <Result<void>>[
+        final answers = <Result<void>>[
           const Failure(_wrong),
           const Failure(NetworkFailure()),
           const Success(null),
