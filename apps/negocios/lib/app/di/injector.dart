@@ -18,6 +18,7 @@ import 'package:horelia_negocios/features/booking_rules/booking_rules_di.dart';
 import 'package:horelia_negocios/features/clients/clients_di.dart';
 import 'package:horelia_negocios/features/identity/identity_di.dart';
 import 'package:horelia_negocios/features/reviews/reviews_di.dart';
+import 'package:horelia_negocios/features/salon_booking/salon_booking_di.dart';
 import 'package:horelia_negocios/features/salon_changes/salon_changes_di.dart';
 import 'package:horelia_negocios/features/schedule/schedule_di.dart';
 import 'package:horelia_negocios/features/services/services_di.dart';
@@ -135,6 +136,7 @@ void configureDependencies({
   registerIdentityFeature(locator, supabase: data);
   // Spec 008: booking for the client and the client records.
   registerClientsFeature(locator, supabase: data);
+  registerSalonBookingFeature(locator, supabase: data);
   locator.registerFactoryParam<SalonShellViewModel, String, void>(
     (establishmentId, _) =>
         SalonShellViewModel(locator(), establishmentId: establishmentId),
