@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/agenda/data/mappers/json_reader.dart';
-import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
+import 'package:horelia_negocios/features/agenda/data/mappers/salon_agenda_mapper.dart';
+import 'package:horelia_negocios/features/clients/data/mappers/clients_mapper.dart';
+import 'package:horelia_negocios/features/clients/data/models/clients_dto.dart';
 import 'package:horelia_negocios/features/clients/data/repositories/supabase_clients_repository.dart';
 import 'package:horelia_negocios/features/clients/data/services/clients_service.dart';
 import 'package:horelia_negocios/features/clients/domain/entities/salon_client.dart';
@@ -95,17 +97,45 @@ void main() {
 
   group('list', () {
     test('reads the page and the cursor', () async {
+      final json = JsonReader.map(rpcFixture('list_salon_clients'));
+      final raw = JsonReader.list(json['items']).map(JsonReader.map).toList();
+      final next = JsonReader.map(json['next_cursor']);
       final page = _value(await repository.list('e1', query: 'ci'));
-      expect(page.items, hasLength(3));
-      final cida = page.items[1];
-      expect(cida.name, 'Dona Cida');
-      expect(cida.hasApp, isFalse);
-      expect(cida.possibleDuplicate, isTrue);
-      expect(cida.lastVisitAt, DateTime.utc(2026, 11, 12, 13));
-      expect(page.items.last.lastVisitAt, isNull);
-      expect(page.next?.clientId, '7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a05');
+      expect(raw, isNotEmpty);
+      expect(page.items, hasLength(raw.length));
+      for (final (index, client) in page.items.indexed) {
+        final map = raw[index];
+        expect(client.id, map['client_id']);
+        expect(client.name, map['name']);
+        expect(client.whatsappE164, map['whatsapp_e164']);
+        expect(client.hasApp, map['has_app']);
+        expect(client.possibleDuplicate, map['possible_duplicate']);
+        expect(
+          client.lastVisitAt,
+          map['last_visit_at'] == null
+              ? isNull
+              : DateTime.parse(map['last_visit_at']! as String),
+        );
+      }
+      expect(page.next?.clientId, next['client_id']);
       expect(page.isLast, isFalse);
       expect(service.calls.single['query'], 'ci');
+    });
+
+    test('a client who never came and the last page', () async {
+      final json = JsonReader.map(rpcFixture('list_salon_clients'));
+      final first = JsonReader.map(JsonReader.list(json['items']).first);
+      final page = ClientsMapper.page(
+        ClientsPageDto.fromJson({
+          'items': [
+            {...first, 'last_visit_at': null, 'possible_duplicate': true},
+          ],
+          'next_cursor': null,
+        }),
+      );
+      expect(page.items.single.lastVisitAt, isNull);
+      expect(page.items.single.possibleDuplicate, isTrue);
+      expect(page.isLast, isTrue);
     });
 
     test('sends the cursor back as the function takes it', () async {
@@ -126,25 +156,54 @@ void main() {
   group('record', () {
     test('reads the whole record of the owner', () async {
       service.fixture = 'get_salon_client';
+      final json = JsonReader.map(rpcFixture('get_salon_client'));
+      final client = JsonReader.map(json['client']);
+      final stats = JsonReader.map(json['stats']);
+      final note = JsonReader.map(json['note']);
+      final merge = JsonReader.map(json['merge']);
+      final actions = JsonReader.map(json['actions']);
+      final appointments = JsonReader.list(json['appointments'])
+          .map(JsonReader.map)
+          .toList();
       final read = _value(await repository.record('c1'));
       final record = (read as ClientRecordFound).record;
-      expect(record.name, 'Dona Cida');
-      expect(record.hasApp, isFalse);
-      expect(record.since, DateTime.utc(2026, 10, 2, 12));
-      expect(record.stats.completed, 1);
-      expect(record.stats.noShow, 1);
-      expect(record.note?.body, 'Prefere esmalte claro e horário de manhã.');
-      expect(record.note?.updatedByName, 'Marina');
-      expect(record.appointments, hasLength(3));
-      expect(record.appointments[1].fitIn, isTrue);
-      expect(record.appointments[1].services, ['Corte feminino', 'Escova']);
-      expect(record.appointments.first.source, BookingSource.establishment);
-      expect(record.appointments.last.status, AppointmentStatus.noShow);
-      expect(record.merge?.status, ClientMergeStatus.suggested);
-      expect(record.merge?.otherName, 'Aparecida Lima');
-      expect(record.actions.canErase, isTrue);
-      expect(record.actions.upcomingCount, 1);
-      expect(record.nextBefore, isNull);
+      expect(record.name, client['name']);
+      expect(record.hasApp, client['has_app']);
+      expect(record.whatsappE164, client['whatsapp_e164']);
+      expect(record.since, DateTime.parse(client['since']! as String));
+      expect(record.stats.completed, stats['completed']);
+      expect(record.stats.noShow, stats['no_show']);
+      expect(record.note?.body, note['body']);
+      expect(record.note?.updatedByName, note['updated_by_name']);
+      expect(appointments, isNotEmpty);
+      expect(record.appointments, hasLength(appointments.length));
+      for (final (index, appointment) in record.appointments.indexed) {
+        final map = appointments[index];
+        expect(appointment.fitIn, map['fit_in']);
+        expect(appointment.services, map['services']);
+        expect(appointment.source, SalonAgendaMapper.sourceOf(map['source']));
+        expect(appointment.status, SalonAgendaMapper.statusOf(map['status']));
+      }
+      expect(record.appointments.map((a) => a.fitIn), contains(isTrue));
+      expect(record.merge?.status, ClientMergeStatus.none);
+      expect(merge['state'], 'none');
+      expect(record.actions.canErase, actions['can_erase']);
+      expect(record.actions.upcomingCount, actions['upcoming_count']);
+      expect(record.nextBefore, json['next_before']);
+    });
+
+    test('a suggested pair, as the merge reads it', () {
+      final merge = ClientsMapper.merge(
+        MergeDto.fromJson({
+          'state': 'suggested',
+          'other_client_id': 'c3',
+          'other_name': 'Aparecida Lima',
+          'expires_at': null,
+          'next_request_at': null,
+        }),
+      );
+      expect(merge.status, ClientMergeStatus.suggested);
+      expect(merge.otherName, 'Aparecida Lima');
     });
 
     test('the professional has no merge and no owner actions', () async {
@@ -173,7 +232,9 @@ void main() {
       final read = _value(await repository.record('c2'));
       expect(
         (read as ClientRecordMerged).clientId,
-        '7c1e2a90-4b3d-4f6e-9a21-0d8c5b6e1a03',
+        JsonReader.map(
+          rpcFixture('get_salon_client.merged'),
+        )['merged_into_client_id'],
       );
     });
 
@@ -292,9 +353,13 @@ void main() {
           expected: DateTime.utc(2026, 11, 12, 14, 5),
         ),
       );
+      final raw = JsonReader.map(
+        JsonReader.map(rpcFixture('save_client_note'))['note'],
+      );
       final note = (outcome as NoteSaved).note!;
-      expect(note.updatedByName, 'Carla');
-      expect(note.updatedAt, DateTime.utc(2026, 12, 3, 14));
+      expect(note.body, raw['body']);
+      expect(note.updatedByName, raw['updated_by_name']);
+      expect(note.updatedAt, DateTime.parse(raw['updated_at']! as String));
       expect(service.calls.single['expected'], '2026-11-12T14:05:00.000Z');
     });
 
@@ -303,9 +368,14 @@ void main() {
       final outcome = _value(
         await repository.saveNote('c2', body: 'meu', expected: null),
       );
+      final raw = JsonReader.map(
+        JsonReader.map(
+          rpcFixture('save_client_note.refusal.note_changed'),
+        )['detail'],
+      );
       final current = (outcome as NoteChanged).current!;
-      expect(current.updatedByName, 'Marina');
-      expect(current.body, 'Prefere esmalte claro e horário de manhã.');
+      expect(current.updatedByName, raw['updated_by_name']);
+      expect(current.body, raw['body']);
     });
 
     test('too long is refused', () async {
@@ -322,7 +392,15 @@ void main() {
 
   test('erase gives the number of appointments cancelled', () async {
     service.fixture = 'erase_salon_client';
-    expect(await repository.erase('c2'), const Success(2));
+    expect(
+      await repository.erase('c2'),
+      Success(
+        JsonReader.map(
+              rpcFixture('erase_salon_client'),
+            )['cancelled_appointments']!
+            as int,
+      ),
+    );
   });
 
   group('request the merge', () {

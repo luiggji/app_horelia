@@ -19,16 +19,36 @@ import '../../booking_fixtures.dart';
 
 class _Agenda extends Mock implements SalonAgendaRepository;
 
-/// The detail of the sample answer: one "Manicure" with Carla on
-/// 8 December 2026 at 10:00 in São Paulo.
+/// The answer the database generates for the detail of a time the salon
+/// booked (spec 008, T082): one service with one professional. The ids, the
+/// names and the day below come from it.
+final Map<String, dynamic> _json = JsonReader.map(
+  rpcFixture('get_salon_appointment.booked_by_establishment'),
+);
+final Map<String, dynamic> _rawItem = JsonReader.map(
+  JsonReader.list(_json['items']).first,
+);
+final String _item = _rawItem['id']! as String;
+final String _staff = _rawItem['staff_member_id']! as String;
+final String _staffName = _rawItem['staff_display_name']! as String;
+final String _serviceName = _rawItem['service_name']! as String;
+final DateTime _starts = DateTime.parse(_rawItem['starts_at']! as String);
+
+/// The day of the appointment in the salon.
+final SalonDate _date = SalonDate.of(_starts, EstablishmentTimeZone.saoPaulo);
+final String _day = _date.toString();
+
+/// Two free starts of that day.
+final DateTime _free = _starts.add(const Duration(hours: 1));
+final DateTime _later = _starts.add(const Duration(hours: 4));
+
+/// The generated detail, with what the test changes.
 SalonAppointment _detail({
   Map<String, Object?> actions = const {},
   String status = 'confirmed',
   String? serviceId,
 }) {
-  final json = Map<String, dynamic>.of(
-    JsonReader.map(rpcFixture('get_salon_appointment.booked_by_establishment')),
-  );
+  final json = Map<String, dynamic>.of(_json);
   json['actions'] = {...JsonReader.map(json['actions']), ...actions};
   json['appointment'] = {
     ...JsonReader.map(json['appointment']),
@@ -45,32 +65,31 @@ SalonAppointment _detail({
   return SalonAppointmentMapper.fromJson(json)!;
 }
 
-const _item = 'a41c7e02-6d5b-4c8f-9b3a-2e1f0d9c8b01';
-const _carla = '5eed0004-0000-4000-8000-00000000f102';
-
 void main() {
   late FakeSalonBookingRepository repository;
   late _Agenda agenda;
   late RecordingAnalytics analytics;
-  final now = DateTime.utc(2026, 12, 7, 18);
+  final now = _starts.subtract(const Duration(days: 1));
 
   setUp(() {
     repository = FakeSalonBookingRepository()
       ..catalogResult = Success(
         catalogOf(
           services: [
-            const BookableService(
+            BookableService(
               id: 'svc-manicure',
-              name: 'Manicure',
+              name: _serviceName,
               category: 'Unhas',
               staff: [
-                BookableStaff(id: _carla, name: 'Carla'),
+                BookableStaff(id: _staff, name: _staffName),
                 juliana,
               ],
             ),
           ],
         ),
-      );
+      )
+      ..slotsResult = Success([_free, _later])
+      ..nearestResult = Success([_later]);
     agenda = _Agenda();
     analytics = RecordingAnalytics();
     when(() => agenda.appointment(any()))
@@ -99,18 +118,18 @@ void main() {
       },
       verify: (viewModel) {
         final flow = flowOf(viewModel);
-        expect(flow.date, const SalonDate(2026, 12, 8));
-        expect(flow.staffByItem, {_item: _carla});
+        expect(flow.date, _date);
+        expect(flow.staffByItem, {_item: _staff});
         expect(flow.staffChanged, isFalse);
         expect(flow.duration, const Duration(hours: 1));
         expect(
           repository.calls,
           containsAll([
-            'rescheduleMonth:2026-12',
-            'rescheduleSlots:2026-12-08',
+            'rescheduleMonth:${_date.year}-${_date.month}',
+            'rescheduleSlots:$_day',
           ]),
         );
-        expect(repository.movesAsked.first.single.staffMemberId, _carla);
+        expect(repository.movesAsked.first.single.staffMemberId, _staff);
       },
     );
 
@@ -155,7 +174,7 @@ void main() {
       (
         'started',
         _detail(actions: {'can_reschedule': false}),
-        DateTime.utc(2026, 12, 8, 13, 30),
+        _starts.add(const Duration(minutes: 30)),
         RescheduleBlock.started,
       ),
       (
@@ -185,7 +204,7 @@ void main() {
     await viewModel.open();
     final flow = flowOf(viewModel);
     final service = flow.appointment.services.single;
-    expect(flow.staffFor(service).map((s) => s.name), ['Carla', 'Juliana']);
+    expect(flow.staffFor(service).map((s) => s.name), [_staffName, 'Juliana']);
   });
 
   test('a professional only herself', () async {
@@ -205,7 +224,7 @@ void main() {
     await viewModel.open();
     await Future<void>.delayed(Duration.zero);
     viewModel
-      ..chooseSlot(DateTime.utc(2026, 12, 8, 13))
+      ..chooseSlot(_free)
       ..chooseStaff(_item, juliana.id);
     final flow = flowOf(viewModel);
     expect(flow.slot, isNull);
@@ -222,21 +241,34 @@ void main() {
     final viewModel = build();
     await viewModel.open();
     await Future<void>.delayed(Duration.zero);
-    viewModel.chooseDate(const SalonDate(2026, 12, 1));
-    expect(flowOf(viewModel).date, const SalonDate(2026, 12, 8));
+    // A day already gone is not taken.
+    final past = SalonDate.of(
+      now.subtract(const Duration(days: 3)),
+      EstablishmentTimeZone.saoPaulo,
+    );
+    viewModel.chooseDate(past);
+    expect(flowOf(viewModel).date, _date);
+    // A day of the next month reads that month.
+    final next = DateTime.utc(_date.year, _date.month + 1, 5);
     repository.slotsResult = const Failure(NetworkFailure());
-    viewModel.chooseDate(const SalonDate(2027, 1, 5));
+    viewModel.chooseDate(SalonDate(next.year, next.month, 5));
     await Future<void>.delayed(Duration.zero);
     expect(flowOf(viewModel).slotsFailure, const NetworkFailure());
-    expect(repository.calls, contains('rescheduleMonth:2027-1'));
-    repository.slotsResult = Success([DateTime.utc(2027, 1, 5, 13)]);
+    expect(
+      repository.calls,
+      contains('rescheduleMonth:${next.year}-${next.month}'),
+    );
+    repository.slotsResult = Success([next.add(const Duration(hours: 13))]);
     viewModel.retryTime();
     await Future<void>.delayed(Duration.zero);
     expect(flowOf(viewModel).slots, hasLength(1));
-    viewModel.showMonth(2026, 11);
-    expect(flowOf(viewModel).month, 1);
-    viewModel.showMonth(2027, 2);
-    expect(flowOf(viewModel).month, 2);
+    // A month before today's is not shown; a later one is.
+    final before = DateTime.utc(now.year, now.month - 1);
+    viewModel.showMonth(before.year, before.month);
+    expect(flowOf(viewModel).month, next.month);
+    final after = DateTime.utc(next.year, next.month + 1);
+    viewModel.showMonth(after.year, after.month);
+    expect(flowOf(viewModel).month, after.month);
   });
 
   group('submit', () {
@@ -248,11 +280,11 @@ void main() {
       await viewModel.open();
       viewModel
         ..chooseStaff(_item, juliana.id)
-        ..chooseSlot(DateTime.utc(2026, 12, 8, 17));
+        ..chooseSlot(_later);
       await viewModel.submit();
       expect(viewModel.state, SalonRescheduleState.done(moved.appointment));
       final sent = repository.reschedules.single;
-      expect(sent.startsAt, DateTime.utc(2026, 12, 8, 17));
+      expect(sent.startsAt, _later);
       expect(sent.moves.single.staffMemberId, juliana.id);
       expect(analytics.described, [
         'salon_reschedule_done {staff_changed: true}',
@@ -262,9 +294,9 @@ void main() {
     test('a fit-in outside the hours asks, then confirms', () async {
       repository.rescheduleResults
         ..add(
-          const Success(
+          Success(
             BookingNeedsConfirmation([
-              OutsideHoursStaff(staffMemberId: _carla, name: 'Carla'),
+              OutsideHoursStaff(staffMemberId: _staff, name: _staffName),
             ]),
           ),
         )
@@ -323,7 +355,7 @@ void main() {
       );
       final viewModel = build();
       await viewModel.open();
-      viewModel.chooseSlot(DateTime.utc(2026, 12, 8, 17));
+      viewModel.chooseSlot(_later);
       await viewModel.submit();
       expect(
         viewModel.state,
@@ -337,21 +369,21 @@ void main() {
       );
       final viewModel = build();
       await viewModel.open();
-      viewModel.chooseSlot(DateTime.utc(2026, 12, 8, 17));
+      viewModel.chooseSlot(_later);
       repository.calls.clear();
       await viewModel.submit();
       await Future<void>.delayed(Duration.zero);
       final flow = flowOf(viewModel);
       expect(flow.refusal, const ConflictFailure(code: 'slot_unavailable'));
       expect(flow.slot, isNull);
-      expect(repository.calls, contains('rescheduleSlots:2026-12-08'));
+      expect(repository.calls, contains('rescheduleSlots:$_day'));
     });
 
     test('while it sends nothing changes and a second tap waits', () async {
       repository.rescheduleResults.add(const Failure(NetworkFailure()));
       final viewModel = build();
       await viewModel.open();
-      viewModel.chooseSlot(DateTime.utc(2026, 12, 8, 17));
+      viewModel.chooseSlot(_later);
       final sending = viewModel.submit();
       viewModel
         ..chooseStaff(_item, juliana.id)
@@ -362,7 +394,7 @@ void main() {
       final flow = flowOf(viewModel);
       expect(flow.refusal, const NetworkFailure());
       expect(flow.mode, BookingTimeMode.free);
-      expect(flow.staffByItem[_item], _carla);
+      expect(flow.staffByItem[_item], _staff);
     });
   });
 
