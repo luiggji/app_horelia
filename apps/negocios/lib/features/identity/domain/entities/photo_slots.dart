@@ -59,6 +59,21 @@ abstract class SalonPhotos with _$SalonPhotos {
     return null;
   }
 
+  /// A professional who is not the owner (T077): the database lets her
+  /// change only her own photo and portfolio, so she sees only those, not
+  /// the gallery nor the services. The management, which changes nothing,
+  /// still sees everything to consult.
+  bool get onlyHers => !canEdit && team.any((staff) => staff.canEdit);
+
+  /// The professionals shown in the portfolio: only herself for
+  /// [onlyHers], everyone otherwise.
+  List<StaffPhotoSlot> get shownTeam => onlyHers
+      ? [
+          for (final staff in team)
+            if (staff.canEdit) staff,
+        ]
+      : team;
+
   /// Gallery spots still free (taken down photos count until they leave).
   int get galleryLeft => (limits.gallery - gallery.length).clamp(0, 99);
 }

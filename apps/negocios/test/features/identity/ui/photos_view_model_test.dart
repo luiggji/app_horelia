@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/identity/domain/entities/catalog_photo.dart';
+import 'package:horelia_negocios/features/identity/domain/entities/photo_slots.dart';
 import 'package:horelia_negocios/features/identity/domain/entities/photo_upload.dart';
 import 'package:horelia_negocios/features/identity/domain/repositories/catalog_photos_repository.dart';
 import 'package:horelia_negocios/features/identity/ui/view_models/photos_state.dart';
@@ -98,6 +99,64 @@ void main() {
       act: (vm) => vm.open(),
       skip: 1,
       expect: () => [const PhotosState.failure(NotFoundFailure())],
+    );
+
+    group('a professional (T077)', () {
+      setUp(
+        () =>
+            when(() => photos.load('e'))
+                .thenAnswer((_) async => Success(salonPhotos(canEdit: false))),
+      );
+
+      blocTest<PhotosViewModel, PhotosState>(
+        'opens on her own portfolio, never the gallery nor the services',
+        build: build,
+        act: (vm) async {
+          await vm.open();
+          await vm.selectSection(PhotoSection.gallery);
+          await vm.selectSection(PhotoSection.services);
+        },
+        verify: (vm) {
+          expect(vm.view?.photos.onlyHers, isTrue);
+          expect(vm.view?.section, PhotoSection.portfolio);
+          expect(vm.view?.staffMemberId, 'st1');
+          expect(vm.view?.photos.shownTeam.map((s) => s.staffMemberId), [
+            'st1',
+          ]);
+        },
+      );
+
+      blocTest<PhotosViewModel, PhotosState>(
+        'a colleague by the address is not found',
+        build: () => build(section: PhotoSection.portfolio, staff: 'st2'),
+        act: (vm) => vm.open(),
+        skip: 1,
+        expect: () => [const PhotosState.failure(NotFoundFailure())],
+      );
+    });
+
+    blocTest<PhotosViewModel, PhotosState>(
+      'the management changes nothing and consults everything',
+      setUp: () => when(() => photos.load('e')).thenAnswer(
+        (_) async => Success(
+          salonPhotos(canEdit: false).copyWith(
+            team: const [
+              StaffPhotoSlot(staffMemberId: 'st1', name: 'Ana'),
+              StaffPhotoSlot(staffMemberId: 'st2', name: 'Bia'),
+            ],
+          ),
+        ),
+      ),
+      build: build,
+      act: (vm) async {
+        await vm.open();
+        await vm.selectSection(PhotoSection.services);
+      },
+      verify: (vm) {
+        expect(vm.view?.photos.onlyHers, isFalse);
+        expect(vm.view?.section, PhotoSection.services);
+        expect(vm.view?.photos.shownTeam, hasLength(2));
+      },
     );
 
     blocTest<PhotosViewModel, PhotosState>(

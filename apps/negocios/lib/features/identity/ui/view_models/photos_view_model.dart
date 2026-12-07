@@ -56,8 +56,11 @@ class PhotosViewModel extends Cubit<PhotosState> {
         emit(PhotosState.failure(failure));
       case Success(:final value):
         final asked = staffMemberId;
-        // A professional of another salon, by the address: not found.
-        if (asked != null && value.staffById(asked) == null) {
+        final shown = value.shownTeam;
+        // A professional of another salon (or, for a professional, a
+        // colleague), by the address: not found.
+        if (asked != null &&
+            !shown.any((staff) => staff.staffMemberId == asked)) {
           emit(const PhotosState.failure(NotFoundFailure()));
           return;
         }
@@ -68,14 +71,15 @@ class PhotosViewModel extends Cubit<PhotosState> {
           return;
         }
         final staff =
-            asked ??
-            (value.team.isEmpty ? null : value.team.first.staffMemberId);
+            asked ?? (shown.isEmpty ? null : shown.first.staffMemberId);
+        // A professional sees only her photo and portfolio (T077).
+        final opened = value.onlyHers ? PhotoSection.portfolio : section;
         emit(
           PhotosState.success(
-            PhotosView(photos: value, section: section, staffMemberId: staff),
+            PhotosView(photos: value, section: opened, staffMemberId: staff),
           ),
         );
-        if (section == PhotoSection.portfolio && staff != null) {
+        if (opened == PhotoSection.portfolio && staff != null) {
           await _readPortfolio(staff);
         }
     }
@@ -87,6 +91,9 @@ class PhotosViewModel extends Cubit<PhotosState> {
   Future<void> selectSection(PhotoSection next) async {
     final current = state;
     if (current is! PhotosSuccess || current.busy) return;
+    if (current.view.photos.onlyHers && next != PhotoSection.portfolio) {
+      return;
+    }
     emit(current.copyWith(view: current.view.copyWith(section: next)));
     final staff = current.view.staffMemberId;
     if (next == PhotoSection.portfolio && staff != null) {

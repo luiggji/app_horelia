@@ -319,7 +319,8 @@ class _PhotosBody extends StatelessWidget {
               l10n.photosOnlyHers,
               style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
             ),
-          sections,
+          // A professional has only her portfolio: no parts to choose.
+          if (!photos.onlyHers) sections,
           if (state.failure case final failure?)
             HAlert(
               tone: HAlertTone.error,
@@ -473,7 +474,7 @@ class _PhotosBody extends StatelessWidget {
   List<Widget> _portfolio(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
-    final team = view.photos.team;
+    final team = view.photos.shownTeam;
     if (team.isEmpty) {
       return [
         Text(
