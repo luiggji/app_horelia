@@ -9,7 +9,7 @@
 import * as Sentry from "@sentry/deno";
 
 /** The functions that report. */
-export type FunctionName = "dispatch-notifications" | "account-cleanup";
+export type FunctionName = "dispatch-notifications" | "account-cleanup" | "second-step";
 
 export interface FailureReport {
   fn: FunctionName;
