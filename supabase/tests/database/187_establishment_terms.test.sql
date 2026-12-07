@@ -8,6 +8,8 @@ begin;
 
 select plan(21);
 
+-- The test version of the local seed goes: here the versions are the test's.
+delete from private.legal_document_versions where kind = 'establishment_terms';
 select tests.create_user('marta@termos.test', 'Marta Souza', '18700000-0000-4000-8000-000000000001');
 select tests.create_user('julia@termos.test', 'Júlia Lima', '18700000-0000-4000-8000-000000000002');
 select tests.create_user('adm@termos.test', 'Admin', '18700000-0000-4000-8000-0000000000a1');
