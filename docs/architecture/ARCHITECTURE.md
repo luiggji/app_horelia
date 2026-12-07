@@ -143,13 +143,13 @@ da Q1 da spec 005, nas telas aprovadas NGW-01 a NGW-04:
 - **Sem sessão**, qualquer rota leva à entrada e volta à mesma rota depois (regra 16).
 - **Publicação** (ADR-0031): Cloudflare Pages, plano gratuito, endereço `*.pages.dev`
   antes do domínio, publicado pelo job `negocios-web` do `main.yml` com o `config/stg.json`
-  do Environment `staging` (T132, espera a conta e o token do dono). Os cabeçalhos de
-  segurança (CSP, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) ficam em
-  `apps/negocios/web/_headers`; o CSP só libera o projeto do Supabase e, quando houver, o
-  host do Sentry. Na web o PostHog fica desligado.
-- Ainda fora: 2FA da dona e da gerência (P4, antes de abrir o beta a salões além dos
-  pilotos; o banco tem um único ponto para exigir, `private.require_salon_member`) e Google
-  na web. Marcar, encaixar e remarcar pelo salão chegam com a spec 008 (seção 3.3). A tela de regras da agenda chega com a spec 009
+  do Environment `staging` (entrou com a spec 010; sem a conta e o token do dono, o job só
+  confere os cabeçalhos e avisa). Os cabeçalhos de segurança (CSP, HSTS, `nosniff`,
+  `Referrer-Policy`, `Permissions-Policy`, `Cache-Control`) ficam em
+  `apps/negocios/web/_headers`; a CSP libera o projeto do Supabase, o host do Sentry quando
+  houver e, desde a spec 010, o Turnstile (seção 3.4). Na web o PostHog fica desligado.
+- **Segundo fator** da dona e da gerência: chega com a spec 010 (seção 3.4, ADR-0038), no
+  ponto único `private.require_salon_member`. Ainda fora: Google na web. Marcar, encaixar e remarcar pelo salão chegam com a spec 008 (seção 3.3). A tela de regras da agenda chega com a spec 009
   (NGW-13, seção 3.2); até lá, o admin muda a pedido do salão (P3).
 
 ### 3.2 Catálogo e equipe pelo salão (spec 009)
@@ -240,6 +240,31 @@ manda WhatsApp ou chega no balcão, e o salão ganha a ficha das clientes. Contr
   tela esconde o que o papel não permite, e o banco recusa mesmo assim.
 
 ---
+
+### 3.4 Acesso, primeiros passos e publicação (spec 010)
+
+A spec 010 abre o Negócios a salões de verdade. O que muda na arquitetura (detalhes no
+`specs/010-negocios-acesso-e-publicacao/plan.md`):
+
+- **Segundo fator** (ADR-0038): TOTP do Supabase Auth para dona, gerência e admin,
+  conferido pelo banco no `aal2` do token e na idade da entrada `totp` do `amr` (30 dias),
+  com 10 códigos de recuperação próprios e a trava de 5 erros por 15 minutos na function
+  `second-step`. "Navegador novo" é sessão nova, que nasce `aal1` (provado na T006).
+- **Computador do salão** (ADR-0038, P2-A): a sessão fica no `sessionStorage` da aba e o
+  banco limita a 8 horas (`private.shared_device_sessions`). "Sair de todos os lugares" é
+  `signOut(scope: global)`.
+- **Verificação de entrada** (ADR-0039): Turnstile pelo CAPTCHA do Supabase Auth, no pedido
+  do código dos três clientes (Negócios, app da cliente e ferramenta do admin). A página
+  `turnstile.html` é publicada com o Negócios. Pela prova, só o pedido do código passa pelo
+  CAPTCHA; conferir o código e renovar a sessão, não.
+- **Site** (`apps/negocios/web`): `_headers` com a CSP do contrato
+  (`contracts/web-e-avisos.md`), conferida por `tools/quality/check_negocios_csp.sh`;
+  `flutter_bootstrap.js` próprio, que registra o `push-sw.js` e não o service worker do
+  Flutter (ADR-0040); `push-sw.js`, `offline.html`, `turnstile.html` e o `manifest.json` com
+  `id`, `start_url` e `scope`.
+- **Versão nova** (ADR-0040): `NEGOCIOS_BUILD` no build, `version.json` conferido a cada 5
+  minutos e ao voltar para a aba, `min_build` no banco para a versão que não funciona mais.
+- **Avisos no navegador:** seção 8.7.
 
 ## 4. App Flutter
 
@@ -515,7 +540,18 @@ toda a API, e um id de outro salão responde `not_found`, para não dar para son
 | o dono, no SQL Editor | `private.set_notification_channel`, `private.attendance_metrics_all`, `private.agenda_consistency_report` (sem GRANT para a API) |
 
 Cada função do salão lê o papel da pessoa **naquele salão** num único lugar
-(`private.require_salon_member`), onde entra o 2FA quando vier (P4). "A profissional do
+(`private.require_salon_member`).
+
+**A porta do salão** (spec 010, ADR-0038). `private.require_salon_member` (funções) e
+`private.establishment_ids_for` e `has_role` (políticas) passam a conferir, nesta ordem: a
+sessão do token ainda existe em `auth.sessions` (senão `session_ended`); se for de
+computador do salão, não passou de 8 horas; o painel não é mais velho que
+`private.app_compatibility.min_build` (cabeçalho `x-horelia-build`, senão
+`client_outdated`); e o segundo passo, para dona e gerência (`aal2` e o `totp` do `amr` com
+menos de 30 dias). Salão suspenso ou encerrado segue as regras da spec. As leituras da
+cliente não passam pela porta: no app da cliente, "Sair de todos os lugares" vale quando o
+token vence (até 1 hora); essa diferença com o FR-029 espera a resposta do dono (T008 da
+spec 010). "A profissional do
 horário" é quem atende pelo menos um dos serviços do agendamento (P10): ela cancela,
 conclui e marca falta do agendamento inteiro, e o histórico mostra quem fez.
 
@@ -1059,6 +1095,26 @@ Nenhuma regra de quando avisar muda: o push só leva para fora do app o que já 
   alarme exato; o CI confere o manifesto final do build `stg`
   (`tools/quality/check_android_permissions.sh`).
 
+### 8.7 Avisos no navegador (spec 010, ADR-0040)
+
+Os avisos do salão que a spec 005 já põe na fila (`establishment_new_appointment`,
+`establishment_appointment_cancelled`) ganham o canal `web_push`, nascido desligado.
+
+- **Quem recebe** é decidido na entrega (`private.web_push_targets`), pelo papel de agora:
+  dona e gerência, o salão todo; profissional, só os horários dela; fora quem fez a ação e o
+  salão encerrado. A inscrição é da pessoa, sem `establishment_id`; sair da conta e excluir a
+  conta apagam a inscrição.
+- **Envio:** Web Push padrão com a chave VAPID (JWT ES256 e `aes128gcm`, RFC 8291) pela
+  WebCrypto do Deno, sem o Firebase. A mensagem leva só o tipo, o salão, o horário, o início,
+  o fuso e o serviço (FR-044). `404` e `410` apagam a inscrição; `429` e `5xx` repetem.
+- **No navegador:** o `push-sw.js` monta o texto no fuso do salão, usa `tag = appointment_id`
+  e, no toque, abre o detalhe do horário. Com a agenda daquele salão visível, não mostra: o
+  service worker pergunta às janelas abertas (`horelia.isShowingSalon`), porque não enxerga a
+  rota. Sem internet, devolve `offline.html`, a única coisa guardada.
+- **Onde funciona** (FR-045): Chrome e Edge no Android e no computador, com o navegador
+  aberto; iPhone só com o painel na tela de início (iOS 16.4 ou mais novo). O e-mail ao salão
+  (8.1) continua como reforço.
+
 ## 9. Pagamentos
 
 - Cada estabelecimento tem **subconta** no gateway e recebe direto. A Horélia não toca no
@@ -1178,6 +1234,15 @@ cabem no limite de dois projetos gratuitos). O Free não tem backup automático 
 projetos sem uso por uma semana, então a produção sobe para o Pro antes de receber dados
 reais de salões. Enquanto estiver no Free, um workflow noturno faz `pg_dump` cifrado como
 backup lógico. Conferir os limites atuais na página de preços a cada mudança de fase.
+
+**Hospedagem do Horélia Negócios** (ADR-0031, ADR-0040). Cloudflare Pages, plano gratuito,
+no `*.pages.dev` até o domínio próprio; com ele, um `_redirects` 301 do endereço provisório
+para o novo (FR-038) e `NEGOCIOS_WEB_URL` trocado junto. Publicado pelo job `negocios-web`
+do `main.yml` (área `negocios_web` do `tools/ci/changes.py`), com o `wrangler` fixado em
+`tools/ci/wrangler`; até o projeto de produção do Supabase, aponta para o projeto da nuvem
+que faz o papel de staging. Os arquivos que nunca podem ficar velhos (`index.html`,
+`version.json`, `flutter_bootstrap.js`, `main.dart.js`, `push-sw.js` e as páginas da spec 010)
+vão com `Cache-Control: no-cache`.
 
 Pipelines em `../engineering/WORKFLOW.md`.
 

@@ -546,3 +546,75 @@ where establishment_id = '<id do salão>';
 
 Nenhuma chave nova é necessária. O quadro da loja só aparece com o app no teste interno do
 Google Play (`STORE_REVIEW_ENABLED`, `docs/engineering/chaves-e-segredos.md`).
+
+## Acesso e publicação do Negócios (spec 010)
+
+Regras em `specs/010-negocios-acesso-e-publicacao/` (contratos em `contracts/`, o passo a
+passo do dono no `quickstart.md` e a tabela "Cada peça nasce desligada" no `plan.md`). As
+migrations (pgTAP `180` a `189`) e a function `second-step` entram com as frentes do banco e
+das functions da spec 010; esta seção diz como ligar cada peça depois que elas estiverem na
+nuvem. Cada peça nasce desligada, e ligar não muda código.
+
+### Segundo fator (ADR-0038)
+
+- **TOTP do Auth:** `[auth.mfa.totp] enroll_enabled = true` e `verify_enabled = true` no
+  `config.toml` (pilha local); na nuvem, Authentication → Multi-Factor → TOTP ligado. A prova
+  curta (T006) confirmou na pilha local: depois do `verify`, o token traz `aal2` e uma entrada
+  `totp` no `amr`, e um novo `verify` na mesma sessão renova o horário dessa entrada (o
+  `refresh` não). O banco procura a entrada pelo `method`, nunca pela posição.
+- **Function `second-step`** (`verify_jwt = true`, chamada pela pessoa com o próprio token):
+  `POST /verify` (trava de 5 erros por 15 minutos e o `verify` do Auth), `POST /recover`
+  (código de recuperação: apaga os fatores pelo Auth admin) e `POST /admin-reset` (o pedido de
+  `admin_reset_second_factor`). Nenhum segredo novo: usa o `SUPABASE_SERVICE_ROLE_KEY` que o
+  Supabase entrega a toda function. Não registra código, e-mail nem id de pessoa em log ou no
+  Sentry (ADR-0034). Sem ela publicada, o Negócios mostra "Segundo passo indisponível", e a
+  chave `salon_second_step` não deve ser ligada.
+- **Chaves de segurança** (`private.security_switches`), ligadas no SQL Editor, nesta ordem:
+  1. `admin_second_step`: depois de o dono criar o próprio fator pela ferramenta
+     (`catalog.dart mfa enroll`) e antes do primeiro convite de dona na nuvem;
+  2. `salon_second_step`: depois do Negócios novo publicado e da `second-step` no ar; as donas
+     e a gerência criam o fator no próximo acesso.
+
+  O comando exato sai com a migration da porta do salão (M5); confira com
+  `select * from private.security_switches;`.
+
+### Verificação de entrada (CAPTCHA, ADR-0039)
+
+- O CAPTCHA é do Auth e vale para o projeto inteiro. Pela prova curta (T006, pilha local com a
+  chave de teste e um `siteverify` simulado), ligado ele recusa sem token (`400
+  captcha_failed`) o pedido do código (`/otp`) e também `/signup`, `/magiclink`, `/recover`,
+  `/resend` e a entrada por senha; **não** pede token para conferir o código (`/verify`),
+  renovar a sessão (`refresh_token`) nem para o TOTP (`/factors/…`). O login pelo Google
+  (`id_token`) não foi provado.
+- **Na pilha local**, o bloco `[auth.captcha]` entra com a chave secreta de teste e
+  `enabled = false` (T112 liga, depois de os três clientes mandarem o token). Nunca ponha uma
+  chave de verdade no `config.toml`.
+- **Na nuvem, ligar é o último passo:** Authentication → Attack Protection → CAPTCHA, provedor
+  Turnstile, com a chave secreta; só depois de o Negócios publicado, o app da cliente com o
+  widget com quem testa e a ferramenta do admin atualizada
+  (`docs/engineering/chaves-e-segredos.md`, "Spec 010"). Desligar ali volta tudo ao que era.
+
+### Avisos no navegador (canal `web_push`, ADR-0040)
+
+O canal nasce desligado. Antes de ligar, o dono põe `WEB_PUSH_VAPID_PRIVATE_KEY` e
+`WEB_PUSH_SUBJECT` em **Edge Functions → Secrets**, a parte pública no Environment `staging`
+(o próximo build do Negócios mostra "Ligar avisos") e confere num celular que o aviso chega.
+Sem a chave privada, cada envio termina `skipped` com `not_configured`, e nada falha.
+
+```sql
+select private.set_notification_channel('web_push', true);    -- ligar
+select private.set_notification_channel('web_push', false);   -- desligar na hora
+select channel, enabled, enabled_at from private.notification_channels where channel = 'web_push';   -- conferir
+```
+
+- O `endpoint`, o `p256dh` e o `auth` de cada inscrição são segredo como o `token` do push no
+  Android: nunca selecione essas colunas no SQL Editor, nem para conferir.
+- Respostas do serviço de push: `201` enviado; `404` e `410` apagam a inscrição; `429` e `5xx`
+  tentam de novo; o resto termina `failed`.
+
+### Publicação do Negócios
+
+O job `negocios-web` do `main.yml` publica o painel no Cloudflare Pages
+(`docs/engineering/chaves-e-segredos.md`, "Horélia Negócios na web"). Ele não mexe no banco
+nem nas functions; o endereço publicado vai em `NEGOCIOS_WEB_URL` (segredo das functions), que
+os e-mails ao salão usam.

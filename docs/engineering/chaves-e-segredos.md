@@ -107,21 +107,86 @@ Só depois do domínio confirmado no Resend (o mesmo pedido da spec 003).
 
 ### Horélia Negócios na web (Cloudflare Pages, ADR-0031)
 
-Para o job `negocios-web` do `main.yml` (T132), que ainda não existe: os nomes abaixo são
-os que o `wrangler` lê sozinho e os que a T132 vai usar. Se ela escolher outros, este
-quadro muda junto.
+Para o job `negocios-web` do `main.yml` (entrou com a spec 010, T101). Sem a conta e o token,
+o job só confere o `_headers` e o `push-sw.js` e avisa; nada falha.
 
 | Nome | Onde | É segredo? |
 |---|---|---|
 | `CLOUDFLARE_API_TOKEN` | segredo do Environment `staging`. Cloudflare → My Profile → API Tokens → Create Token → Custom token, com a permissão Account → Cloudflare Pages → Edit, só na conta da Horélia | sim |
 | `CLOUDFLARE_ACCOUNT_ID` | variável do Environment `staging`. O Account ID aparece no painel da conta (Workers & Pages, na lateral) | não |
+| `CLOUDFLARE_PAGES_PROJECT` | variável do Environment `staging`, **opcional**. O nome do projeto do Cloudflare Pages; vazia, o job usa `horelia-negocios` | não |
 
+- **Uma vez, antes da primeira publicação:** no Cloudflare, Workers & Pages → Create →
+  Pages → "Direct Upload", com o nome `horelia-negocios` (ou o que estiver em
+  `CLOUDFLARE_PAGES_PROJECT`) e a branch de produção `main`. O job publica nesse projeto e
+  não cria outro.
 - O build usa o `config/stg.json` montado com as variáveis que o Environment `staging` já
-  tem (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e, se quiser, `SENTRY_DSN`); nenhum
-  segredo vai para a web.
+  tem (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e, se quiser, `SENTRY_DSN`, `TERMS_URL`,
+  `PRIVACY_URL`) e as da spec 010 abaixo; nenhum segredo vai para a web. Sem
+  `SUPABASE_URL` ou `SUPABASE_PUBLISHABLE_KEY`, com o Cloudflare configurado, o job falha (o
+  painel não teria para onde apontar).
 - Os marcadores de `apps/negocios/web/_headers` (`<projeto>` e o host do Sentry) são
-  trocados na publicação pelos mesmos valores: não são segredo.
-- O endereço publicado é o que vai em `NEGOCIOS_WEB_URL`, acima.
+  trocados na publicação pelos mesmos valores (`tools/ci/negocios_headers.sh`): não são
+  segredo. Sem o `SENTRY_DSN`, a origem do Sentry sai da CSP.
+- Depois de pôr as chaves, a primeira publicação acontece no próximo push que mexer no
+  painel, ou rodando o `main.yml` à mão (Actions → main → Run workflow).
+- O endereço publicado é o que vai em `NEGOCIOS_WEB_URL`, acima, e o que forma o
+  `TURNSTILE_PAGE_URL` da spec 010.
+
+## Spec 010: acesso, primeiros passos e publicação do Negócios
+
+A ordem de cada passo está no `specs/010-negocios-acesso-e-publicacao/quickstart.md` e no
+`supabase/README.md` ("Acesso e publicação do Negócios"). Nada disso é preciso para o painel
+funcionar como hoje: cada chave vazia desliga só a sua parte.
+
+### Verificação de entrada (Turnstile, ADR-0039)
+
+As chaves do Turnstile **esperam a publicação no Cloudflare**: o widget só roda num domínio
+que a chave do site conhece, e a página `turnstile.html` sai com o Negócios.
+
+| Nome | Onde | É segredo? |
+|---|---|---|
+| `TURNSTILE_SITE_KEY` | `config/<flavor>.json` do Negócios e do app da cliente; variável do Environment `staging`. Cloudflare → Turnstile → Add widget, modo "Managed", com o domínio do Negócios (o `*.pages.dev` e, depois, o domínio próprio) | não |
+| `TURNSTILE_PAGE_URL` | `config/<flavor>.json` do app da cliente e o `.env` da ferramenta do admin: `<endereço do Negócios>/turnstile.html` | não |
+| Chave secreta do Turnstile | só no painel do Supabase: Authentication → Attack Protection → CAPTCHA, provedor Turnstile | sim |
+
+- Vazia, a chave do site desliga o widget e o pedido do código segue como hoje.
+- **Ligar o CAPTCHA no painel do Supabase é o último passo**, depois de o app da cliente com o
+  widget chegar a quem testa: ligado antes, quem estiver com o app antigo não consegue entrar
+  (ADR-0039).
+- Na máquina e no CI, só as chaves de teste públicas do Turnstile (as que sempre passam, da
+  página "Testing" da documentação do Turnstile), e só na configuração local, fora do git.
+
+### Avisos no navegador (Web Push, ADR-0040)
+
+| Nome | Onde | É segredo? |
+|---|---|---|
+| `WEB_PUSH_VAPID_PUBLIC_KEY` | `config/<flavor>.json` do Negócios; variável do Environment `staging` | não |
+| `WEB_PUSH_VAPID_PRIVATE_KEY` | segredos das Edge Functions | sim |
+| `WEB_PUSH_SUBJECT` | segredos das Edge Functions: um `mailto:` da Horélia | não, mas fica junto |
+
+- O par é gerado pelo dono, sem rede, com `deno run tools/web_push/generate_vapid_keys.ts`
+  (entra com a frente das functions da spec 010). A parte privada vai direto para os
+  segredos, nunca para o chat nem para arquivo no repositório.
+- Sem a pública, "Ligar avisos" fica escondido; sem a privada ou o `WEB_PUSH_SUBJECT`, o canal
+  `web_push` termina `skipped`. Depois das chaves, o canal ainda fica desligado até o dono
+  ligar no SQL Editor (`supabase/README.md`).
+
+### Termos e caixa da Horélia
+
+| Nome | Onde | É segredo? |
+|---|---|---|
+| `ESTABLISHMENT_TERMS_URL` | `config/<flavor>.json` do Negócios; variável do Environment `staging`. A página dos termos do estabelecimento, ao lado de `TERMS_URL` e `PRIVACY_URL` | não |
+| `HORELIA_OPS_EMAIL` | segredos das Edge Functions: a caixa da Horélia que recebe os avisos da audiência `platform` (salão enviado para análise, fim do teste) | não, mas fica junto |
+
+- Sem `ESTABLISHMENT_TERMS_URL`, o link fica escondido; sem versão publicada dos termos, nada
+  é pedido à dona.
+- Sem `HORELIA_OPS_EMAIL`, os avisos à Horélia terminam `skipped`.
+
+### Variável da spec 009 que o job também lê
+
+`SALON_SETTINGS_ENABLED` (variável do Environment `staging`, `true` ou vazia): o menu de
+configurações do salão no Negócios publicado. Nasce desligada.
 
 ## Spec 006: push no Android e preferências
 
