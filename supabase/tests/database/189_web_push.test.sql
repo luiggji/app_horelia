@@ -43,7 +43,7 @@ $$;
 grant execute on function pg_temp.sub(text, text) to public;
 -- The endpoints that would get a notice, by who owns them.
 create function pg_temp.targets(p_notification uuid) returns text[] language sql as $$
-  select coalesce(array_agg(split_part(t ->> 'endpoint', '/', 4) order by split_part(t ->> 'endpoint', '/', 4)), '{}')
+  select coalesce(array_agg(split_part(t ->> 'endpoint', '/', 6) order by split_part(t ->> 'endpoint', '/', 6)), '{}')
   from private.web_push_targets(p_notification) t;
 $$;
 
@@ -52,10 +52,10 @@ $$;
 -- ---------------------------------------------------------------------------
 
 select tests.act_as(pg_temp.v('marta'));
-select ok((pg_temp.sub('https://push.test/marta/1') ->> 'id') is not null, 'the owner subscribes her browser');
+select ok((pg_temp.sub('https://fcm.googleapis.com/fcm/send/marta/1') ->> 'id') is not null, 'the owner subscribes her browser');
 select is(
-  pg_temp.sub('https://push.test/marta/1') ->> 'id',
-  (select pg_temp.sub('https://push.test/marta/1') ->> 'id'),
+  pg_temp.sub('https://fcm.googleapis.com/fcm/send/marta/1') ->> 'id',
+  (select pg_temp.sub('https://fcm.googleapis.com/fcm/send/marta/1') ->> 'id'),
   'subscribing again changes nothing'
 );
 select throws_ok(
@@ -67,30 +67,30 @@ select throws_ok(
   '42501', null, 'nobody reads the subscriptions through the API, not even of the salon'
 );
 select tests.act_as(pg_temp.v('julia'));
-select pg_temp.sub('https://push.test/julia/1');
+select pg_temp.sub('https://fcm.googleapis.com/fcm/send/julia/1');
 select tests.act_as(pg_temp.v('carla'));
-select pg_temp.sub('https://push.test/carla/1');
+select pg_temp.sub('https://fcm.googleapis.com/fcm/send/carla/1');
 select tests.act_as(pg_temp.v('bia'));
-select pg_temp.sub('https://push.test/bia/1');
+select pg_temp.sub('https://fcm.googleapis.com/fcm/send/bia/1');
 -- Another person in the browser of Carla: the endpoint passes to her.
-select pg_temp.sub('https://push.test/carla/2');
+select pg_temp.sub('https://fcm.googleapis.com/fcm/send/carla/2');
 select tests.act_as(pg_temp.v('carla'));
-select pg_temp.sub('https://push.test/carla/2');
+select pg_temp.sub('https://fcm.googleapis.com/fcm/send/carla/2');
 select tests.act_as_postgres();
 select results_eq(
-  $$ select profile_id, device_label from public.web_push_subscriptions where endpoint = 'https://push.test/carla/2' $$,
+  $$ select profile_id, device_label from public.web_push_subscriptions where endpoint = 'https://fcm.googleapis.com/fcm/send/carla/2' $$,
   $$ values (pg_temp.v('carla'), 'Chrome no Android') $$,
   'one endpoint, one account: the last one that subscribed it'
 );
 select tests.act_as(pg_temp.v('bia'));
-select public.unregister_web_push_subscription('https://push.test/carla/1');
+select public.unregister_web_push_subscription('https://fcm.googleapis.com/fcm/send/carla/1');
 select tests.act_as_postgres();
 select is(
-  (select count(*)::int from public.web_push_subscriptions where endpoint = 'https://push.test/carla/1'),
+  (select count(*)::int from public.web_push_subscriptions where endpoint = 'https://fcm.googleapis.com/fcm/send/carla/1'),
   1, 'nobody removes the subscription of another person'
 );
 select tests.act_as(pg_temp.v('carla'));
-select public.unregister_web_push_subscription('https://push.test/carla/1');
+select public.unregister_web_push_subscription('https://fcm.googleapis.com/fcm/send/carla/1');
 select tests.act_as_postgres();
 select is(
   (select count(*)::int from public.web_push_subscriptions where profile_id = pg_temp.v('carla')),
@@ -205,15 +205,15 @@ select is(pg_temp.targets(pg_temp.v('n_ana')), '{}'::text[], 'a closed salon tel
 -- The outcome of each browser (F86)
 -- ---------------------------------------------------------------------------
 
-insert into v select 'w_' || split_part(endpoint, '/', 4), id from public.web_push_subscriptions
-where endpoint in ('https://push.test/marta/1', 'https://push.test/carla/2', 'https://push.test/julia/1');
+insert into v select 'w_' || split_part(endpoint, '/', 6), id from public.web_push_subscriptions
+where endpoint in ('https://fcm.googleapis.com/fcm/send/marta/1', 'https://fcm.googleapis.com/fcm/send/carla/2', 'https://fcm.googleapis.com/fcm/send/julia/1');
 set local role service_role;
 select public.finish_web_push_target(pg_temp.v('w_marta'), 'sent');
 select public.finish_web_push_target(pg_temp.v('w_carla'), 'gone');
 select public.finish_web_push_target(pg_temp.v('w_julia'), 'failed');
 reset role;
 select results_eq(
-  $$ select split_part(endpoint, '/', 4), last_success_at is not null, failure_count from public.web_push_subscriptions order by 1 $$,
+  $$ select split_part(endpoint, '/', 6), last_success_at is not null, failure_count from public.web_push_subscriptions order by 1 $$,
   $$ values ('bia', false, 0), ('julia', false, 1), ('marta', true, 0) $$,
   'sent marks the success, gone deletes the browser, failed counts'
 );
