@@ -5,11 +5,13 @@ import 'package:horelia_negocios/features/identity/domain/entities/photo_upload.
 import 'package:horelia_negocios/features/identity/domain/repositories/catalog_photos_repository.dart';
 import 'package:horelia_negocios/features/identity/ui/view_models/photos_state.dart';
 
-/// Where NGW-15 opens (`?kind=gallery|portfolio&staff=<id>`).
+/// Where NGW-15 opens (`?kind=gallery|portfolio&staff=<id>` or
+/// `?kind=service&service=<id>`).
 typedef PhotosArgs = ({
   String establishmentId,
   PhotoSection section,
   String? staffMemberId,
+  String? serviceId,
 });
 
 /// NGW-15 (FR-037 to FR-039): the gallery (up to 12), the photo of each
@@ -24,6 +26,7 @@ class PhotosViewModel extends Cubit<PhotosState> {
     required this.establishmentId,
     this.section = PhotoSection.gallery,
     this.staffMemberId,
+    this.serviceId,
   }) : super(const PhotosState.loading());
 
   final CatalogPhotosRepository _photos;
@@ -33,6 +36,9 @@ class PhotosViewModel extends Cubit<PhotosState> {
   /// Where the screen opens.
   final PhotoSection section;
   final String? staffMemberId;
+
+  /// The service whose photo NGW-08 opened, checked against the salon.
+  final String? serviceId;
 
   PhotosView? get view => switch (state) {
     PhotosSuccess(:final view) => view,
@@ -52,6 +58,12 @@ class PhotosViewModel extends Cubit<PhotosState> {
         final asked = staffMemberId;
         // A professional of another salon, by the address: not found.
         if (asked != null && value.staffById(asked) == null) {
+          emit(const PhotosState.failure(NotFoundFailure()));
+          return;
+        }
+        // A service of another salon, or deleted, by the address too.
+        final service = serviceId;
+        if (service != null && value.serviceName(service) == null) {
           emit(const PhotosState.failure(NotFoundFailure()));
           return;
         }

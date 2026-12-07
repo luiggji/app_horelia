@@ -396,7 +396,12 @@ class _StaffBody extends StatelessWidget {
       runSpacing: HoreliaSpacing.s8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (member != null) StaffAvatar(name: member.displayName, size: 48),
+        if (member != null)
+          StaffAvatar(
+            name: member.displayName,
+            url: member.photo?.smallUrl,
+            size: 48,
+          ),
         Semantics(
           header: true,
           child: Text(
@@ -622,7 +627,11 @@ class _HowClientSees extends StatelessWidget {
           Row(
             spacing: HoreliaSpacing.s12,
             children: [
-              StaffAvatar(name: member.displayName, size: 48),
+              StaffAvatar(
+                name: member.displayName,
+                url: member.photo?.smallUrl,
+                size: 48,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

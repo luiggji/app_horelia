@@ -3,16 +3,31 @@ import 'package:horelia_negocios/features/team/data/models/salon_team_dto.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_draft.dart';
 import 'package:horelia_negocios/features/team/domain/entities/staff_member.dart';
 
+/// The public address of a file of `catalog-media`, from its path; null
+/// when it cannot be built (the demonstration).
+typedef StaffMediaUrl = String? Function(String path);
+
 /// Between the team functions and the entities. Rows that cannot be read
 /// are left out; the team keeps the order of `position`.
 abstract final class SalonTeamMapper {
+  /// `.jpg` → `.sm.jpg`, as `private.small_path` does.
+  static String _smallPathOf(String path) =>
+      path.replaceFirst(RegExp(r'\.jpg$'), '.sm.jpg');
+
+  static StaffPhoto? _photo(StaffMemberDto dto, StaffMediaUrl? url) {
+    final path = dto.photoPath;
+    if (path == null) return null;
+    final small = dto.photoSmallPath ?? _smallPathOf(path);
+    return StaffPhoto(path: path, smallPath: small, smallUrl: url?.call(small));
+  }
+
   static StaffAccess _access(String? code) => switch (code) {
     'linked' => StaffAccess.linked,
     'no_access' => StaffAccess.noAccess,
     _ => StaffAccess.none,
   };
 
-  static StaffMember? member(StaffMemberDto dto) {
+  static StaffMember? member(StaffMemberDto dto, {StaffMediaUrl? url}) {
     final id = dto.id;
     final name = dto.displayName;
     if (id == null || name == null) return null;
@@ -26,9 +41,7 @@ abstract final class SalonTeamMapper {
       position: dto.position ?? 0,
       access: _access(dto.access),
       isMe: dto.isMe,
-      photo: dto.photoPath == null
-          ? null
-          : StaffPhoto(path: dto.photoPath!, smallPath: dto.photoSmallPath),
+      photo: _photo(dto, url),
       serviceIds: dto.serviceIds,
       portfolioCount: dto.portfolioCount,
       dataErasedAt: dto.dataErasedAt,
@@ -56,8 +69,8 @@ abstract final class SalonTeamMapper {
     );
   }
 
-  static SalonTeam team(SalonTeamDto dto) {
-    final staff = [for (final item in dto.staff) ?member(item)]
+  static SalonTeam team(SalonTeamDto dto, {StaffMediaUrl? url}) {
+    final staff = [for (final item in dto.staff) ?member(item, url: url)]
       ..sort((a, b) => a.position.compareTo(b.position));
     return SalonTeam(
       canEdit: dto.canEdit,

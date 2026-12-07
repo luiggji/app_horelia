@@ -13,20 +13,25 @@ enum StaffAccess {
   noAccess,
 }
 
-/// The photo of a professional, as kept in `catalog-media`.
+/// The photo of a professional, as kept in `catalog-media`, with the public
+/// address of its small version when it can be built.
 @immutable
 class StaffPhoto {
-  const StaffPhoto({required this.path, this.smallPath});
+  const StaffPhoto({required this.path, this.smallPath, this.smallUrl});
 
   final String path;
   final String? smallPath;
+  final String? smallUrl;
 
   @override
   bool operator ==(Object other) =>
-      other is StaffPhoto && other.path == path && other.smallPath == smallPath;
+      other is StaffPhoto &&
+      other.path == path &&
+      other.smallPath == smallPath &&
+      other.smallUrl == smallUrl;
 
   @override
-  int get hashCode => Object.hash(path, smallPath);
+  int get hashCode => Object.hash(path, smallPath, smallUrl);
 }
 
 /// A professional of the salon (`get_salon_team`, spec 009, US-091). A

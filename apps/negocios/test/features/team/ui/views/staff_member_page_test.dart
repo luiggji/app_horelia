@@ -135,6 +135,17 @@ void main() {
     });
   });
 
+  testWidgets('"Trocar foto" opens her photo in NGW-15', (tester) async {
+    final router = await _open(tester);
+    await tester.tap(find.text(l10n.staffPhotoChange));
+    await tester.settle();
+    expect(router.state.uri.path, '$_salon/photos');
+    expect(router.state.uri.queryParameters, {
+      'kind': 'portfolio',
+      'staff': DemoIds.anaPaula,
+    });
+  });
+
   testWidgets('"Ver folgas" opens her time off', (tester) async {
     final router = await _open(tester);
     await tester.tap(find.text(l10n.staffSeeTimeOff));

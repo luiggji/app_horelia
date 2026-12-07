@@ -2,22 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:horelia_negocios/features/team/ui/team_texts.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
-/// The circle of a professional: her initials on baby pink, with the white
-/// border of the brand. Decorative: her name is always written beside it.
+/// The circle of a professional: her photo when there is one ([url], the
+/// small version), else her initials on baby pink, with the white border of
+/// the brand. Decorative: her name is always written beside it.
 class StaffAvatar extends StatelessWidget {
-  const StaffAvatar({required this.name, this.size = 56, super.key});
+  const StaffAvatar({required this.name, this.url, this.size = 56, super.key});
 
   final String name;
+  final String? url;
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final colors = HoreliaColors.of(context);
+    final initials = FittedBox(
+      child: Padding(
+        padding: const EdgeInsets.all(HoreliaSpacing.s8),
+        child: Text(
+          staffInitials(name),
+          style: HoreliaTextStyles.label.copyWith(color: colors.plum),
+        ),
+      ),
+    );
+    final photo = url;
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
         alignment: Alignment.center,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: colors.babyPink,
@@ -26,15 +39,16 @@ class StaffAvatar extends StatelessWidget {
             width: HoreliaSizes.strokeRing,
           ),
         ),
-        child: FittedBox(
-          child: Padding(
-            padding: const EdgeInsets.all(HoreliaSpacing.s8),
-            child: Text(
-              staffInitials(name),
-              style: HoreliaTextStyles.label.copyWith(color: colors.plum),
-            ),
-          ),
-        ),
+        child: photo == null
+            ? initials
+            : Image.network(
+                photo,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                // Not loaded (offline, removed): her initials.
+                errorBuilder: (_, _, _) => initials,
+              ),
       ),
     );
   }

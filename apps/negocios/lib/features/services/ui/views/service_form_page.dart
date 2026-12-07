@@ -238,6 +238,11 @@ class _ServiceFormScreenState extends State<_ServiceFormScreen> {
                   onPause: () => unawaited(_pause(form)),
                   onReactivate: () => unawaited(_reactivate(form)),
                   onDelete: () => unawaited(_delete(form)),
+                  onPhoto: () => PhotosRoute(
+                    establishmentId: widget.establishmentId,
+                    kind: 'service',
+                    service: form.saved!.id,
+                  ).go(context),
                 ),
               },
             ),
@@ -316,6 +321,7 @@ class _FormBody extends StatefulWidget {
     required this.onPause,
     required this.onReactivate,
     required this.onDelete,
+    required this.onPhoto,
     super.key,
   });
 
@@ -328,6 +334,9 @@ class _FormBody extends StatefulWidget {
   final VoidCallback onPause;
   final VoidCallback onReactivate;
   final VoidCallback onDelete;
+
+  /// Opens the photo of the service in NGW-15.
+  final VoidCallback onPhoto;
 
   @override
   State<_FormBody> createState() => _FormBodyState();
@@ -693,6 +702,23 @@ class _FormBodyState extends State<_FormBody> {
             ),
         ],
       ),
+      // The photo is chosen in NGW-15, with the declaration (FR-038).
+      if (saved != null)
+        _Section(
+          title: l10n.servicePhotoSection,
+          children: [
+            Text(
+              l10n.servicePhotoHint,
+              style: HoreliaTextStyles.body.copyWith(color: colors.ink),
+            ),
+            HButton.outline(
+              label: l10n.servicePhotoOpen,
+              leadingIcon: HoreliaIcons.image,
+              expand: true,
+              onPressed: widget.busy ? null : widget.onPhoto,
+            ),
+          ],
+        ),
       if (saved != null && form.canEdit)
         _Section(
           title: l10n.serviceStatusSection,

@@ -3411,6 +3411,24 @@ abstract class AppLocalizations {
   /// **'Ninguém na equipe ainda.'**
   String get serviceStaffEmpty;
 
+  /// NGW-08: título da parte que leva à foto do serviço na tela de fotos (NGW-15).
+  ///
+  /// In pt, this message translates to:
+  /// **'Foto do serviço'**
+  String get servicePhotoSection;
+
+  /// No description provided for @servicePhotoHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A foto aparece para a cliente no serviço. Você escolhe e troca na tela de fotos.'**
+  String get servicePhotoHint;
+
+  /// No description provided for @servicePhotoOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a foto do serviço'**
+  String get servicePhotoOpen;
+
   /// No description provided for @serviceStatusSection.
   ///
   /// In pt, this message translates to:
@@ -3992,6 +4010,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Rosto bem visível, luz natural. A foto se troca em Identidade e fotos.'**
   String get staffPhotoHint;
+
+  /// NGW-10: abre a foto e o portfólio dela na tela de fotos (NGW-15).
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar foto'**
+  String get staffPhotoChange;
 
   /// No description provided for @staffDisplayName.
   ///

@@ -45,6 +45,32 @@ void main() {
       expect(erased.bio, isNull);
     });
 
+    test('her photo with the address of its small version', () {
+      final salon = SalonTeamMapper.team(
+        SalonTeamDto.fromJson(salonTeamAnswer),
+        url: (path) => 'https://media/$path',
+      );
+      expect(
+        salon.byId('f103')!.photo,
+        const StaffPhoto(
+          path: 'p.jpg',
+          smallPath: 'p.sm.jpg',
+          smallUrl: 'https://media/p.sm.jpg',
+        ),
+      );
+      expect(salon.byId('f101')!.photo, isNull);
+      // Without the small path, it is the one the database writes.
+      final one = SalonTeamMapper.member(
+        StaffMemberDto.fromJson(const {
+          'id': 'x',
+          'display_name': 'Bia',
+          'photo': {'path': 'a/b.jpg'},
+        }),
+        url: (path) => 'u:$path',
+      );
+      expect(one!.photo!.smallUrl, 'u:a/b.sm.jpg');
+    });
+
     test('one record comes as an object', () {
       final salon = SalonTeamMapper.team(
         SalonTeamDto.fromJson(salonTeamMemberAnswer),

@@ -1622,6 +1622,12 @@
   "serviceStaff": "Quem faz",
   "serviceStaffHint": "Só quem está marcada aparece para a cliente neste serviço.",
   "serviceStaffEmpty": "Ninguém na equipe ainda.",
+  "servicePhotoSection": "Foto do serviço",
+  "@servicePhotoSection": {
+    "description": "NGW-08: título da parte que leva à foto do serviço na tela de fotos (NGW-15)."
+  },
+  "servicePhotoHint": "A foto aparece para a cliente no serviço. Você escolhe e troca na tela de fotos.",
+  "servicePhotoOpen": "Ver a foto do serviço",
   "serviceStatusSection": "Tirar do ar",
   "servicePauseHint": "Pausado, o serviço some para a cliente e volta no mesmo lugar quando você reativar.",
   "servicePausedHint": "Pausado: a cliente não vê este serviço.",
@@ -1856,6 +1862,10 @@
   "staffProfileSection": "Perfil público",
   "staffPhoto": "Foto",
   "staffPhotoHint": "Rosto bem visível, luz natural. A foto se troca em Identidade e fotos.",
+  "staffPhotoChange": "Trocar foto",
+  "@staffPhotoChange": {
+    "description": "NGW-10: abre a foto e o portfólio dela na tela de fotos (NGW-15)."
+  },
   "staffDisplayName": "Nome de exibição",
   "staffRoleShort": "Especialidade curta",
   "staffRoleLong": "Especialidades",

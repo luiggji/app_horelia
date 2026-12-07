@@ -43,7 +43,10 @@ void registerTeamFeature(
           : SupabaseSalonTeamService(supabase),
     )
     ..registerLazySingleton<SalonTeamRepository>(
-      () => SupabaseSalonTeamRepository(getIt()),
+      () => SupabaseSalonTeamRepository(
+        getIt(),
+        mediaUrl: supabase?.storage.from(catalogMediaBucket).getPublicUrl,
+      ),
     )
     ..registerFactory<DeactivateStaffMember>(
       () => DeactivateStaffMember(getIt(), getIt(), getIt()),

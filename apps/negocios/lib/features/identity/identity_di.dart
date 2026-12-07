@@ -75,6 +75,7 @@ void registerIdentityFeature(GetIt getIt, {SupabaseClient? supabase}) {
         establishmentId: args.establishmentId,
         section: args.section,
         staffMemberId: args.staffMemberId,
+        serviceId: args.serviceId,
       ),
     )
     ..registerFactoryParam<PhotoUploadViewModel, PhotoUploadArgs, void>(

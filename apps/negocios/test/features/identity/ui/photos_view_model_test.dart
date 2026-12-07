@@ -39,12 +39,14 @@ void main() {
   PhotosViewModel build({
     PhotoSection section = PhotoSection.gallery,
     String? staff,
+    String? service,
   }) => PhotosViewModel(
     photos,
     files,
     establishmentId: 'e',
     section: section,
     staffMemberId: staff,
+    serviceId: service,
   );
 
   final view = PhotosView(photos: salonPhotos(), staffMemberId: 'st1');
@@ -78,6 +80,21 @@ void main() {
     blocTest<PhotosViewModel, PhotosState>(
       'a professional of another salon by the address is not found',
       build: () => build(section: PhotoSection.portfolio, staff: 'x'),
+      act: (vm) => vm.open(),
+      skip: 1,
+      expect: () => [const PhotosState.failure(NotFoundFailure())],
+    );
+
+    blocTest<PhotosViewModel, PhotosState>(
+      'by the address of a service (NGW-08), the photos of the services',
+      build: () => build(section: PhotoSection.services, service: 's2'),
+      act: (vm) => vm.open(),
+      verify: (vm) => expect(vm.view?.section, PhotoSection.services),
+    );
+
+    blocTest<PhotosViewModel, PhotosState>(
+      'a service of another salon by the address is not found',
+      build: () => build(section: PhotoSection.services, service: 'x'),
       act: (vm) => vm.open(),
       skip: 1,
       expect: () => [const PhotosState.failure(NotFoundFailure())],

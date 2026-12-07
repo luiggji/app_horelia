@@ -232,6 +232,7 @@ void main() {
       'photos',
       'photos?kind=gallery',
       'photos?kind=portfolio&staff=${DemoIds.anaPaula}',
+      'photos?kind=service&service=${DemoIds.escova}',
       'to-decide',
     ]) {
       testWidgets('$path opens alone by its address', (tester) async {
@@ -248,6 +249,8 @@ void main() {
       '$salon/time-off?staff=x',
       '$salon/photos?kind=avatar',
       '$salon/photos?kind=gallery&staff=${DemoIds.anaPaula}',
+      '$salon/photos?kind=gallery&service=${DemoIds.escova}',
+      '$salon/photos?kind=service&service=not-an-id',
     ]) {
       testWidgets('$location shows "não encontrada" with a way out', (
         tester,
