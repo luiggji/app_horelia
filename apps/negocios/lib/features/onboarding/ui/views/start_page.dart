@@ -27,7 +27,6 @@ class StartRow {
     required this.title,
     this.hint,
     this.open,
-    this.horeliaDoes = false,
   });
 
   final List<String> keys;
@@ -37,9 +36,6 @@ class StartRow {
   /// Opens the screen that solves it; null when the screen is not on yet
   /// ("A Horélia preenche para você").
   final VoidCallback? open;
-
-  /// Done by Horélia, not by her (the point on the map, P1-A).
-  final bool horeliaDoes;
 }
 
 /// The lines of the required items, in the order of NGW-33.
@@ -61,14 +57,6 @@ List<StartRow> startRows(
       keys: const ['address'],
       title: l10n.startItemAddress,
       open: go(salonAreaPath(establishmentId, SalonArea.registration)),
-    ),
-    StartRow(
-      keys: const ['location'],
-      title:
-          l10n.missingLocation[0].toUpperCase() +
-          l10n.missingLocation.substring(1),
-      hint: l10n.startItemAddressPoint,
-      horeliaDoes: true,
     ),
     StartRow(
       keys: const ['service'],
@@ -297,7 +285,7 @@ class _Start extends StatelessWidget {
                 title: row.title,
                 hint: row.keys.every(steps.isDone)
                     ? null
-                    : row.open == null && !row.horeliaDoes
+                    : row.open == null
                     ? l10n.startHoreliaFills
                     : row.hint,
                 done: row.keys.every(steps.isDone),
@@ -306,6 +294,10 @@ class _Start extends StatelessWidget {
           ],
         ),
       ),
+      // The point on the map is Horélia's, during the review (P1-A): a
+      // notice, never an item that holds "Enviar".
+      if (!steps.isDone('location'))
+        HAlert(icon: HoreliaIcons.place, message: l10n.startItemAddressPoint),
       if (refusal != null)
         HAlert(
           tone: HAlertTone.error,
