@@ -19,6 +19,7 @@ abstract class PushMessageDto with _$PushMessageDto {
     String? localDate,
     String? periodLabel,
     String? expiresAt,
+    String? mergeRequestId,
   }) = _PushMessageDto;
 
   /// Reads the `data` map as the push service hands it.
@@ -42,6 +43,7 @@ abstract class PushMessageDto with _$PushMessageDto {
       localDate: text('local_date'),
       periodLabel: text('period_label'),
       expiresAt: text('expires_at'),
+      mergeRequestId: text('merge_request_id'),
     );
   }
 }
