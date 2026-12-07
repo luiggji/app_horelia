@@ -48,8 +48,14 @@ Future<void> bootstrap(AppFlavor flavor) async {
       secure: SecureValueStore(),
     );
     await device.prepareFirstOpening();
+    // Spec 010: the session in the browser, or in the tab on the salon
+    // computer (FR-028); every call carries the build of the panel
+    // (x-horelia-build, FR-040).
+    final panelStorage = PanelSessionStorage();
     final supabase = await HoreliaSupabase.initialize(
       SupabaseConfig.fromEnvironment(),
+      sessionStorage: panelStorage,
+      build: config.build,
     );
     final analytics = await startAnalytics(observability);
     configureDependencies(
@@ -59,6 +65,7 @@ Future<void> bootstrap(AppFlavor flavor) async {
       config: config,
       supabase: supabase,
       analytics: analytics,
+      panelStorage: panelStorage,
     );
     await getIt<SessionListenable>().start();
     runApp(HoreliaNegociosApp(flavor: flavor));

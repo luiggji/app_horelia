@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_negocios/app/access/access_gate.dart';
+import 'package:horelia_negocios/app/access/panel_watch.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
@@ -31,8 +34,44 @@ class _HoreliaNegociosAppState extends State<HoreliaNegociosApp> {
         gate: getIt.isRegistered<AccessGate>() ? getIt<AccessGate>() : null,
       );
 
+  AccessWatch? _accessWatch;
+  StreamSubscription<String>? _lost;
+
+  @override
+  void initState() {
+    super.initState();
+    // Spec 010 (T067): the checks of access and of the build, for every
+    // screen of a salon, every five minutes and when the tab comes back.
+    if (getIt.isRegistered<AccessGate>()) {
+      final watch = AccessWatch(
+        gate: getIt(),
+        currentSalon: () =>
+            salonIdOf(_router.routeInformationProvider.value.uri),
+      )..start();
+      _accessWatch = watch;
+      _lost = watch.lost.listen((_) => _leaveLostSalon());
+    }
+    if (getIt.isRegistered<VersionWatch>()) getIt<VersionWatch>().start();
+  }
+
+  /// Her access went while the salon was open (FR-019): nothing of it stays
+  /// on screen, and she picks another salon.
+  void _leaveLostSalon() {
+    _router.go(const EstablishmentsRoute(list: true).location);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _router.routerDelegate.navigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      HToast.show(
+        context,
+        message: AppLocalizations.of(context).agendaAccessLost,
+      );
+    });
+  }
+
   @override
   void dispose() {
+    unawaited(_lost?.cancel());
+    _accessWatch?.dispose();
     if (widget.router == null) _router.dispose();
     super.dispose();
   }

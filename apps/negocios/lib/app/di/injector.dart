@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_negocios/app/access/access_gate.dart';
+import 'package:horelia_negocios/app/access/draft_store.dart';
+import 'package:horelia_negocios/app/access/panel_watch.dart';
 import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
@@ -13,6 +17,8 @@ import 'package:horelia_negocios/app/session/cross_tab_sign_out.dart';
 import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/app/session/other_tab_storage.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
+import 'package:horelia_negocios/app/web/browser.dart';
+import 'package:horelia_negocios/app/widgets/unsaved_changes_guard.dart';
 import 'package:horelia_negocios/features/access/access_di.dart';
 import 'package:horelia_negocios/features/agenda/agenda_di.dart';
 import 'package:horelia_negocios/features/booking_rules/booking_rules_di.dart';
@@ -72,8 +78,14 @@ void configureDependencies({
   Analytics analytics = const DisabledAnalytics(),
   Clock clock = const SystemClock(),
   GetIt? container,
+  PanelSessionStorage? panelStorage,
 }) {
   final locator = (container ?? getIt)
+    // Spec 010: where the session lives (the browser or the tab of the
+    // salon computer, FR-028).
+    ..registerSingleton<PanelSessionStorage>(
+      panelStorage ?? PanelSessionStorage(tab: BrowserSessionStorage()),
+    )
     ..registerSingleton<AppFlavor>(flavor)
     ..registerSingleton<NegociosConfig>(config)
     ..registerSingleton<Analytics>(analytics)
@@ -161,8 +173,25 @@ void registerAccessGate(GetIt locator) {
   );
   // Another person, another answer: nothing read before stays.
   locator<SessionListenable>().addListener(gate.forget);
-  locator.registerSingleton<AccessGate>(
-    gate,
-    dispose: (gate) => gate.dispose(),
-  );
+  final browser = locator.isRegistered<Browser>()
+      ? locator<Browser>()
+      : currentBrowser();
+  final drafts = DraftStore(browser);
+  locator
+    ..registerSingleton<AccessGate>(gate, dispose: (gate) => gate.dispose())
+    ..registerSingleton<DraftStore>(drafts)
+    // The build against the one published, and the connection (T067,
+    // T069). They start with the app ([HoreliaNegociosApp]).
+    ..registerSingleton<VersionWatch>(
+      VersionWatch(
+        build: locator<NegociosConfig>().build,
+        browser: browser,
+        keepDrafts: () => UnsavedChangesGuard.keepDrafts(drafts),
+      ),
+      dispose: (watch) => unawaited(watch.close()),
+    )
+    ..registerSingleton<ConnectivityWatch>(
+      ConnectivityWatch(browser),
+      dispose: (watch) => unawaited(watch.close()),
+    );
 }
