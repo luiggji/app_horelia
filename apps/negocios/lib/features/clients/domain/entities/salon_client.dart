@@ -40,9 +40,13 @@ class ClientsCursor {
 
 /// A page of the list of clients.
 class ClientsPage {
-  const ClientsPage({required this.items, this.next});
+  const ClientsPage({required this.items, this.next, this.zone});
 
   final List<SalonClient> items;
+
+  /// The salon's zone, for the days of the last visits; null when the
+  /// answer does not say it (São Paulo then).
+  final EstablishmentTimeZone? zone;
 
   /// Null at the end of the list.
   final ClientsCursor? next;

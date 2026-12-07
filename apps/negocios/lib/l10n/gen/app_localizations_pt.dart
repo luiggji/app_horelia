@@ -4674,4 +4674,366 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bookDaySelected => 'escolhido';
+
+  @override
+  String get clientsTitle => 'Clientes';
+
+  @override
+  String get clientsSubtitle => 'As fichas do salão, com e sem o app';
+
+  @override
+  String get clientsSearch => 'Buscar por nome ou celular';
+
+  @override
+  String get clientsSearchClear => 'Limpar a busca';
+
+  @override
+  String get clientsColName => 'Nome';
+
+  @override
+  String get clientsColPhone => 'Celular';
+
+  @override
+  String get clientsColApp => 'App';
+
+  @override
+  String get clientsColLastVisit => 'Última visita';
+
+  @override
+  String get clientsEmptyTitle => 'Nenhuma cliente ainda';
+
+  @override
+  String get clientsEmptyMessage =>
+      'As clientes chegam aqui quando marcam pelo app no seu salão, ou quando você marca para uma cliente nova.';
+
+  @override
+  String get clientsEmptyAction => 'Marcar para uma cliente';
+
+  @override
+  String get clientsNoResultTitle => 'Nenhuma cliente encontrada';
+
+  @override
+  String get clientsNoResultMessage => 'Confira o nome ou o pedaço do celular.';
+
+  @override
+  String get clientsEndOfList => 'Fim da lista';
+
+  @override
+  String get clientsLoadMore => 'Ver mais';
+
+  @override
+  String get clientsLoading => 'Carregando as clientes';
+
+  @override
+  String get clientsHowTitle => 'Como as clientes chegam aqui';
+
+  @override
+  String get clientsHow1 => 'Quando marcam pelo app no seu salão.';
+
+  @override
+  String get clientsHow2 => 'Quando você marca para uma cliente nova.';
+
+  @override
+  String get clientsHow3 =>
+      'A Horélia nunca mostra quem tem conta e nunca marcou aqui.';
+
+  @override
+  String get clientPossibleDuplicate => 'Pode ser a mesma cliente';
+
+  @override
+  String get clientBackToList => 'Clientes';
+
+  @override
+  String get clientMenu => 'Mais ações';
+
+  @override
+  String get clientHistoryTitle => 'Histórico no salão';
+
+  @override
+  String get clientHistoryEmpty => 'Ainda não há horários com esta cliente.';
+
+  @override
+  String get clientHistoryMore => 'Ver mais';
+
+  @override
+  String get clientNoteTitle => 'Observação do salão';
+
+  @override
+  String get clientNoteHint => 'Só a equipe com acesso à ficha vê.';
+
+  @override
+  String get clientNoteNotice =>
+      'A cliente pode pedir uma cópia do que você escrever aqui. Não escreva dado de saúde: a ficha de saúde não é aqui.';
+
+  @override
+  String get clientNoteSave => 'Salvar';
+
+  @override
+  String get clientNoteUndo => 'Desfazer';
+
+  @override
+  String get clientNoteSaving => 'Salvando';
+
+  @override
+  String get clientNoteSaved => 'Observação salva.';
+
+  @override
+  String get clientNoteTheirs => 'A outra versão';
+
+  @override
+  String get clientNoteMine => 'O seu texto';
+
+  @override
+  String get clientNoteKeepMine => 'Salvar o meu';
+
+  @override
+  String get clientNoteKeepTheirs => 'Ficar com a outra';
+
+  @override
+  String get clientNoteFailed =>
+      'Não deu para salvar. O seu texto continua no campo.';
+
+  @override
+  String get clientNoteEmpty => 'Sem observação.';
+
+  @override
+  String get clientEditContact => 'Corrigir nome e celular';
+
+  @override
+  String get clientEditSave => 'Salvar';
+
+  @override
+  String get clientEditCancel => 'Cancelar';
+
+  @override
+  String get clientHasAppNotice =>
+      'Nome e celular vêm da conta dela. Só ela muda, pelo app.';
+
+  @override
+  String get clientAccountClosed => 'Cliente que excluiu a conta';
+
+  @override
+  String get clientAccountClosedNoContact => 'Sem contato';
+
+  @override
+  String get clientAccountClosedMessage =>
+      'Os atendimentos feitos continuam nos números do salão, sem nome. Não dá para marcar nem escrever observação.';
+
+  @override
+  String get clientNotFoundTitle => 'Não encontramos esta cliente';
+
+  @override
+  String get clientNotFoundMessage =>
+      'Ela pode ter sido apagada, ou o link é de outro salão.';
+
+  @override
+  String get clientNotFoundAction => 'Ver a lista de clientes';
+
+  @override
+  String get clientMergeAction => 'Juntar';
+
+  @override
+  String get clientMergeDeadline =>
+      'Ela tem 7 dias para responder. Se aceitar, o histórico vira um só e a observação do salão continua.';
+
+  @override
+  String get clientMergeSubmit => 'Pedir para juntar';
+
+  @override
+  String get clientMergeNotNow => 'Agora não';
+
+  @override
+  String get clientMergeUnlinked => 'Ficha sem app';
+
+  @override
+  String get clientMergeLinked => 'Ficha com o app';
+
+  @override
+  String get clientErase => 'Apagar dados da cliente';
+
+  @override
+  String get clientEraseNote => 'Apagar a observação';
+
+  @override
+  String get clientEraseGone => 'Somem agora: nome, celular e observação.';
+
+  @override
+  String get clientEraseKept =>
+      'Os atendimentos feitos continuam nos números do salão, sem nome.';
+
+  @override
+  String get clientEraseIrreversible => 'Não dá para desfazer.';
+
+  @override
+  String get clientEraseKeep => 'Manter a ficha';
+
+  @override
+  String get clientErased => 'Dados apagados.';
+
+  @override
+  String get clientDialogClose => 'Fechar';
+
+  @override
+  String get clientStatusTag => 'Situação';
+
+  @override
+  String clientsOpenSemantic(String name) {
+    return 'Abrir a ficha de $name';
+  }
+
+  @override
+  String clientSince(String date) {
+    return 'Cliente desde $date';
+  }
+
+  @override
+  String clientStatCompleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'atendimentos concluídos',
+      one: 'atendimento concluído',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientStatNoShow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltas',
+      one: 'falta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientStatCancelledByClient(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'cancelou',
+      one: 'cancelou',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientStatCancelledBySalon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'cancelados pelo salão',
+      one: 'cancelado pelo salão',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientNoteCount(int count) {
+    return '$count/500';
+  }
+
+  @override
+  String clientNoteTooLong(int extra) {
+    return 'Passou de 500 letras. Tire $extra.';
+  }
+
+  @override
+  String clientNoteChanged(String name) {
+    return '$name mudou esta observação enquanto você escrevia.';
+  }
+
+  @override
+  String clientNoteLastChange(String name, String when) {
+    return 'Mudou por último: $name, $when';
+  }
+
+  @override
+  String clientPhoneInUse(String name) {
+    return 'Este celular já está na ficha de $name.';
+  }
+
+  @override
+  String clientMergeBanner(String name) {
+    return '$name tem o app e o mesmo celular. Se ela aceitar, o histórico vira um só.';
+  }
+
+  @override
+  String clientMergePending(String date) {
+    return 'Aguardando a cliente até $date';
+  }
+
+  @override
+  String clientMergeDeclined(String date) {
+    return 'A cliente não aceitou. Você pode pedir de novo a partir de $date.';
+  }
+
+  @override
+  String clientMergeTitle(String name) {
+    return 'Juntar as fichas de $name?';
+  }
+
+  @override
+  String clientMergeConfirm(String name, String visits, String upcoming) {
+    return '$name vai receber no app um pedido para juntar $visits e $upcoming. Nada muda até ela aceitar.';
+  }
+
+  @override
+  String clientMergeVisits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count atendimentos',
+      one: '1 atendimento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientMergeUpcoming(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários marcados',
+      one: '1 horário marcado',
+      zero: 'nenhum horário marcado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientEraseTitle(String name) {
+    return 'Apagar os dados de $name?';
+  }
+
+  @override
+  String clientEraseUpcoming(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários marcados serão cancelados pelo salão.',
+      one: '1 horário marcado será cancelado pelo salão.',
+      zero: 'Nenhum horário marcado será cancelado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientEraseSubmit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apagar dados e cancelar $count horários',
+      one: 'Apagar dados e cancelar 1 horário',
+      zero: 'Apagar dados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String clientHistoryLine(String services, String staff) {
+    return '$services · com $staff';
+  }
 }
