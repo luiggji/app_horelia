@@ -84,6 +84,8 @@ void main() {
     expect(appointment.source, BookingSource.establishment);
     expect(appointment.staffNote, 'janela');
     expect(appointment.client.hasApp, isFalse);
+    // The services of the catalog come with their id (service_id).
+    expect(appointment.services.single.serviceId, service.id);
     final agenda = _value(
       await getIt<SalonAgendaRepository>().agenda(
         establishmentId: DemoIds.belaFlor,
