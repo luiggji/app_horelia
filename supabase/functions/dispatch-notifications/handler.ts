@@ -538,7 +538,11 @@ export function webPushMessage(data: z.infer<typeof webPushItemSchema>["web_push
   };
 }
 
-/** The code of one answer of a push service (contracts/web-e-avisos.md). */
+/**
+ * The code of one answer of a push service (contracts/web-e-avisos.md). A
+ * redirect (3xx, or the status 0 of an opaque one) is web_push_4xx: final,
+ * since a push service never sends one.
+ */
 export function webPushCode(status: number): string | undefined {
   if (status >= 200 && status < 300) {
     return undefined;
@@ -595,9 +599,9 @@ async function sendWebPush(
   const compact = item.delivery_id.replaceAll("-", "");
   const topic = /^[A-Za-z0-9_-]{1,32}$/.test(compact) ? compact : undefined;
 
-  const codes: string[] = [];
-  let received = false;
-  for (const target of targets) {
+  // In parallel, a few at a time: one browser that does not answer (10 s)
+  // no longer holds the others up (finding M3).
+  const codes = await mapWithLimit(targets, WEB_PUSH_CONCURRENCY, async (target) => {
     const code = await sendOneWebPush(target, payload, { ttl, topic }, keys, config.subject, deps);
     const result: WebPushTargetResult = code === undefined
       ? "sent"
@@ -609,17 +613,39 @@ async function sendWebPush(
     } catch {
       logEvent("dispatch_web_push_target_finish_failed", { deliveryId: item.delivery_id });
     }
-    if (code === undefined) {
-      received = true;
-    } else {
-      codes.push(code);
-    }
-  }
+    return code;
+  });
+  const received = codes.some((code) => code === undefined);
+  const failures = codes.filter((code): code is string => code !== undefined);
   if (received) {
     return { status: "sent" };
   }
-  const retried = codes.find((code) => WEB_PUSH_RETRY_CODES.has(code));
-  return { status: "failed", errorCode: retried ?? codes[0] ?? "unexpected" };
+  const retried = failures.find((code) => WEB_PUSH_RETRY_CODES.has(code));
+  return { status: "failed", errorCode: retried ?? failures[0] ?? "unexpected" };
+}
+
+/** At most this many browsers of one notice are sent to at the same time. */
+export const WEB_PUSH_CONCURRENCY = 5;
+
+/**
+ * `work` over every item, at most `limit` at a time; the results keep the
+ * order of the items. `work` must not throw (each send answers a code).
+ */
+export async function mapWithLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  work: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await work(items[index]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
 }
 
 /** One message to one browser; the code of its failure, or undefined when the service took it. */
@@ -645,8 +671,11 @@ async function sendOneWebPush(
   }
   let response: Response;
   try {
+    // A push service answers itself: a redirect is never followed (it could
+    // point inside the network), and a 3xx counts as a failure below.
     response = await deps.fetch(request.url, {
       ...request.init,
+      redirect: "manual",
       signal: AbortSignal.timeout(10_000),
     });
   } catch {

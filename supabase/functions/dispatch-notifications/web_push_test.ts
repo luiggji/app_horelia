@@ -8,6 +8,8 @@ import {
   type DispatchDeps,
   type FinishStatus,
   handleDispatch,
+  mapWithLimit,
+  WEB_PUSH_CONCURRENCY,
   webPushCode,
   webPushItemSchema,
 } from "./handler.ts";
@@ -177,14 +179,14 @@ function request(): Request {
 }
 
 Deno.test("web push: the message v 1 reaches the browser, with the headers of the contract", async () => {
-  const b = await browser("https://push.example.net/send/a");
+  const b = await browser("https://fcm.googleapis.com/fcm/send/a");
   const { deps: d, finished, targets, calls } = deps([webItem([b.target])]);
   const response = await handleDispatch(request(), d);
   deepStrictEqual(await response.json(), { sent: 1, failed: 0, skipped: 0 });
   deepStrictEqual(finished, [{ id: DELIVERY, status: "sent", code: undefined }]);
   deepStrictEqual(targets, [["sub-a", "sent"]]);
   strictEqual(calls.length, 1);
-  strictEqual(calls[0].url, "https://push.example.net/send/a");
+  strictEqual(calls[0].url, "https://fcm.googleapis.com/fcm/send/a");
   const headers = calls[0].init.headers as Record<string, string>;
   // TTL up to the start: 29 h 30 min.
   strictEqual(headers["TTL"], String(29 * 3600 + 30 * 60));
@@ -204,9 +206,9 @@ Deno.test("web push: the message v 1 reaches the browser, with the headers of th
 });
 
 Deno.test("web push: 404 and 410 delete the subscription; one browser that received is enough", async () => {
-  const a = await browser("https://push.example.net/send/a");
-  const b = await browser("https://push.example.net/send/b");
-  const c = await browser("https://push.example.net/send/c");
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
+  const b = await browser("https://fcm.googleapis.com/fcm/send/b");
+  const c = await browser("https://fcm.googleapis.com/fcm/send/c");
   const status: Record<string, number> = { a: 410, b: 201, c: 404 };
   const { deps: d, finished, targets } = deps(
     [webItem([a.target, b.target, c.target])],
@@ -218,8 +220,8 @@ Deno.test("web push: 404 and 410 delete the subscription; one browser that recei
 });
 
 Deno.test("web push: a 429 or 5xx with no browser received fails with the retried code", async () => {
-  const a = await browser("https://push.example.net/send/a");
-  const b = await browser("https://push.example.net/send/b");
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
+  const b = await browser("https://fcm.googleapis.com/fcm/send/b");
   const status: Record<string, number> = { a: 410, b: 503 };
   const { deps: d, finished, targets } = deps(
     [webItem([a.target, b.target])],
@@ -231,7 +233,7 @@ Deno.test("web push: a 429 or 5xx with no browser received fails with the retrie
 });
 
 Deno.test("web push: every subscription gone fails with web_push_gone, a network error is retried", async () => {
-  const a = await browser("https://push.example.net/send/a");
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
   const gone = deps([webItem([a.target])], () => new Response(null, { status: 410 }));
   await handleDispatch(request(), gone.deps);
   deepStrictEqual(gone.finished.map((f) => [f.status, f.code]), [["failed", "web_push_gone"]]);
@@ -254,7 +256,7 @@ Deno.test("web push: the codes of the push service follow the contract", () => {
 });
 
 Deno.test("web push: without the VAPID secrets it is skipped and nothing is sent", async () => {
-  const a = await browser("https://push.example.net/send/a");
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
   const { deps: d, finished, calls } = deps([webItem([a.target])], undefined, { webPush: false });
   await handleDispatch(request(), d);
   strictEqual(calls.length, 0);
@@ -262,7 +264,7 @@ Deno.test("web push: without the VAPID secrets it is skipped and nothing is sent
 });
 
 Deno.test("web push: a broken VAPID key fails every item without a call", async () => {
-  const a = await browser("https://push.example.net/send/a");
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
   const { deps: d, finished, calls } = deps(
     [webItem([a.target]), webItem([a.target], { delivery_id: "d-2" })],
     undefined,
@@ -274,7 +276,7 @@ Deno.test("web push: a broken VAPID key fails every item without a call", async 
 });
 
 Deno.test("web push: past start, no subscription or a malformed item never call the service", async () => {
-  const a = await browser("https://push.example.net/send/a");
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
   const past = webItem([a.target]);
   past.web_push_data = { ...past.web_push_data, starts_at: "2026-12-09T11:59:00Z" };
   const malformed = webItem([a.target], { delivery_id: "d-3" });
@@ -294,7 +296,7 @@ Deno.test("web push: past start, no subscription or a malformed item never call 
 });
 
 Deno.test("web push: a subscription that is not https fails only itself", async () => {
-  const a = await browser("https://push.example.net/send/a");
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
   const bad = { ...a.target, subscription_id: "sub-x", endpoint: "http://push.example.net/x" };
   const { deps: d, finished, targets, calls } = deps([webItem([bad, a.target])]);
   await handleDispatch(request(), d);
@@ -303,8 +305,85 @@ Deno.test("web push: a subscription that is not https fails only itself", async 
   strictEqual(finished[0].status, "sent");
 });
 
+Deno.test("web push: an endpoint off the push services is never called (M3)", async () => {
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
+  const evil = [
+    "https://169.254.169.254/latest",
+    "https://attacker.test/x",
+    "https://fcm.googleapis.com.attacker.test/x",
+  ].map((endpoint, i) => ({ ...a.target, subscription_id: `sub-${i}`, endpoint }));
+  const { deps: d, finished, targets, calls } = deps([webItem([...evil, a.target])]);
+  await handleDispatch(request(), d);
+  deepStrictEqual(calls.map((c) => c.url), [a.target.endpoint]);
+  deepStrictEqual(
+    targets.filter(([, r]) => r === "failed").map(([id]) => id).sort(),
+    ["sub-0", "sub-1", "sub-2"],
+  );
+  strictEqual(finished[0].status, "sent");
+  const only = deps([webItem(evil)]);
+  await handleDispatch(request(), only.deps);
+  strictEqual(only.calls.length, 0);
+  deepStrictEqual(only.finished.map((f) => [f.status, f.code]), [[
+    "failed",
+    "web_push_invalid_target",
+  ]]);
+});
+
+Deno.test("web push: a redirect is never followed and counts as a failure (M3)", async () => {
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
+  for (const status of [301, 302, 307, 308]) {
+    const { deps: d, finished, targets, calls } = deps(
+      [webItem([a.target])],
+      () => new Response(null, { status, headers: { Location: "http://10.0.0.1/admin" } }),
+    );
+    await handleDispatch(request(), d);
+    strictEqual(calls.length, 1, `${status}: one call, the redirect not followed`);
+    strictEqual(calls[0].init.redirect, "manual");
+    deepStrictEqual(targets, [["sub-a", "failed"]]);
+    deepStrictEqual(finished.map((f) => [f.status, f.code]), [["failed", "web_push_4xx"]]);
+  }
+  strictEqual(webPushCode(0), "web_push_4xx", "an opaque redirect is a failure too");
+});
+
+Deno.test("web push: the browsers of one notice go in parallel, at most 5 at a time", async () => {
+  const browsers = await Promise.all(
+    Array.from(
+      { length: 12 },
+      (_, i) => browser(`https://fcm.googleapis.com/fcm/send/${i.toString(36)}`),
+    ),
+  );
+  let open = 0;
+  let peak = 0;
+  const { deps: d, finished, targets } = deps(
+    [webItem(browsers.map((b) => b.target))],
+    async () => {
+      open++;
+      peak = Math.max(peak, open);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      open--;
+      return new Response(null, { status: 201 });
+    },
+  );
+  await handleDispatch(request(), d);
+  strictEqual(WEB_PUSH_CONCURRENCY, 5);
+  strictEqual(peak, 5, "five at the same time, never more");
+  strictEqual(targets.length, 12);
+  ok(targets.every(([, r]) => r === "sent"));
+  strictEqual(finished[0].status, "sent");
+});
+
+Deno.test("mapWithLimit keeps the order of the items and handles an empty list", async () => {
+  deepStrictEqual(await mapWithLimit([], 5, (n: number) => Promise.resolve(n)), []);
+  const delays = [30, 5, 20, 1, 10, 2, 8];
+  const out = await mapWithLimit(delays, 3, async (ms) => {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    return ms * 2;
+  });
+  deepStrictEqual(out, delays.map((ms) => ms * 2));
+});
+
 Deno.test("web push: a failure to write a subscription back does not change the outcome", async () => {
-  const a = await browser("https://push.example.net/send/a");
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
   const { deps: d, finished } = deps([webItem([a.target])], undefined, {
     targetFinishFails: true,
   });
@@ -314,7 +393,7 @@ Deno.test("web push: a failure to write a subscription back does not change the 
 });
 
 Deno.test("web push: the log and Sentry carry only the delivery id and the code", async () => {
-  const a = await browser("https://push.example.net/send/a");
+  const a = await browser("https://fcm.googleapis.com/fcm/send/a");
   const sentry = fakeSentryFetch();
   const { deps: d } = deps(
     [webItem([a.target], { attempts: 5 })],

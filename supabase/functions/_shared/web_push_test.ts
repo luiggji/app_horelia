@@ -7,6 +7,7 @@ import {
   encryptPayload,
   importPrivateKey,
   importVapidKeys,
+  isPushServiceEndpoint,
   MAX_PLAINTEXT,
   RECORD_SIZE,
   VAPID_LIFETIME_SECONDS,
@@ -263,6 +264,42 @@ Deno.test("the request carries the headers of RFC 8030, 8291 and 8292", async ()
   );
 });
 
+Deno.test("only https endpoints of the known push services are taken (M3)", () => {
+  for (
+    const endpoint of [
+      "https://fcm.googleapis.com/fcm/send/abc",
+      "https://updates.push.services.mozilla.com/wpush/v2/abc",
+      "https://web.push.apple.com/QGx0abc",
+      "https://wns2-par02p.notify.windows.com/w/?token=abc",
+      "https://FCM.GOOGLEAPIS.COM/fcm/send/abc",
+      "https://fcm.googleapis.com:443/fcm/send/abc",
+    ]
+  ) {
+    strictEqual(isPushServiceEndpoint(endpoint), true, endpoint);
+  }
+  for (
+    const endpoint of [
+      "http://fcm.googleapis.com/fcm/send/abc",
+      "https://169.254.169.254/latest",
+      "https://localhost/x",
+      "https://attacker.test/x",
+      "https://fcm.googleapis.com.attacker.test/x",
+      "https://attacker-fcm.googleapis.com/x",
+      "https://notify.windows.com/x",
+      "https://.notify.windows.com/x",
+      "https://evil.test#.notify.windows.com",
+      "https://fcm.googleapis.com:8443/fcm/send/abc",
+      "https://user:pass@fcm.googleapis.com/fcm/send/abc",
+      "https://push.apple.com/x",
+      "ftp://fcm.googleapis.com/x",
+      "nope",
+      "",
+    ]
+  ) {
+    strictEqual(isPushServiceEndpoint(endpoint), false, endpoint);
+  }
+});
+
 Deno.test("an endpoint that is not https or a bad topic is refused", async () => {
   const keys = await importVapidKeys(base64UrlEncode(hex(rfc8291.asPrivate)));
   const vapid = { keys, subject: "mailto:push@example.com" };
@@ -282,6 +319,16 @@ Deno.test("an endpoint that is not https or a bad topic is refused", async () =>
   );
   await rejects(
     buildWebPushRequest(
+      { endpoint: "https://169.254.169.254/latest", p256dh, auth },
+      new Uint8Array(),
+      { ttl: 60 },
+      vapid,
+      0,
+    ),
+    /invalid_subscription/,
+  );
+  await rejects(
+    buildWebPushRequest(
       { endpoint: "nope", p256dh, auth },
       new Uint8Array(),
       { ttl: 60 },
@@ -292,7 +339,7 @@ Deno.test("an endpoint that is not https or a bad topic is refused", async () =>
   );
   await rejects(
     buildWebPushRequest(
-      { endpoint: "https://x.test/a", p256dh: "@@", auth },
+      { endpoint: "https://fcm.googleapis.com/fcm/send/a", p256dh: "@@", auth },
       new Uint8Array(),
       {
         ttl: 60,
@@ -304,7 +351,7 @@ Deno.test("an endpoint that is not https or a bad topic is refused", async () =>
   );
   await rejects(
     buildWebPushRequest(
-      { endpoint: "https://x.test/a", p256dh, auth },
+      { endpoint: "https://fcm.googleapis.com/fcm/send/a", p256dh, auth },
       new Uint8Array(),
       {
         ttl: 60,
