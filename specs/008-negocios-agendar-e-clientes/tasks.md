@@ -183,7 +183,7 @@ tarefas listadas nele.
   ("Remarcar", link para a ficha, origem, quem marcou, recado interno, WhatsApp também sem
   app), da CLI-40 e CLI-41 (etiqueta "Marcado pelo salão"), da CLI-51 (três tipos) e o texto
   da CLI-62
-- [ ] T009 Orquestrador: ponto de partida da frente A. **Espera a 009: as seis migrations da
+- [x] T009 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Orquestrador: ponto de partida da frente A. **Espera a 009: as seis migrations da
   009 prontas e revisadas** (`20261203120000_add_salon_catalog_reads.sql` a
   `..._add_staff_account_effects.sql`). Se o banco da 009 já estiver na `main`, a frente parte
   da `main`; senão, o orquestrador cria `base/008-impl` = `main` + o banco da 009 já revisado
@@ -242,20 +242,20 @@ T001 e T009**; não espera pranchas nem as outras frentes.
 
 ### M1 `<ts>_add_salon_booking_types.sql`
 
-- [ ] T013 Criar a migration com os tipos de [data-model.md](data-model.md#tipos-m1):
+- [x] T013 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Criar a migration com os tipos de [data-model.md](data-model.md#tipos-m1):
   `alter type public.appointment_source add value 'establishment'`;
   `alter type public.notification_kind add value` `appointment_booked_by_establishment`,
   `appointment_rescheduled_by_establishment` e `client_merge_request`; tipo novo
   `public.client_merge_status` (`'pending'`, `'accepted'`, `'declined'`, `'cancelled'`;
   "vencido" é calculado). Sozinhos aqui: valor novo de enum não se usa na mesma transação
-- [ ] T014 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M1): os valores e o tipo
+- [x] T014 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M1): os valores e o tipo
   existem
-- [ ] T015 Validar e fazer o commit de M1 (`feat(db): add the salon booking types`; Refs:
+- [x] T015 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Validar e fazer o commit de M1 (`feat(db): add the salon booking types`; Refs:
   FR-003, FR-026, FR-024)
 
 ### M2 `<ts>_allow_clients_without_account.sql`
 
-- [ ] T016 [US2] Criar a migration de [data-model.md](data-model.md#clients-m2-a-ficha-com-ou-sem-conta):
+- [x] T016 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [US2] Criar a migration de [data-model.md](data-model.md#clients-m2-a-ficha-com-ou-sem-conta):
   em `public.clients`, `profile_id` passa a aceitar nulo; colunas `full_name text` ("só sem
   conta; de 1 a 80 caracteres, sem espaços nas pontas"), `phone_e164 text` (só sem conta,
   `private.is_valid_client_phone`), `created_by uuid`, `erased_at timestamptz`,
@@ -268,7 +268,7 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   país `^\+[1-9][0-9]{7,14}$`, sem `+55`); gatilhos novos `clients_guard_change` (só funções
   mudam; `profile_id` nunca muda depois de criado) e `clients_audit` (criar, corrigir, juntar,
   apagar; só os nomes dos campos)
-- [ ] T017 [US1] Na mesma migration, em `public.appointments`: `client_profile_id` aceita nulo;
+- [x] T017 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [US1] Na mesma migration, em `public.appointments`: `client_profile_id` aceita nulo;
   colunas `booked_by uuid` (sem FK), `fit_in boolean not null default false`, `staff_note
   text`; restrições `appointments_source_shape` ("`source = 'app'` exige `client_profile_id` e
   `booked_by` nulo; `source = 'establishment'` exige `booked_by`") e
@@ -285,12 +285,12 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   `cancel_notice_hours` continua congelado sempre)**; `appointment_items_guard_change`
   recriado: `staff_member_id` e `assigned_by_system` mudam só sob
   `horelia.salon_action = 'reschedule'`
-- [ ] T018 [P] [US2] Criar `db-tests/170_clients_without_account.test.sql` (parte da M2):
+- [x] T018 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US2] Criar `db-tests/170_clients_without_account.test.sql` (parte da M2):
   `clients_kind` nos três formatos, celular único por salão (e igual em outro salão),
   `appointments_source_shape`, `appointments_match_client` (ficha de outro salão, apagada,
   juntada, conta diferente), o congelamento com `is distinct from` (uma coluna nula não muda),
   `profile_id` que não muda, a chave do pedido do salão, `staff_note` acima de 300 recusado
-- [ ] T019 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M2: `select staff_note` e
+- [x] T019 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M2: `select staff_note` e
   `select booked_by` em `appointments` falham para `authenticated` e `anon`; `search_path` e
   GRANT das funções novas) e `db-tests/125_*.test.sql` (transições da 005 continuam com as
   colunas congeladas), e fazer o commit de M2 (`feat(db): allow clients without an account`;
@@ -298,7 +298,7 @@ T001 e T009**; não espera pranchas nem as outras frentes.
 
 ### M3 `<ts>_make_agenda_safe_for_clients_without_account.sql`
 
-- [ ] T020 [US2] Criar a migration de [R3](research.md#r3-tudo-o-que-lê-a-conta-da-cliente-e-o-que-muda)
+- [x] T020 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [US2] Criar a migration de [R3](research.md#r3-tudo-o-que-lê-a-conta-da-cliente-e-o-que-muda)
   e [R4](research.md#r4-um-só-ponto-de-contato-da-ficha-privateclient_contact):
   `private.client_contact(p_client_id) returns jsonb` (`name`, `whatsapp_e164`, `has_app`,
   `account_deleted`); recriadas a partir da versão mais nova na base:
@@ -313,22 +313,22 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   `private.notify_appointment_created` (sem conta, nenhum aviso de cliente; o aviso nunca vira
   aviso do salão por `client_profile_id` nulo), `private.appointment_json` (chave
   `booked_by_establishment`)
-- [ ] T021 [P] [US2] Ampliar `db-tests/170_clients_without_account.test.sql` (parte da M3):
+- [x] T021 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US2] Ampliar `db-tests/170_clients_without_account.test.sql` (parte da M3):
   cada linha do inventário do R3 com uma ficha sem conta (gravada por SQL de teste): a agenda
   mostra o horário com nome e WhatsApp da ficha; o detalhe idem; conflitos com o nome da ficha;
   o sinal sem conta não derruba a gravação; nenhum aviso de cliente nem do salão nasce do
   lembrete e do "cancelado pelo salão" sem conta; cada leitura da cliente da 005 e da 007
   ignora o agendamento sem conta
-- [ ] T022 [P] Ampliar `db-tests/121_*` (conflitos com nome da ficha), `126_*` (agenda e
+- [x] T022 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] Ampliar `db-tests/121_*` (conflitos com nome da ficha), `126_*` (agenda e
   detalhe com as chaves novas; `outside_schedule` em dia fechado), `128_*` (avisos da 005 com
   origem `establishment` ainda sem M7: nenhum aviso de cliente sem conta), `129_*` (sinal sem
   conta), `131_*` (encerramento com horários sem conta) e `158_*` (nenhum "Como foi?" sem conta)
-- [ ] T023 Validar e fazer o commit de M3 (`feat(db): make the agenda safe for clients without
+- [x] T023 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Validar e fazer o commit de M3 (`feat(db): make the agenda safe for clients without
   an account`; Refs: FR-028, FR-030)
 
 ### M4 `<ts>_add_client_records.sql`
 
-- [ ] T024 [US4] Criar a migration: tabelas `public.client_notes` ([data-model](data-model.md#client_notes-m4-a-observação-do-salão):
+- [x] T024 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [US4] Criar a migration: tabelas `public.client_notes` ([data-model](data-model.md#client_notes-m4-a-observação-do-salão):
   PK `client_id`, FK composta, `body text not null` "de 1 a 500 caracteres; vazio apaga a
   linha", `updated_by`, `created_at`, `updated_at`; gatilho `client_notes_audit` com
   `client.note_changed` **sem o texto**) e `public.client_merge_requests`
@@ -347,7 +347,7 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   atual da conta) **sem nunca procurar contas** (escolha 5); para a profissional que não vê a
   ficha, devolve só `id` e `name` **(P3A; com P3B, recusa com um código novo e não devolve o
   nome)**. Ficha e observação de salão encerrado: só leitura (`guard_establishment_open`)
-- [ ] T025 [P] [US4] Criar `db-tests/171_client_records.test.sql`: lista e ordem (sem visita no
+- [x] T025 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US4] Criar `db-tests/171_client_records.test.sql`: lista e ordem (sem visita no
   fim, por nome), cursor, busca "cida", "Cída", "9876" e 1 caractere (ignorada); fichas
   apagadas, juntadas e de conta excluída fora; a profissional só vê as dela, com stats e
   histórico só dos atendimentos dela, sem `merge` e com `can_request_merge`,
@@ -358,19 +358,19 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   (SC-006); corrigir nome e celular só sem conta (`client_has_account`, `phone_in_use`,
   `invalid_client_name`, `invalid_phone`); salão encerrado só lê; um registro no histórico por
   criar e corrigir, só com os nomes dos campos (SC-007)
-- [ ] T026 [P] [US4] Criar `db-tests/172_client_notes.test.sql`: gravar, vazio apaga, 501
+- [x] T026 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US4] Criar `db-tests/172_client_notes.test.sql`: gravar, vazio apaga, 501
   caracteres `note_too_long`, `note_changed` com a versão atual, quem pode (profissional nas
   dela), o texto nunca em `audit_log`, `select` direto em `client_notes` falha para a API
-- [ ] T027 [P] Ampliar `db-tests/070_isolation.test.sql` (bloco da M4): `client_notes` e
+- [x] T027 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] Ampliar `db-tests/070_isolation.test.sql` (bloco da M4): `client_notes` e
   `client_merge_requests` na varredura; ficha, observação e pedido de outro salão: nem ler nem
   mudar, por função e pela Data API; e `db-tests/000_foundation.test.sql` (RLS ligada, nenhuma
   política e nenhum GRANT nas duas tabelas novas)
-- [ ] T028 Validar e fazer o commit de M4 (`feat(db): add client records and notes`; Refs:
+- [x] T028 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Validar e fazer o commit de M4 (`feat(db): add client records and notes`; Refs:
   FR-015 a FR-020, FR-022, FR-034, US-084)
 
 ### M5 `<ts>_add_salon_booking.sql`
 
-- [ ] T029 [US1] Criar a migration com os ajudantes `private.lock_client_record` (com conta, a
+- [x] T029 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [US1] Criar a migration com os ajudantes `private.lock_client_record` (com conta, a
   `lock_client(profile_id)` da 005; sem conta, `agenda:client-record:<id>`),
   `private.client_overlap_in_salon` (só o mesmo salão, R9), `private.salon_local_start`
   (recusa a hora que não existe; a repetida pega a primeira), `private.outside_hours`,
@@ -390,7 +390,7 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   `professional_required` sem profissional no encaixe; mesmo `p_request_id` devolve o mesmo
   agendamento); `audit_appointments` recriada (`appointment.created` com `source` e `fit_in`;
   `staff_note_changed: true` sem o texto)
-- [ ] T030 [P] [US1] Criar `db-tests/173_salon_booking.test.sql`: marcar por dona, gerência e
+- [x] T030 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US1] Criar `db-tests/173_salon_booking.test.sql`: marcar por dona, gerência e
   profissional (só a própria; outra profissional `forbidden`); horário livre igual ao do app
   para os mesmos serviços (FR-002); "sem preferência" pela regra da 005; sem limite por cliente
   quando o salão marca; **(P1A) o que o salão marca conta no limite do app: a cliente com 3
@@ -403,19 +403,19 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   juntada (`client_unavailable`); cancelar com motivo, concluído, faltou e a correção em 7 dias
   num horário marcado pelo salão funcionam como na 005 (FR-013); um registro no histórico por
   marcação (SC-007)
-- [ ] T031 [P] [US3] Criar `db-tests/174_fit_in.test.sql`: cada linha da tabela do R6 (pula
+- [x] T031 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US3] Criar `db-tests/174_fit_in.test.sql`: cada linha da tabela do R6 (pula
   passo, antecedência, horizonte e limite; `outside_hours` com `detail` das profissionais e
   `closed_day`; confirmado grava; passado com 1 minuto de folga; 367 dias `invalid_period`);
   horário de verão com o relógio de teste (hora que não existe `invalid_local_time`, hora
   repetida pega a primeira); conflito com atendimento, limpeza, bloqueio, folga e outro salão
   (este só "ocupado", sem nome); `client_overlap` só no mesmo salão, e o horário dela em outro
   salão não é conferido nem revelado; encaixe que cruza a meia-noite fora da jornada
-- [ ] T032 Validar e fazer o commit de M5 (`feat(db): add booking and fit-in by the salon`;
+- [x] T032 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Validar e fazer o commit de M5 (`feat(db): add booking and fit-in by the salon`;
   Refs: FR-001 a FR-010, FR-036, US-080 a US-082)
 
 ### M6 `<ts>_add_salon_reschedule.sql`
 
-- [ ] T033 [US5] Criar a migration: `private.salon_reschedule_at` e as funções
+- [x] T033 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [US5] Criar a migration: `private.salon_reschedule_at` e as funções
   `get_salon_reschedule_month`, `get_salon_reschedule_slots` e
   `reschedule_appointment_by_establishment` exatamente como [rpc-salao.md](contracts/rpc-salao.md#remarcar)
   e [R10](research.md#r10-remarcar-pelo-salão-num-só-lugar): sob
@@ -430,7 +430,7 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   `p_starts_at` ou `p_local_date` + `p_local_time`, nunca os dois (`invalid_request`); o
   mesmo destino de novo não muda nada; `private.salon_appointment_at` recriada com
   `can_reschedule` (aberto, antes do início, salão aprovado, papel permite)
-- [ ] T034 [P] [US5] Criar `db-tests/175_salon_reschedule.test.sql`: trocar dia, hora e
+- [x] T034 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US5] Criar `db-tests/175_salon_reschedule.test.sql`: trocar dia, hora e
   profissional; os serviços não mudam; os dois ou nada (conflito no novo deixa o antigo
   intacto); volta a confirmado de `attendance_confirmed` (FR-014); lembrete refeito; não gasta
   a remarcação fora do prazo da cliente; profissional só os dela e só para a própria agenda;
@@ -438,12 +438,12 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   com `p_local_date`; profissional desativada remarcada para outra que faz o serviço (US-083,
   cenário 8); um registro no histórico por remarcação e nenhum do gatilho da 005 (SC-007);
   nenhuma outra transição nova (SC-007)
-- [ ] T035 Validar e fazer o commit de M6 (`feat(db): add rescheduling by the salon`; Refs:
+- [x] T035 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Validar e fazer o commit de M6 (`feat(db): add rescheduling by the salon`; Refs:
   FR-011 a FR-014, US-083)
 
 ### M7 `<ts>_add_salon_booking_notices.sql`
 
-- [ ] T036 [US6] Criar a migration de [avisos.md](contracts/avisos.md): recriar
+- [x] T036 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [US6] Criar a migration de [avisos.md](contracts/avisos.md): recriar
   `private.notification_text` (textos dos três tipos, hora no fuso do salão; **o texto final
   espera T006**), `private.push_kinds` (com os três) e `private.push_data` (`appointment_id`,
   `starts_at`, `expires_at` nos dois de horário; `merge_request_id` e `expires_at` no pedido);
@@ -454,19 +454,19 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   `establishment_appointment_rescheduled`; chaves de deduplicação
   `booked_by_establishment:<id>`, `rescheduled_by_establishment:<id>:<epoch>`; silêncio das
   21h às 8h com a exceção do mesmo dia local (005, Q8); grupo "Confirmações e lembretes"
-- [ ] T037 [P] [US6] Criar `db-tests/176_salon_notices.test.sql` e ampliar `db-tests/128_*`:
+- [x] T037 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US6] Criar `db-tests/176_salon_notices.test.sql` e ampliar `db-tests/128_*`:
   quem recebe o quê (tabela de [avisos.md](contracts/avisos.md#quem-recebe-o-quê)): marcação e
   remarcação pelo salão avisam a cliente com conta e **nunca o salão** (promessa para a 010);
   sem conta, nada; marcado com menos de 30 minutos, sem lembrete e o aviso sai na hora mesmo no
   silêncio; com mais de 30 minutos, lembrete com a antecedência padrão da conta e pedido de
   presença como em qualquer horário (FR-027); push e e-mail pelas chaves de canal; "Confirmações e lembretes" sempre ligado;
   nenhum texto com recado, observação, motivo ou nome de quem agiu
-- [ ] T038 Validar e fazer o commit de M7 (`feat(db): add the salon booking notices`; Refs:
+- [x] T038 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Validar e fazer o commit de M7 (`feat(db): add the salon booking notices`; Refs:
   FR-026 a FR-029, US-085)
 
 ### M8 `<ts>_add_client_merge_requests.sql`
 
-- [ ] T039 [US7] Criar a migration de [R13](research.md#r13-junção-pedido-aceite-e-o-que-muda-de-lugar):
+- [x] T039 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [US7] Criar a migration de [R13](research.md#r13-junção-pedido-aceite-e-o-que-muda-de-lugar):
   `private.merge_request_state(row, now)`; `request_client_merge` (dona e gerência, só o par
   sugerido: mesmo salão, uma sem conta, uma com conta, celular da sem conta igual ao celular
   atual da conta; `merge_request_open`, `merge_request_too_soon` com
@@ -481,18 +481,18 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   (FR-030); trava as duas fichas; a mesma resposta de novo devolve o mesmo
   estado); histórico `client.merge_requested`, `client.merge_accepted`,
   `client.merge_declined`, `client.merge_cancelled`
-- [ ] T040 [P] [US7] Criar `db-tests/178_client_merge.test.sql`: só o par sugerido
+- [x] T040 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US7] Criar `db-tests/178_client_merge.test.sql`: só o par sugerido
   (celulares diferentes e duas sem conta: `merge_not_suggested`); um pedido aberto; 7 dias e
   vencido calculado; 30 dias depois de recusado ou vencido; aceite move os agendamentos, junta
   as observações, deixa a ficha antiga apontando para a nova e liga os lembretes; recusa não
   muda nada; o sinal sai para cada agendamento movido; celular que mudou recusa no aceite; profissional não pede; a contagem do pedido
   sem detalhe; conta de outra pessoa `not_found`
-- [ ] T041 Validar e fazer o commit de M8 (`feat(db): add client merge requests`; Refs: FR-023,
+- [x] T041 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Validar e fazer o commit de M8 (`feat(db): add client merge requests`; Refs: FR-023,
   FR-024, US-086)
 
 ### M9 `<ts>_add_client_record_erasure_and_account_effects.sql`
 
-- [ ] T042 [US8] Criar a migration de [R15](research.md#r15-exclusão-da-conta-apagamento-pela-dona-e-cópia-dos-dados):
+- [x] T042 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [US8] Criar a migration de [R15](research.md#r15-exclusão-da-conta-apagamento-pela-dona-e-cópia-dos-dados):
   `erase_salon_client` (só a dona, só sem conta: cancela os futuros pelo salão com o motivo
   `client_data_erased`, sem aviso; apaga `staff_note` dos agendamentos da ficha e
   `client_notes`; cancela o pedido aberto; marca `erased_at` e `erased_by` com `full_name` e
@@ -504,7 +504,7 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   (com `source` por agendamento, sem `staff_note`) e `private.account_data_export` (com
   `salon_records`) **Espera a 009: corpo de `account_data_export` da migration
   `..._add_staff_account_effects.sql`** (com `staff_profiles`)
-- [ ] T043 [P] [US8] Criar `db-tests/177_client_account_effects.test.sql` e ampliar
+- [x] T043 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] [US8] Criar `db-tests/177_client_account_effects.test.sql` e ampliar
   `db-tests/131_*`: exclusão da conta pelo `private.erase_account` com ficha, observação,
   recado interno, pedido aberto e futuros marcados pelo salão: futuros cancelados e contados
   em `get_account_deletion_summary`, observação, recado e pedidos apagados, ficha sem nome nem
@@ -514,37 +514,37 @@ T001 e T009**; não espera pranchas nem as outras frentes.
   devolve a contagem, o sinal da agenda sai para cada futuro cancelado (FR-030), mantém os
   feitos sem nome, sai da lista e da busca; gerência e
   profissional `forbidden`); numa ficha com conta, a dona só apaga a observação
-- [ ] T044 Validar e fazer o commit de M9 (`feat(db): add client record erasure and account
+- [x] T044 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Validar e fazer o commit de M9 (`feat(db): add client record erasure and account
   effects`; Refs: FR-021, FR-038, FR-039, US-087)
 
 ### Exemplos, respostas de exemplo, disputa e medição
 
-- [ ] T045 [P] Ampliar `supabase/seed.sql` (só banco local; bloco da 008), no Studio Bela Flor:
+- [x] T045 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] Ampliar `supabase/seed.sql` (só banco local; bloco da 008), no Studio Bela Flor:
   a Dona Cida sem conta com 6 atendimentos e um futuro marcado pelo salão; a Lívia com conta e
   uma ficha sem conta com o mesmo celular (junção); um encaixe fora da jornada; uma observação
   de exemplo (`chore(db): add salon booking examples to the local seed`)
-- [ ] T046 Ampliar `supabase/tests/fixtures/generate.psql` (bloco da 008) e gerar com
+- [x] T046 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Ampliar `supabase/tests/fixtures/generate.psql` (bloco da 008) e gerar com
   `supabase/tests/fixtures/generate.sh` cada arquivo de T012 (sucessos e recusas), substituindo
   os escritos à mão; conferir que nenhuma resposta do Negócios traz e-mail ou diz se a ficha
   tem conta além de `has_app` da ficha do salão, e que nenhuma resposta da cliente traz
   `staff_note` ou `booked_by` (`test(db): add the rpc fixtures of spec 008`)
-- [ ] T047 [P] Criar os cenários `supabase/tests/concurrency/scenarios/19_salon_vs_client_same_slot.sh`,
+- [x] T047 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] Criar os cenários `supabase/tests/concurrency/scenarios/19_salon_vs_client_same_slot.sh`,
   `20_two_reception_same_slot.sh`, `21_fit_in_vs_block.sh`, `23_fit_in_vs_closing.sh`,
   `24_fit_in_vs_deactivation.sh`, `25_same_salon_request.sh`,
   `26_two_salons_same_professional.sh` e `28_create_client_same_phone.sh` (no padrão dos que
   existem; dez sessões e exatamente um vencedor, ou exatamente uma ficha, como no
   [quickstart](quickstart.md#4-disputa-de-horário-sc-002)) e somar a
   `supabase/tests/concurrency/run.sh`. **Espera T032**
-- [ ] T048 [P] Criar `22_salon_reschedule_vs_app_booking.sh` e `27_merge_vs_booking.sh` (nunca
+- [x] T048 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] Criar `22_salon_reschedule_vs_app_booking.sh` e `27_merge_vs_booking.sh` (nunca
   fica um horário numa ficha juntada) e somar a `run.sh`. **Espera T035 e T041**
-- [ ] T049 [P] Criar `supabase/tests/bench/measure_clients.psql`: 5.000 fichas num salão,
+- [x] T049 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] Criar `supabase/tests/bench/measure_clients.psql`: 5.000 fichas num salão,
   200 agendamentos numa ficha; `list_salon_clients` com e sem busca abaixo de 1 s no percentil
   95, `get_salon_client` abaixo de 1,5 s, `book_appointment_by_establishment`,
   `fit_in_appointment` e `reschedule_appointment_by_establishment` abaixo de 2 s (SC-003,
   SC-004, FR-042); resultado anotado no relatório
-- [ ] T050 [P] Atualizar `supabase/README.md`: ficha sem conta, contextos
+- [x] T050 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** [P] Atualizar `supabase/README.md`: ficha sem conta, contextos
   `horelia.salon_action` e `horelia.client_merge`, os cenários 19 a 28 e o arquivo de medição
-- [ ] T051 Validação completa da frente (`db reset`, `test db`, `db lint`, `generate.sh` sem
+- [x] T051 **No ramo `feat/008-db-salon-booking` (F82, 07/12/2026; último commit `d22cf1ea`, 12 migrations, pgTAP 171 a 179 e disputa 22 a 32, pela numeração de `decisions.md`); entra na `main` depois do banco da 009, com o "pode enviar" do dono.** Validação completa da frente (`db reset`, `test db`, `db lint`, `generate.sh` sem
   diferença, `concurrency/run.sh`, medição) e relatório com o resumo para a revisão de
   segurança (T114)
 
@@ -903,7 +903,7 @@ banco ir para a nuvem e provar na nuvem com o dono. Tarefas do orquestrador e do
   rebaseada (WORKFLOW 2.7)
 - [ ] T113 Orquestrador: conferir com a frente F que as tarefas marcadas (P1A, P2A, P3A)
   bateram com a resposta do dono em T001
-- [ ] T114 **Revisão de segurança independente** (uma frente nova, só de leitura, sem ver as
+- [x] T114 **Feito em 07/12/2026: F89, "pode enviar" (`498fb7d0`) e reconferência com "pode enviar" (`a4c46b54`), no ramo `docs/008-db-security-review`; B1 a B5 corrigidos pela F82.** **Revisão de segurança independente** (uma frente nova, só de leitura, sem ver as
   conclusões das frentes): `/security-review` e `anthropic-skills:supabase-security` sobre M1
   a M9, a function e as chamadas dos dois apps: as duas tabelas novas sem política e sem GRANT;
   `staff_note` e `booked_by` fora do `select` da API; `search_path`, `revoke` e papel em cada
