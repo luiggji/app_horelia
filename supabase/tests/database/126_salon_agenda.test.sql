@@ -198,7 +198,7 @@ select throws_ok(
 );
 select is(
   (private.salon_appointment_at(pg_temp.v('ap_jul')::uuid, pg_temp.at('14:20')) -> 'actions'),
-  '{"can_cancel": false, "can_complete": true, "can_correct": false, "can_mark_no_show": true, "can_open_record": true}'::jsonb,
+  '{"can_cancel": false, "can_complete": true, "can_correct": false, "can_mark_no_show": true, "can_open_record": true, "can_reschedule": false}'::jsonb,
   'the actions the server allows at 14h20'
 );
 select is(
