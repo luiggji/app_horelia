@@ -8,15 +8,26 @@
 -- mark goes on signing out everywhere, on the factor zeroed and with the
 -- account (summary and copy); the daily job removes the marks of sessions
 -- Auth no longer has.
+--
+-- M2 and B2: "Sair de todos os lugares" holds at the next call in the admin,
+-- the recovery codes (which also ask the second step of the session), the
+-- computer of the salon and accepting an invitation; it deletes her
+-- browsers; the notices in the browser go only to whoever passes the door.
+-- The client app keeps its hour (owner, 07/12/2026).
 begin;
 
-select plan(19);
+select plan(32);
 
 select tests.create_user('marta@revisao.test', 'Marta Souza', '19100000-0000-4000-8000-000000000001');
 select tests.create_user('socia@revisao.test', 'Sócia Souza', '19100000-0000-4000-8000-000000000002');
 select tests.create_user('fora@revisao.test', 'De Fora', '19100000-0000-4000-8000-000000000003');
+select tests.create_user('pri@revisao.test', 'Pri Nunes', '19100000-0000-4000-8000-000000000004');
+select tests.create_user('adm@revisao.test', 'Admin', '19100000-0000-4000-8000-0000000000a1');
+select tests.create_client('livia@revisao.test', 'Lívia Santos', '+5543999990000', '19100000-0000-4000-8000-000000000005');
+select tests.add_platform_role('19100000-0000-4000-8000-0000000000a1', 'admin');
 select tests.create_agenda_salon('19100000-0000-4000-8000-000000000001', '191e0000-0000-4000-8000-000000000001');
 select tests.add_member('191e0000-0000-4000-8000-000000000001', '19100000-0000-4000-8000-000000000002', 'owner');
+select tests.link_staff_login(tests.ref('191e0000-0000-4000-8000-000000000001', 'ana'), '19100000-0000-4000-8000-000000000004');
 update private.security_switches set enabled = true where key = 'salon_second_step';
 insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
 values (gen_random_uuid(), '19100000-0000-4000-8000-000000000001', 'app', 'totp', 'verified', now(), now(), 'segredo');
@@ -29,6 +40,14 @@ insert into v values
   ('marta', '19100000-0000-4000-8000-000000000001'),
   ('socia', '19100000-0000-4000-8000-000000000002'),
   ('fora', '19100000-0000-4000-8000-000000000003'),
+  ('pri', '19100000-0000-4000-8000-000000000004'),
+  ('admin', '19100000-0000-4000-8000-0000000000a1'),
+  ('livia', '19100000-0000-4000-8000-000000000005'),
+  ('s5', '191f0000-0000-4000-8000-000000000005'),
+  ('s6', '191f0000-0000-4000-8000-000000000006'),
+  ('s7', '191f0000-0000-4000-8000-000000000007'),
+  ('s8', '191f0000-0000-4000-8000-000000000008'),
+  ('s9', '191f0000-0000-4000-8000-000000000009'),
   ('salon', '191e0000-0000-4000-8000-000000000001'),
   ('s1', '191f0000-0000-4000-8000-000000000001'),
   ('s2', '191f0000-0000-4000-8000-000000000002'),
@@ -38,6 +57,20 @@ create function pg_temp.summary(p_salon uuid) returns text language sql as $$
   select tests.error_message(format('select public.get_salon_summary(%L, 2026, 12)', p_salon));
 $$;
 grant execute on function pg_temp.summary(uuid) to public;
+create function pg_temp.key(p_seed text) returns text language sql as $$
+  select rpad(translate(encode(sha256(convert_to(p_seed, 'UTF8')), 'base64'), '+/=', '-_'), 87, 'A');
+$$;
+grant execute on function pg_temp.key(text) to public;
+create function pg_temp.sub(p_who text) returns jsonb language sql as $$
+  select public.register_web_push_subscription('https://fcm.googleapis.com/fcm/send/' || p_who,
+    pg_temp.key(p_who), 'YXV0aHNlY3JldDEy', 'Chrome');
+$$;
+grant execute on function pg_temp.sub(text) to public;
+create function pg_temp.targets(p_notification uuid) returns text[] language sql as $$
+  select coalesce(array_agg(split_part(t ->> 'endpoint', '/', 6) order by split_part(t ->> 'endpoint', '/', 6)), '{}')
+  from private.web_push_targets(p_notification) t;
+$$;
+grant execute on function pg_temp.targets(uuid) to public;
 create function pg_temp.as_service(p_sql text) returns text language plpgsql as $$
 begin
   perform set_config('role', 'service_role', true);
@@ -128,6 +161,82 @@ select ok(
   (select count(*) = 1 from cron.job where jobname = 'second-step-sessions-purge' and schedule = '41 5 * * *'),
   'daily, at 05:41 UTC'
 );
+
+-- ===========================================================================
+-- M2: "Sair de todos os lugares" in the rest of the panel
+-- ===========================================================================
+
+-- The admin.
+select tests.act_as_session(pg_temp.v('admin'), pg_temp.v('s7'));
+select ok(
+  (select count(*) > 0 from public.audit_log),
+  'the admin with a live session reads the history'
+);
+select tests.end_session(pg_temp.v('s7'));
+select is(
+  (select count(*)::int from public.audit_log), 0,
+  'with the session ended, the admin reads nothing at the next call'
+);
+select throws_ok(
+  format('select public.admin_extend_trial(%L, 7, %L)', pg_temp.v('salon'), 'Pedido da dona'),
+  '42501', null, 'and no admin function passes'
+);
+
+-- The recovery codes ask a live session with the second step of this
+-- session.
+select tests.act_as_session(pg_temp.v('marta'), pg_temp.v('s6'), 'aal2', tests.totp_amr(0));
+select is(cardinality(public.create_recovery_codes()), 10, 'a live session with the second step creates the codes');
+select tests.act_as_postgres();
+select tests.forget_second_step(pg_temp.v('s6'));
+select tests.act_as_session(pg_temp.v('marta'), pg_temp.v('s6'), 'aal1');
+select set_config('request.jwt.claims', (current_setting('request.jwt.claims')::jsonb
+  || jsonb_build_object('aal', 'aal2', 'amr', tests.totp_amr(0)))::text, true);
+select is(tests.error_message('select public.create_recovery_codes()'), 'second_step_required',
+  'aal2 from Auth straight, with no mark, creates nothing');
+select tests.end_session(pg_temp.v('s6'));
+select is(tests.error_message('select public.create_recovery_codes()'), 'session_ended',
+  'nor a session ended, which would have erased her codes');
+select is(tests.error_message('select public.mark_shared_device_session()'), 'session_ended',
+  'nor does a session ended mark the computer of the salon');
+
+-- Accepting an invitation.
+select tests.act_as_session(pg_temp.v('marta'), pg_temp.v('s5'), 'aal2', tests.totp_amr(0));
+insert into v select 'to_fora', c.invitation_id from public.create_invitation(pg_temp.v('salon'), 'manager', 'fora@revisao.test') c;
+select tests.act_as_session(pg_temp.v('fora'), pg_temp.v('s8'));
+select tests.end_session(pg_temp.v('s8'));
+select is(tests.error_message(format('select public.accept_invitation(%L)', pg_temp.v('to_fora'))), 'session_ended',
+  'a session ended does not join a salon');
+
+-- ===========================================================================
+-- B2: the notices in the browser
+-- ===========================================================================
+
+select tests.act_as_session(pg_temp.v('marta'), pg_temp.v('s5'), 'aal2', tests.totp_amr(0));
+select pg_temp.sub('marta');
+select tests.act_as_session(pg_temp.v('pri'), pg_temp.v('s9'));
+select pg_temp.sub('pri');
+select tests.act_as_postgres();
+update private.notification_channels set enabled = true where channel = 'web_push';
+insert into v select 'appt', tests.add_appointment(pg_temp.v('livia'), tests.ref(pg_temp.v('salon'), 'ana'),
+  tests.at(tests.agenda_day(1), '10:00'));
+insert into v select 'n', n.id from public.notifications n
+  where n.appointment_id = pg_temp.v('appt') and n.kind = 'establishment_new_appointment';
+select is(pg_temp.targets(pg_temp.v('n')), array['marta', 'pri'],
+  'the owner with a live session that did the second step and the professional of the time get the notice');
+select tests.forget_second_step(pg_temp.v('s5'));
+select is(pg_temp.targets(pg_temp.v('n')), array['pri'],
+  'the owner with no session that passes the second step does not (B2)');
+update private.security_switches set enabled = false where key = 'salon_second_step';
+select is(pg_temp.targets(pg_temp.v('n')), array['marta', 'pri'], 'with the second step off, she does again');
+update private.security_switches set enabled = true where key = 'salon_second_step';
+select tests.act_as_session(pg_temp.v('pri'), pg_temp.v('s9'));
+select public.sign_out_everywhere();
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.web_push_subscriptions where profile_id = pg_temp.v('pri')), 0,
+  '"Sair de todos os lugares" deletes her browsers'
+);
+select is(pg_temp.targets(pg_temp.v('n')), '{}'::text[], 'and nobody is left for the notice');
 
 -- ===========================================================================
 -- With the account (rule 12)
