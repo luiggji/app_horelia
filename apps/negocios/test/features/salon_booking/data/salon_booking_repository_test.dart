@@ -12,6 +12,7 @@ import 'package:horelia_negocios/features/salon_booking/data/repositories/supaba
 import 'package:horelia_negocios/features/salon_booking/data/services/request_ids.dart';
 import 'package:horelia_negocios/features/salon_booking/data/services/salon_booking_service.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/entities/booking.dart';
+import 'package:horelia_negocios/features/salon_booking/domain/entities/reschedule.dart';
 import 'package:horelia_negocios/features/services/domain/entities/salon_service.dart';
 import 'package:horelia_negocios/features/services/domain/repositories/salon_services_repository.dart';
 import 'package:mocktail/mocktail.dart';
@@ -100,6 +101,38 @@ class _Service implements SalonBookingService {
     'time': localTime,
     'confirm': confirmOutsideHours,
     'request': requestId,
+  });
+
+  @override
+  Future<Object?> getSalonRescheduleMonth({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    required int year,
+    required int month,
+  }) => _call({'fn': 'rescheduleMonth', 'moves': moves, 'year': year});
+
+  @override
+  Future<Object?> getSalonRescheduleSlots({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    required String date,
+  }) => _call({'fn': 'rescheduleSlots', 'moves': moves, 'date': date});
+
+  @override
+  Future<Object?> rescheduleAppointmentByEstablishment({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    DateTime? startsAt,
+    String? localDate,
+    String? localTime,
+    bool confirmOutsideHours = false,
+  }) => _call({
+    'fn': 'reschedule',
+    'moves': moves,
+    'starts': startsAt,
+    'date': localDate,
+    'time': localTime,
+    'confirm': confirmOutsideHours,
   });
 }
 
@@ -359,6 +392,79 @@ void main() {
         await repository.submit(free()),
         const Failure<BookingOutcome>(UnexpectedFailure()),
       );
+    });
+  });
+
+  group('reschedule', () {
+    const moves = [RescheduleMove(itemId: 'i1', staffMemberId: 'staff-carla')];
+
+    test('the month and the slots with the moves', () async {
+      service.fixture = 'get_salon_reschedule_month';
+      final month = _value(
+        await repository.rescheduleMonth('a1', moves, year: 2026, month: 12),
+      );
+      expect(month.levelOf(1), DayLevel.full);
+      expect(service.calls.last['moves'], [
+        {'item_id': 'i1', 'staff_member_id': 'staff-carla'},
+      ]);
+      service.fixture = 'get_salon_reschedule_slots';
+      final slots = _value(
+        await repository.rescheduleSlots(
+          'a1',
+          moves,
+          const SalonDate(2026, 12, 7),
+        ),
+      );
+      expect(slots, hasLength(14));
+      expect(service.calls.last['date'], '2026-12-07');
+    });
+
+    test('a free slot, then a fit-in', () async {
+      service.fixture = 'reschedule_appointment_by_establishment';
+      final outcome = _value(
+        await repository.reschedule(
+          RescheduleSubmission(
+            appointmentId: 'a1',
+            moves: moves,
+            startsAt: DateTime.utc(2026, 12, 9, 17),
+          ),
+        ),
+      );
+      expect(outcome, isA<BookingDone>());
+      expect(service.calls.last['starts'], DateTime.utc(2026, 12, 9, 17));
+      await repository.reschedule(
+        const RescheduleSubmission(
+          appointmentId: 'a1',
+          moves: moves,
+          fitIn: FitInRequest(
+            date: SalonDate(2026, 12, 9),
+            time: FitInTime(7, 30),
+            confirmOutsideHours: true,
+          ),
+        ),
+      );
+      expect(service.calls.last['date'], '2026-12-09');
+      expect(service.calls.last['time'], '07:30:00');
+      expect(service.calls.last['confirm'], isTrue);
+    });
+
+    test('already cancelled keeps the situation', () async {
+      service.fixture = [
+        'reschedule_appointment_by_establishment',
+        'refusal',
+        'invalid_appointment_status',
+      ].join('.');
+      final failure =
+          (await repository.reschedule(
+                RescheduleSubmission(
+                  appointmentId: 'a1',
+                  moves: moves,
+                  startsAt: DateTime.utc(2026, 12, 9, 17),
+                ),
+              ) as Failure).failure
+              as ConflictFailure;
+      expect(failure.code, ConflictCodes.invalidAppointmentStatus);
+      expect(failure.detail, 'cancelled_by_client');
     });
   });
 

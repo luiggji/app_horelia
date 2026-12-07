@@ -1,6 +1,7 @@
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/entities/booking.dart';
+import 'package:horelia_negocios/features/salon_booking/domain/entities/reschedule.dart';
 
 /// Booking for a client by the salon (spec 008, contracts/rpc-salao.md,
 /// "Marcar e encaixar"). The free slots are the ones the client sees in the
@@ -37,4 +38,24 @@ abstract interface class SalonBookingRepository {
 
   /// Books a free slot or a fit-in.
   Future<Result<BookingOutcome>> submit(BookingSubmission submission);
+
+  /// The days of a month to reschedule [appointmentId] with [moves],
+  /// leaving the appointment itself out.
+  Future<Result<MonthAvailability>> rescheduleMonth(
+    String appointmentId,
+    List<RescheduleMove> moves, {
+    required int year,
+    required int month,
+  });
+
+  /// The free starts of [date] to reschedule [appointmentId] with [moves].
+  Future<Result<List<DateTime>>> rescheduleSlots(
+    String appointmentId,
+    List<RescheduleMove> moves,
+    SalonDate date,
+  );
+
+  /// Reschedules by the salon (US-083). `invalid_appointment_status` keeps
+  /// the situation now in [ConflictFailure.detail] (`cancelled_by_client`).
+  Future<Result<BookingOutcome>> reschedule(RescheduleSubmission submission);
 }

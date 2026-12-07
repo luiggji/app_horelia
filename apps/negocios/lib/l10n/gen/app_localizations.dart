@@ -7518,7 +7518,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientNoteTheirs.
   ///
   /// In pt, this message translates to:
-  /// **'A outra versão'**
+  /// **'A versão dela'**
   String get clientNoteTheirs;
 
   /// No description provided for @clientNoteMine.
@@ -7536,7 +7536,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientNoteKeepTheirs.
   ///
   /// In pt, this message translates to:
-  /// **'Ficar com a outra'**
+  /// **'Ficar com o dela'**
   String get clientNoteKeepTheirs;
 
   /// No description provided for @clientNoteFailed.
@@ -7832,6 +7832,114 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{services} · com {staff}'**
   String clientHistoryLine(String services, String staff);
+
+  /// No description provided for @rescheduleTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remarcar horário'**
+  String get rescheduleTitle;
+
+  /// No description provided for @rescheduleServicesFixed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para trocar o serviço, cancele e marque de novo.'**
+  String get rescheduleServicesFixed;
+
+  /// No description provided for @rescheduleDayAndTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia e hora'**
+  String get rescheduleDayAndTime;
+
+  /// No description provided for @rescheduleBefore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes'**
+  String get rescheduleBefore;
+
+  /// No description provided for @rescheduleAfter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora'**
+  String get rescheduleAfter;
+
+  /// No description provided for @rescheduleStarted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário já começou'**
+  String get rescheduleStarted;
+
+  /// No description provided for @rescheduleCancelled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário foi cancelado'**
+  String get rescheduleCancelled;
+
+  /// No description provided for @rescheduleClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário já foi fechado'**
+  String get rescheduleClosed;
+
+  /// No description provided for @rescheduleNotAllowed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não pode remarcar este horário'**
+  String get rescheduleNotAllowed;
+
+  /// No description provided for @rescheduleUnavailableMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Veja o detalhe para saber o que aconteceu.'**
+  String get rescheduleUnavailableMessage;
+
+  /// No description provided for @rescheduleSeeDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver o detalhe'**
+  String get rescheduleSeeDetail;
+
+  /// No description provided for @rescheduleDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário remarcado.'**
+  String get rescheduleDone;
+
+  /// No description provided for @rescheduleConfirmYes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remarcar mesmo assim'**
+  String get rescheduleConfirmYes;
+
+  /// No description provided for @rescheduleBackToDetail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Voltar ao detalhe'**
+  String get rescheduleBackToDetail;
+
+  /// No description provided for @rescheduleLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando o horário'**
+  String get rescheduleLoading;
+
+  /// No description provided for @rescheduleServiceLocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'O serviço fica o mesmo'**
+  String get rescheduleServiceLocked;
+
+  /// No description provided for @rescheduleNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} recebe o aviso \"Seu horário mudou\".'**
+  String rescheduleNotice(String name);
+
+  /// No description provided for @rescheduleMoment.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, {start} · {staff}'**
+  String rescheduleMoment(String day, String start, String staff);
 }
 
 class _AppLocalizationsDelegate

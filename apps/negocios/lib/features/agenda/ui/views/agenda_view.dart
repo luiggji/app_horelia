@@ -31,6 +31,7 @@ class AgendaPage extends StatelessWidget {
     this.view = AgendaView.day,
     this.staffMemberId,
     this.openAppointmentId,
+    this.openRescheduleId,
     super.key,
   });
 
@@ -41,6 +42,9 @@ class AgendaPage extends StatelessWidget {
 
   /// The detail opened by a link (`/e/:id/appointments/:id`).
   final String? openAppointmentId;
+
+  /// "Remarcar horário" opened by its link (spec 008, NGW-26).
+  final String? openRescheduleId;
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
@@ -63,6 +67,7 @@ class AgendaPage extends StatelessWidget {
     child: _AgendaScreen(
       establishmentId: establishmentId,
       openAppointmentId: openAppointmentId,
+      openRescheduleId: openRescheduleId,
       date: date,
       view: view,
       staffMemberId: staffMemberId,
@@ -74,6 +79,7 @@ class _AgendaScreen extends StatefulWidget {
   const _AgendaScreen({
     required this.establishmentId,
     required this.openAppointmentId,
+    required this.openRescheduleId,
     required this.date,
     required this.view,
     required this.staffMemberId,
@@ -81,6 +87,7 @@ class _AgendaScreen extends StatefulWidget {
 
   final String establishmentId;
   final String? openAppointmentId;
+  final String? openRescheduleId;
 
   /// What the link asked for: the agenda keeps one page per salon, so a new
   /// link to the same salon arrives here instead of a new page.
@@ -103,7 +110,11 @@ class _AgendaScreenState extends State<_AgendaScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     final id = widget.openAppointmentId;
-    if (id != null) {
+    final reschedule = widget.openRescheduleId;
+    if (reschedule != null) {
+      _panel = ReschedulePanelRequest(reschedule);
+      _openedFromLink = true;
+    } else if (id != null) {
       _panel = AppointmentPanelRequest(id);
       _openedFromLink = true;
     }
@@ -119,6 +130,14 @@ class _AgendaScreenState extends State<_AgendaScreen>
         widget.date != oldWidget.date ||
         widget.view != oldWidget.view ||
         widget.staffMemberId != oldWidget.staffMemberId;
+    // A link to "Remarcar" while the agenda is open opens its panel.
+    final reschedule = widget.openRescheduleId;
+    if (reschedule != null && reschedule != oldWidget.openRescheduleId) {
+      _openedFromLink = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _open(ReschedulePanelRequest(reschedule));
+      });
+    }
     if (linkChanged && oldWidget.openAppointmentId == null) {
       unawaited(
         context.read<AgendaViewModel>().open(
