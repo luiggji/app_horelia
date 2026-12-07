@@ -2,13 +2,9 @@
     "plan": {
         "code": "flor",
         "name": "Flor",
-        "next": {
-            "code": "buque",
-            "name": "Buquê",
-            "max_active_staff": 5
-        },
+        "next": null,
         "active_staff": 3,
-        "max_active_staff": 3
+        "max_active_staff": null
     },
     "staff": {
         "id": "5eed0009-0000-4000-8000-00000000f103",
