@@ -99,6 +99,22 @@ void main() {
     },
   );
 
+  test('publish without --off stops: turning the listing on is the '
+      "owner's (spec 010, FR-003)", () async {
+    final code = await runner.run([
+      'publish',
+      '--env',
+      'local',
+      '--slug',
+      'exemplo-iris',
+      '--reason',
+      'Confirmado pela dona por WhatsApp',
+    ]);
+    expect(code, 64);
+    expect(terminal.warnings.single, contains('é da dona'));
+    expect(gateway.calls, isEmpty);
+  });
+
   test('import: the sheet with errors never reaches the database', () async {
     final code = await runner.run([
       'import',
@@ -128,55 +144,65 @@ void main() {
     );
   });
 
-  test('plan, approve and publish call the functions of the admin', () async {
-    gateway.tables['establishments'] = [
-      {'id': 'e1', 'slug': 'exemplo-iris', 'name': 'Ateliê Íris'},
-    ];
-    expect(
-      await runner.run([
-        'plan',
-        'set',
-        '--env',
-        'local',
-        '--slug',
-        'exemplo-iris',
-        '--plan',
-        'flor',
-      ]),
-      0,
-    );
-    expect(
-      await runner.run(['approve', '--env', 'local', '--slug', 'exemplo-iris']),
-      0,
-    );
-    expect(
-      await runner.run([
-        'publish',
-        '--env',
-        'local',
-        '--slug',
-        'exemplo-iris',
-        '--reason',
-        'Confirmado pela dona por WhatsApp',
-      ]),
-      0,
-    );
-    expect(gateway.calls.map((c) => c.$1), [
-      'admin_set_establishment_plan',
-      'get_establishment_review',
-      'approve_establishment',
-      'admin_set_listed',
-    ]);
-    expect(gateway.calls.last.$2, {
-      'p_establishment_id': 'e1',
-      'p_listed': true,
-      'p_reason': 'Confirmado pela dona por WhatsApp',
-    });
-    expect(
-      await runner.run(['approve', '--env', 'local', '--slug', 'nao-existe']),
-      78,
-    );
-  });
+  test(
+    'plan, approve and publish --off call the functions of the admin',
+    () async {
+      gateway.tables['establishments'] = [
+        {'id': 'e1', 'slug': 'exemplo-iris', 'name': 'Ateliê Íris'},
+      ];
+      expect(
+        await runner.run([
+          'plan',
+          'set',
+          '--env',
+          'local',
+          '--slug',
+          'exemplo-iris',
+          '--plan',
+          'flor',
+        ]),
+        0,
+      );
+      expect(
+        await runner.run([
+          'approve',
+          '--env',
+          'local',
+          '--slug',
+          'exemplo-iris',
+        ]),
+        0,
+      );
+      expect(
+        await runner.run([
+          'publish',
+          '--env',
+          'local',
+          '--slug',
+          'exemplo-iris',
+          '--reason',
+          ' Fotos de outro salão no perfil ',
+          '--off',
+        ]),
+        0,
+      );
+      expect(gateway.calls.map((c) => c.$1), [
+        'admin_set_establishment_plan',
+        'get_establishment_review',
+        'approve_establishment',
+        'admin_set_listed',
+      ]);
+      expect(gateway.calls.last.$2, {
+        'p_establishment_id': 'e1',
+        'p_listed': false,
+        'p_reason': 'Fotos de outro salão no perfil',
+      });
+      expect(
+        await runner.run(['approve', '--env', 'local', '--slug', 'nao-existe']),
+        78,
+      );
+    },
+  );
 
   test(
     'takedown moves both files to catalog-held; restore brings them back',
