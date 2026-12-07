@@ -254,6 +254,23 @@ void main() {
       );
     });
 
+    test('one service asked comes as `service`, with its niche', () async {
+      final category = (salonServicesAnswer['categories']! as List).first;
+      final niche = (category as Map<String, Object?>)['niche'];
+      final escova = (category['services']! as List).first as Map;
+      when(() => service.getSalonServices('e', serviceId: 's1')).thenAnswer(
+        (_) async => {
+          'establishment': salonServicesAnswer['establishment'],
+          'can_edit': true,
+          'service': {...escova, 'niche': niche},
+        },
+      );
+      final services = (await repository.loadService('e', 's1')).valueOrNull;
+      expect(services?.categories.single.niche.name, 'Cabelo');
+      expect(services?.byId('s1')?.name, 'Escova modelada');
+      expect(services?.byId('s1')?.nicheId, 'n1');
+    });
+
     test('the writes call their functions', () async {
       when(() => service.setServiceStatus(any(), any()))
           .thenAnswer((_) async {});
