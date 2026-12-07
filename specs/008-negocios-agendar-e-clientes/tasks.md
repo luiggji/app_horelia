@@ -158,19 +158,19 @@ tarefas listadas nele.
   ([escolhas-do-plano.md](checklists/escolhas-do-plano.md)). **Trava todas as frentes**
   ("sem spec e plano aprovados não há código"). Se alguma resposta não for a A, o orquestrador
   ajusta as tarefas marcadas (P1A, P2A, P3A) neste arquivo e no plano antes de abrir as frentes
-- [ ] T002 **Espera o dono.** Pranchas **NGW-20 a NGW-23** (marcar: cliente; serviços e
+- [x] T002 **Aprovado pelo dono em 07/12/2026** (passo a passo, item 8: pranchas e textos como estão; ajustes na rodada de design). **Espera o dono.** Pranchas **NGW-20 a NGW-23** (marcar: cliente; serviços e
   profissional; dia, horário e encaixe; revisão), no padrão das NGW-01 a 05, em 1280 × 800 e
   390 × 844, com o conteúdo e os estados da [tabela de telas](contracts/app.md#telas-novas-e-mudadas).
   **Trava só T061, T068 a T071** (as telas); domínio, dados, ViewModels e testes com falsos
   não esperam
-- [ ] T003 **Espera o dono.** Pranchas **NGW-24 Clientes**, **NGW-25 Ficha da cliente** e
+- [x] T003 **Aprovado pelo dono em 07/12/2026** (passo a passo, item 8: pranchas e textos como estão; ajustes na rodada de design). **Espera o dono.** Pranchas **NGW-24 Clientes**, **NGW-25 Ficha da cliente** e
   **NGW-27 Diálogos da ficha** ("Juntar" e "Apagar dados da cliente"). **Trava só T074, T075
   e T080**
-- [ ] T004 **Espera o dono.** Prancha **NGW-26 Remarcar**. **Trava só T077**
-- [ ] T005 **Espera o dono.** Prancha **CLI-47 Juntar histórico** (folha no padrão do DS-06):
+- [x] T004 **Aprovado pelo dono em 07/12/2026** (passo a passo, item 8: pranchas e textos como estão; ajustes na rodada de design). **Espera o dono.** Prancha **NGW-26 Remarcar**. **Trava só T077**
+- [x] T005 **Aprovado pelo dono em 07/12/2026** (passo a passo, item 8: pranchas e textos como estão; ajustes na rodada de design). **Espera o dono.** Prancha **CLI-47 Juntar histórico** (folha no padrão do DS-06):
   pendente, aceito, recusado, vencido, já respondido, não encontrado, sem internet. **Trava só
   T094**
-- [ ] T006 **Espera o dono.** Textos dos avisos novos ([avisos.md](contracts/avisos.md#textos-pt-br-hora-no-fuso-do-salão-rascunho-para-o-dono-aprovar))
+- [x] T006 **Aprovado pelo dono em 07/12/2026** (passo a passo, item 8: pranchas e textos como estão; ajustes na rodada de design). **Espera o dono.** Textos dos avisos novos ([avisos.md](contracts/avisos.md#textos-pt-br-hora-no-fuso-do-salão-rascunho-para-o-dono-aprovar))
   e do aviso da observação (`clientNoteNotice`). Não trava o começo (as frentes usam o
   rascunho); **trava T117** (a integração dos apps e da function): o texto aprovado entra em
   `private.notification_text` (T036), nos moldes (T052) e nos ARB (T056, T096) antes disso

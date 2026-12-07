@@ -136,7 +136,7 @@ tarefas listadas nele.
   ([escolhas-do-plano.md](checklists/escolhas-do-plano.md)). Até lá este arquivo é rascunho e
   nenhuma frente abre; se a resposta não for a recomendada, o orquestrador refaz as tarefas
   marcadas (P1) ou (P2) antes de abrir as frentes
-- [ ] T002 **Espera o dono.** Pranchas **NGW-30 Convite**, **NGW-31 Segundo passo**,
+- [x] T002 **Aprovado pelo dono em 07/12/2026** (passo a passo, item 8: pranchas e textos como estão; ajustes na rodada de design). **Espera o dono.** Pranchas **NGW-30 Convite**, **NGW-31 Segundo passo**,
   **NGW-32 Termos do estabelecimento**, **NGW-33 Primeiros passos**, **NGW-34 Dados do salão**
   (com o estado "mapa desligado" da P1-A), **NGW-35 Acesso da equipe**, **NGW-38 Faixas e menu
   do painel** e os ajustes da **NGW-01** e **NGW-02**, com os estados da tabela do
@@ -144,9 +144,9 @@ tarefas listadas nele.
   menu das três specs e é um ajuste da NGW-06 da 009, dona da casca e do menu (decisão do orquestrador em 03/12/2026). **Trava só as
   telas**: T068, T070, T071, T072, T073, T075, T078, T080, T082; domínio, dados, ViewModels e
   testes com falsos não esperam
-- [ ] T003 **Espera o dono.** Pranchas **NGW-36 Resumo** e **NGW-37 Avisos no navegador**
+- [x] T003 **Aprovado pelo dono em 07/12/2026** (passo a passo, item 8: pranchas e textos como estão; ajustes na rodada de design). **Espera o dono.** Pranchas **NGW-36 Resumo** e **NGW-37 Avisos no navegador**
   (podem ir com a NGW-38). **Trava só** T085 (tela) e T087 (tela)
-- [ ] T004 **Espera a 009 e o dono.** Bloco "Acesso ao Negócios" na prancha da **NGW-10**
+- [x] T004 **Aprovado pelo dono em 07/12/2026** (passo a passo, item 8: pranchas e textos como estão; ajustes na rodada de design). **Espera a 009 e o dono.** Bloco "Acesso ao Negócios" na prancha da **NGW-10**
   (ficha da profissional), com as quatro situações do FR-062 e "Dar acesso", "Tirar acesso",
   "Devolver". **Trava só T083**
 - [ ] T005 Orquestrador: revisar, sem prancha, a **NGW-39 Conta e segurança** e o "Sair de todos

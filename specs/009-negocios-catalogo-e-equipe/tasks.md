@@ -703,14 +703,14 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 - [ ] T082 [P] Eventos do PostHog de [contracts/app.md](contracts/app.md#6-medição-adr-0023)
   (`catalog_service_saved`, ..., `change_preview_confirmed`) pela observabilidade que o
   Negócios já tem; teste de que nenhum evento leva nome, preço, texto ou id de cliente
-- [ ] T083 **Espera T039.** Somar a `negocios-test/contract/rpc_fixtures_test.dart` as
+- [x] T083 **Pronta no ramo `test/009-contract-e2e` (F88, 07/12/2026); entra na `main` depois do banco da 009.** **Espera T039.** Somar a `negocios-test/contract/rpc_fixtures_test.dart` as
   respostas de exemplo novas, lidas pelos mappers de T051, T055, T060, T065, T069, T074 e
   T078
 - [ ] T084 Revisão própria de acessibilidade das telas prontas (teclado, foco visível, leitor,
   640 px, toque de 48, contraste AA, cor com código) e listar no relatório os casos do 4.5
   que não se aplicam (FR-053); validar (`melos run gen`, `melos analyze`,
   `format:check`, `test:coverage`, `flutter build web`)
-- [ ] T085 **Espera a frente A no banco local (T042).** Os cenários E50 a E53 do
+- [x] T085 **Pronta no ramo `test/009-contract-e2e` (F88, 07/12/2026); entra na `main` depois do banco da 009.** **Espera a frente A no banco local (T042).** Os cenários E50 a E53 do
   [quickstart.md](quickstart.md#5-ponta-a-ponta-no-chrome) em
   `apps/negocios/integration_test/e50_services_test.dart`, `e51_team_test.dart`,
   `e52_hours_test.dart` e `e53_roles_test.dart`, com o cabeçalho do que cada um prova e a
@@ -766,7 +766,7 @@ fica para T101.
 - [x] T090 **Feito em 03/12/2026: F71, na `main` (`b40640a1`).** [P] Atualizar `docs/architecture/ARCHITECTURE.md`: o salão edita o catálogo pelo
   Negócios; a importação vira primeira carga e recarga combinada, com a trava; a marca de
   edição; a prévia; `data_erased_at`; com a P1-B, `appointment_flag_reviews`
-- [ ] T091 **Espera T085** para os nomes dos arquivos. Em `tools/e2e/run.sh`: os cenários E50 a
+- [x] T091 **Pronta no ramo `test/009-contract-e2e` (F88, 07/12/2026); entra na `main` depois do banco da 009.** **Espera T085** para os nomes dos arquivos. Em `tools/e2e/run.sh`: os cenários E50 a
   E53 no lado do Chrome (filtro `e5`), ao lado do E24 e do E25; em
   `.github/workflows/e2e.yml`, só se o passo do Negócios precisar mudar (ações fixadas pelo
   hash, ADR-0022) (`ci(ci): run the salon catalog scenarios in the e2e workflow`)
