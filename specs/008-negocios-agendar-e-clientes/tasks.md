@@ -603,12 +603,12 @@ nas rotas, no menu e no DI raiz).
 
 ### Base
 
-- [ ] T056 [P] Bloco da 008 em `apps/negocios/lib/l10n/app_pt.arb` com as chaves de
+- [x] T056 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [P] Bloco da 008 em `apps/negocios/lib/l10n/app_pt.arb` com as chaves de
   [contracts/app.md](contracts/app.md#textos-arb-pt-br-do-negócios-rascunho) e as mensagens
   de cada recusa nova; `melos run gen`
-- [ ] T057 [P] Em `apps/negocios/lib/app/l10n/failure_messages.dart`, uma mensagem para cada
+- [x] T057 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [P] Em `apps/negocios/lib/app/l10n/failure_messages.dart`, uma mensagem para cada
   código novo de T011 (FR-032), com teste. **Espera T011**
-- [ ] T058 Rotas tipadas em `apps/negocios/lib/app/router/app_router.dart` (bloco da 008):
+- [x] T058 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** Rotas tipadas em `apps/negocios/lib/app/router/app_router.dart` (bloco da 008):
   `/e/:establishmentId/book?client=&date=&staff=`, `/e/:establishmentId/clients?q=`,
   `/e/:establishmentId/clients/:clientId` e
   `/e/:establishmentId/appointments/:appointmentId/reschedule`, cada uma com saída sem tela
@@ -618,7 +618,7 @@ nas rotas, no menu e no DI raiz).
   por rebase; o texto da Navegação no `contracts/app.md` muda para a `SalonShell` quando a 009
   for aprovada, decisão do orquestrador de 02/12/2026); DI em `negocios/clients/clients_di.dart`, `negocios/salon_booking/salon_booking_di.dart`
   e no `apps/negocios/lib/app/di/injector.dart`; testes de rota
-- [ ] T059 [P] Eventos de [contracts/app.md](contracts/app.md#medição-posthog-adr-0023) em
+- [x] T059 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [P] Eventos de [contracts/app.md](contracts/app.md#medição-posthog-adr-0023) em
   `apps/negocios/lib/app/observability/analytics.dart` (`salon_booking_started`,
   `salon_booking_done` com `duration_ms` para o SC-001, `salon_booking_refused`,
   `salon_reschedule_done`, `client_record_opened`, `client_note_saved`,
@@ -627,21 +627,21 @@ nas rotas, no menu e no DI raiz).
 
 ### Ficha: domínio e dados (servem às US1, US2, US4, US7, US8)
 
-- [ ] T060 [P] [US4] `negocios/clients/domain/`: entidades `SalonClient`, `SalonClientRecord`,
+- [x] T060 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [P] [US4] `negocios/clients/domain/`: entidades `SalonClient`, `SalonClientRecord`,
   `ClientStats`, `ClientNote`, `MergeState`; `ClientsRepository` (interface); casos de uso
   `CreateOrFindClient` (devolve a ficha existente, com `existing`; **(P3A)** aceita a ficha
   devolvida só com o nome) e `SaveClientNote` (conflito `note_changed` com a versão nova);
   testes em `negocios-test/clients/domain/`
-- [ ] T061 [P] [US4] `negocios/clients/data/`: `ClientsService`, DTOs freezed, mappers lidos
+- [x] T061 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [P] [US4] `negocios/clients/data/`: `ClientsService`, DTOs freezed, mappers lidos
   das respostas de exemplo (T012), `SupabaseClientsRepository` por `guardSupabase`; testes
   em `negocios-test/clients/data/`
 
 ### Agenda (US1, US5)
 
-- [ ] T062 [US1] `negocios/agenda/`: `SalonAppointment` ganha `clientId`, `source`, `fitIn`,
+- [x] T062 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US1] `negocios/agenda/`: `SalonAppointment` ganha `clientId`, `source`, `fitIn`,
   `bookedByName`, `staffNote`, `canReschedule`, `canOpenRecord`; `AgendaEntry` ganha
   `hasApp`, `source`, `fitIn`; mappers lidos das respostas de exemplo; testes
-- [ ] T063 [US1] [US5] NGW-03 (`negocios/agenda/ui/views/`): botão primário "Marcar" (abre `/book`
+- [x] T063 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US1] [US5] NGW-03 (`negocios/agenda/ui/views/`): botão primário "Marcar" (abre `/book`
   com o dia e, para a profissional, ela mesma), "sem app" no cartão, marcas "Pelo salão" e
   "Encaixe" na legenda; NGW-04: "Remarcar" quando `canReschedule`, nome da cliente que leva à
   ficha quando `canOpenRecord`, origem, quem marcou, recado interno, WhatsApp também para quem
@@ -649,7 +649,7 @@ nas rotas, no menu e no DI raiz).
 
 ### Marcar: domínio, dados e ViewModels (US1, US2, US3)
 
-- [ ] T064 [US1] `negocios/salon_booking/domain/` e `data/`: `BookingDraft`, `FitInRequest`,
+- [x] T064 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US1] `negocios/salon_booking/domain/` e `data/`: `BookingDraft`, `FitInRequest`,
   `RescheduleDraft`, `SalonBookingRepository`; caso de uso `SubmitSalonBooking` (livre ou
   encaixe; com `outside_hours`, devolve as profissionais para a confirmação e reenvia com
   `confirm = true` e o **mesmo** `request_id`); `SupabaseSalonBookingRepository`: livres pelas
@@ -657,13 +657,13 @@ nas rotas, no menu e no DI raiz).
   `get_nearest_slots`), gravação pelas novas, catálogo por **Espera a 009: `get_salon_services`
   e `get_salon_team`** (sem a 009 na base, por `get_public_place`); `request_id` pelo mesmo
   gerador do app, um por revisão; testes unitários e de mappers
-- [ ] T065 [US1] `SalonBookingViewModel` (passos cliente → serviços e profissional → dia e
+- [x] T065 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US1] `SalonBookingViewModel` (passos cliente → serviços e profissional → dia e
   horário → revisão) e `FitInViewModel` em `negocios/salon_booking/ui/view_models/`, com
   `bloc_test` em todos os estados: trocar serviço ou profissional limpa o horário e recarrega;
   trocar o dia recarrega; trocar a cliente mantém o resto (regra 14); `submitting` trava tudo;
   falha mantém escolhas e recado (regra 13); `slot_unavailable` chama os 3 mais próximos;
   `agenda_conflict` com o que atrapalha ("Ocupado" para outro salão); a profissional só se vê
-- [ ] T066 [US2] Na criação de "Cliente nova" (ViewModel do passo da cliente): nome e celular
+- [x] T066 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US2] Na criação de "Cliente nova" (ViewModel do passo da cliente): nome e celular
   obrigatórios, "outro país" pelo formato E.164 (T011), erro no campo sem perder o digitado,
   celular existente mostra "Já existe uma ficha com este celular: {name}" com "Usar esta
   ficha"; a ficha criada continua quando o horário é perdido depois (US-081, cenário 6);
@@ -671,22 +671,22 @@ nas rotas, no menu e no DI raiz).
 
 ### Marcar: telas (US1, US2, US3)
 
-- [ ] T067 [US1] Conferência dos parâmetros de `/book` (regra 15): `client` (ficha viva do
+- [x] T067 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US1] Conferência dos parâmetros de `/book` (regra 15): `client` (ficha viva do
   salão que a pessoa vê), `date` (`YYYY-MM-DD` no calendário do salão; ruim abre hoje),
   `staff` (ativa, e a própria quando é profissional); inválido mostra o estado com saída para
   a agenda; testes de rota e de ViewModel
-- [ ] T068 [US2] **NGW-20 Marcar: cliente** em `negocios/salon_booking/ui/views/`: busca nas
+- [x] T068 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US2] **NGW-20 Marcar: cliente** em `negocios/salon_booking/ui/views/`: busca nas
   fichas (esqueleto, sem resultado com "Cliente nova", sem internet), "Cliente nova",
   celular existente, enviando travado; widget tests. **Espera T002**
-- [ ] T069 [US1] **NGW-21 Marcar: serviços e profissional**: até 5 serviços, opção,
+- [x] T069 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US1] **NGW-21 Marcar: serviços e profissional**: até 5 serviços, opção,
   adicionais, profissional ou "Sem preferência" (dona e gerência); carregando, salão sem
   serviço no ar, profissional desativada, erro; widget tests. **Espera T002**
-- [ ] T070 [US3] **NGW-22 Marcar: dia e horário**: livres como no app, "Encaixe" com hora livre
+- [x] T070 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US3] **NGW-22 Marcar: dia e horário**: livres como no app, "Encaixe" com hora livre
   (enviada como data e hora locais), confirmação "Fora da jornada de {names}. Marcar mesmo
   assim?" e "O salão não abre neste dia", conflito com a lista do que atrapalha, passado, hora
   que não existe, dia sem horário com "Encaixe" ao lado; widget tests, inclusive com o
   computador em outro fuso. **Espera T002**
-- [ ] T071 [US1] **NGW-23 Marcar: revisão**: cliente ("sem app"), serviços, profissionais,
+- [x] T071 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US1] **NGW-23 Marcar: revisão**: cliente ("sem app"), serviços, profissionais,
   início e fim no fuso do salão ("horário de Brasília"), marcas "Encaixe" e "Fora da jornada",
   recado interno (300, "Só a equipe vê"), "Marcar"; enviando com voltar desligado e toque
   duplo sem efeito; recusas do FR-032 com o motivo; sucesso fecha e abre o horário na agenda;
@@ -694,49 +694,49 @@ nas rotas, no menu e no DI raiz).
 
 ### Ficha: ViewModels e telas (US4)
 
-- [ ] T072 [US4] `ClientsViewModel`, `ClientRecordViewModel`, `ClientNoteViewModel` e
+- [x] T072 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US4] `ClientsViewModel`, `ClientRecordViewModel`, `ClientNoteViewModel` e
   `EditClientViewModel` em `negocios/clients/ui/view_models/`, com `bloc_test` em todos os
   estados (lista paginada, busca a partir de 2 caracteres, vazio, sem internet; ficha da
   profissional sem os botões; `note_changed` com a versão nova ao lado do texto dela; texto
   não salvo fica no campo; ficha juntada leva à nova; conta excluída; corrigir com
   `phone_in_use`)
-- [ ] T073 [US4] Conferência dos parâmetros de `/clients/:clientId` e `/clients?q=` (regra 15):
+- [x] T073 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US4] Conferência dos parâmetros de `/clients/:clientId` e `/clients?q=` (regra 15):
   juntada abre a nova; apagada, de outro salão ou inexistente mostram "Não encontramos esta
   cliente" com saída para a lista; testes
-- [ ] T074 [US4] **NGW-24 Clientes** em `negocios/clients/ui/views/`: nome, celular, "Tem o
+- [x] T074 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US4] **NGW-24 Clientes** em `negocios/clients/ui/views/`: nome, celular, "Tem o
   app" ou "Sem app", última visita, selo "Pode ser a mesma cliente" (dona e gerência);
   esqueleto, vazio com "Marcar para uma cliente", busca sem resultado, sem internet com
   "Tentar de novo", fim da lista; widget tests. **Espera T003**
-- [ ] T075 [US4] **NGW-25 Ficha da cliente**: dados, WhatsApp do salão, desde quando, números,
+- [x] T075 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US4] **NGW-25 Ficha da cliente**: dados, WhatsApp do salão, desde quando, números,
   histórico paginado (cada item abre o detalhe), observação com contador de 500 e o aviso
   `clientNoteNotice`, "Marcar" (abre `/book?client=`), "Corrigir nome e celular" (sem conta,
   dona e gerência), estados da tabela de telas; widget tests. **Espera T003**
 
 ### Remarcar (US5)
 
-- [ ] T076 [US5] `SalonRescheduleViewModel` em `negocios/salon_booking/ui/view_models/`:
+- [x] T076 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US5] `SalonRescheduleViewModel` em `negocios/salon_booking/ui/view_models/`:
   profissional por serviço (os serviços fixos), livres por `get_salon_reschedule_month` e
   `get_salon_reschedule_slots` com `p_moves`, encaixe como na NGW-22; trocar a profissional de
   um serviço limpa o horário; `invalid_appointment_status` com a situação; `bloc_test`
-- [ ] T077 [US5] **NGW-26 Remarcar** e a conferência de `/appointments/:id/reschedule` (já
+- [x] T077 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US5] **NGW-26 Remarcar** e a conferência de `/appointments/:id/reschedule` (já
   começou, fechado ou cancelado: estado com a situação e saída para o detalhe); "Para trocar o
   serviço, cancele e marque de novo."; widget tests. **Espera T004**
 
 ### Juntar e apagar (US7, US8)
 
-- [ ] T078 [US7] `MergeViewModel` (`request_client_merge`; "aguardando a cliente até {date}",
+- [x] T078 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US7] `MergeViewModel` (`request_client_merge`; "aguardando a cliente até {date}",
   "a cliente não aceitou" com a data do próximo pedido; `merge_request_open`,
   `merge_request_too_soon`), com `bloc_test`
-- [ ] T079 [US8] `EraseClientViewModel` (`erase_salon_client`; contagem de futuros antes;
+- [x] T079 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US8] `EraseClientViewModel` (`erase_salon_client`; contagem de futuros antes;
   ficha com conta só apaga a observação), com `bloc_test`
-- [ ] T080 [US7] **NGW-27 Diálogos da ficha** ("Juntar" com os números e "Nada muda até ela
+- [x] T080 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** [US7] **NGW-27 Diálogos da ficha** ("Juntar" com os números e "Nada muda até ela
   aceitar"; "Apagar dados da cliente" só para a dona, com quantos futuros serão cancelados);
   enviando travado, erro com o diálogo aberto; "Juntar" e "Apagar" fora da tela da
   profissional; widget tests. **Espera T003**
 
 ### Acessibilidade, contrato e ponta a ponta
 
-- [ ] T081 Testes de teclado (ordem de foco, foco visível, pular para o conteúdo), leitor de
+- [x] T081 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** Testes de teclado (ordem de foco, foco visível, pular para o conteúdo), leitor de
   tela (rótulos, avisos de resultado lidos), zoom de 200% e toque 48 nas NGW-20 a 27 e nas
   mudanças da NGW-03 e 04 (FR-041); revisão com `design:accessibility-review`
 - [ ] T082 **Espera T046.** Testes de contrato: os mappers de `clients`, `salon_booking` e
@@ -751,7 +751,7 @@ nas rotas, no menu e no DI raiz).
 - [ ] T084 [US6] [US7] Lado do Negócios de **E62** (marca e remarca para a Lívia) e **E63**
   (pede a junção) em `apps/negocios/integration_test/`, no padrão de
   `e24_e25_agenda_live_test.dart`. **Espera T083**
-- [ ] T085 Validação da frente (`melos run gen`, `melos analyze`, `melos run format:check`,
+- [x] T085 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** Validação da frente (`melos run gen`, `melos analyze`, `melos run format:check`,
   `melos run test:coverage` com 80% em `domain` e `ui`, `flutter build web`) e commits por
   peça (`feat(negocios): ...`; Refs dos FR e US)
 - [ ] T086 [US5] **Espera a 009 e a 008 na `main`.** Conferir que as listas de horários
