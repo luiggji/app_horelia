@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(156);
+select plan(158);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -1246,6 +1246,22 @@ select is(
   tests.error_message($$ select count(*) from public.onboarding_skips $$),
   'permission denied for table onboarding_skips',
   'spec 010: onboarding_skips is out of the Data API'
+);
+select tests.act_as_postgres();
+
+-- Spec 010, M6: the terms of B are neither accepted nor read from A, and
+-- establishment_terms_acceptances is out of the Data API.
+select tests.act_as('07080000-0000-4000-8000-00000000000a');
+select is(
+  array[tests.error_message($$ select public.accept_establishment_terms('0708a000-0000-4000-8000-00000000000b', 'x', 'y') $$),
+        tests.error_message($$ select public.get_my_access('0708a000-0000-4000-8000-00000000000b') $$)],
+  array['not_found', 'not_found'],
+  'spec 010 terms: the owner of A neither accepts nor reads the terms of B'
+);
+select is(
+  tests.error_message($$ select count(*) from public.establishment_terms_acceptances $$),
+  'permission denied for table establishment_terms_acceptances',
+  'spec 010: establishment_terms_acceptances is out of the Data API'
 );
 select tests.act_as_postgres();
 
