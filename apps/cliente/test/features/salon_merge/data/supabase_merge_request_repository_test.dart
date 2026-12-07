@@ -24,6 +24,8 @@ PostgrestException _refusal(String name) {
   );
 }
 
+const String _id = 'e2d4f6a8-1b3c-4d5e-8f70-9a1b2c3d4e01';
+
 void main() {
   late List<AgendaCall> calls;
   late Map<String, Object? Function(Map<String, Object?>)> answers;
@@ -50,26 +52,26 @@ void main() {
   test('reads the request by its id', () async {
     answer('get_merge_request', _fixture('get_merge_request'));
 
-    final result = await repository.get('r1');
+    final result = await repository.get(_id);
 
     expect(result.valueOrNull?.establishmentName, 'Studio Bela Flor');
     expect(calls.single.function, 'get_merge_request');
-    expect(calls.single.params, {'p_request_id': 'r1'});
+    expect(calls.single.params, {'p_request_id': _id});
   });
 
   test('sends her answer, yes or no', () async {
     answer('answer_merge_request', _fixture('answer_merge_request'));
 
-    final accepted = await repository.answer('r1', accept: true);
-    await repository.answer('r1', accept: false);
+    final accepted = await repository.answer(_id, accept: true);
+    await repository.answer(_id, accept: false);
 
     expect(accepted.valueOrNull?.status, MergeRequestStatus.accepted);
     expect(accepted.valueOrNull?.movedAppointments, 7);
     expect(
       [for (final call in calls) call.params],
       [
-        {'p_request_id': 'r1', 'p_accept': true},
-        {'p_request_id': 'r1', 'p_accept': false},
+        {'p_request_id': _id, 'p_accept': true},
+        {'p_request_id': _id, 'p_accept': false},
       ],
     );
   });
@@ -78,11 +80,11 @@ void main() {
     account = null;
 
     expect(
-      (await repository.get('r1')).failureOrNull,
+      (await repository.get(_id)).failureOrNull,
       isA<UnauthenticatedFailure>(),
     );
     expect(
-      (await repository.answer('r1', accept: true)).failureOrNull,
+      (await repository.answer(_id, accept: true)).failureOrNull,
       isA<UnauthenticatedFailure>(),
     );
     expect(calls, isEmpty);
@@ -94,7 +96,7 @@ void main() {
       const PostgrestException(message: 'not_found', code: 'P0002'),
     );
 
-    expect((await repository.get('r1')).failureOrNull, isA<NotFoundFailure>());
+    expect((await repository.get(_id)).failureOrNull, isA<NotFoundFailure>());
   });
 
   test('the refusals of the answer, from the sample answers', () async {
@@ -103,7 +105,7 @@ void main() {
       _refusal('answer_merge_request.refusal.merge_request_answered'),
     );
     final answered =
-        (await repository.answer('r1', accept: true)).failureOrNull!
+        (await repository.answer(_id, accept: true)).failureOrNull!
             as ConflictFailure;
     expect(answered.code, ConflictCodes.mergeRequestAnswered);
     expect(
@@ -116,7 +118,7 @@ void main() {
       _refusal('answer_merge_request.refusal.merge_request_expired'),
     );
     expect(
-      (await repository.answer('r1', accept: true)).failureOrNull,
+      (await repository.answer(_id, accept: true)).failureOrNull,
       isA<ConflictFailure>().having(
         (failure) => failure.code,
         'code',
@@ -128,9 +130,33 @@ void main() {
   test('an answer out of the contract is an unexpected failure', () async {
     answer('get_merge_request', {'id': 'r1'});
 
-    expect(
-      (await repository.get('r1')).failureOrNull,
-      isA<UnexpectedFailure>(),
-    );
+    expect((await repository.get(_id)).failureOrNull, isA<UnexpectedFailure>());
   });
+
+  test('an id that is not a UUID is not found, without a call', () async {
+    for (final id in ['abc', '1; drop table', '', 'e2d4f6a8-1b3c-4d5e-8f70']) {
+      expect((await repository.get(id)).failureOrNull, isA<NotFoundFailure>());
+      expect(
+        (await repository.answer(id, accept: true)).failureOrNull,
+        isA<NotFoundFailure>(),
+      );
+    }
+    expect(calls, isEmpty);
+  });
+
+  test(
+    'a server failure keeps its code, never the text of the server',
+    () async {
+      answers['get_merge_request'] = (_) => const PostgrestException(
+        message: 'invalid input syntax for type uuid: "segredo"',
+        code: '22P02',
+      );
+
+      final failure = (await repository.get(_id)).failureOrNull;
+
+      expect(failure, isA<ServerFailure>());
+      expect((failure! as ServerFailure).code, '22P02');
+      expect(failure.cause, isNull);
+    },
+  );
 }
