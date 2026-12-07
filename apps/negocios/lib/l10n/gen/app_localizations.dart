@@ -6326,6 +6326,264 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não deu para usar este arquivo. Escolha a foto de novo.'**
   String get photoRefusalMedia;
+
+  /// Spec 008: seção do menu do salão com as fichas das clientes, para os três papéis.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clientes'**
+  String get navClients;
+
+  /// Spec 008: botão primário que abre o "Marcar" para a cliente (NGW-03 e NGW-25).
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar'**
+  String get bookAction;
+
+  /// No description provided for @bookActionSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar um horário para uma cliente'**
+  String get bookActionSemantic;
+
+  /// Spec 008: marca do horário marcado pela equipe, no cartão da agenda, no detalhe e na legenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo salão'**
+  String get agendaBySalon;
+
+  /// No description provided for @agendaFitIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encaixe'**
+  String get agendaFitIn;
+
+  /// No description provided for @clientHasApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem o app'**
+  String get clientHasApp;
+
+  /// No description provided for @clientNoApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem app'**
+  String get clientNoApp;
+
+  /// No description provided for @legendBySalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo salão: marcado pela equipe'**
+  String get legendBySalon;
+
+  /// No description provided for @legendFitIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encaixe: fora dos horários livres'**
+  String get legendFitIn;
+
+  /// No description provided for @legendNoApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem app: a cliente não recebe avisos'**
+  String get legendNoApp;
+
+  /// No description provided for @detailReschedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remarcar'**
+  String get detailReschedule;
+
+  /// No description provided for @detailOpenRecordSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir a ficha de {name}'**
+  String detailOpenRecordSemantic(String name);
+
+  /// No description provided for @detailBookedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcado pelo salão, por {name}'**
+  String detailBookedBy(String name);
+
+  /// No description provided for @detailBookedBySalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcado pelo salão'**
+  String get detailBookedBySalon;
+
+  /// No description provided for @detailStaffNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recado da equipe'**
+  String get detailStaffNote;
+
+  /// No description provided for @detailStaffNoteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só a equipe vê'**
+  String get detailStaffNoteHint;
+
+  /// No description provided for @historyBookedByEstablishment.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} marcou pelo salão.'**
+  String historyBookedByEstablishment(String name);
+
+  /// No description provided for @historyFitIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} marcou pelo salão, como encaixe.'**
+  String historyFitIn(String name);
+
+  /// No description provided for @historyRescheduledByEstablishment.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} remarcou pelo salão.'**
+  String historyRescheduledByEstablishment(String name);
+
+  /// No description provided for @clientsComingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Clientes'**
+  String get clientsComingTitle;
+
+  /// No description provided for @clientsComingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'As fichas das clientes chegam aqui em breve.'**
+  String get clientsComingMessage;
+
+  /// No description provided for @bookRefusalOutsideHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário está fora da jornada. Confirme para marcar mesmo assim.'**
+  String get bookRefusalOutsideHours;
+
+  /// No description provided for @bookRefusalStartInPast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário já passou.'**
+  String get bookRefusalStartInPast;
+
+  /// No description provided for @bookRefusalInvalidLocalTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário não existe por causa do horário de verão.'**
+  String get bookRefusalInvalidLocalTime;
+
+  /// No description provided for @bookRefusalProfessionalRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'No encaixe, escolha a profissional de cada serviço.'**
+  String get bookRefusalProfessionalRequired;
+
+  /// No description provided for @bookRefusalClientOverlap.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente já tem um horário neste salão nesse período.'**
+  String get bookRefusalClientOverlap;
+
+  /// No description provided for @bookRefusalClientUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta ficha não está mais disponível.'**
+  String get bookRefusalClientUnavailable;
+
+  /// No description provided for @bookRefusalPhoneInUse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este celular já está em outra ficha do salão.'**
+  String get bookRefusalPhoneInUse;
+
+  /// No description provided for @bookRefusalInvalidClientName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva o nome da cliente, com até 80 letras.'**
+  String get bookRefusalInvalidClientName;
+
+  /// No description provided for @bookRefusalInvalidPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o celular, com o DDD. Para outro país, comece com + e o código do país.'**
+  String get bookRefusalInvalidPhone;
+
+  /// No description provided for @bookRefusalNoteTooLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'O texto passou do limite de letras.'**
+  String get bookRefusalNoteTooLong;
+
+  /// No description provided for @bookRefusalNoteChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alguém mudou esta observação enquanto você escrevia.'**
+  String get bookRefusalNoteChanged;
+
+  /// No description provided for @bookRefusalClientHasAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta cliente usa o app: o nome e o celular são dela.'**
+  String get bookRefusalClientHasAccount;
+
+  /// No description provided for @bookRefusalMergeNotSuggested.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estas duas fichas não podem ser juntadas.'**
+  String get bookRefusalMergeNotSuggested;
+
+  /// No description provided for @bookRefusalMergeRequestOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já existe um pedido esperando a resposta da cliente.'**
+  String get bookRefusalMergeRequestOpen;
+
+  /// No description provided for @bookRefusalMergeRequestTooSoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cliente não aceitou há pouco tempo. Espere para pedir de novo.'**
+  String get bookRefusalMergeRequestTooSoon;
+
+  /// No description provided for @bookRefusalSlotUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário acabou de ser ocupado. Escolha outro.'**
+  String get bookRefusalSlotUnavailable;
+
+  /// No description provided for @bookRefusalServiceUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um dos serviços saiu do ar. Escolha de novo.'**
+  String get bookRefusalServiceUnavailable;
+
+  /// No description provided for @bookRefusalInvalidServiceChoice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira a opção e os adicionais do serviço.'**
+  String get bookRefusalInvalidServiceChoice;
+
+  /// No description provided for @bookRefusalProfessionalUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta profissional não está disponível. Escolha outra.'**
+  String get bookRefusalProfessionalUnavailable;
+
+  /// No description provided for @bookRefusalInvalidPeriod.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confira o dia e a hora.'**
+  String get bookRefusalInvalidPeriod;
+
+  /// No description provided for @bookRefusalInvalidAppointmentStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário mudou de situação. Veja o detalhe.'**
+  String get bookRefusalInvalidAppointmentStatus;
+
+  /// No description provided for @bookRefusalAgendaConflict.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário cruza com outro compromisso.'**
+  String get bookRefusalAgendaConflict;
 }
 
 class _AppLocalizationsDelegate

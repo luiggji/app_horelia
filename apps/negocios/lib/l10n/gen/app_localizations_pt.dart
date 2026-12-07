@@ -4080,4 +4080,163 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get photoRefusalMedia =>
       'Não deu para usar este arquivo. Escolha a foto de novo.';
+
+  @override
+  String get navClients => 'Clientes';
+
+  @override
+  String get bookAction => 'Marcar';
+
+  @override
+  String get bookActionSemantic => 'Marcar um horário para uma cliente';
+
+  @override
+  String get agendaBySalon => 'Pelo salão';
+
+  @override
+  String get agendaFitIn => 'Encaixe';
+
+  @override
+  String get clientHasApp => 'Tem o app';
+
+  @override
+  String get clientNoApp => 'Sem app';
+
+  @override
+  String get legendBySalon => 'Pelo salão: marcado pela equipe';
+
+  @override
+  String get legendFitIn => 'Encaixe: fora dos horários livres';
+
+  @override
+  String get legendNoApp => 'Sem app: a cliente não recebe avisos';
+
+  @override
+  String get detailReschedule => 'Remarcar';
+
+  @override
+  String detailOpenRecordSemantic(String name) {
+    return 'Abrir a ficha de $name';
+  }
+
+  @override
+  String detailBookedBy(String name) {
+    return 'Marcado pelo salão, por $name';
+  }
+
+  @override
+  String get detailBookedBySalon => 'Marcado pelo salão';
+
+  @override
+  String get detailStaffNote => 'Recado da equipe';
+
+  @override
+  String get detailStaffNoteHint => 'Só a equipe vê';
+
+  @override
+  String historyBookedByEstablishment(String name) {
+    return '$name marcou pelo salão.';
+  }
+
+  @override
+  String historyFitIn(String name) {
+    return '$name marcou pelo salão, como encaixe.';
+  }
+
+  @override
+  String historyRescheduledByEstablishment(String name) {
+    return '$name remarcou pelo salão.';
+  }
+
+  @override
+  String get clientsComingTitle => 'Clientes';
+
+  @override
+  String get clientsComingMessage =>
+      'As fichas das clientes chegam aqui em breve.';
+
+  @override
+  String get bookRefusalOutsideHours =>
+      'Este horário está fora da jornada. Confirme para marcar mesmo assim.';
+
+  @override
+  String get bookRefusalStartInPast => 'Este horário já passou.';
+
+  @override
+  String get bookRefusalInvalidLocalTime =>
+      'Este horário não existe por causa do horário de verão.';
+
+  @override
+  String get bookRefusalProfessionalRequired =>
+      'No encaixe, escolha a profissional de cada serviço.';
+
+  @override
+  String get bookRefusalClientOverlap =>
+      'A cliente já tem um horário neste salão nesse período.';
+
+  @override
+  String get bookRefusalClientUnavailable =>
+      'Esta ficha não está mais disponível.';
+
+  @override
+  String get bookRefusalPhoneInUse =>
+      'Este celular já está em outra ficha do salão.';
+
+  @override
+  String get bookRefusalInvalidClientName =>
+      'Escreva o nome da cliente, com até 80 letras.';
+
+  @override
+  String get bookRefusalInvalidPhone =>
+      'Confira o celular, com o DDD. Para outro país, comece com + e o código do país.';
+
+  @override
+  String get bookRefusalNoteTooLong => 'O texto passou do limite de letras.';
+
+  @override
+  String get bookRefusalNoteChanged =>
+      'Alguém mudou esta observação enquanto você escrevia.';
+
+  @override
+  String get bookRefusalClientHasAccount =>
+      'Esta cliente usa o app: o nome e o celular são dela.';
+
+  @override
+  String get bookRefusalMergeNotSuggested =>
+      'Estas duas fichas não podem ser juntadas.';
+
+  @override
+  String get bookRefusalMergeRequestOpen =>
+      'Já existe um pedido esperando a resposta da cliente.';
+
+  @override
+  String get bookRefusalMergeRequestTooSoon =>
+      'A cliente não aceitou há pouco tempo. Espere para pedir de novo.';
+
+  @override
+  String get bookRefusalSlotUnavailable =>
+      'Este horário acabou de ser ocupado. Escolha outro.';
+
+  @override
+  String get bookRefusalServiceUnavailable =>
+      'Um dos serviços saiu do ar. Escolha de novo.';
+
+  @override
+  String get bookRefusalInvalidServiceChoice =>
+      'Confira a opção e os adicionais do serviço.';
+
+  @override
+  String get bookRefusalProfessionalUnavailable =>
+      'Esta profissional não está disponível. Escolha outra.';
+
+  @override
+  String get bookRefusalInvalidPeriod => 'Confira o dia e a hora.';
+
+  @override
+  String get bookRefusalInvalidAppointmentStatus =>
+      'Este horário mudou de situação. Veja o detalhe.';
+
+  @override
+  String get bookRefusalAgendaConflict =>
+      'Este horário cruza com outro compromisso.';
 }

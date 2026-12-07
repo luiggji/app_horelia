@@ -69,3 +69,38 @@ String invitationFailureLine(AppLocalizations l10n, AppFailure failure) =>
       NetworkFailure() => failureLine(l10n, failure),
       _ => l10n.invitationFailed,
     };
+
+/// One line for a refusal when the salon books, fits in, reschedules or
+/// takes care of a client record (spec 008, FR-032): the database decides,
+/// the screen only says why (rule 17). Anything not listed falls back to
+/// [failureLine].
+String salonBookingRefusalLine(AppLocalizations l10n, AppFailure failure) {
+  if (failure is! ConflictFailure) return failureLine(l10n, failure);
+  return switch (failure.code) {
+    ConflictCodes.outsideHours => l10n.bookRefusalOutsideHours,
+    ConflictCodes.startInPast => l10n.bookRefusalStartInPast,
+    ConflictCodes.invalidLocalTime => l10n.bookRefusalInvalidLocalTime,
+    ConflictCodes.professionalRequired => l10n.bookRefusalProfessionalRequired,
+    ConflictCodes.clientOverlap => l10n.bookRefusalClientOverlap,
+    ConflictCodes.clientUnavailable => l10n.bookRefusalClientUnavailable,
+    ConflictCodes.phoneInUse => l10n.bookRefusalPhoneInUse,
+    ConflictCodes.invalidClientName => l10n.bookRefusalInvalidClientName,
+    ConflictCodes.invalidPhone => l10n.bookRefusalInvalidPhone,
+    ConflictCodes.noteTooLong => l10n.bookRefusalNoteTooLong,
+    ConflictCodes.noteChanged => l10n.bookRefusalNoteChanged,
+    ConflictCodes.clientHasAccount => l10n.bookRefusalClientHasAccount,
+    ConflictCodes.mergeNotSuggested => l10n.bookRefusalMergeNotSuggested,
+    ConflictCodes.mergeRequestOpen => l10n.bookRefusalMergeRequestOpen,
+    ConflictCodes.mergeRequestTooSoon => l10n.bookRefusalMergeRequestTooSoon,
+    ConflictCodes.slotUnavailable => l10n.bookRefusalSlotUnavailable,
+    ConflictCodes.serviceUnavailable => l10n.bookRefusalServiceUnavailable,
+    ConflictCodes.invalidServiceChoice => l10n.bookRefusalInvalidServiceChoice,
+    ConflictCodes.professionalUnavailable =>
+      l10n.bookRefusalProfessionalUnavailable,
+    ConflictCodes.invalidPeriod => l10n.bookRefusalInvalidPeriod,
+    ConflictCodes.invalidAppointmentStatus =>
+      l10n.bookRefusalInvalidAppointmentStatus,
+    ConflictCodes.agendaConflict => l10n.bookRefusalAgendaConflict,
+    _ => failureLine(l10n, failure),
+  };
+}
