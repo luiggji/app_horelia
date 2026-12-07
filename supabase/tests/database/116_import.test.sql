@@ -5,7 +5,7 @@
 -- team's invitations (P8); the history as platform_admin.
 begin;
 
-select plan(54);
+select plan(55);
 
 select tests.create_user('adm@horelia.test', 'Admin', '2e100000-0000-4000-8000-0000000000a1');
 select tests.create_user('dona@import.test', 'Dona Importada', '2e100000-0000-4000-8000-0000000000a2');
@@ -325,9 +325,12 @@ select ok(
   current_setting('tests.errors')::jsonb @> '[{"sheet": "Horários", "row": 2, "code": "invalid_time_range"}]'::jsonb,
   'so is the inverted range'
 );
+-- Spec 010 (owner, 07/12/2026): a draft has no plan activated, so the
+-- second professional of Botão is no error (the limit holds once Horélia
+-- activates the plan).
 select ok(
-  current_setting('tests.errors')::jsonb @> '[{"sheet": "Equipe", "row": 3, "code": "staff_limit_reached"}]'::jsonb,
-  'and the professional above the limit of the plan, on her own row'
+  not current_setting('tests.errors')::jsonb @> '[{"code": "staff_limit_reached"}]'::jsonb,
+  'a draft without the plan activated has no limit of professionals'
 );
 select ok(
   current_setting('tests.errors')::jsonb @> '[{"sheet": "Salão", "row": 2, "field": "cover", "code": "photo_authorization_required"}]'::jsonb,
@@ -480,6 +483,23 @@ select ok(
   )))::jsonb @> '[{"sheet": "Fotos", "row": 3, "code": "taken_down"}]'::jsonb,
   'the source of a photo taken down does not come back under another name'
 );
+-- With the plan activated (Botão, one place), a new professional above the
+-- limit is reported on her own row (spec 010: the limit holds once Horélia
+-- activates the plan). In a savepoint, so the plan of the salon stays.
+savepoint plan116;
+select tests.act_as_postgres();
+select tests.set_plan('2e100000-0000-4000-8000-0000000000e1', 'botao');
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
+select ok(
+  tests.error_detail(format('select public.admin_import_salon_catalog(%L)', tests.doc116(jsonb_build_object(
+    'staff', (tests.doc116() -> 'staff') || jsonb_build_array(jsonb_build_object('key', 'P03',
+      'id', '2e100000-0000-4000-8000-00000000f003', 'display_name', 'Nova', 'service_keys', '["S03"]'::jsonb,
+      'source', jsonb_build_object('sheet', 'Equipe', 'row', 4))))
+  )))::jsonb @> '[{"sheet": "Equipe", "row": 4, "code": "staff_limit_reached"}]'::jsonb,
+  'with the plan activated, the professional above the limit is reported on her own row'
+);
+rollback to savepoint plan116;
+select tests.act_as('2e100000-0000-4000-8000-0000000000a1');
 
 -- Spec 009, M5: through the new function, the import of a salon never
 -- edited is the import of spec 004, with the counts of what it released;

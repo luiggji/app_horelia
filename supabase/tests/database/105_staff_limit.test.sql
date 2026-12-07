@@ -4,7 +4,7 @@
 -- deactivates nobody.
 begin;
 
-select plan(16);
+select plan(17);
 
 select tests.create_user('ana@a.test', 'Ana Dona', '15000000-0000-4000-8000-0000000000a1');
 select tests.create_user('bia@b.test', 'Bia Dona', '15000000-0000-4000-8000-0000000000a2');
@@ -58,8 +58,8 @@ select lives_ok(
   'an active professional stays active'
 );
 
--- No plan: the Botão limit, and the owner who attends takes the place
--- (scenario 5).
+-- No plan activated: no limit (spec 010, owner, 07/12/2026). With Botão
+-- activated, the owner who attends takes the place (scenario 5).
 select tests.act_as('15000000-0000-4000-8000-0000000000a2');
 select lives_ok(
   $$ select public.save_staff_member('15000000-0000-4000-8000-0000000000e2', '{"id": "15000000-0000-4000-8000-00000000f0b1", "display_name": "Bia"}') $$,
@@ -70,9 +70,17 @@ select lives_ok(
     (select id from public.memberships where establishment_id = '15000000-0000-4000-8000-0000000000e2')),
   'and links it to her account'
 );
+select lives_ok(
+  $$ select public.save_staff_member('15000000-0000-4000-8000-0000000000e2', '{"id": "15000000-0000-4000-8000-00000000f0b2", "display_name": "Outra"}') $$,
+  'with no plan activated, there is no limit (spec 010)'
+);
+select tests.act_as_postgres();
+select tests.set_plan('15000000-0000-4000-8000-0000000000e2', 'botao');
+select tests.act_as('15000000-0000-4000-8000-0000000000a2');
+select public.set_staff_member_active('15000000-0000-4000-8000-00000000f0b2', false);
 select throws_ok(
-  $$ select public.save_staff_member('15000000-0000-4000-8000-0000000000e2', '{"display_name": "Outra"}') $$,
-  'P0001', 'staff_limit_reached', 'with no plan, the owner who attends is the only place of Botão'
+  $$ select public.save_staff_member('15000000-0000-4000-8000-0000000000e2', '{"display_name": "Mais uma"}') $$,
+  'P0001', 'staff_limit_reached', 'with Botão activated, the owner who attends is the only place'
 );
 
 -- Jardim has no limit.
