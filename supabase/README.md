@@ -652,9 +652,25 @@ Nenhuma chave nova é necessária.
 
 Regras em `specs/010-negocios-acesso-e-publicacao/` (contratos em `contracts/`, o passo a
 passo do dono no `quickstart.md` e a tabela "Cada peça nasce desligada" no `plan.md`). As
-migrations (pgTAP `180` a `189`) e a function `second-step` entram com as frentes do banco e
-das functions da spec 010; esta seção diz como ligar cada peça depois que elas estiverem na
-nuvem. Cada peça nasce desligada, e ligar não muda código.
+migrations M1 a M9 (`20261205120000` a `20261205120800`, pgTAP `181` a `190`) e a function
+`second-step` entram com as frentes do banco e das functions da spec 010; esta seção diz como
+ligar cada peça depois que elas estiverem na nuvem. Cada peça nasce desligada, e ligar não
+muda código.
+
+- **Pilha local:** o seed traz o rascunho "Studio Primavera" sem dona, com o convite de dona
+  para `dona.nova@horelia.test` (entra pelo código no Mailpit e aceita); no Salão Jasmim, a
+  Júlia na gerência (`julia.acesso@horelia.test`) e a Carla ligada ao cadastro da Pri
+  (`carla.acesso@horelia.test`), e um convite vencido; e uma versão de teste dos termos do
+  estabelecimento, só local (na nuvem, sem versão publicada nada é pedido).
+- **Tarefas agendadas novas:** `invitations-erase-emails` (05:17 UTC; apaga o e-mail de
+  convite vencido, cancelado ou recusado há 30 dias, fica o mascarado) e
+  `subscriptions-trial-notices` (11:37 UTC; `trial_ending` 7 dias antes do fim do teste e
+  `trial_ended` no dia seguinte, uma vez cada, para `HORELIA_OPS_EMAIL`).
+- **Versão mínima do painel:** `private.app_compatibility` (`negocios`, nasce `0`). Só uma
+  migration a sobe, quando o servidor muda de um jeito que o painel antigo quebra; o painel
+  manda o próprio número em `x-horelia-build`.
+- **Disputa:** o cenário 33 de `supabase/tests/concurrency/run.sh` aceita o mesmo convite
+  em dez sessões (por e-mail e por link) e confirma o link dez vezes: um vínculo só.
 
 ### Segundo fator (ADR-0038)
 
@@ -676,8 +692,13 @@ nuvem. Cada peça nasce desligada, e ligar não muda código.
   2. `salon_second_step`: depois do Negócios novo publicado e da `second-step` no ar; as donas
      e a gerência criam o fator no próximo acesso.
 
-  O comando exato sai com a migration da porta do salão (M5); confira com
-  `select * from private.security_switches;`.
+  ```sql
+  update private.security_switches set enabled = true where key = 'admin_second_step';   -- 1
+  update private.security_switches set enabled = true where key = 'salon_second_step';   -- 2
+  select key, enabled, updated_at from private.security_switches;                       -- conferir
+  ```
+
+  Desligar é o mesmo `update` com `false`, e vale na consulta seguinte.
 
 ### Verificação de entrada (CAPTCHA, ADR-0039)
 
