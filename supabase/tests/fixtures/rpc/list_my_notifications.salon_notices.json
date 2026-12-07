@@ -1,0 +1,77 @@
+[
+    {
+        "id": "4f967d1e-d11c-4b42-99ab-49f24021f34e",
+        "body": "Studio Bela Flor marcou um horário para você: Corte feminino com Bia, terça-feira, 15 de dezembro, às 09:00.",
+        "kind": "appointment_booked_by_establishment",
+        "read": false,
+        "title": "Horário marcado pelo salão",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-12-08T15:00:00+00:00",
+        "appointment_id": "1d9d1698-3483-4bba-b140-f35ff3336641"
+    },
+    {
+        "id": "8bdd8563-5d88-4e42-b005-d6115ff0847c",
+        "body": "Studio Bela Flor quer juntar o seu histórico de lá à sua conta: 6 atendimentos e 1 horário marcado. Você decide até 14 de dezembro.",
+        "kind": "client_merge_request",
+        "read": false,
+        "title": "Juntar o seu histórico",
+        "payload": {
+            "merge_request_id": "303ca0c6-8746-46db-a855-aaa318e5aede"
+        },
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-12-08T15:00:00+00:00",
+        "appointment_id": null
+    },
+    {
+        "id": "ef942b7e-92e0-4097-8d2d-3d708c8720d2",
+        "body": "Studio Bela Flor mudou o seu horário para terça-feira, 15 de dezembro, às 10:30 com Marina. Antes era terça-feira, 15 de dezembro, às 09:00.",
+        "kind": "appointment_rescheduled_by_establishment",
+        "read": false,
+        "title": "Seu horário mudou",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-12-08T15:00:00+00:00",
+        "appointment_id": "1d9d1698-3483-4bba-b140-f35ff3336641"
+    },
+    {
+        "id": "4a27e47f-2aab-452d-90c5-9529018bdda6",
+        "body": "Corte feminino com Bia, segunda-feira, 14 de dezembro, às 10:00 · Studio Bela Flor.",
+        "kind": "appointment_confirmed",
+        "read": false,
+        "title": "Horário confirmado",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-12-07T22:36:00.31097+00:00",
+        "appointment_id": "d6faf966-4e8a-47e9-b67f-ffce8c654824"
+    },
+    {
+        "id": "96fd9f20-0e39-41d6-8130-84e5b50698c7",
+        "body": "Studio Bela Flor: como foi o seu atendimento de corte feminino? Conte em poucos toques.",
+        "kind": "review_invitation",
+        "read": false,
+        "title": "Como foi?",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-12-07T22:36:00.31097+00:00",
+        "appointment_id": "ab8b2a4d-25de-47b0-99fb-fcf8a16a9af1"
+    },
+    {
+        "id": "b9bb58ba-7666-4354-a309-9c0f933ea6d5",
+        "body": "Corte feminino com Bia, sexta-feira, 27 de novembro, às 10:00 · Studio Bela Flor.",
+        "kind": "appointment_confirmed",
+        "read": false,
+        "title": "Horário confirmado",
+        "timezone": "America/Sao_Paulo",
+        "has_offer": false,
+        "place_slug": "teste-studio-bela-flor",
+        "delivered_at": "2026-12-07T22:36:00.31097+00:00",
+        "appointment_id": "ab8b2a4d-25de-47b0-99fb-fcf8a16a9af1"
+    }
+]
