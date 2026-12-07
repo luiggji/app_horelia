@@ -3924,7 +3924,7 @@
   "secondStepLostAll": "Perdi o celular e os códigos",
   "secondStepWrongCode": "Código errado. Confira o app e digite de novo.",
   "secondStepLockedTitle": "Muitas tentativas",
-  "secondStepLockedMessage": "Por segurança, novas tentativas voltam às {time}. Enquanto isso, dá para usar um código de recuperação.",
+  "secondStepLockedMessage": "Por segurança, novas tentativas voltam às {time}.",
   "@secondStepLockedMessage": {
     "placeholders": {
       "time": {

@@ -637,14 +637,20 @@ class _VerifyState extends State<_Verify> {
             icon: HoreliaIcons.locked,
             title: l10n.secondStepLockedTitle,
             message: l10n.secondStepLockedMessage(_lockTime(until)),
+            // The lock holds every attempt, recovery codes included
+            // (FR-025, answer of 07/12/2026).
             actions: [
               HButton.outline(
-                label: l10n.secondStepUseRecovery,
+                label: l10n.bannerRetry,
+                size: HButtonSize.compact,
+                onPressed: viewModel.unlock,
+              ),
+              HButton.text(
+                label: l10n.secondStepLostAll,
                 size: HButtonSize.compact,
                 onPressed: () {
-                  viewModel
-                    ..unlock()
-                    ..useMode(VerifyMode.recovery);
+                  viewModel.unlock();
+                  setState(() => _lost = true);
                 },
               ),
             ],
