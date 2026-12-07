@@ -78,11 +78,13 @@ function fakeDeps(
     push?: PushSender;
     now?: () => number;
     forgetFails?: boolean;
+    targetFinishFails?: boolean;
     reporter?: Reporter;
   } = {},
 ) {
   const finished: Finished[] = [];
   const forgotten: string[] = [];
+  const targets: Array<{ subscriptionId: string; result: string }> = [];
   const calls: Array<{ url: string; init?: RequestInit }> = [];
   const claims: number[] = [];
   // The queue of the fake database: a claimed item leaves it.
@@ -118,6 +120,13 @@ function fakeDeps(
         forgotten.push(deviceId);
         return Promise.resolve();
       },
+      finishWebPushTarget(subscriptionId, result) {
+        if (options.targetFinishFails) {
+          return Promise.reject(new Error("db down"));
+        }
+        targets.push({ subscriptionId, result });
+        return Promise.resolve();
+      },
     },
     push: options.push,
     now: options.now,
@@ -131,7 +140,7 @@ function fakeDeps(
       );
     }) as typeof fetch,
   };
-  return { deps, finished, calls, claims, queue, forgotten };
+  return { deps, finished, calls, claims, queue, forgotten, targets };
 }
 
 function request(body: unknown = {}, secret: string | null = SECRET, method = "POST"): Request {
