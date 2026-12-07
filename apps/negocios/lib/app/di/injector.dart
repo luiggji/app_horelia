@@ -33,6 +33,7 @@ import 'package:horelia_negocios/features/schedule/schedule_di.dart';
 import 'package:horelia_negocios/features/security/security_di.dart';
 import 'package:horelia_negocios/features/services/services_di.dart';
 import 'package:horelia_negocios/features/team/team_di.dart';
+import 'package:horelia_negocios/features/team_access/team_access_di.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -163,6 +164,7 @@ void configureDependencies({
   registerSecurityFeature(locator, supabase: data);
   registerOnboardingFeature(locator, supabase: data);
   registerRegistrationFeature(locator, supabase: data);
+  registerTeamAccessFeature(locator, supabase: data);
 }
 
 /// The gate of spec 010: when the database says the session ended, it ends
