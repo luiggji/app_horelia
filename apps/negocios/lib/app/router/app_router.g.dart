@@ -42,6 +42,7 @@ List<RouteBase> get $appRoutes => [
   $startRoute,
   $teamAccessRoute,
   $summaryRoute,
+  $webNotificationsRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -1214,6 +1215,39 @@ mixin $SummaryRoute on GoRouteData {
   String get location => GoRouteData.$location(
     '/e/${Uri.encodeComponent(_self.establishmentId)}/summary',
     queryParams: {if (_self.month != null) 'month': _self.month},
+  );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $webNotificationsRoute => GoRouteData.$route(
+  path: '/e/:establishmentId/notifications',
+  hasOverriddenOnExit: false,
+  factory: $WebNotificationsRoute._fromState,
+);
+
+mixin $WebNotificationsRoute on GoRouteData {
+  static WebNotificationsRoute _fromState(GoRouterState state) =>
+      WebNotificationsRoute(
+        establishmentId: state.pathParameters['establishmentId']!,
+      );
+
+  WebNotificationsRoute get _self => this as WebNotificationsRoute;
+
+  @override
+  String get location => GoRouteData.$location(
+    '/e/${Uri.encodeComponent(_self.establishmentId)}/notifications',
   );
 
   @override

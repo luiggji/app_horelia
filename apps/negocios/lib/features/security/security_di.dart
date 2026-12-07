@@ -13,6 +13,7 @@ import 'package:horelia_negocios/features/security/domain/repositories/session_r
 import 'package:horelia_negocios/features/security/ui/view_models/account_security_view_model.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/enroll_view_model.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/verify_view_model.dart';
+import 'package:horelia_negocios/features/web_notifications/domain/repositories/web_push_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers the second step and the session of the panel (spec 010,
@@ -47,6 +48,12 @@ void registerSecurityFeature(GetIt getIt, {SupabaseClient? supabase}) {
     ..registerLazySingleton<SessionRepository>(
       () => PanelSessionRepository(
         auth: getIt<AuthRepository>(),
+        // This browser stops receiving before the account leaves (FR-046).
+        beforeSignOut: () async {
+          if (getIt.isRegistered<WebPushRepository>()) {
+            await getIt<WebPushRepository>().beforeSignOut();
+          }
+        },
         storage: getIt<PanelSessionStorage>(),
         drafts: getIt<DraftStore>(),
         forgetPreferences: getIt.isRegistered<AgendaPreferencesRepository>()

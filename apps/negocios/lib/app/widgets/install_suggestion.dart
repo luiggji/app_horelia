@@ -66,12 +66,12 @@ class InstallSuggestion extends StatelessWidget {
   }
 }
 
-/// The steps of Safari in a sheet; "Entendi" and "Agora não" both close
-/// it for good on this device.
+/// The steps of Safari in a sheet; with [prompt], "Entendi" and "Agora
+/// não" both close the suggestion for good on this device.
 Future<void> showAppleSteps(
-  BuildContext context,
-  InstallPrompt prompt,
-) => showModalBottomSheet<void>(
+  BuildContext context, [
+  InstallPrompt? prompt,
+]) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
@@ -108,7 +108,7 @@ Future<void> showAppleSteps(
       ],
     );
     void close() {
-      prompt.answer();
+      prompt?.answer();
       Navigator.of(context).pop();
     }
 
@@ -139,7 +139,8 @@ Future<void> showAppleSteps(
             step(2, l10n.installStep2Title, l10n.installStep2Hint),
             step(3, l10n.installStep3Title, l10n.installStep3Hint),
             HButton.primary(label: l10n.installUnderstood, onPressed: close),
-            HButton.text(label: l10n.installNotNow, onPressed: close),
+            if (prompt != null)
+              HButton.text(label: l10n.installNotNow, onPressed: close),
           ],
         ),
       ),

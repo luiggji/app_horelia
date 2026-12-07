@@ -11,6 +11,7 @@ import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
+import 'package:horelia_negocios/features/web_notifications/domain/repositories/web_push_repository.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -54,6 +55,14 @@ class _HoreliaNegociosAppState extends State<HoreliaNegociosApp> {
     }
     if (getIt.isRegistered<VersionWatch>()) getIt<VersionWatch>().start();
     if (getIt.isRegistered<InstallPrompt>()) getIt<InstallPrompt>().start();
+    // A visible agenda of the salon already updates live: no second notice
+    // for the same thing (push-sw.js asks, US-107).
+    if (getIt.isRegistered<WebPushRepository>()) {
+      getIt<WebPushRepository>().answerShowing(
+        (establishmentId) => _router.routeInformationProvider.value.uri.path
+            .startsWith('/e/$establishmentId/agenda'),
+      );
+    }
   }
 
   /// Her access went while the salon was open (FR-019): nothing of it stays
