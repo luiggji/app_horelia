@@ -5,11 +5,11 @@
         "push": {
             "kind": "appointment_reminder",
             "timezone": "America/Sao_Paulo",
-            "starts_at": "2026-12-09T12:00:00Z",
-            "expires_at": "2026-12-09T12:00:00Z",
-            "appointment_id": "814755c6-f499-4ade-84f6-cef85adb6824",
+            "starts_at": "2026-12-15T12:00:00Z",
+            "expires_at": "2026-12-15T12:00:00Z",
+            "appointment_id": "b890f0c4-0dc9-4bdc-a23d-397e29d5ca7f",
             "ask_attendance": true,
-            "notification_id": "c4338d26-4776-4920-a33c-19ca8b05739c",
+            "notification_id": "1e0e2ac7-6ce7-4e14-ae39-cdcbfe231299",
             "establishment_name": "Studio Bela Flor"
         },
         "title": null,
@@ -17,17 +17,17 @@
         "devices": [
             {
                 "token": "falso-falso-falso-01",
-                "device_id": "09da2df2-fe56-44ba-8fcd-2d3b3a4beb32"
+                "device_id": "2805630e-2f87-464e-9166-cc434d5ce49d"
             },
             {
                 "token": "falso-falso-falso-02",
-                "device_id": "86e2acc9-addf-4d3e-9029-76de1a181375"
+                "device_id": "a5a367ee-044f-49e8-89b9-aed34183cfa4"
             }
         ],
         "payload": null,
         "attempts": 0,
         "audience": "client",
         "timezone": "America/Sao_Paulo",
-        "delivery_id": "930a90c3-8217-4a01-8713-a5ea9cce8e38"
+        "delivery_id": "917a9bbf-10a7-4890-97d3-ddfaafe64be3"
     }
 ]

@@ -828,4 +828,225 @@ select jsonb_pretty(pg_temp.refusal($q$ select public.admin_import_salon_catalog
 \o
 reset role;
 
+-- ---------------------------------------------------------------------------
+-- Spec 008: the record in Negócios, booking, fit-in and rescheduling by the
+-- salon, the merge request and the erasure, on the examples of the seed at
+-- Bela Flor (Dona Cida without an account, Lívia with an account and her
+-- record of paper). One block per migration (M2 to M9), in one order: what
+-- each answer needs is written by the answers before it.
+-- ---------------------------------------------------------------------------
+insert into fx values
+  ('cida', '5eed0008-0000-4000-8000-0000000000c1'),
+  ('paper', '5eed0008-0000-4000-8000-0000000000c2'),
+  ('livia', '5eed0008-0000-4000-8000-000000000001'),
+  ('carla_login', '5eed0008-0000-4000-8000-000000000002'),
+  ('marina', '5eed0004-0000-4000-8000-00000000f101'),
+  ('carla', '5eed0004-0000-4000-8000-00000000f102'),
+  ('bia', '5eed0004-0000-4000-8000-00000000f103'),
+  ('corte', '5eed0004-0000-4000-8000-000000000101'),
+  ('manicure', '5eed0004-0000-4000-8000-000000000105');
+insert into fx select 'livia_record', c.id::text from public.clients c
+  where c.establishment_id = pg_temp.v('salon')::uuid and c.profile_id = pg_temp.v('livia')::uuid;
+insert into fx select 'yesterday', (private.local_date(now(), 'America/Sao_Paulo') - 1)::text;
+-- Carla gets a login, as a professional of the salon (her record).
+insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values (pg_temp.v('carla_login')::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+  'carla.local@horelia.test', now(), '{"provider": "email", "providers": ["email"]}', '{"full_name": "Carla"}', now(), now());
+update public.profiles set full_name = 'Carla' where id = pg_temp.v('carla_login')::uuid;
+insert into public.memberships (establishment_id, profile_id, role) values (pg_temp.v('salon')::uuid, pg_temp.v('carla_login')::uuid, 'professional');
+update public.staff_members set profile_id = pg_temp.v('carla_login')::uuid where id = pg_temp.v('carla')::uuid;
+create function pg_temp.line8(p_service text, p_staff text) returns jsonb language sql as $$
+  select jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('service_id', pg_temp.v(p_service), 'variant_id', null,
+    'addon_ids', '[]'::jsonb, 'staff_member_id', pg_temp.v(p_staff)))) $$;
+grant execute on function pg_temp.line8(text, text) to authenticated;
+
+-- M4: the list, the record, creating, correcting and the note.
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/list_salon_clients.json
+select jsonb_pretty(public.list_salon_clients(pg_temp.v('salon')::uuid, null, null, 3));
+\o :out/get_salon_client.json
+select jsonb_pretty(public.get_salon_client(pg_temp.v('cida')::uuid));
+\o :out/create_salon_client.json
+select jsonb_pretty(public.create_salon_client(pg_temp.v('salon')::uuid, 'Ana Paula Rocha', '+351912345678'));
+\o :out/create_salon_client.existing.json
+select jsonb_pretty(public.create_salon_client(pg_temp.v('salon')::uuid, 'Cida', '+5543988887777'));
+\o :out/create_salon_client.refusal.invalid_client_name.json
+select jsonb_pretty(pg_temp.refusal(format('select public.create_salon_client(%L, %L, %L)', pg_temp.v('salon'), '', '+5543988880000')));
+\o :out/create_salon_client.refusal.invalid_phone.json
+select jsonb_pretty(pg_temp.refusal(format('select public.create_salon_client(%L, %L, %L)', pg_temp.v('salon'), 'Nome', '4398888')));
+\o
+reset role;
+insert into fx select 'rocha', c.id::text from public.clients c
+  where c.establishment_id = pg_temp.v('salon')::uuid and c.phone_e164 = '+351912345678';
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/update_salon_client.json
+select jsonb_pretty(public.update_salon_client(pg_temp.v('rocha')::uuid, 'Ana Paula Rocha Lima', '+351912345678'));
+\o :out/update_salon_client.refusal.client_has_account.json
+select jsonb_pretty(pg_temp.refusal(format('select public.update_salon_client(%L, %L, %L)', pg_temp.v('livia_record'), 'Lívia', '+5543999990000')));
+\o :out/update_salon_client.refusal.phone_in_use.json
+select jsonb_pretty(pg_temp.refusal(format('select public.update_salon_client(%L, %L, %L)', pg_temp.v('rocha'), 'Ana Paula', '+5543988887777')));
+\o :out/save_client_note.json
+select jsonb_pretty(public.save_client_note(pg_temp.v('cida')::uuid, 'Prefere esmalte claro. Chega 10 minutos antes.',
+  (public.get_salon_client(pg_temp.v('cida')::uuid) -> 'note' ->> 'updated_at')::timestamptz));
+\o :out/save_client_note.refusal.note_changed.json
+select jsonb_pretty(pg_temp.refusal(format('select public.save_client_note(%L, %L, null)', pg_temp.v('cida'), 'Outra observação')));
+\o :out/save_client_note.refusal.note_too_long.json
+select jsonb_pretty(pg_temp.refusal(format('select public.save_client_note(%L, %L, null)', pg_temp.v('cida'), repeat('a', 501))));
+\o
+
+-- M5: booking (for Lívia, a free time of Bia on the second open day) and
+-- the fit-in (Dona Cida with Carla after the schedule, on the third).
+\o :out/book_appointment_by_establishment.json
+select jsonb_pretty(public.book_appointment_by_establishment(pg_temp.v('salon')::uuid, pg_temp.v('livia_record')::uuid,
+  pg_temp.line8('corte', 'bia'),
+  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.line8('corte', 'bia'),
+     pg_temp.open_day(2)), '$.slots') as s where jsonb_array_length(s) > 0),
+  gen_random_uuid(), 'Quer franja curta'));
+\o
+reset role;
+insert into fx select 'booked', a.id::text from public.appointments a
+  where a.client_id = pg_temp.v('livia_record')::uuid and a.source = 'establishment' order by a.created_at desc limit 1;
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/get_salon_appointment.booked_by_establishment.json
+select jsonb_pretty(public.get_salon_appointment(pg_temp.v('booked')::uuid));
+\o :out/get_salon_agenda.booked_by_establishment.json
+select jsonb_pretty(public.get_salon_agenda(pg_temp.v('salon')::uuid, pg_temp.open_day(2), 1, pg_temp.v('bia')::uuid));
+\o :out/fit_in_appointment.json
+select jsonb_pretty(public.fit_in_appointment(pg_temp.v('salon')::uuid, pg_temp.v('cida')::uuid, pg_temp.line8('manicure', 'carla'),
+  pg_temp.open_day(3), '18:30', true, gen_random_uuid(), null));
+\o :out/fit_in_appointment.refusal.outside_hours.json
+select jsonb_pretty(pg_temp.refusal(format('select public.fit_in_appointment(%L, %L, %L::jsonb, %L, %L, false, gen_random_uuid())',
+  pg_temp.v('salon'), pg_temp.v('rocha'), pg_temp.line8('manicure', 'carla'), pg_temp.open_day(3), '20:30')));
+\o :out/fit_in_appointment.refusal.start_in_past.json
+select jsonb_pretty(pg_temp.refusal(format('select public.fit_in_appointment(%L, %L, %L::jsonb, %L, %L, true, gen_random_uuid())',
+  pg_temp.v('salon'), pg_temp.v('rocha'), pg_temp.line8('manicure', 'carla'), pg_temp.v('yesterday')::date, '10:00')));
+\o :out/fit_in_appointment.refusal.invalid_local_time.json
+select jsonb_pretty(pg_temp.refusal(format('select public.fit_in_appointment(%L, %L, %L::jsonb, %L, %L, true, gen_random_uuid())',
+  pg_temp.v('salon'), pg_temp.v('rocha'), pg_temp.line8('manicure', 'carla'), '2018-11-04', '00:30')));
+\o :out/fit_in_appointment.refusal.agenda_conflict.json
+select jsonb_pretty(pg_temp.refusal(format('select public.fit_in_appointment(%L, %L, %L::jsonb, %L, %L, true, gen_random_uuid())',
+  pg_temp.v('salon'), pg_temp.v('rocha'), pg_temp.line8('corte', 'bia'), pg_temp.open_day(2),
+  to_char((select a.starts_at from public.appointments a where a.id = pg_temp.v('booked')::uuid) at time zone 'America/Sao_Paulo', 'HH24:MI'))));
+\o :out/fit_in_appointment.refusal.client_overlap.json
+select jsonb_pretty(pg_temp.refusal(format('select public.fit_in_appointment(%L, %L, %L::jsonb, %L, %L, true, gen_random_uuid())',
+  pg_temp.v('salon'), pg_temp.v('cida'), pg_temp.line8('corte', 'bia'), pg_temp.open_day(3), '18:40')));
+\o :out/fit_in_appointment.refusal.professional_required.json
+select jsonb_pretty(pg_temp.refusal(format('select public.fit_in_appointment(%L, %L, %L::jsonb, %L, %L, true, gen_random_uuid())',
+  pg_temp.v('salon'), pg_temp.v('rocha'), pg_temp.line8('corte', 'no_one'), pg_temp.open_day(3), '10:00')));
+\o
+
+-- M6: the free times of the rescheduling (with Marina) and the
+-- rescheduling; a cancelled time refused.
+\o :out/get_salon_reschedule_month.json
+select jsonb_pretty(public.get_salon_reschedule_month(pg_temp.v('booked')::uuid,
+  extract(year from pg_temp.open_day(2))::int, extract(month from pg_temp.open_day(2))::int,
+  jsonb_build_array(jsonb_build_object('item_id', (select i.id from public.appointment_items i where i.appointment_id = pg_temp.v('booked')::uuid),
+    'staff_member_id', pg_temp.v('marina')))));
+\o :out/get_salon_reschedule_slots.json
+select jsonb_pretty(public.get_salon_reschedule_slots(pg_temp.v('booked')::uuid, pg_temp.open_day(2),
+  jsonb_build_array(jsonb_build_object('item_id', (select i.id from public.appointment_items i where i.appointment_id = pg_temp.v('booked')::uuid),
+    'staff_member_id', pg_temp.v('marina')))));
+\o :out/reschedule_appointment_by_establishment.json
+select jsonb_pretty(public.reschedule_appointment_by_establishment(pg_temp.v('booked')::uuid,
+  jsonb_build_array(jsonb_build_object('item_id', (select i.id from public.appointment_items i where i.appointment_id = pg_temp.v('booked')::uuid),
+    'staff_member_id', pg_temp.v('marina'))),
+  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_salon_reschedule_slots(pg_temp.v('booked')::uuid, pg_temp.open_day(2),
+     jsonb_build_array(jsonb_build_object('item_id', (select i.id from public.appointment_items i where i.appointment_id = pg_temp.v('booked')::uuid),
+       'staff_member_id', pg_temp.v('marina')))), '$.slots') as s where jsonb_array_length(s) > 0)));
+\o
+savepoint cancelled8;
+select public.cancel_appointment_by_establishment(pg_temp.v('booked')::uuid, 'Imprevisto na agenda') \g /dev/null
+\o :out/reschedule_appointment_by_establishment.refusal.invalid_appointment_status.json
+select jsonb_pretty(pg_temp.refusal(format('select public.reschedule_appointment_by_establishment(%L, null, %L)',
+  pg_temp.v('booked'), (select a.starts_at + interval '1 day' from public.appointments a where a.id = pg_temp.v('booked')::uuid))));
+\o
+rollback to savepoint cancelled8;
+reset role;
+
+-- M3 and M7: her card says "Marcado pelo salão".
+reset role;
+select pg_temp.act(pg_temp.v('livia')::uuid) \g /dev/null
+\o :out/list_my_appointments.booked_by_establishment.json
+select jsonb_pretty(public.list_my_appointments('upcoming'));
+\o
+reset role;
+
+-- M8: the merge request (asked, read, the refusals in savepoints, accepted).
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/request_client_merge.json
+select jsonb_pretty(public.request_client_merge(pg_temp.v('paper')::uuid, pg_temp.v('livia_record')::uuid));
+\o :out/request_client_merge.refusal.merge_request_open.json
+select jsonb_pretty(pg_temp.refusal(format('select public.request_client_merge(%L, %L)', pg_temp.v('paper'), pg_temp.v('livia_record'))));
+\o :out/request_client_merge.refusal.merge_not_suggested.json
+select jsonb_pretty(pg_temp.refusal(format('select public.request_client_merge(%L, %L)', pg_temp.v('cida'), pg_temp.v('livia_record'))));
+\o
+reset role;
+insert into fx select 'merge_request', r.id::text from public.client_merge_requests r
+  where r.unlinked_client_id = pg_temp.v('paper')::uuid and r.status = 'pending';
+select pg_temp.act(pg_temp.v('livia')::uuid) \g /dev/null
+\o :out/get_merge_request.json
+select jsonb_pretty(public.get_merge_request(pg_temp.v('merge_request')::uuid));
+\o
+savepoint declined8;
+select public.answer_merge_request(pg_temp.v('merge_request')::uuid, false) \g /dev/null
+\o :out/answer_merge_request.refusal.merge_request_answered.json
+select jsonb_pretty(pg_temp.refusal(format('select public.answer_merge_request(%L, true)', pg_temp.v('merge_request'))));
+\o
+reset role;
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/request_client_merge.refusal.merge_request_too_soon.json
+select jsonb_pretty(pg_temp.refusal(format('select public.request_client_merge(%L, %L)', pg_temp.v('paper'), pg_temp.v('livia_record'))));
+\o
+reset role;
+rollback to savepoint declined8;
+reset role;
+savepoint expired8;
+update public.client_merge_requests set requested_at = requested_at - interval '8 days', expires_at = expires_at - interval '8 days'
+where id = pg_temp.v('merge_request')::uuid;
+select pg_temp.act(pg_temp.v('livia')::uuid) \g /dev/null
+\o :out/answer_merge_request.refusal.merge_request_expired.json
+select jsonb_pretty(pg_temp.refusal(format('select public.answer_merge_request(%L, true)', pg_temp.v('merge_request'))));
+\o
+reset role;
+rollback to savepoint expired8;
+reset role;
+select pg_temp.act(pg_temp.v('livia')::uuid) \g /dev/null
+\o :out/answer_merge_request.json
+select jsonb_pretty(public.answer_merge_request(pg_temp.v('merge_request')::uuid, true));
+\o
+reset role;
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/get_salon_client.merged.json
+select jsonb_pretty(public.get_salon_client(pg_temp.v('paper')::uuid));
+\o
+reset role;
+
+-- The professional (Carla) reads the record of her client.
+select pg_temp.act(pg_temp.v('carla_login')::uuid) \g /dev/null
+\o :out/get_salon_client.professional.json
+select jsonb_pretty(public.get_salon_client(pg_temp.v('cida')::uuid));
+\o
+reset role;
+
+-- M9: the owner erases Dona Cida; the record of a deleted account.
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/erase_salon_client.json
+select jsonb_pretty(public.erase_salon_client(pg_temp.v('cida')::uuid));
+\o :out/get_salon_client.refusal.client_unavailable.json
+select jsonb_pretty(pg_temp.refusal(format('select public.get_salon_client(%L)', pg_temp.v('cida'))));
+\o
+reset role;
+insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values ('5eed0008-0000-4000-8000-000000000003', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+  'excluida.local@horelia.test', now(), '{"provider": "email", "providers": ["email"]}', '{"full_name": "Conta Excluída"}', now(), now());
+update public.profiles set full_name = 'Conta Excluída', phone_e164 = '+5543900000097' where id = '5eed0008-0000-4000-8000-000000000003';
+insert into public.clients (establishment_id, profile_id) values (pg_temp.v('salon')::uuid, '5eed0008-0000-4000-8000-000000000003');
+insert into fx select 'deleted_record', c.id::text from public.clients c where c.profile_id = '5eed0008-0000-4000-8000-000000000003';
+select private.erase_account('5eed0008-0000-4000-8000-000000000003', 'admin') \g /dev/null
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/get_salon_client.account_deleted.json
+select jsonb_pretty(public.get_salon_client(pg_temp.v('deleted_record')::uuid));
+\o
+reset role;
+
 rollback;

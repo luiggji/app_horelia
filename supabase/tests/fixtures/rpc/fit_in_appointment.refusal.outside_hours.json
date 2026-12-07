@@ -2,9 +2,9 @@
     "code": "P0001",
     "detail": [
         {
-            "staff_member_id": "5eed0004-0000-4000-8000-00000000f102",
+            "reason": "outside_schedule",
             "display_name": "Carla",
-            "reason": "outside_schedule"
+            "staff_member_id": "5eed0004-0000-4000-8000-00000000f102"
         }
     ],
     "message": "outside_hours"

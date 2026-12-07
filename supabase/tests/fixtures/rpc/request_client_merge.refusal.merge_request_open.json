@@ -1,7 +1,7 @@
 {
     "code": "P0001",
     "detail": {
-        "expires_at": "2026-12-09T15:00:00+00:00"
+        "expires_at": "2026-12-14T17:03:01.849989+00:00"
     },
     "message": "merge_request_open"
 }
