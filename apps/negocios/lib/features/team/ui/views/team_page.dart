@@ -218,6 +218,19 @@ class _TeamFailureView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // A salon she has no link to, opened by its address (rule 15,
+    // FR-052): "não encontrada", with the way to her salons.
+    if (state.failure case NotFoundFailure() || PermissionFailure()) {
+      return TeamCentered(
+        child: HStateView(
+          icon: HoreliaIcons.search,
+          title: l10n.notFoundTitle,
+          message: l10n.notFoundMessage,
+          actionLabel: l10n.notFoundAction,
+          onAction: () => const EstablishmentsRoute(list: true).go(context),
+        ),
+      );
+    }
     return TeamCentered(
       child: HStateView(
         icon: state.offline ? HoreliaIcons.offline : HoreliaIcons.error,

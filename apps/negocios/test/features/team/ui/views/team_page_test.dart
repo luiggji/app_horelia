@@ -277,4 +277,19 @@ void main() {
     await _open(tester);
     expect(find.text(l10n.teamDataErased('12/01/2026')), findsOneWidget);
   });
+
+  testWidgets('a salon out of her reach, by its link: "não encontrada"', (
+    tester,
+  ) async {
+    final repository = await _mock();
+    when(() => repository.load(DemoIds.belaFlor))
+        .thenAnswer((_) async => const Failure(NotFoundFailure()));
+    final router = await _open(tester);
+    expect(find.text(l10n.notFoundTitle), findsOneWidget);
+    expect(find.text(l10n.notFoundMessage), findsOneWidget);
+    expect(find.text(l10n.errorGenericTitle), findsNothing);
+    await tester.tap(find.text(l10n.notFoundAction));
+    await tester.settle();
+    expect(router.state.uri.path, '/establishments');
+  });
 }
