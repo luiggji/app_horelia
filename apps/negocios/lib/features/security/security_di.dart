@@ -10,6 +10,8 @@ import 'package:horelia_negocios/features/security/data/services/demo_second_ste
 import 'package:horelia_negocios/features/security/data/services/second_step_service.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/second_factor_repository.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
+import 'package:horelia_negocios/features/security/ui/view_models/enroll_view_model.dart';
+import 'package:horelia_negocios/features/security/ui/view_models/verify_view_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers the second step and the session of the panel (spec 010,
@@ -36,6 +38,8 @@ void registerSecurityFeature(GetIt getIt, {SupabaseClient? supabase}) {
     ..registerLazySingleton<SecondFactorRepository>(
       () => SupabaseSecondFactorRepository(mfa: getIt(), service: getIt()),
     )
+    ..registerFactory<EnrollViewModel>(() => EnrollViewModel(getIt()))
+    ..registerFactory<VerifyViewModel>(() => VerifyViewModel(getIt()))
     ..registerLazySingleton<SessionRepository>(
       () => PanelSessionRepository(
         auth: getIt<AuthRepository>(),

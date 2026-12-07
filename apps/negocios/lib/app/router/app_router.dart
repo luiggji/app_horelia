@@ -29,6 +29,7 @@ import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.da
 import 'package:horelia_negocios/features/salon_booking/ui/views/salon_booking_page.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/business_hours_page.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/time_off_page.dart';
+import 'package:horelia_negocios/features/security/ui/views/second_step_pages.dart';
 import 'package:horelia_negocios/features/services/ui/views/service_form_page.dart';
 import 'package:horelia_negocios/features/services/ui/views/services_page.dart';
 import 'package:horelia_negocios/features/team/ui/views/staff_member_page.dart';
@@ -788,5 +789,42 @@ class TermsRoute extends GoRouteData with $TermsRoute {
         child: isSalonId(establishmentId)
             ? TermsPage(establishmentId: establishmentId, from: from)
             : const NotFoundView(),
+      );
+}
+
+/// NGW-31, the code of the second step on the entry; [from] is where she
+/// was going.
+@TypedGoRoute<SecondStepRoute>(path: SecondStepRoute.path)
+class SecondStepRoute extends GoRouteData with $SecondStepRoute {
+  const SecondStepRoute({this.from});
+
+  static const String path = GatePaths.secondStep;
+
+  final String? from;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(
+        key: state.pageKey,
+        child: SecondStepVerifyPage(from: from),
+      );
+}
+
+/// NGW-31, creating the second step. [optional]: the professional turning
+/// it on by choice, from "Conta e segurança".
+@TypedGoRoute<SecondStepEnrollRoute>(path: SecondStepEnrollRoute.path)
+class SecondStepEnrollRoute extends GoRouteData with $SecondStepEnrollRoute {
+  const SecondStepEnrollRoute({this.from, this.optional});
+
+  static const String path = GatePaths.secondStepEnroll;
+
+  final String? from;
+  final bool? optional;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(
+        key: state.pageKey,
+        child: SecondStepEnrollPage(from: from, optional: optional ?? false),
       );
 }
