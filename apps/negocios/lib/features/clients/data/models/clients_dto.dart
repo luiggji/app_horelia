@@ -39,6 +39,7 @@ abstract class ClientsPageDto with _$ClientsPageDto {
     @Default([]) List<SalonClientDto> items,
     String? nextClientId,
     String? nextLastVisitAt,
+    String? nextName,
     String? timezone,
   }) = _ClientsPageDto;
 
@@ -52,6 +53,7 @@ abstract class ClientsPageDto with _$ClientsPageDto {
       ],
       nextClientId: JsonReader.string(next['client_id']),
       nextLastVisitAt: JsonReader.string(next['last_visit_at']),
+      nextName: JsonReader.string(next['name']),
       timezone: JsonReader.string(map['timezone']),
     );
   }

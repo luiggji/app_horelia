@@ -294,7 +294,7 @@ as bool,
 /// @nodoc
 mixin _$ClientsPageDto {
 
- List<SalonClientDto> get items; String? get nextClientId; String? get nextLastVisitAt; String? get timezone;
+ List<SalonClientDto> get items; String? get nextClientId; String? get nextLastVisitAt; String? get nextName; String? get timezone;
 /// Create a copy of ClientsPageDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -306,20 +306,20 @@ $ClientsPageDtoCopyWith<ClientsPageDto> get copyWith => _$ClientsPageDtoCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as ClientsPageDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClientsPageDto&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.nextClientId, _this.nextClientId) || other.nextClientId == _this.nextClientId)&&(identical(other.nextLastVisitAt, _this.nextLastVisitAt) || other.nextLastVisitAt == _this.nextLastVisitAt)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ClientsPageDto&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.nextClientId, _this.nextClientId) || other.nextClientId == _this.nextClientId)&&(identical(other.nextLastVisitAt, _this.nextLastVisitAt) || other.nextLastVisitAt == _this.nextLastVisitAt)&&(identical(other.nextName, _this.nextName) || other.nextName == _this.nextName)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ClientsPageDto;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.nextClientId,_this.nextLastVisitAt,_this.timezone);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.nextClientId,_this.nextLastVisitAt,_this.nextName,_this.timezone);
 }
 
 @override
 String toString() {
   final _this = this as ClientsPageDto;
-  return 'ClientsPageDto(items: ${_this.items}, nextClientId: ${_this.nextClientId}, nextLastVisitAt: ${_this.nextLastVisitAt}, timezone: ${_this.timezone})';
+  return 'ClientsPageDto(items: ${_this.items}, nextClientId: ${_this.nextClientId}, nextLastVisitAt: ${_this.nextLastVisitAt}, nextName: ${_this.nextName}, timezone: ${_this.timezone})';
 }
 
 
@@ -330,7 +330,7 @@ abstract mixin class $ClientsPageDtoCopyWith<$Res>  {
   factory $ClientsPageDtoCopyWith(ClientsPageDto value, $Res Function(ClientsPageDto) _then) = _$ClientsPageDtoCopyWithImpl;
 @useResult
 $Res call({
- List<SalonClientDto> items, String? nextClientId, String? nextLastVisitAt, String? timezone
+ List<SalonClientDto> items, String? nextClientId, String? nextLastVisitAt, String? nextName, String? timezone
 });
 
 
@@ -347,11 +347,12 @@ class _$ClientsPageDtoCopyWithImpl<$Res>
 
 /// Create a copy of ClientsPageDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? nextClientId = freezed,Object? nextLastVisitAt = freezed,Object? timezone = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? nextClientId = freezed,Object? nextLastVisitAt = freezed,Object? nextName = freezed,Object? timezone = freezed,}) {
   return _then(ClientsPageDto(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<SalonClientDto>,nextClientId: freezed == nextClientId ? _self.nextClientId : nextClientId // ignore: cast_nullable_to_non_nullable
 as String?,nextLastVisitAt: freezed == nextLastVisitAt ? _self.nextLastVisitAt : nextLastVisitAt // ignore: cast_nullable_to_non_nullable
+as String?,nextName: freezed == nextName ? _self.nextName : nextName // ignore: cast_nullable_to_non_nullable
 as String?,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -438,10 +439,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<SalonClientDto> items,  String? nextClientId,  String? nextLastVisitAt,  String? timezone)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<SalonClientDto> items,  String? nextClientId,  String? nextLastVisitAt,  String? nextName,  String? timezone)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ClientsPageDto() when $default != null:
-return $default(_that.items,_that.nextClientId,_that.nextLastVisitAt,_that.timezone);case _:
+return $default(_that.items,_that.nextClientId,_that.nextLastVisitAt,_that.nextName,_that.timezone);case _:
   return orElse();
 
 }
@@ -459,10 +460,10 @@ return $default(_that.items,_that.nextClientId,_that.nextLastVisitAt,_that.timez
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<SalonClientDto> items,  String? nextClientId,  String? nextLastVisitAt,  String? timezone)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<SalonClientDto> items,  String? nextClientId,  String? nextLastVisitAt,  String? nextName,  String? timezone)  $default,) {final _that = this;
 switch (_that) {
 case _ClientsPageDto():
-return $default(_that.items,_that.nextClientId,_that.nextLastVisitAt,_that.timezone);case _:
+return $default(_that.items,_that.nextClientId,_that.nextLastVisitAt,_that.nextName,_that.timezone);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -479,10 +480,10 @@ return $default(_that.items,_that.nextClientId,_that.nextLastVisitAt,_that.timez
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<SalonClientDto> items,  String? nextClientId,  String? nextLastVisitAt,  String? timezone)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<SalonClientDto> items,  String? nextClientId,  String? nextLastVisitAt,  String? nextName,  String? timezone)?  $default,) {final _that = this;
 switch (_that) {
 case _ClientsPageDto() when $default != null:
-return $default(_that.items,_that.nextClientId,_that.nextLastVisitAt,_that.timezone);case _:
+return $default(_that.items,_that.nextClientId,_that.nextLastVisitAt,_that.nextName,_that.timezone);case _:
   return null;
 
 }
@@ -494,7 +495,7 @@ return $default(_that.items,_that.nextClientId,_that.nextLastVisitAt,_that.timez
 
 
 class _ClientsPageDto implements ClientsPageDto {
-  const _ClientsPageDto({ List<SalonClientDto> items = const [], this.nextClientId, this.nextLastVisitAt, this.timezone}): _items = items;
+  const _ClientsPageDto({ List<SalonClientDto> items = const [], this.nextClientId, this.nextLastVisitAt, this.nextName, this.timezone}): _items = items;
   
 
  final  List<SalonClientDto> _items;
@@ -506,6 +507,7 @@ class _ClientsPageDto implements ClientsPageDto {
 
 @override final  String? nextClientId;
 @override final  String? nextLastVisitAt;
+@override final  String? nextName;
 @override final  String? timezone;
 
 /// Create a copy of ClientsPageDto
@@ -518,18 +520,18 @@ _$ClientsPageDtoCopyWith<_ClientsPageDto> get copyWith => __$ClientsPageDtoCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClientsPageDto&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.nextClientId, nextClientId) || other.nextClientId == nextClientId)&&(identical(other.nextLastVisitAt, nextLastVisitAt) || other.nextLastVisitAt == nextLastVisitAt)&&(identical(other.timezone, timezone) || other.timezone == timezone));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ClientsPageDto&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.nextClientId, nextClientId) || other.nextClientId == nextClientId)&&(identical(other.nextLastVisitAt, nextLastVisitAt) || other.nextLastVisitAt == nextLastVisitAt)&&(identical(other.nextName, nextName) || other.nextName == nextName)&&(identical(other.timezone, timezone) || other.timezone == timezone));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),nextClientId,nextLastVisitAt,timezone);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),nextClientId,nextLastVisitAt,nextName,timezone);
 }
 
 @override
 String toString() {
-    return 'ClientsPageDto(items: $items, nextClientId: $nextClientId, nextLastVisitAt: $nextLastVisitAt, timezone: $timezone)';
+    return 'ClientsPageDto(items: $items, nextClientId: $nextClientId, nextLastVisitAt: $nextLastVisitAt, nextName: $nextName, timezone: $timezone)';
 }
 
 
@@ -540,7 +542,7 @@ abstract mixin class _$ClientsPageDtoCopyWith<$Res> implements $ClientsPageDtoCo
   factory _$ClientsPageDtoCopyWith(_ClientsPageDto value, $Res Function(_ClientsPageDto) _then) = __$ClientsPageDtoCopyWithImpl;
 @override @useResult
 $Res call({
- List<SalonClientDto> items, String? nextClientId, String? nextLastVisitAt, String? timezone
+ List<SalonClientDto> items, String? nextClientId, String? nextLastVisitAt, String? nextName, String? timezone
 });
 
 
@@ -557,11 +559,12 @@ class __$ClientsPageDtoCopyWithImpl<$Res>
 
 /// Create a copy of ClientsPageDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? nextClientId = freezed,Object? nextLastVisitAt = freezed,Object? timezone = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? nextClientId = freezed,Object? nextLastVisitAt = freezed,Object? nextName = freezed,Object? timezone = freezed,}) {
   return _then(_ClientsPageDto(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<SalonClientDto>,nextClientId: freezed == nextClientId ? _self.nextClientId : nextClientId // ignore: cast_nullable_to_non_nullable
 as String?,nextLastVisitAt: freezed == nextLastVisitAt ? _self.nextLastVisitAt : nextLastVisitAt // ignore: cast_nullable_to_non_nullable
+as String?,nextName: freezed == nextName ? _self.nextName : nextName // ignore: cast_nullable_to_non_nullable
 as String?,timezone: freezed == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

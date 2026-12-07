@@ -27,13 +27,17 @@ abstract final class ClientsMapper {
         : ClientsCursor(
             clientId: dto.nextClientId!,
             lastVisitAt: _instant(dto.nextLastVisitAt),
+            name: dto.nextName,
           ),
   );
 
-  /// The cursor as the function takes it back.
+  /// The cursor as the function takes it back, with the name it orders
+  /// the clients without a visit by (without it, the next page of those
+  /// would start over).
   static Map<String, Object?> cursor(ClientsCursor cursor) => {
     'last_visit_at': cursor.lastVisitAt?.toIso8601String(),
     'client_id': cursor.clientId,
+    if (cursor.name case final String name) 'name': name,
   };
 
   /// The name and contact of a record; null without an id.
