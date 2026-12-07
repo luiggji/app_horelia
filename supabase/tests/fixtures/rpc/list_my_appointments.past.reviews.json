@@ -1,7 +1,7 @@
 {
     "appointments": [
         {
-            "id": "1d3312c7-a723-4f90-aad6-5ba12cd61ce1",
+            "id": "37a00a2b-2f2d-4023-88d9-f670b5d1b3e8",
             "note": null,
             "place": {
                 "id": "5eed0000-0000-4000-8000-0000000000e1",
@@ -16,18 +16,18 @@
             },
             "rating": 5,
             "review": {
-                "id": "55fe2534-b39e-4572-92aa-d4fbd7eb5c67",
+                "id": "970ac0f8-b355-4a38-9f77-0d50361a731c",
                 "rating": 5,
                 "status": "published",
-                "published_at": "2026-12-02T21:46:20.266414+00:00",
+                "published_at": "2026-12-07T22:40:38.577698+00:00",
                 "taken_down_reason": null,
                 "replaced_by_published_at": null
             },
-            "ends_at": "2026-11-30T18:00:00+00:00",
+            "ends_at": "2026-12-05T18:00:00+00:00",
             "services": [
                 {
                     "name": "Esmaltação em gel",
-                    "starts_at": "2026-11-30T17:00:00+00:00",
+                    "starts_at": "2026-12-05T17:00:00+00:00",
                     "image_path": null,
                     "price_mode": "fixed",
                     "addon_names": [
@@ -40,19 +40,20 @@
                 }
             ],
             "timezone": "America/Sao_Paulo",
-            "starts_at": "2026-11-30T17:00:00+00:00",
+            "starts_at": "2026-12-05T17:00:00+00:00",
             "can_review": false,
             "total_cents": 7000,
             "reminder_lead": "hours_24",
             "display_status": "completed",
-            "review_deadline": "2026-12-31T03:00:00+00:00",
-            "free_cancel_until": "2026-11-29T17:00:00+00:00",
+            "review_deadline": "2027-01-05T03:00:00+00:00",
+            "free_cancel_until": "2026-12-04T17:00:00+00:00",
             "cancel_notice_hours": 24,
             "attendance_requested": false,
+            "booked_by_establishment": false,
             "late_reschedule_available": true
         },
         {
-            "id": "9fb84246-bc85-4675-86e5-afafd298c458",
+            "id": "059b72f8-3982-4345-8e97-48797ddf8384",
             "note": null,
             "place": {
                 "id": "5eed0000-0000-4000-8000-0000000000e1",
@@ -67,11 +68,11 @@
             },
             "rating": null,
             "review": null,
-            "ends_at": "2026-11-28T19:40:00+00:00",
+            "ends_at": "2026-12-03T19:40:00+00:00",
             "services": [
                 {
                     "name": "Manicure",
-                    "starts_at": "2026-11-28T19:00:00+00:00",
+                    "starts_at": "2026-12-03T19:00:00+00:00",
                     "image_path": null,
                     "price_mode": "fixed",
                     "addon_names": [
@@ -84,19 +85,20 @@
                 }
             ],
             "timezone": "America/Sao_Paulo",
-            "starts_at": "2026-11-28T19:00:00+00:00",
+            "starts_at": "2026-12-03T19:00:00+00:00",
             "can_review": false,
             "total_cents": 4000,
             "reminder_lead": "hours_24",
             "display_status": "no_show",
-            "review_deadline": "2026-12-29T03:00:00+00:00",
-            "free_cancel_until": "2026-11-27T19:00:00+00:00",
+            "review_deadline": "2027-01-03T03:00:00+00:00",
+            "free_cancel_until": "2026-12-02T19:00:00+00:00",
             "cancel_notice_hours": 24,
             "attendance_requested": false,
+            "booked_by_establishment": false,
             "late_reschedule_available": true
         },
         {
-            "id": "07c5a278-b1f1-4f86-ac22-61949e9c02bd",
+            "id": "855ddcd9-82bc-46db-ad5b-b2e66c833771",
             "note": null,
             "place": {
                 "id": "5eed0000-0000-4000-8000-0000000000e1",
@@ -111,11 +113,11 @@
             },
             "rating": null,
             "review": null,
-            "ends_at": "2026-10-23T17:40:00+00:00",
+            "ends_at": "2026-10-28T17:40:00+00:00",
             "services": [
                 {
                     "name": "Manicure",
-                    "starts_at": "2026-10-23T17:00:00+00:00",
+                    "starts_at": "2026-10-28T17:00:00+00:00",
                     "image_path": null,
                     "price_mode": "fixed",
                     "addon_names": [
@@ -128,15 +130,16 @@
                 }
             ],
             "timezone": "America/Sao_Paulo",
-            "starts_at": "2026-10-23T17:00:00+00:00",
+            "starts_at": "2026-10-28T17:00:00+00:00",
             "can_review": false,
             "total_cents": 4000,
             "reminder_lead": "hours_24",
             "display_status": "completed",
-            "review_deadline": "2026-11-23T03:00:00+00:00",
-            "free_cancel_until": "2026-10-22T17:00:00+00:00",
+            "review_deadline": "2026-11-28T03:00:00+00:00",
+            "free_cancel_until": "2026-10-27T17:00:00+00:00",
             "cancel_notice_hours": 24,
             "attendance_requested": false,
+            "booked_by_establishment": false,
             "late_reschedule_available": true
         }
     ]

@@ -1,0 +1,61 @@
+{
+    "items": [
+        {
+            "id": "2e0ffe93-8f3d-4171-9c68-1318dfeeb164",
+            "ends_at": "2026-12-16T23:10:00+00:00",
+            "starts_at": "2026-12-16T22:30:00+00:00",
+            "service_id": "5eed0004-0000-4000-8000-000000000105",
+            "addon_names": [
+            ],
+            "service_name": "Manicure",
+            "variant_name": null,
+            "buffer_minutes": 0,
+            "staff_member_id": "5eed0004-0000-4000-8000-00000000f102",
+            "staff_display_name": "Carla"
+        }
+    ],
+    "actions": {
+        "can_cancel": true,
+        "can_correct": false,
+        "can_complete": false,
+        "can_reschedule": true,
+        "can_open_record": true,
+        "can_mark_no_show": false
+    },
+    "history": [
+        {
+            "at": "2026-12-07T22:36:00.31097+00:00",
+            "late": false,
+            "action": "appointment.fit_in",
+            "reason": null,
+            "to_status": "confirmed",
+            "actor_name": null,
+            "actor_role": "system",
+            "from_status": null
+        }
+    ],
+    "appointment": {
+        "id": "e650ed1c-40db-44a9-89ac-012260134702",
+        "note": null,
+        "flags": [
+            "outside_schedule"
+        ],
+        "client": {
+            "name": "Dona Cida",
+            "has_app": false,
+            "whatsapp_e164": "+5543988887777"
+        },
+        "fit_in": true,
+        "source": "establishment",
+        "status": "confirmed",
+        "ends_at": "2026-12-16T23:10:00+00:00",
+        "timezone": "America/Sao_Paulo",
+        "client_id": "5eed0008-0000-4000-8000-0000000000c1",
+        "starts_at": "2026-12-16T22:30:00+00:00",
+        "attendance": "not_requested",
+        "staff_note": null,
+        "client_reason": null,
+        "booked_by_name": "Marina Alves",
+        "establishment_id": "5eed0000-0000-4000-8000-0000000000e1"
+    }
+}

@@ -983,6 +983,43 @@ select jsonb_pretty(pg_temp.refusal(format('select public.request_client_merge(%
 reset role;
 insert into fx select 'merge_request', r.id::text from public.client_merge_requests r
   where r.unlinked_client_id = pg_temp.v('paper')::uuid and r.status = 'pending';
+
+-- T123: what the claim behind public.claim_notification_deliveries (the
+-- service role) hands over for the three notices of Lívia (booked and moved
+-- by the salon, the merge request), in that order, with the push on and a
+-- phone of hers. In a savepoint: the deliveries of the rest are parked, the
+-- three notices are delivered again at noon of tomorrow in the salon (no
+-- quiet hours), and nothing of it stays for the answers after.
+savepoint notices8;
+select private.set_notification_channel('push', true) \g /dev/null
+select pg_temp.act(pg_temp.v('livia')::uuid) \g /dev/null
+select public.register_push_device('falso-falso-falso-11', 'dev') \g /dev/null
+reset role;
+update public.notification_deliveries set status = 'skipped', last_error_code = 'fixture_parked' where status = 'queued';
+create temp table notices8 on commit drop as
+  select n.id, n.kind from public.notifications n
+  where n.recipient_profile_id = pg_temp.v('livia')::uuid
+    and n.kind in ('appointment_booked_by_establishment', 'appointment_rescheduled_by_establishment', 'client_merge_request');
+delete from public.notification_deliveries d using notices8 x where d.notification_id = x.id;
+update public.notifications n set status = 'scheduled', delivered_at = null from notices8 x where n.id = x.id;
+select private.deliver_notification(x.id, private.local_bound(current_date + 1, '12:00', 'America/Sao_Paulo')) from notices8 x \g /dev/null
+-- Her list, with the three (T123: the merge request carries its id in the
+-- payload).
+select pg_temp.act(pg_temp.v('livia')::uuid) \g /dev/null
+\o :out/list_my_notifications.salon_notices.json
+select jsonb_pretty(public.list_my_notifications());
+\o
+reset role;
+\o :out/claim_notification_deliveries.salon_notices.json
+select jsonb_pretty(coalesce(jsonb_agg(c.item order by array_position(
+    array['appointment_booked_by_establishment', 'appointment_rescheduled_by_establishment', 'client_merge_request'], c.item ->> 'kind'),
+    c.item ->> 'channel'), '[]'::jsonb))
+from jsonb_array_elements(private.claim_notification_deliveries_at(50,
+  private.local_bound(current_date + 1, '12:00', 'America/Sao_Paulo'))) as c (item)
+where c.item ->> 'kind' in ('appointment_booked_by_establishment', 'appointment_rescheduled_by_establishment', 'client_merge_request');
+\o
+rollback to savepoint notices8;
+reset role;
 select pg_temp.act(pg_temp.v('livia')::uuid) \g /dev/null
 \o :out/get_merge_request.json
 select jsonb_pretty(public.get_merge_request(pg_temp.v('merge_request')::uuid));
@@ -1026,6 +1063,43 @@ select pg_temp.act(pg_temp.v('carla_login')::uuid) \g /dev/null
 \o :out/get_salon_client.professional.json
 select jsonb_pretty(public.get_salon_client(pg_temp.v('cida')::uuid));
 \o
+reset role;
+
+-- The agenda and the time of a fit-in of Dona Cida, who has no app (the
+-- seed: with Carla, after the schedule, nine days ahead), and a past time
+-- left open (her visit of 14 days ago, back to confirmed in a savepoint):
+-- unclosed[] carries client_id.
+reset role;
+insert into fx select 'cida_fit_in', a.id::text from public.appointments a
+  where a.client_id = pg_temp.v('cida')::uuid and a.fit_in and a.starts_at > now() and a.status = 'confirmed'
+    and a.source = 'establishment' and a.staff_note is null
+  order by a.starts_at desc limit 1;
+insert into fx select 'cida_fit_in_day', private.local_date(a.starts_at, 'America/Sao_Paulo')::text
+  from public.appointments a where a.id = pg_temp.v('cida_fit_in')::uuid;
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/get_salon_appointment.fit_in.json
+select jsonb_pretty(public.get_salon_appointment(pg_temp.v('cida_fit_in')::uuid));
+\o :out/get_salon_agenda.fit_in.json
+select jsonb_pretty(public.get_salon_agenda(pg_temp.v('salon')::uuid, pg_temp.v('cida_fit_in_day')::date, 1, pg_temp.v('carla')::uuid));
+\o
+reset role;
+savepoint unclosed8;
+insert into fx select 'cida_open', a.id::text from public.appointments a
+  where a.client_id = pg_temp.v('cida')::uuid and a.status = 'completed' and a.starts_at < now()
+  order by a.starts_at desc limit 1;
+insert into fx select 'cida_open_day', private.local_date(a.starts_at, 'America/Sao_Paulo')::text
+  from public.appointments a where a.id = pg_temp.v('cida_open')::uuid;
+-- The guard of the transitions never reopens a time; only here, for the
+-- shape of the answer, inside the savepoint.
+alter table public.appointments disable trigger appointments_guard_change;
+update public.appointments set status = 'confirmed', closed_at = null where id = pg_temp.v('cida_open')::uuid;
+alter table public.appointments enable trigger appointments_guard_change;
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/get_salon_agenda.unclosed.json
+select jsonb_pretty(public.get_salon_agenda(pg_temp.v('salon')::uuid, pg_temp.v('cida_open_day')::date, 1, pg_temp.v('carla')::uuid));
+\o
+reset role;
+rollback to savepoint unclosed8;
 reset role;
 
 -- M9: the owner erases Dona Cida; the record of a deleted account.
