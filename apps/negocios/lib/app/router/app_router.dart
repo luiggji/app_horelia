@@ -23,6 +23,7 @@ import 'package:horelia_negocios/features/clients/ui/views/clients_page.dart';
 import 'package:horelia_negocios/features/identity/ui/view_models/photos_state.dart';
 import 'package:horelia_negocios/features/identity/ui/views/identity_page.dart';
 import 'package:horelia_negocios/features/identity/ui/views/photos_page.dart';
+import 'package:horelia_negocios/features/onboarding/ui/views/terms_page.dart';
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
 import 'package:horelia_negocios/features/salon_booking/ui/views/salon_booking_page.dart';
@@ -767,4 +768,25 @@ class JoinRoute extends GoRouteData with $JoinRoute {
           : InvitationPage(token: token),
     );
   }
+}
+
+/// NGW-32, the terms of the version in force; the gate opens it when
+/// `get_my_access` says `terms = accept`. [from] is where she was going.
+@TypedGoRoute<TermsRoute>(path: TermsRoute.path)
+class TermsRoute extends GoRouteData with $TermsRoute {
+  const TermsRoute({required this.establishmentId, this.from});
+
+  static const String path = '/e/:establishmentId/terms';
+
+  final String establishmentId;
+  final String? from;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(
+        key: ValueKey('terms-$establishmentId'),
+        child: isSalonId(establishmentId)
+            ? TermsPage(establishmentId: establishmentId, from: from)
+            : const NotFoundView(),
+      );
 }
