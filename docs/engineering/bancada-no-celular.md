@@ -390,6 +390,14 @@ filtros: anote se isso incomodar.
 
 ---
 
+### 4.6 Spec 010: código de recuperação do segundo passo (quando o Negócios tiver o segundo passo)
+
+Não provado: o Supabase pode encerrar as sessões da pessoa quando o fator dela é apagado.
+Use um código de recuperação no Negócios e anote se a pessoa continua dentro ou precisa entrar
+de novo com o código do e-mail.
+
+---
+
 ## 5. O que olhar além de "funciona" (para a rodada de design)
 
 Em cada tela do roteiro, de passagem. Anote só o que estiver errado.

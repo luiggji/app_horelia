@@ -34,7 +34,7 @@ Pode responder tudo numa mensagem, por exemplo: "1 a 8 como recomendado".
 | 5 | Para onde vai o "Falar com a Horélia" (aviso de salão suspenso, equipe) | WhatsApp da Horélia e um e-mail; diga o número e o e-mail | "Falar com a Horélia: WhatsApp … e e-mail …" |
 | 6 | Quando a dona lança uma folga, o aviso diz que a profissional está "ocupada em outro salão", sem dizer onde nem com quem | manter assim | "manter ocupada" |
 | 7 | No app da cliente, "Sair de todos os lugares" vale em até 1 hora (no Negócios, na hora) | aceitar | "aceito 1 hora" |
-| 8 | Pranchas das telas do Negócios (specs 008, 009 e 010) e os textos dos avisos novos da 008 | aprovar como estão; os ajustes entram na rodada de design | "pranchas aprovadas" |
+| 8 | Pranchas das telas do Negócios (specs 008, 009 e 010), os textos dos avisos novos da 008 e os rascunhos dos 7 e-mails novos da 010 (convite, envio para análise, aprovado, devolvido, teste acabando, teste acabou, segundo passo zerado) | aprovar como estão; os ajustes entram na rodada de design | "pranchas aprovadas" |
 
 As prévias das pranchas estão em `docs/design/previas/008/`, `009/` e `010/`.
 

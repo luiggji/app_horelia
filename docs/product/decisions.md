@@ -675,6 +675,25 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
   (`ValidationFailure(code, invalidCode)`, tabela do ADR-0019).
 - O cabeçalho `x-horelia-build` só vai quando o app passa o número; sem ele, nada muda.
 
+### Funções do servidor da spec 010 (F86, 07/12/2026)
+
+O contrato não dizia alguns nomes; a frente A da 010 precisa casar com eles (detalhes em
+`supabase/functions/dispatch-notifications/testdata/README.md`, no ramo `feat/010-functions`):
+
+- Campos dos e-mails novos: `invitation_id`, `invited_by_name`, `issued_by_platform`, `role`,
+  `expires_at`, `establishment_id`, `trial_ends_on` e `return_reason` (o `reason` continua
+  proibido no e-mail).
+- Web Push na fila: `web_push_targets` (`subscription_id`, `endpoint`, `p256dh`, `auth`) e
+  `web_push_data`; `finish_web_push_target(p_subscription_id, p_result)` com `sent`, `gone`
+  (404 e 410, para apagar) ou `failed`. A chave `WEB_PUSH_VAPID_PRIVATE_KEY` é o escalar de
+  32 bytes em base64url; a pública sai dela (o gerador da frente E segue esse formato).
+- Funções novas pedidas ao banco: `second_step_locked_until(p_profile_id)` e
+  `get_second_factor_reset_request(p_request_id)`, mais envoltórios públicos só para
+  `service_role` das funções de `private` que a `second-step` chama. O passo do
+  `account-cleanup` só roda com `second_factor_pending` e termina com `p_step='second_factor'`.
+- Sem `NEGOCIOS_WEB_URL`, o convite termina `skipped` (`no_link`). Se a dona tiver que ver
+  "E-mail não enviado", a contagem do banco precisa incluir o `skipped`.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |

@@ -417,35 +417,41 @@ prancha nem nada do dono.
 **Purpose**: segundo passo, e-mails novos e Web Push no servidor. Começa já (com Auth, banco e
 serviço de push falsos); o contrato espera T046.
 
-- [ ] T049 [P] [US8] `fn/_shared/web_push.ts`: JWT VAPID ES256 e cifra `aes128gcm` (RFC 8291)
+- [x] T049 [P] [US8] `fn/_shared/web_push.ts`: JWT VAPID ES256 e cifra `aes128gcm` (RFC 8291)
   só com WebCrypto, sem biblioteca; `deno test` com os vetores da RFC 8291 e da RFC 8292
-- [ ] T050 [P] [US5] `fn/second-step/index.ts` e `handler.ts`: `POST /verify` (`{factor_id,
+  Pronta no ramo `feat/010-functions` (F86, 07/12/2026); entra na `main` depois do banco da 008 e da frente A da 010.
+- [x] T050 [P] [US5] `fn/second-step/index.ts` e `handler.ts`: `POST /verify` (`{factor_id,
   code}`; confere a trava; `challenge` e `verify` do Auth **com o token da pessoa**; grava a
   tentativa; `200 {session}` ou `409 {code, locked_until}`), `POST /recover` (`{code}`; trava,
   código, apaga os fatores pelo Auth admin, histórico), `POST /admin-reset` (`{request_id}`);
   entrada validada com zod; nada de código, e-mail ou id de pessoa em log ou Sentry (lista
   branca do ADR-0034); `deno test` com o Auth falso: acerto, erro, 5 erros, trava vencida,
   recuperação usada duas vezes, reset (**Espera T006 (a)** para o formato do token)
-- [ ] T051 [P] [US1] [US2] [US6] `fn/dispatch-notifications/`: moldes de e-mail
+  Pronta no ramo `feat/010-functions` (F86, 07/12/2026); entra na `main` depois do banco da 008 e da frente A da 010.
+- [x] T051 [P] [US1] [US2] [US6] `fn/dispatch-notifications/`: moldes de e-mail
   `invitation_sent` (salão, quem convidou, papel em palavras simples, validade no fuso do salão,
   botão para `NEGOCIOS_WEB_URL` + `/invite/<id>` ou `/join?token=`; FR-004),
   `establishment_submitted`, `establishment_approved`, `establishment_returned` (com o motivo),
   `trial_ending`, `trial_ended`, `second_factor_reset`; audiências `invitee` e `platform`
   (`HORELIA_OPS_EMAIL` vazio: `skipped`; `NEGOCIOS_WEB_URL` vazio: o convite não sai); nenhum
   dado de cliente (FR-051); `deno test` de cada molde
-- [ ] T052 [US8] `fn/dispatch-notifications/`: canal `web_push` com `_shared/web_push.ts`:
+  Pronta no ramo `feat/010-functions` (F86, 07/12/2026); entra na `main` depois do banco da 008 e da frente A da 010.
+- [x] T052 [US8] `fn/dispatch-notifications/`: canal `web_push` com `_shared/web_push.ts`:
   lê `web_push_targets` e `web_push_data`, mensagem `v: 1` do
   [web-e-avisos.md](contracts/web-e-avisos.md#mensagem-de-web-push), `TTL` até o início, `Urgency:
   high`; `201` sucesso, `404` e `410` chamam `finish_web_push_target`, `429` e `5xx` repetem pela
   regra da fila, o resto `failed`; sem `WEB_PUSH_VAPID_PRIVATE_KEY` termina `skipped`; idempotente
   pelo id da entrega; log só com o id da entrega e o código; `deno test` com o serviço de push
   falso (**Espera T049**)
-- [ ] T053 [P] `fn/account-cleanup/`: passo novo que apaga os fatores TOTP da conta excluída
+  Pronta no ramo `feat/010-functions` (F86, 07/12/2026); entra na `main` depois do banco da 008 e da frente A da 010.
+- [x] T053 [P] `fn/account-cleanup/`: passo novo que apaga os fatores TOTP da conta excluída
   pelo Auth admin, idempotente; `deno test`
+  Pronta no ramo `feat/010-functions` (F86, 07/12/2026); entra na `main` depois do banco da 008 e da frente A da 010.
 - [ ] T054 Contrato: os handlers de T050 a T053 leem as respostas de exemplo de T046 (**Espera
   T046**)
-- [ ] T055 Verificação: `deno fmt --check`, `deno lint`, `deno check --frozen */index.ts`,
+- [x] T055 Verificação: `deno fmt --check`, `deno lint`, `deno check --frozen */index.ts`,
   `deno test --frozen --allow-env`
+  Pronta no ramo `feat/010-functions` (F86, 07/12/2026); entra na `main` depois do banco da 008 e da frente A da 010.
 
 ---
 
