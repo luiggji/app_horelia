@@ -7,6 +7,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
+import 'package:horelia_negocios/app/widgets/unsaved_changes_guard.dart';
 import 'package:horelia_negocios/demo/demo_ids.dart';
 import 'package:horelia_negocios/features/services/domain/entities/salon_service.dart';
 import 'package:horelia_negocios/features/services/domain/entities/service_draft.dart';
@@ -120,7 +121,7 @@ void main() {
   testWidgets('a new service: niche, kind, name, price, who does it', (
     tester,
   ) async {
-    await _open(tester, '$_salon/services/new');
+    final router = await _open(tester, '$_salon/services/new');
     expect(find.text(l10n.serviceNewTitle), findsOneWidget);
     expect(find.text(l10n.serviceTypeChooseNiche), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(l10n.serviceNiche));
@@ -137,6 +138,13 @@ void main() {
     await _tap(tester, find.bySemanticsLabel('Bianca'));
     await _save(tester);
     expect(find.text(l10n.serviceCreatedToast('Pé e mão')), findsOneWidget);
+    // Saved: back to the list without asking "Sair sem salvar?".
+    expect(find.byType(UnsavedChangesDialog), findsNothing);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '$_salon/services',
+    );
+    expect(find.byType(ServicesPage), findsOneWidget);
     final saved = await getIt<SalonServicesRepository>().load(DemoIds.belaFlor);
     final created = saved.valueOrNull!.all.firstWhere(
       (service) => service.name == 'Pé e mão',
