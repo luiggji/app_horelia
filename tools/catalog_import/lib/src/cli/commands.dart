@@ -10,11 +10,14 @@ import 'package:horelia_catalog_import/src/importing/importer.dart';
 import 'package:horelia_catalog_import/src/photos/photo_prep.dart';
 import 'package:horelia_catalog_import/src/photos/random_name.dart';
 import 'package:horelia_catalog_import/src/reconcile/reconciler.dart';
+import 'package:horelia_catalog_import/src/remote/admin_auth.dart';
 import 'package:horelia_catalog_import/src/remote/gateway.dart';
 import 'package:horelia_catalog_import/src/remote/project_config.dart';
 import 'package:horelia_catalog_import/src/reviews/review_moderation.dart';
 import 'package:horelia_catalog_import/src/sheet/workbook_writer.dart';
 import 'package:path/path.dart' as p;
+
+part 'admin_commands.dart';
 
 /// The commands of `bin/catalog.dart` (contracts/import.md, "Comandos").
 class CatalogCommandRunner extends CommandRunner<int> {
@@ -30,6 +33,7 @@ class CatalogCommandRunner extends CommandRunner<int> {
              '(spec 004, US-025) e decide os pedidos de análise de avaliações '
              '(spec 007, US-076).',
        ) {
+    addCommand(_LoginCommand(this));
     addCommand(_TemplateCommand(this));
     addCommand(_CheckCommand(this));
     addCommand(_ImportCommand(this));
@@ -122,14 +126,17 @@ abstract class _Base extends Command<int> {
     return value;
   }
 
-  /// Runs [body] with a session as the admin, closed at the end.
+  /// Runs [body] with a session as the admin, closed at the end. With
+  /// [enrolling], the session may lack the second factor (`mfa enroll`).
   Future<int> withAdmin(
-    Future<int> Function(CatalogGateway gateway) body,
-  ) async {
+    Future<int> Function(AdminSession gateway) body, {
+    bool enrolling = false,
+  }) async {
     final gateway = await runner_.connect(
       option('env'),
       out,
       email: argResults!.option('email'),
+      enrolling: enrolling,
     );
     try {
       return await body(gateway);
