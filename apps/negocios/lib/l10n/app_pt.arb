@@ -3980,5 +3980,368 @@
   "accountSecuritySharedOff": "Neste navegador, a sessão fica guardada. No computador do salão, marque \"Este é o computador do salão\" ao entrar.",
   "accountSecurityLoadFailed": "Não deu para carregar a sua conta. Tente de novo.",
   "accountMenuSecurity": "Conta e segurança",
-  "accountMenuSwitchPerson": "Trocar de pessoa"
+  "accountMenuSwitchPerson": "Trocar de pessoa",
+  "salonYoursTitle": "Seu salão",
+  "salonAreaStart": "Primeiros passos",
+  "salonAreaRegistration": "Dados do salão",
+  "salonAreaTeamAccess": "Acesso da equipe",
+  "startTitle": "Primeiros passos",
+  "startProgress": "{done} de {total} prontos",
+  "@startProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "startProgressLabel": "Progresso dos itens obrigatórios",
+  "startRequiredTitle": "O que falta para {salon} aparecer para as clientes",
+  "@startRequiredTitle": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "startRequiredTitleNoName": "O que falta para o salão aparecer para as clientes",
+  "startRecommendedTitle": "Recomendados",
+  "startRecommendedHint": "Não travam o envio.",
+  "startDone": "Pronto",
+  "startMissing": "Falta",
+  "startHoreliaFills": "A Horélia preenche para você",
+  "startItemRegistration": "Nome, documento, WhatsApp, e-mail e fuso",
+  "startItemAddress": "Endereço e ponto no mapa",
+  "startItemAddressPoint": "A Horélia confere o ponto no mapa para você",
+  "startItemService": "Serviços e equipe",
+  "startItemServiceHint": "Pelo menos um serviço com uma profissional",
+  "startItemHours": "Horário de funcionamento",
+  "startItemCover": "Capa do salão",
+  "startItemCoverHint": "A foto grande do alto do perfil",
+  "startItemAccent": "Cor do salão",
+  "startItemAccentHint": "Aparece só em detalhes",
+  "startRecInviteTeam": "Convidar a equipe",
+  "startRecInviteTeamHint": "Cada uma vê a própria agenda",
+  "startRecNotifications": "Ligar os avisos neste navegador",
+  "startRecNotificationsHint": "Saiba na hora quando uma cliente marcar",
+  "startRecInstall": "Instalar na tela inicial",
+  "startRecInstallHint": "Abre como um app, sem a barra do navegador",
+  "startRecRules": "Conferir as regras da agenda",
+  "startRecRulesHint": "Antecedência e prazo de cancelamento",
+  "startSkip": "Pular por enquanto",
+  "startSkipped": "Você pulou. Dá para fazer quando quiser.",
+  "startUnskip": "Fazer agora",
+  "startSubmit": "Enviar para a Horélia analisar",
+  "startSubmitting": "Enviando",
+  "startSubmitHint": "A Horélia analisa em até 2 dias úteis e avisa por e-mail.",
+  "startSubmitBlocked": "{count, plural, =1{Falta 1 item obrigatório.} other{Faltam {count} itens obrigatórios.}}",
+  "@startSubmitBlocked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startRefusedMissing": "O banco disse que ainda falta: {items}.",
+  "@startRefusedMissing": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "startRefused": "Não deu para enviar. Nada mudou. Tente de novo.",
+  "startReviewTitle": "A Horélia está analisando o seu salão",
+  "startReviewMessage": "A análise leva até 2 dias úteis. Você recebe um e-mail quando terminar.",
+  "startReviewSince": "Enviado em {date}.",
+  "@startReviewSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "startReturnedLead": "A Horélia devolveu o salão.",
+  "startReturnedReason": "Motivo: \"{reason}\"",
+  "@startReturnedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "startLiveTitle": "{salon} está no ar",
+  "@startLiveTitle": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "startLiveTitleNoName": "O seu salão está no ar",
+  "startLiveMessage": "As clientes já podem encontrar e agendar. O teste grátis de 30 dias começou hoje, sem cartão.",
+  "startListed": "Aparecer na busca",
+  "startListedHint": "Desligado, o salão só aparece pelo link.",
+  "startGoToAgenda": "Ir para a agenda",
+  "startTeamTitle": "A dona está terminando o cadastro",
+  "startTeamMessage": "Quando a Horélia aprovar, o salão aparece para as clientes. Enquanto isso, a agenda já funciona.",
+  "startLoadFailed": "Não deu para carregar o que falta. Tente de novo em instantes.",
+  "missingName": "nome",
+  "missingDocument": "documento",
+  "missingAddress": "endereço",
+  "missingLocation": "ponto no mapa",
+  "missingWhatsapp": "WhatsApp",
+  "missingContactEmail": "e-mail",
+  "missingTimezone": "fuso",
+  "missingService": "serviços",
+  "missingBusinessHours": "horário de funcionamento",
+  "missingCover": "capa",
+  "missingAccentColor": "cor",
+  "registrationTitle": "Dados do salão",
+  "registrationIntro": "O que as clientes veem e o que só a Horélia vê.",
+  "registrationName": "Nome do salão",
+  "registrationKind": "Tipo",
+  "kindSalon": "Salão de beleza",
+  "kindStudio": "Studio",
+  "kindClinic": "Clínica de estética",
+  "kindSolo": "Profissional autônoma",
+  "kindHomeService": "Atendimento em domicílio",
+  "registrationDocument": "CPF ou CNPJ",
+  "registrationDocumentHint": "Sem CNPJ, o seu CPF. Só você vê.",
+  "registrationWhatsapp": "WhatsApp de atendimento",
+  "registrationEmail": "E-mail para a Horélia",
+  "registrationEmailHint": "Só você e a Horélia veem.",
+  "registrationTimezone": "Fuso",
+  "timezoneBrasilia": "Horário de Brasília",
+  "timezoneManaus": "Horário do Amazonas",
+  "timezoneCuiaba": "Horário de Mato Grosso",
+  "timezoneNoronha": "Horário de Fernando de Noronha",
+  "timezoneRioBranco": "Horário do Acre",
+  "registrationAddressTitle": "Endereço",
+  "registrationPostalCode": "CEP",
+  "registrationStreet": "Rua",
+  "registrationNumber": "Número",
+  "registrationComplement": "Complemento",
+  "registrationDistrict": "Bairro",
+  "registrationCity": "Cidade",
+  "registrationState": "UF",
+  "registrationPointHorelia": "A Horélia confere o ponto no mapa para você.",
+  "registrationPointDone": "Ponto no mapa conferido pela Horélia.",
+  "registrationHomeService": "Atendimento em domicílio: antes de agendar, a cliente vê só o bairro e a cidade. O endereço completo aparece depois que ela marca.",
+  "registrationSlug": "Final do link do salão",
+  "registrationSlugHint": "Só letras, números e hífen. Dá para trocar.",
+  "registrationSave": "Salvar",
+  "registrationSaving": "Salvando",
+  "registrationSaved": "Dados salvos.",
+  "registrationSavedLive": "Salão no ar: cada mudança vale para as clientes assim que você salva.",
+  "registrationSaveFailed": "Não deu para salvar. O que você digitou continua aqui. Tente de novo.",
+  "registrationOwnerOnlyNote": "O documento e o e-mail de contato com a Horélia são só da dona.",
+  "registrationReadOnly": "Só a dona muda estes dados.",
+  "registrationOwnerOnlyTitle": "Os dados do salão são da dona",
+  "registrationOwnerOnlyMessage": "Fale com a dona se algo estiver diferente.",
+  "registrationListedLabel": "Aparecer na busca",
+  "registrationListedHint": "Com o salão no ar, as clientes encontram o salão na busca da Horélia.",
+  "registrationRequired": "Preencha este campo.",
+  "refusalInvalidDocument": "Este CPF ou CNPJ não é válido. Confira os números.",
+  "refusalInvalidPhone": "Este WhatsApp não é válido. Use o DDD e o número.",
+  "refusalInvalidEmail": "Este e-mail não é válido.",
+  "refusalInvalidAddress": "Confira o endereço: rua, número, bairro, cidade e UF.",
+  "refusalInvalidTimezone": "Escolha um fuso da lista.",
+  "refusalSlugInvalid": "Use só letras minúsculas, números e hífen.",
+  "refusalSlugReserved": "Esta palavra é reservada da Horélia. Escolha outra.",
+  "refusalSlugUnavailable": "Este endereço já é de outro salão.",
+  "refusalInvalidName": "Escreva o nome do salão.",
+  "refusalNotApproved": "\"Aparecer na busca\" liga depois que a Horélia aprovar o salão.",
+  "teamAccessTitle": "Acesso da equipe",
+  "teamAccessIntro": "Quem entra no Horélia Negócios do salão e o que cada uma vê.",
+  "teamAccessInvite": "Convidar",
+  "teamAccessYou": "você",
+  "teamAccessWithAccess": "Com acesso",
+  "teamAccessInvited": "Convite enviado · vale até {date}",
+  "@teamAccessInvited": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAccessAwaiting": "Aguardando a sua confirmação",
+  "teamAccessAwaitingFrom": "Aceitou pelo link: {email}",
+  "@teamAccessAwaitingFrom": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAccessNone": "Sem acesso",
+  "teamAccessNoneHint": "Não usa o Negócios. A agenda dela continua normal.",
+  "teamAccessInactive": "Acesso retirado",
+  "teamAccessEmailFailed": "E-mail não enviado",
+  "teamAccessGiveAccess": "Dar acesso",
+  "teamAccessConfirm": "Confirmar",
+  "teamAccessResend": "Mandar de novo",
+  "teamAccessCancel": "Cancelar convite",
+  "teamAccessChangeRole": "Mudar o papel",
+  "teamAccessRemove": "Tirar acesso",
+  "teamAccessRestore": "Devolver acesso",
+  "teamAccessOpenRecord": "Abrir o cadastro",
+  "teamAccessActions": "Ações de {name}",
+  "@teamAccessActions": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAccessEmpty": "Ainda não há ninguém além de você. Convide a gerência ou uma profissional.",
+  "teamAccessLoadFailed": "Não deu para carregar a equipe. Tente de novo em instantes.",
+  "teamAccessOwnerOnlyTitle": "A equipe é da dona",
+  "teamAccessOwnerOnlyMessage": "Só a dona convida, muda o papel e tira o acesso.",
+  "teamAccessSuspended": "Salão suspenso pela Horélia. Novos convites ficam fechados até ele voltar. Quem já tem acesso continua entrando.",
+  "inviteDialogTitle": "Convidar para {salon}",
+  "@inviteDialogTitle": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteDialogTitleNoName": "Convidar para o salão",
+  "inviteDialogRole": "Papel",
+  "inviteDialogRoleManager": "Gerência e recepção",
+  "inviteDialogRoleManagerHint": "Vê a agenda de todas e cuida das clientes.",
+  "inviteDialogRoleProfessional": "Profissional",
+  "inviteDialogRoleProfessionalHint": "Vê a própria agenda e as próprias clientes.",
+  "inviteDialogHow": "Como",
+  "inviteDialogByEmail": "Por e-mail",
+  "inviteDialogByLink": "Por link",
+  "inviteDialogEmail": "E-mail",
+  "inviteDialogRecord": "Cadastro de profissional",
+  "inviteDialogRecordHint": "O convite fica ligado à agenda deste cadastro.",
+  "inviteDialogNewRecord": "Profissional nova",
+  "inviteDialogNewRecordName": "Nome da profissional",
+  "inviteDialogSend": "Mandar convite",
+  "inviteDialogCreateLink": "Criar link",
+  "inviteDialogSending": "Convidando",
+  "inviteDialogCancel": "Cancelar",
+  "inviteSentEmail": "Convite enviado.",
+  "inviteLinkTitle": "Link do convite",
+  "inviteLinkMessage": "Mande este link para a pessoa. Ele vale por 7 dias, uma vez só, e você confirma quem aceitou.",
+  "inviteLinkCopy": "Copiar link",
+  "inviteLinkCopied": "Link copiado.",
+  "inviteEmailNotSent": "Convite criado, mas o e-mail não saiu. Mande o link você mesma, pelo WhatsApp.",
+  "confirmDialogTitle": "Confirmar o acesso de {name}?",
+  "@confirmDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDialogMessage": "{email} aceitou pelo link. Se não for ela, recuse: o link não vale mais e ninguém ganha acesso.",
+  "@confirmDialogMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDialogConfirm": "Confirmar acesso",
+  "confirmDialogDecline": "Não é ela, recusar",
+  "removeDialogTitle": "Tirar o acesso de {name}?",
+  "@removeDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeDialogMessage": "Ela deixa de entrar no Negócios agora. O cadastro, a agenda e os horários continuam. Dá para devolver depois.",
+  "roleDialogTitle": "Mudar o papel de {name}",
+  "@roleDialogTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roleOwnerHint": "Como dona, ela passa a ver o resumo e a equipe e precisa do segundo passo.",
+  "roleDialogSave": "Mudar o papel",
+  "teamAccessRemoved": "Acesso de {name} retirado.",
+  "@teamAccessRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAccessRestored": "Acesso de {name} devolvido.",
+  "@teamAccessRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAccessRoleChanged": "Papel de {name} mudado.",
+  "@teamAccessRoleChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAccessConfirmed": "Acesso de {name} confirmado.",
+  "@teamAccessConfirmed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAccessDeclined": "Convite recusado.",
+  "teamAccessCancelled": "Convite cancelado.",
+  "teamAccessResent": "Convite enviado de novo.",
+  "refusalStaffLimit": "O plano permite até {limit} profissionais ativas e o salão já tem {limit}. Para mais uma, fale com a Horélia sobre o plano seguinte.",
+  "@refusalStaffLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "refusalStaffLimitNoNumber": "O salão chegou ao limite de profissionais ativas do plano. Para mais uma, fale com a Horélia sobre o plano seguinte.",
+  "refusalLastOwner": "Você é a única dona. Para sair ou mudar o seu papel, convide outra pessoa e mude o papel dela para dona antes, ou peça à Horélia para encerrar o salão.",
+  "refusalAlreadyInvited": "Já existe um convite valendo para este e-mail.",
+  "refusalAlreadyMember": "Esta pessoa já é da equipe.",
+  "refusalSuspended": "Salão suspenso: novos convites ficam fechados até ele voltar.",
+  "refusalStaffLinked": "Este cadastro já está ligado a outra conta.",
+  "refusalStaffRequired": "Escolha o cadastro da profissional.",
+  "staffAccessTitle": "Acesso ao Negócios",
+  "staffAccessNoneMessage": "Ela não entra no Negócios. A agenda dela funciona do mesmo jeito.",
+  "staffAccessInvitedMessage": "Convite enviado para {email}. Vale até {date}.",
+  "@staffAccessInvitedMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffAccessActiveMessage": "Ela vê a própria agenda e as próprias clientes.",
+  "staffAccessAwaitingMessage": "Alguém aceitou pelo link. Confira em Acesso da equipe.",
+  "staffAccessInactiveMessage": "O acesso foi retirado. A agenda continua.",
+  "staffAccessEmailHint": "O e-mail que ela usa para entrar",
+  "leaveSalonTitle": "Sair do salão",
+  "leaveSalonMessage": "Você deixa de ver a agenda do salão. A dona vê que você saiu.",
+  "leaveSalonButton": "Sair deste salão",
+  "leaveSalonConfirmTitle": "Sair do salão?",
+  "leaveSalonConfirmMessage": "Você perde o acesso agora. Para voltar, a dona precisa convidar de novo.",
+  "leaveSalonStay": "Ficar",
+  "leaveSalonDone": "Você saiu do salão."
 }
