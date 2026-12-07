@@ -277,6 +277,46 @@ async function freshSenderKeys(): Promise<RawKeyPair> {
 }
 
 /** One browser subscription, as the PushSubscription of the browser gives it. */
+/**
+ * The push services of the browsers the panel supports: the only hosts a
+ * message goes to (finding M3 of the security review). The database keeps
+ * the same list when a subscription is registered.
+ */
+export const PUSH_SERVICE_HOSTS: ReadonlySet<string> = new Set([
+  "fcm.googleapis.com",
+  "updates.push.services.mozilla.com",
+  "web.push.apple.com",
+]);
+
+/** Windows (Edge on WNS) gives endpoints under per-region hosts of this domain. */
+export const PUSH_SERVICE_SUFFIX = ".notify.windows.com";
+
+/**
+ * True for an `https` endpoint of a known push service, on the default
+ * port and without user or password in it. Anything else (an address of
+ * the attacker, an internal one, another port) is never called.
+ */
+export function isPushServiceEndpoint(endpoint: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.port !== "" || url.username || url.password) {
+    return false;
+  }
+  const host = url.hostname.toLowerCase();
+  if (PUSH_SERVICE_HOSTS.has(host)) {
+    return true;
+  }
+  if (!host.endsWith(PUSH_SERVICE_SUFFIX)) {
+    return false;
+  }
+  const prefix = host.slice(0, -PUSH_SERVICE_SUFFIX.length);
+  return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/.test(prefix);
+}
+
 export interface WebPushSubscription {
   endpoint: string;
   /** base64url of the 65-byte P-256 public key of the browser. */
@@ -296,7 +336,8 @@ export interface WebPushOptions {
 /**
  * The HTTP request of one Web Push message (RFC 8030 with RFC 8291 and
  * RFC 8292). Throws `invalid_subscription` for an endpoint that is not
- * https or keys of the wrong size, and `payload_too_large`.
+ * https on a known push service (isPushServiceEndpoint) or keys of the
+ * wrong size, and `payload_too_large`.
  */
 export async function buildWebPushRequest(
   subscription: WebPushSubscription,
@@ -305,15 +346,10 @@ export async function buildWebPushRequest(
   vapid: { keys: VapidKeys; subject: string },
   nowSeconds: number,
 ): Promise<{ url: string; init: RequestInit }> {
-  let url: URL;
-  try {
-    url = new URL(subscription.endpoint);
-  } catch {
+  if (!isPushServiceEndpoint(subscription.endpoint)) {
     throw new Error("invalid_subscription");
   }
-  if (url.protocol !== "https:") {
-    throw new Error("invalid_subscription");
-  }
+  const url = new URL(subscription.endpoint);
   let uaPublic: Bytes;
   let authSecret: Bytes;
   try {
