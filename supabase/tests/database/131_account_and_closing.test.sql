@@ -217,9 +217,9 @@ select tests.act_as_postgres();
 select tests.act_as('13100000-0000-4000-8000-000000000005');
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(public.get_account_deletion_summary()) as k),
-  array['blocking_establishments', 'drafts_to_close', 'first_name', 'live_reviews', 'push_devices', 'review_photos', 'second_factor',
-        'staff_profiles', 'upcoming_appointments', 'web_push_devices'],
-  'the summary keeps the keys of 003, 005 and 006 and gains live_reviews, review_photos (007), staff_profiles (009), second_factor and web_push_devices (010)'
+  array['blocking_establishments', 'drafts_to_close', 'first_name', 'kept_invitations', 'live_reviews', 'push_devices', 'review_photos',
+        'second_factor', 'staff_profiles', 'upcoming_appointments', 'web_push_devices'],
+  'the summary keeps the keys of 003, 005 and 006 and gains live_reviews, review_photos (007), staff_profiles (009), second_factor, web_push_devices and kept_invitations (010)'
 );
 select tests.act_as_postgres();
 select is(
