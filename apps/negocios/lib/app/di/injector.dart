@@ -25,6 +25,7 @@ import 'package:horelia_negocios/features/booking_rules/booking_rules_di.dart';
 import 'package:horelia_negocios/features/clients/clients_di.dart';
 import 'package:horelia_negocios/features/identity/identity_di.dart';
 import 'package:horelia_negocios/features/onboarding/onboarding_di.dart';
+import 'package:horelia_negocios/features/registration/registration_di.dart';
 import 'package:horelia_negocios/features/reviews/reviews_di.dart';
 import 'package:horelia_negocios/features/salon_booking/salon_booking_di.dart';
 import 'package:horelia_negocios/features/salon_changes/salon_changes_di.dart';
@@ -161,6 +162,7 @@ void configureDependencies({
   registerAccessGate(locator);
   registerSecurityFeature(locator, supabase: data);
   registerOnboardingFeature(locator, supabase: data);
+  registerRegistrationFeature(locator, supabase: data);
 }
 
 /// The gate of spec 010: when the database says the session ended, it ends
