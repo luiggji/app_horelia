@@ -32,6 +32,9 @@ import 'package:horelia_negocios/features/salon_changes/salon_changes_di.dart';
 import 'package:horelia_negocios/features/schedule/schedule_di.dart';
 import 'package:horelia_negocios/features/security/security_di.dart';
 import 'package:horelia_negocios/features/services/services_di.dart';
+import 'package:horelia_negocios/features/summary/domain/repositories/summary_repository.dart';
+import 'package:horelia_negocios/features/summary/summary_di.dart';
+import 'package:horelia_negocios/features/summary/ui/view_models/trial_feed.dart';
 import 'package:horelia_negocios/features/team/team_di.dart';
 import 'package:horelia_negocios/features/team_access/team_access_di.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -165,6 +168,7 @@ void configureDependencies({
   registerOnboardingFeature(locator, supabase: data);
   registerRegistrationFeature(locator, supabase: data);
   registerTeamAccessFeature(locator, supabase: data);
+  registerSummaryFeature(locator, supabase: data);
 }
 
 /// The gate of spec 010: when the database says the session ended, it ends
@@ -187,6 +191,16 @@ void registerAccessGate(GetIt locator) {
       : currentBrowser();
   final drafts = DraftStore(browser);
   locator
+    // The owner's trial for the banner (T085, FR-033).
+    ..registerLazySingleton<TrialFeed>(() {
+      final trials = TrialFeed(
+        locator<SummaryRepository>(),
+        browser: browser,
+        clock: locator<Clock>(),
+      );
+      locator<SessionListenable>().addListener(trials.forget);
+      return trials;
+    }, dispose: (feed) => feed.dispose())
     ..registerSingleton<AccessGate>(gate, dispose: (gate) => gate.dispose())
     ..registerSingleton<DraftStore>(drafts)
     // The build against the one published, and the connection (T067,

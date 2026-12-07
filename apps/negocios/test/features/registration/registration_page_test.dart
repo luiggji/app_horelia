@@ -144,10 +144,12 @@ void main() {
   test('the parts of "Seu salão" by role', () {
     expect(visibleAreas(MembershipRole.owner, EstablishmentStatus.draft), [
       SalonArea.start,
+      SalonArea.summary,
       SalonArea.registration,
       SalonArea.teamAccess,
     ]);
     expect(visibleAreas(MembershipRole.owner, EstablishmentStatus.approved), [
+      SalonArea.summary,
       SalonArea.registration,
       SalonArea.teamAccess,
     ]);
@@ -156,5 +158,6 @@ void main() {
     ]);
     expect(visibleAreas(MembershipRole.professional, null), isEmpty);
     expect(salonAreaPath('s', SalonArea.teamAccess), '/e/s/access');
+    expect(salonAreaPath('s', SalonArea.summary), '/e/s/summary');
   });
 }
