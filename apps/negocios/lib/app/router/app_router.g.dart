@@ -37,6 +37,7 @@ List<RouteBase> get $appRoutes => [
   $termsRoute,
   $secondStepRoute,
   $secondStepEnrollRoute,
+  $accountSecurityRoute,
 ];
 
 RouteBase get $signInRoute => GoRouteData.$route(
@@ -1049,6 +1050,33 @@ mixin $SecondStepEnrollRoute on GoRouteData {
       if (_self.optional != null) 'optional': _self.optional!.toString(),
     },
   );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $accountSecurityRoute => GoRouteData.$route(
+  path: '/account/security',
+  hasOverriddenOnExit: false,
+  factory: $AccountSecurityRoute._fromState,
+);
+
+mixin $AccountSecurityRoute on GoRouteData {
+  static AccountSecurityRoute _fromState(GoRouterState state) =>
+      const AccountSecurityRoute();
+
+  @override
+  String get location => GoRouteData.$location('/account/security');
 
   @override
   void go(BuildContext context) => context.go(location);
