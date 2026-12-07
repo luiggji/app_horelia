@@ -2,6 +2,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/entities/booking.dart';
+import 'package:horelia_negocios/features/salon_booking/domain/entities/reschedule.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/repositories/salon_booking_repository.dart';
 
 const juliana = BookableStaff(id: 'staff-juliana', name: 'Juliana');
@@ -76,6 +77,9 @@ class FakeSalonBookingRepository implements SalonBookingRepository {
     DateTime.utc(2026, 12, 8, 16),
   ]);
   final List<Result<BookingOutcome>> submitResults = [];
+  final List<Result<BookingOutcome>> rescheduleResults = [];
+  final List<RescheduleSubmission> reschedules = [];
+  final List<List<RescheduleMove>> movesAsked = [];
 
   final List<String> calls = [];
   final List<BookingSubmission> submissions = [];
@@ -131,5 +135,46 @@ class FakeSalonBookingRepository implements SalonBookingRepository {
     return submitResults.isEmpty
         ? const Failure(UnexpectedFailure())
         : submitResults.removeAt(0);
+  }
+
+  @override
+  Future<Result<MonthAvailability>> rescheduleMonth(
+    String appointmentId,
+    List<RescheduleMove> moves, {
+    required int year,
+    required int month,
+  }) async {
+    calls.add('rescheduleMonth:$year-$month');
+    movesAsked.add(moves);
+    return monthResult ??
+        Success(
+          MonthAvailability(
+            year: year,
+            month: month,
+            days: const {8: DayLevel.available},
+          ),
+        );
+  }
+
+  @override
+  Future<Result<List<DateTime>>> rescheduleSlots(
+    String appointmentId,
+    List<RescheduleMove> moves,
+    SalonDate date,
+  ) async {
+    calls.add('rescheduleSlots:$date');
+    movesAsked.add(moves);
+    return slotsResult;
+  }
+
+  @override
+  Future<Result<BookingOutcome>> reschedule(
+    RescheduleSubmission submission,
+  ) async {
+    calls.add('reschedule');
+    reschedules.add(submission);
+    return rescheduleResults.isEmpty
+        ? const Failure(UnexpectedFailure())
+        : rescheduleResults.removeAt(0);
   }
 }

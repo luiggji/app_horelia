@@ -10,8 +10,10 @@ import 'package:horelia_negocios/features/clients/data/repositories/supabase_cli
 import 'package:horelia_negocios/features/salon_booking/data/mappers/salon_booking_mapper.dart';
 import 'package:horelia_negocios/features/salon_booking/data/services/salon_booking_service.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/entities/booking.dart';
+import 'package:horelia_negocios/features/salon_booking/domain/entities/reschedule.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/repositories/salon_booking_repository.dart';
 import 'package:horelia_negocios/features/services/domain/repositories/salon_services_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// [SalonBookingRepository] over a [SalonBookingService] (Supabase, or the
 /// demonstration), the catalog of spec 009 ([SalonServicesRepository]) and
@@ -133,6 +135,85 @@ class SupabaseSalonBookingRepository implements SalonBookingRepository {
               staffNote: staffNote,
             ),
     );
+    return _outcome(result);
+  }
+
+  @override
+  Future<Result<MonthAvailability>> rescheduleMonth(
+    String appointmentId,
+    List<RescheduleMove> moves, {
+    required int year,
+    required int month,
+  }) => guardSupabase(
+    () async => SalonBookingMapper.month(
+      await _service.getSalonRescheduleMonth(
+        appointmentId: appointmentId,
+        moves: SalonBookingMapper.moves(moves),
+        year: year,
+        month: month,
+      ),
+      year: year,
+      month: month,
+    ),
+  );
+
+  @override
+  Future<Result<List<DateTime>>> rescheduleSlots(
+    String appointmentId,
+    List<RescheduleMove> moves,
+    SalonDate date,
+  ) => guardSupabase(
+    () async => SalonBookingMapper.slots(
+      await _service.getSalonRescheduleSlots(
+        appointmentId: appointmentId,
+        moves: SalonBookingMapper.moves(moves),
+        date: date.toIso(),
+      ),
+    ),
+  );
+
+  @override
+  Future<Result<BookingOutcome>> reschedule(
+    RescheduleSubmission submission,
+  ) async {
+    final fitIn = submission.fitIn;
+    final result = await guardSupabase(
+      () => _service.rescheduleAppointmentByEstablishment(
+        appointmentId: submission.appointmentId,
+        moves: SalonBookingMapper.moves(submission.moves),
+        startsAt: submission.startsAt,
+        localDate: fitIn?.date.toIso(),
+        localTime: fitIn?.time.iso,
+        confirmOutsideHours: fitIn?.confirmOutsideHours ?? false,
+      ),
+    );
+    if (result case Failure(
+      failure: ConflictFailure(
+        code: ConflictCodes.invalidAppointmentStatus,
+        :final cause,
+        :final stackTrace,
+      ),
+    )) {
+      final detail = refusalDetail(cause) ?? _rawDetail(cause);
+      return Failure(
+        ConflictFailure(
+          code: ConflictCodes.invalidAppointmentStatus,
+          detail: detail is String ? detail : null,
+          cause: cause,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
+    return _outcome(result);
+  }
+
+  /// A plain detail (not JSON), such as the situation of an appointment.
+  static Object? _rawDetail(Object? cause) =>
+      cause is PostgrestException ? cause.details : null;
+
+  /// The answer of a booking or a reschedule: the detail, the question of
+  /// `outside_hours`, what is in the way, or a refusal.
+  static Result<BookingOutcome> _outcome(Result<Object?> result) {
     switch (result) {
       case Success(:final value):
         final appointment = SalonAppointmentMapper.fromJson(value);

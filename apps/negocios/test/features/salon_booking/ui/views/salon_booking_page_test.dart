@@ -11,6 +11,7 @@ import 'package:horelia_negocios/demo/demo_ids.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/ui/views/agenda_view.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/entities/booking.dart';
+import 'package:horelia_negocios/features/salon_booking/domain/entities/reschedule.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/repositories/salon_booking_repository.dart';
 import 'package:horelia_negocios/features/salon_booking/ui/views/salon_booking_page.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -489,5 +490,24 @@ class _SlowRepository implements SalonBookingRepository {
 
   @override
   Future<Result<BookingOutcome>> submit(BookingSubmission submission) =>
+      _answer;
+
+  @override
+  Future<Result<MonthAvailability>> rescheduleMonth(
+    String appointmentId,
+    List<RescheduleMove> moves, {
+    required int year,
+    required int month,
+  }) => _inner.rescheduleMonth(appointmentId, moves, year: year, month: month);
+
+  @override
+  Future<Result<List<DateTime>>> rescheduleSlots(
+    String appointmentId,
+    List<RescheduleMove> moves,
+    SalonDate date,
+  ) => _inner.rescheduleSlots(appointmentId, moves, date);
+
+  @override
+  Future<Result<BookingOutcome>> reschedule(RescheduleSubmission submission) =>
       _answer;
 }

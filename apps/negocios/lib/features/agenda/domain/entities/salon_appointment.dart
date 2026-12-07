@@ -14,9 +14,14 @@ class AppointmentService {
     this.variantName,
     this.addonNames = const [],
     this.bufferMinutes = 0,
+    this.serviceId,
   });
 
   final String itemId;
+
+  /// The service of the salon, when the answer brings it (spec 008, to
+  /// offer who else does it when rescheduling).
+  final String? serviceId;
   final String serviceName;
   final String? variantName;
   final List<String> addonNames;

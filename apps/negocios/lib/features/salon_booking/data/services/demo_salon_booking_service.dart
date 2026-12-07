@@ -362,4 +362,262 @@ class DemoSalonBookingService implements SalonBookingService {
       staffNote: staffNote,
     );
   }
+
+  // ---- reschedule by the salon ----
+
+  /// The services of [appointmentId] with the professionals of [moves].
+  List<({String itemId, String staff, String serviceName, int minutes})> _moved(
+    String appointmentId,
+    List<Map<String, Object?>> moves,
+  ) {
+    final services = _agenda.servicesOf(appointmentId);
+    if (services == null) {
+      throw const PostgrestException(message: 'not_found', code: 'P0002');
+    }
+    final byItem = {
+      for (final move in moves)
+        '${move['item_id']}': '${move['staff_member_id']}',
+    };
+    for (final item in byItem.keys) {
+      if (!services.any((s) => s.itemId == item)) {
+        throw _refusal('invalid_request');
+      }
+    }
+    return [
+      for (final service in services)
+        (
+          itemId: service.itemId,
+          staff: byItem[service.itemId] ?? service.staffMemberId,
+          serviceName: service.serviceName,
+          minutes: service.minutes,
+        ),
+    ];
+  }
+
+  ({String establishmentId, DateTime startsAt, bool open}) _openState(
+    String appointmentId,
+  ) {
+    final state = _agenda.appointmentState(appointmentId);
+    if (state == null) {
+      throw const PostgrestException(message: 'not_found', code: 'P0002');
+    }
+    return state;
+  }
+
+  bool _movedFits(
+    String establishmentId,
+    String appointmentId,
+    List<({String itemId, String staff, String serviceName, int minutes})>
+    items,
+    DateTime start,
+  ) {
+    var at = start;
+    for (final item in items) {
+      final ends = at.add(Duration(minutes: item.minutes));
+      final work = _agenda.workOf(item.staff, at);
+      if (!work.open ||
+          at.isBefore(work.startsAt) ||
+          ends.isAfter(work.endsAt) ||
+          _agenda
+              .busyOf(
+                establishmentId,
+                item.staff,
+                at,
+                ends,
+                except: appointmentId,
+              )
+              .isNotEmpty) {
+        return false;
+      }
+      at = ends;
+    }
+    return true;
+  }
+
+  List<DateTime> _movedSlots(
+    String establishmentId,
+    String appointmentId,
+    List<({String itemId, String staff, String serviceName, int minutes})>
+    items,
+    ZonedDateTime day,
+  ) {
+    final slots = <DateTime>[];
+    var at = ZonedDateTime.local(_zone, day.year, day.month, day.day, 9).utc;
+    final end = ZonedDateTime.local(
+      _zone,
+      day.year,
+      day.month,
+      day.day,
+      18,
+    ).utc;
+    while (at.isBefore(end)) {
+      if (at.isAfter(_now) &&
+          _movedFits(establishmentId, appointmentId, items, at)) {
+        slots.add(at);
+      }
+      at = at.add(_step);
+    }
+    return slots;
+  }
+
+  @override
+  Future<Object?> getSalonRescheduleMonth({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    required int year,
+    required int month,
+  }) async {
+    final state = _openState(appointmentId);
+    final items = _moved(appointmentId, moves);
+    final today = ZonedDateTime.fromUtc(_now, _zone).startOfDay();
+    final days = <Map<String, Object?>>[];
+    var day = ZonedDateTime.local(_zone, year, month, 1);
+    while (day.month == month) {
+      final String level;
+      if (day.isBefore(today) ||
+          !_agenda.workOf('', day.utc.add(const Duration(hours: 12))).open) {
+        level = 'closed';
+      } else {
+        final count = _movedSlots(
+          state.establishmentId,
+          appointmentId,
+          items,
+          day,
+        ).length;
+        level = count == 0
+            ? 'full'
+            : count <= 3
+            ? 'few'
+            : 'available';
+      }
+      days.add({'date': _iso(day), 'level': level});
+      day = day.plusDays(1);
+    }
+    return {
+      'year': year,
+      'month': month,
+      'today': _iso(today),
+      'has_previous': ZonedDateTime.local(_zone, year, month, 1).isAfter(today),
+      'has_next': true,
+      'timezone': _zone.name,
+      'days': days,
+    };
+  }
+
+  @override
+  Future<Object?> getSalonRescheduleSlots({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    required String date,
+  }) async {
+    final state = _openState(appointmentId);
+    final items = _moved(appointmentId, moves);
+    final parts = date.split('-').map(int.parse).toList();
+    final day = ZonedDateTime.local(_zone, parts[0], parts[1], parts[2]);
+    return {
+      'date': date,
+      'slots': [
+        for (final slot in _movedSlots(
+          state.establishmentId,
+          appointmentId,
+          items,
+          day,
+        ))
+          slot.toIso8601String(),
+      ],
+      'timezone': _zone.name,
+    };
+  }
+
+  @override
+  Future<Object?> rescheduleAppointmentByEstablishment({
+    required String appointmentId,
+    required List<Map<String, Object?>> moves,
+    DateTime? startsAt,
+    String? localDate,
+    String? localTime,
+    bool confirmOutsideHours = false,
+  }) async {
+    final state = _openState(appointmentId);
+    if (!state.open) {
+      throw PostgrestException(
+        message: 'invalid_appointment_status',
+        code: 'P0001',
+        details: state.startsAt.isAfter(_now)
+            ? 'cancelled_by_client'
+            : 'started',
+      );
+    }
+    if ((startsAt == null) == (localDate == null || localTime == null)) {
+      throw _refusal('invalid_request');
+    }
+    final items = _moved(appointmentId, moves);
+    final staffByItem = {for (final item in items) item.itemId: item.staff};
+    if (startsAt != null) {
+      if (!startsAt.isAfter(_now) ||
+          !_movedFits(state.establishmentId, appointmentId, items, startsAt)) {
+        throw _refusal('slot_unavailable');
+      }
+      return await _agenda.rescheduleBySalon(
+        appointmentId: appointmentId,
+        startsAt: startsAt,
+        staffByItem: staffByItem,
+        fitIn: false,
+      );
+    }
+    final day = localDate!.split('-').map(int.parse).toList();
+    final time = localTime!.split(':').map(int.parse).toList();
+    final start = ZonedDateTime.local(
+      _zone,
+      day[0],
+      day[1],
+      day[2],
+      time[0],
+      time[1],
+    ).utc;
+    if (start.isBefore(_now.subtract(const Duration(minutes: 1)))) {
+      throw _refusal('start_in_past');
+    }
+    final conflicts = <Map<String, Object?>>[];
+    final outside = <Map<String, Object?>>[];
+    var at = start;
+    for (final item in items) {
+      final ends = at.add(Duration(minutes: item.minutes));
+      for (final busy in _agenda.busyOf(
+        state.establishmentId,
+        item.staff,
+        at,
+        ends,
+        except: appointmentId,
+      )) {
+        conflicts.add({
+          'kind': busy.kind,
+          'starts_at': busy.startsAt.toIso8601String(),
+          'ends_at': busy.endsAt.toIso8601String(),
+          'client_name': ?busy.client,
+        });
+      }
+      final work = _agenda.workOf(item.staff, at);
+      if (!work.open ||
+          at.isBefore(work.startsAt) ||
+          ends.isAfter(work.endsAt)) {
+        outside.add({
+          'staff_member_id': item.staff,
+          'display_name': _agenda.staffNameOf(item.staff),
+          'reason': work.open ? 'outside_schedule' : 'closed_day',
+        });
+      }
+      at = ends;
+    }
+    if (conflicts.isNotEmpty) throw _refusal('agenda_conflict', conflicts);
+    if (outside.isNotEmpty && !confirmOutsideHours) {
+      throw _refusal('outside_hours', outside);
+    }
+    return await _agenda.rescheduleBySalon(
+      appointmentId: appointmentId,
+      startsAt: start,
+      staffByItem: staffByItem,
+      fitIn: true,
+    );
+  }
 }

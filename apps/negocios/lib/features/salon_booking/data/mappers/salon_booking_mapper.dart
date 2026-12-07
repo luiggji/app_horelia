@@ -1,5 +1,6 @@
 import 'package:horelia_negocios/features/agenda/data/mappers/json_reader.dart';
 import 'package:horelia_negocios/features/salon_booking/domain/entities/booking.dart';
+import 'package:horelia_negocios/features/salon_booking/domain/entities/reschedule.dart';
 import 'package:horelia_negocios/features/services/domain/entities/salon_service.dart';
 
 /// From and to the answers of booking for the client (DTO ≠ entity).
@@ -13,6 +14,12 @@ abstract final class SalonBookingMapper {
         'addon_ids': line.addonIds.toList(),
         'staff_member_id': line.staffMemberId,
       },
+  ];
+
+  /// `p_moves` of the reschedule.
+  static List<Map<String, Object?>> moves(List<RescheduleMove> moves) => [
+    for (final move in moves)
+      {'item_id': move.itemId, 'staff_member_id': move.staffMemberId},
   ];
 
   /// The services the salon can book: on the air, with someone who does
