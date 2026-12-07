@@ -102,3 +102,68 @@ Future<Analytics> startAnalytics(
   await client.setup(posthogConfig(config));
   return PostHogAnalytics(client);
 }
+
+/// Where "Marcar" was opened (spec 008, `salon_booking_started`).
+enum SalonBookingEntry {
+  /// The agenda (NGW-03).
+  agenda,
+
+  /// The record of a client (NGW-25).
+  record,
+}
+
+/// The events of booking for the client and of the client records (spec
+/// 008, contracts/app.md, "Medição"). Each takes only flags, counts and
+/// short codes, so a name, a phone, a note or an id can never be sent
+/// (FR-037, ADR-0023).
+abstract final class SalonBookingEvents {
+  /// "Marcar" opened.
+  static Future<void> started(Analytics analytics, SalonBookingEntry entry) =>
+      analytics.track(
+        'salon_booking_started',
+        properties: {'entry': entry.name},
+      );
+
+  /// Booked; [duration] from opening "Marcar" to the answer (SC-001).
+  static Future<void> done(
+    Analytics analytics, {
+    required bool fitIn,
+    required bool newClient,
+    required Duration duration,
+  }) => analytics.track(
+    'salon_booking_done',
+    properties: {
+      'fit_in': fitIn,
+      'new_client': newClient,
+      'duration_ms': duration.inMilliseconds,
+    },
+  );
+
+  /// The database refused the booking; only the kind of [failure].
+  static Future<void> refused(Analytics analytics, AppFailure failure) =>
+      analytics.track(
+        'salon_booking_refused',
+        properties: {'code': failureEventName(failure)},
+      );
+
+  /// Rescheduled by the salon.
+  static Future<void> rescheduled(
+    Analytics analytics, {
+    required bool staffChanged,
+  }) => analytics.track(
+    'salon_reschedule_done',
+    properties: {'staff_changed': staffChanged},
+  );
+
+  /// A client record opened.
+  static Future<void> recordOpened(Analytics analytics) =>
+      analytics.track('client_record_opened');
+
+  /// The note of a record saved.
+  static Future<void> noteSaved(Analytics analytics) =>
+      analytics.track('client_note_saved');
+
+  /// A merge asked to the client.
+  static Future<void> mergeRequested(Analytics analytics) =>
+      analytics.track('client_merge_requested');
+}
