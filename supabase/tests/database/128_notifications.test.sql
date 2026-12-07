@@ -3,7 +3,7 @@
 -- and the functions (M6) add their cases below.
 begin;
 
-select plan(57);
+select plan(59);
 
 select tests.create_user('dona@avisos.test', 'Dona Avisos', '12800000-0000-4000-8000-000000000001');
 select tests.create_client('maria@avisos.test', 'Maria Avisos', '+5543990000031', '12800000-0000-4000-8000-000000000002');
@@ -429,6 +429,30 @@ select is(
      and (n.audience = 'client' or n.kind in ('appointment_reminder', 'appointment_confirmed', 'appointment_cancelled_by_establishment'))),
   0,
   'spec 008: without an account, no notice of a client is born, and none becomes a notice of the salon'
+);
+
+-- Spec 008, M7: what the salon books for a client with an account tells her
+-- ("Horário marcado pelo salão") and never the salon.
+select tests.act_as_postgres();
+insert into public.clients (establishment_id, profile_id) values ('128a0000-0000-4000-8000-00000000000a', '12800000-0000-4000-8000-000000000003')
+on conflict (establishment_id, profile_id) do nothing;
+select tests.claims_as('12800000-0000-4000-8000-000000000001');
+create temp table r008b on commit drop as
+select (private.salon_book_at('128a0000-0000-4000-8000-00000000000a',
+  (select c.id from public.clients c where c.establishment_id = '128a0000-0000-4000-8000-00000000000a' and c.profile_id = '12800000-0000-4000-8000-000000000003'),
+  jsonb_build_array(jsonb_build_object('service_id', tests.ref('128a0000-0000-4000-8000-00000000000a', 'escova'),
+    'staff_member_id', tests.ref('128a0000-0000-4000-8000-00000000000a', 'juliana'))),
+  null, tests.agenda_day(7), '16:00', true, true, gen_random_uuid(), null, now()) -> 'appointment' ->> 'id')::uuid as id;
+select tests.act_as_postgres();
+select is(
+  (select array_agg(n.kind::text order by n.kind::text) from public.notifications n where n.appointment_id = (select id from r008b)),
+  array['appointment_booked_by_establishment', 'appointment_reminder'],
+  'spec 008: booked by the salon, the client is told and reminded'
+);
+select is(
+  (select count(*)::int from public.notifications n where n.appointment_id = (select id from r008b) and n.audience = 'establishment'),
+  0,
+  'spec 008: and the salon is never told of what its team booked'
 );
 
 select * from finish();
