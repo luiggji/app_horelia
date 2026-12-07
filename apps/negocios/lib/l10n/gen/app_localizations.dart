@@ -7946,6 +7946,1176 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Pular para o conteúdo'**
   String get skipToContent;
+
+  /// Spec 010 block. NGW-38: the open build is older than the minimum (client_outdated, FR-040).
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizando antes de continuar'**
+  String get panelUpdatingTitle;
+
+  /// No description provided for @panelUpdatingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta versão não funciona mais. O que você digitou fica guardado e volta depois.'**
+  String get panelUpdatingMessage;
+
+  /// No description provided for @panelUpdatingProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizando'**
+  String get panelUpdatingProgress;
+
+  /// No description provided for @panelUpdateNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar agora'**
+  String get panelUpdateNow;
+
+  /// No description provided for @bannerOfflineLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem internet.'**
+  String get bannerOfflineLead;
+
+  /// No description provided for @bannerOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A agenda volta quando a conexão voltar.'**
+  String get bannerOfflineMessage;
+
+  /// No description provided for @bannerRetry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar de novo'**
+  String get bannerRetry;
+
+  /// No description provided for @bannerVersionLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova versão do Horélia Negócios.'**
+  String get bannerVersionLead;
+
+  /// No description provided for @bannerVersionMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualize quando terminar o que está fazendo.'**
+  String get bannerVersionMessage;
+
+  /// No description provided for @bannerVersionAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar'**
+  String get bannerVersionAction;
+
+  /// No description provided for @bannerUpdatingLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizando.'**
+  String get bannerUpdatingLead;
+
+  /// No description provided for @bannerUpdatingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Volta em instantes, no mesmo lugar.'**
+  String get bannerUpdatingMessage;
+
+  /// No description provided for @bannerSuspendedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'{salon} está suspenso pela Horélia.'**
+  String bannerSuspendedLead(String salon);
+
+  /// No description provided for @bannerSuspendedReason.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo: {reason}.'**
+  String bannerSuspendedReason(String reason);
+
+  /// No description provided for @bannerSuspendedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A agenda e os horários marcados seguem.'**
+  String get bannerSuspendedMessage;
+
+  /// No description provided for @bannerClosedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salão encerrado: só consulta.'**
+  String get bannerClosedLead;
+
+  /// No description provided for @bannerClosedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada daqui pode ser mudado.'**
+  String get bannerClosedMessage;
+
+  /// No description provided for @bannerTrialEndingLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'{days, plural, =1{Falta 1 dia do teste grátis} other{Faltam {days} dias do teste grátis}}'**
+  String bannerTrialEndingLead(int days);
+
+  /// No description provided for @bannerTrialEndingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'(até {date}). A Horélia vai combinar o plano com você.'**
+  String bannerTrialEndingMessage(String date);
+
+  /// No description provided for @bannerTrialSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver o resumo'**
+  String get bannerTrialSummary;
+
+  /// No description provided for @bannerTrialEndedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'O seu teste acabou.'**
+  String get bannerTrialEndedLead;
+
+  /// No description provided for @bannerTrialEndedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia vai falar com você para ativar o plano. Tudo segue funcionando.'**
+  String get bannerTrialEndedMessage;
+
+  /// No description provided for @bannerSharedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Computador do salão.'**
+  String get bannerSharedLead;
+
+  /// No description provided for @bannerSharedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sessão termina ao fechar esta aba ou em 8 horas.'**
+  String get bannerSharedMessage;
+
+  /// No description provided for @bannerSwitchPerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar de pessoa'**
+  String get bannerSwitchPerson;
+
+  /// No description provided for @bannersLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Avisos do painel'**
+  String get bannersLabel;
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está sem internet'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não mostramos uma agenda velha como se fosse a de agora.'**
+  String get offlineMessage;
+
+  /// No description provided for @sessionEndedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sua sessão terminou'**
+  String get sessionEndedTitle;
+
+  /// No description provided for @sessionEndedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Computador do salão: passaram 8 horas, ou alguém usou \"Sair de todos os lugares\". Entre de novo.'**
+  String get sessionEndedMessage;
+
+  /// No description provided for @contactHorelia.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falar com a Horélia'**
+  String get contactHorelia;
+
+  /// No description provided for @contactHoreliaWhatsapp.
+  ///
+  /// In pt, this message translates to:
+  /// **'WhatsApp da Horélia'**
+  String get contactHoreliaWhatsapp;
+
+  /// No description provided for @contactHoreliaEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'E-mail da Horélia'**
+  String get contactHoreliaEmail;
+
+  /// No description provided for @signInFromInvite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre com o e-mail do convite. Depois do código, você volta para o convite.'**
+  String get signInFromInvite;
+
+  /// No description provided for @signInSharedDevice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este é o computador do salão'**
+  String get signInSharedDevice;
+
+  /// No description provided for @signInSharedDeviceHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sessão termina ao fechar a aba ou em 8 horas, e nada fica guardado.'**
+  String get signInSharedDeviceHint;
+
+  /// No description provided for @humanCheckLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificação de segurança'**
+  String get humanCheckLabel;
+
+  /// No description provided for @humanCheckRunning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferindo que é uma pessoa'**
+  String get humanCheckRunning;
+
+  /// No description provided for @humanCheckDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto, conferido'**
+  String get humanCheckDone;
+
+  /// No description provided for @humanCheckChallenge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Depois da verificação, o código sai sozinho.'**
+  String get humanCheckChallenge;
+
+  /// No description provided for @humanCheckFailedLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não conseguimos confirmar agora.'**
+  String get humanCheckFailedLead;
+
+  /// No description provided for @humanCheckFailedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tente de novo em instantes.'**
+  String get humanCheckFailedMessage;
+
+  /// No description provided for @signInBeta.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Horélia Negócios é só para convidados no beta. Quer o seu salão aqui?'**
+  String get signInBeta;
+
+  /// No description provided for @establishmentsTagDraft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rascunho'**
+  String get establishmentsTagDraft;
+
+  /// No description provided for @establishmentsTagReview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em análise'**
+  String get establishmentsTagReview;
+
+  /// No description provided for @establishmentsTagSuspended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suspenso'**
+  String get establishmentsTagSuspended;
+
+  /// No description provided for @establishmentsTagClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerrado'**
+  String get establishmentsTagClosed;
+
+  /// No description provided for @establishmentsTagSecondStep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pede o segundo passo'**
+  String get establishmentsTagSecondStep;
+
+  /// No description provided for @establishmentsOwnerInvitation.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia convidou você para ser a dona. Vale até {date}.'**
+  String establishmentsOwnerInvitation(String date);
+
+  /// No description provided for @establishmentsInvitationsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite para você'**
+  String get establishmentsInvitationsTitle;
+
+  /// No description provided for @establishmentsOpenInvitation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir'**
+  String get establishmentsOpenInvitation;
+
+  /// No description provided for @establishmentsBetaTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Horélia Negócios é só para convidados'**
+  String get establishmentsBetaTitle;
+
+  /// No description provided for @establishmentsBetaMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'No beta, os salões entram a convite da Horélia. Este e-mail ainda não tem convite nem salão.'**
+  String get establishmentsBetaMessage;
+
+  /// No description provided for @establishmentsOtherEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar com outro e-mail'**
+  String get establishmentsOtherEmail;
+
+  /// No description provided for @inviteOverline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite'**
+  String get inviteOverline;
+
+  /// No description provided for @inviteOwnerLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Horélia convidou você para ser a dona de {salon}.'**
+  String inviteOwnerLead(String salon);
+
+  /// No description provided for @inviteTeamLead.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} convidou você para a equipe de {salon} como {role}.'**
+  String inviteTeamLead(String name, String salon, String role);
+
+  /// No description provided for @inviteTeamLeadAnonymous.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você foi convidada para a equipe de {salon} como {role}.'**
+  String inviteTeamLeadAnonymous(String salon, String role);
+
+  /// No description provided for @roleWordOwner.
+  ///
+  /// In pt, this message translates to:
+  /// **'dona'**
+  String get roleWordOwner;
+
+  /// No description provided for @roleWordManager.
+  ///
+  /// In pt, this message translates to:
+  /// **'gerência e recepção'**
+  String get roleWordManager;
+
+  /// No description provided for @roleWordProfessional.
+  ///
+  /// In pt, this message translates to:
+  /// **'profissional'**
+  String get roleWordProfessional;
+
+  /// No description provided for @inviteOwnerDoes1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você cuida do cadastro do salão e envia para a Horélia analisar.'**
+  String get inviteOwnerDoes1;
+
+  /// No description provided for @inviteOwnerDoes2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você convida a equipe e decide o que cada pessoa vê.'**
+  String get inviteOwnerDoes2;
+
+  /// No description provided for @inviteOwnerDoes3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você vê os dados de todas as clientes do salão.'**
+  String get inviteOwnerDoes3;
+
+  /// No description provided for @inviteManagerDoes1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você vê a agenda de todas as profissionais e marca para as clientes.'**
+  String get inviteManagerDoes1;
+
+  /// No description provided for @inviteManagerDoes2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você cuida das clientes e da recepção do salão.'**
+  String get inviteManagerDoes2;
+
+  /// No description provided for @inviteProDoes1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você vê a sua agenda e os horários marcados com você.'**
+  String get inviteProDoes1;
+
+  /// No description provided for @inviteProDoes2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você edita o seu perfil e lança as suas folgas.'**
+  String get inviteProDoes2;
+
+  /// No description provided for @inviteValidUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale até {date}'**
+  String inviteValidUntil(String date);
+
+  /// No description provided for @inviteOnlyFor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só para {email}'**
+  String inviteOnlyFor(String email);
+
+  /// No description provided for @inviteAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar convite'**
+  String get inviteAccept;
+
+  /// No description provided for @inviteAccepting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitando'**
+  String get inviteAccepting;
+
+  /// No description provided for @inviteNotNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get inviteNotNow;
+
+  /// No description provided for @inviteNotYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é você?'**
+  String get inviteNotYou;
+
+  /// No description provided for @inviteSwitchEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair e entrar com outro e-mail'**
+  String get inviteSwitchEmail;
+
+  /// No description provided for @inviteExpiredTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este convite não vale mais'**
+  String get inviteExpiredTitle;
+
+  /// No description provided for @inviteExpiredMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O convite de {salon} venceu. Peça um novo a quem convidou.'**
+  String inviteExpiredMessage(String salon);
+
+  /// No description provided for @inviteCancelledTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este convite foi cancelado'**
+  String get inviteCancelledTitle;
+
+  /// No description provided for @inviteCancelledMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem convidou cancelou este convite. Se foi engano, peça um novo.'**
+  String get inviteCancelledMessage;
+
+  /// No description provided for @inviteUsedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este convite já foi usado'**
+  String get inviteUsedTitle;
+
+  /// No description provided for @inviteUsedMemberMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já faz parte de {salon}.'**
+  String inviteUsedMemberMessage(String salon);
+
+  /// No description provided for @inviteUsedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O convite de {salon} já foi aceito.'**
+  String inviteUsedMessage(String salon);
+
+  /// No description provided for @inviteGoToSalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir para o salão'**
+  String get inviteGoToSalon;
+
+  /// No description provided for @inviteOtherEmailTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este convite é para outro e-mail'**
+  String get inviteOtherEmailTitle;
+
+  /// No description provided for @inviteOtherEmailMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele foi enviado para {email}.'**
+  String inviteOtherEmailMessage(String email);
+
+  /// No description provided for @inviteSwitchEmailButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar de e-mail'**
+  String get inviteSwitchEmailButton;
+
+  /// No description provided for @inviteClosedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este salão foi encerrado'**
+  String get inviteClosedTitle;
+
+  /// No description provided for @inviteClosedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'{salon} não usa mais o Horélia Negócios. O convite não vale mais.'**
+  String inviteClosedMessage(String salon);
+
+  /// No description provided for @inviteWaitingTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aguardando a dona confirmar'**
+  String get inviteWaitingTitle;
+
+  /// No description provided for @inviteWaitingMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você aceitou pelo link. Quando a dona confirmar, {salon} aparece na sua escolha de salão. Avisamos por e-mail.'**
+  String inviteWaitingMessage(String salon);
+
+  /// No description provided for @inviteNotFoundTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não encontramos este convite'**
+  String get inviteNotFoundTitle;
+
+  /// No description provided for @inviteNotFoundMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O link pode estar incompleto. Abra de novo pelo e-mail ou peça outro.'**
+  String get inviteNotFoundMessage;
+
+  /// No description provided for @inviteChooseSalon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher o salão'**
+  String get inviteChooseSalon;
+
+  /// No description provided for @inviteOfflineTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está sem conexão'**
+  String get inviteOfflineTitle;
+
+  /// No description provided for @inviteOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O convite continua valendo. Abra de novo quando a internet voltar.'**
+  String get inviteOfflineMessage;
+
+  /// No description provided for @inviteLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando o convite'**
+  String get inviteLoading;
+
+  /// No description provided for @termsTitleFirst.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes de começar'**
+  String get termsTitleFirst;
+
+  /// No description provided for @termsMessageOwner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como dona de {salon}, você aceita os termos do estabelecimento e a política de privacidade.'**
+  String termsMessageOwner(String salon);
+
+  /// No description provided for @termsTitleNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os termos mudaram'**
+  String get termsTitleNew;
+
+  /// No description provided for @termsMessageNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Leia o que mudou e aceite para continuar.'**
+  String get termsMessageNew;
+
+  /// No description provided for @termsChangedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que mudou'**
+  String get termsChangedTitle;
+
+  /// No description provided for @termsEstablishmentDoc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos de uso do estabelecimento'**
+  String get termsEstablishmentDoc;
+
+  /// No description provided for @termsVersion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão {version}'**
+  String termsVersion(String version);
+
+  /// No description provided for @termsPrivacyDoc.
+  ///
+  /// In pt, this message translates to:
+  /// **'Política de privacidade'**
+  String get termsPrivacyDoc;
+
+  /// No description provided for @termsPrivacyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que a Horélia faz com os dados do salão e das clientes'**
+  String get termsPrivacyHint;
+
+  /// No description provided for @termsOwnerCheck.
+  ///
+  /// In pt, this message translates to:
+  /// **'Li e aceito os termos do estabelecimento e a política de privacidade em nome de {salon}.'**
+  String termsOwnerCheck(String salon);
+
+  /// No description provided for @termsAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar e continuar'**
+  String get termsAccept;
+
+  /// No description provided for @termsAccepting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitando'**
+  String get termsAccepting;
+
+  /// No description provided for @termsRecord.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardamos a versão, o dia e quem aceitou.'**
+  String get termsRecord;
+
+  /// No description provided for @termsOutdated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os termos mudaram enquanto você lia. Mostramos a versão nova; leia e aceite de novo.'**
+  String get termsOutdated;
+
+  /// No description provided for @termsFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para registrar o aceite. Nada mudou. Tente de novo.'**
+  String get termsFailed;
+
+  /// No description provided for @termsTeamOverline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Equipe'**
+  String get termsTeamOverline;
+
+  /// No description provided for @termsTeamTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos da sua conta'**
+  String get termsTeamTitle;
+
+  /// No description provided for @termsTeamMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'São os mesmos do app da Horélia. Você aceita uma vez por versão.'**
+  String get termsTeamMessage;
+
+  /// No description provided for @termsTeamCheck.
+  ///
+  /// In pt, this message translates to:
+  /// **'Li e aceito os termos de uso e a política de privacidade.'**
+  String get termsTeamCheck;
+
+  /// No description provided for @termsTeamTerms.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos de uso'**
+  String get termsTeamTerms;
+
+  /// No description provided for @termsContinue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get termsContinue;
+
+  /// No description provided for @termsOpensOutside.
+  ///
+  /// In pt, this message translates to:
+  /// **'{document}, abre em outra aba'**
+  String termsOpensOutside(String document);
+
+  /// No description provided for @secondStepEnrollOverline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segundo passo · 1 de 2'**
+  String get secondStepEnrollOverline;
+
+  /// No description provided for @secondStepCodesOverline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segundo passo · 2 de 2'**
+  String get secondStepCodesOverline;
+
+  /// No description provided for @secondStepEnrollTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proteja a entrada no salão'**
+  String get secondStepEnrollTitle;
+
+  /// No description provided for @secondStepWhy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você vê os dados de todas as suas clientes. Um segundo passo na entrada protege esses dados.'**
+  String get secondStepWhy;
+
+  /// No description provided for @secondStepWhyPro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um código do celular na entrada protege a sua conta.'**
+  String get secondStepWhyPro;
+
+  /// No description provided for @secondStepStep1Title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abra um app autenticador no celular'**
+  String get secondStepStep1Title;
+
+  /// No description provided for @secondStepStep1Hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer um serve: o do Google, o da Microsoft ou o que você já usa.'**
+  String get secondStepStep1Hint;
+
+  /// No description provided for @secondStepStep2Title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Leia o código QR com o app'**
+  String get secondStepStep2Title;
+
+  /// No description provided for @secondStepStep2Hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem câmera? Digite a chave no app.'**
+  String get secondStepStep2Hint;
+
+  /// No description provided for @secondStepStep3Title.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite o código de 6 números que aparece no app'**
+  String get secondStepStep3Title;
+
+  /// No description provided for @secondStepStep3Hint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele muda a cada 30 segundos.'**
+  String get secondStepStep3Hint;
+
+  /// No description provided for @secondStepKeyLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chave para digitar no app'**
+  String get secondStepKeyLabel;
+
+  /// No description provided for @secondStepQrLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código QR para o app autenticador'**
+  String get secondStepQrLabel;
+
+  /// No description provided for @secondStepCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar'**
+  String get secondStepCopy;
+
+  /// No description provided for @secondStepCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiado'**
+  String get secondStepCopied;
+
+  /// No description provided for @secondStepConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirmar'**
+  String get secondStepConfirm;
+
+  /// No description provided for @secondStepConfirming.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferindo'**
+  String get secondStepConfirming;
+
+  /// No description provided for @secondStepRequiredNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem o segundo passo, o salão não abre para dona e gerência.'**
+  String get secondStepRequiredNote;
+
+  /// No description provided for @secondStepCodeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código de 6 números'**
+  String get secondStepCodeLabel;
+
+  /// No description provided for @secondStepCodesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guarde os códigos de recuperação'**
+  String get secondStepCodesTitle;
+
+  /// No description provided for @secondStepCodesMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se perder o celular, cada código abre a entrada uma vez. Eles aparecem só agora.'**
+  String get secondStepCodesMessage;
+
+  /// No description provided for @secondStepCodesLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'10 códigos de recuperação'**
+  String get secondStepCodesLabel;
+
+  /// No description provided for @secondStepDownload.
+  ///
+  /// In pt, this message translates to:
+  /// **'Baixar'**
+  String get secondStepDownload;
+
+  /// No description provided for @secondStepCodesWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guarde num lugar só seu, fora deste computador. A Horélia não consegue ver estes códigos depois.'**
+  String get secondStepCodesWarning;
+
+  /// No description provided for @secondStepCodesSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardei os códigos'**
+  String get secondStepCodesSaved;
+
+  /// No description provided for @secondStepCodesDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir o salão'**
+  String get secondStepCodesDone;
+
+  /// No description provided for @secondStepVerifyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segundo passo'**
+  String get secondStepVerifyTitle;
+
+  /// No description provided for @secondStepVerifyMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Digite o código de 6 números do app autenticador.'**
+  String get secondStepVerifyMessage;
+
+  /// No description provided for @secondStepVerifyAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedimos de novo em cada navegador novo e a cada 30 dias.'**
+  String get secondStepVerifyAgain;
+
+  /// No description provided for @secondStepUseRecovery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar um código de recuperação'**
+  String get secondStepUseRecovery;
+
+  /// No description provided for @secondStepUseApp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar o código do app'**
+  String get secondStepUseApp;
+
+  /// No description provided for @secondStepLostAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perdi o celular e os códigos'**
+  String get secondStepLostAll;
+
+  /// No description provided for @secondStepWrongCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código errado. Confira o app e digite de novo.'**
+  String get secondStepWrongCode;
+
+  /// No description provided for @secondStepLockedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Muitas tentativas'**
+  String get secondStepLockedTitle;
+
+  /// No description provided for @secondStepLockedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por segurança, novas tentativas voltam às {time}. Enquanto isso, dá para usar um código de recuperação.'**
+  String secondStepLockedMessage(String time);
+
+  /// No description provided for @secondStepRecoveryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código de recuperação'**
+  String get secondStepRecoveryTitle;
+
+  /// No description provided for @secondStepRecoveryLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um dos 10 códigos'**
+  String get secondStepRecoveryLabel;
+
+  /// No description provided for @secondStepRecoveryEnter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get secondStepRecoveryEnter;
+
+  /// No description provided for @secondStepRecoveryWrong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este código de recuperação não confere ou já foi usado.'**
+  String get secondStepRecoveryWrong;
+
+  /// No description provided for @secondStepRecoveryUsedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você entrou com um código de recuperação'**
+  String get secondStepRecoveryUsedTitle;
+
+  /// No description provided for @secondStepRecoveryUsedMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse código não vale mais. Se trocou de celular, crie o segundo passo de novo.'**
+  String get secondStepRecoveryUsedMessage;
+
+  /// No description provided for @secondStepRecoveryUsedProMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse código não vale mais. Quando quiser, ligue o segundo passo de novo em Conta e segurança.'**
+  String get secondStepRecoveryUsedProMessage;
+
+  /// No description provided for @secondStepCreateAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar de novo'**
+  String get secondStepCreateAgain;
+
+  /// No description provided for @secondStepGoToAgenda.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir para a agenda'**
+  String get secondStepGoToAgenda;
+
+  /// No description provided for @secondStepLostTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem o celular e sem códigos'**
+  String get secondStepLostTitle;
+
+  /// No description provided for @secondStepLostMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fale com a Horélia. Conferimos que é você pelo WhatsApp e pelo e-mail do salão e zeramos o segundo passo. Você recebe um e-mail quando acontecer.'**
+  String get secondStepLostMessage;
+
+  /// No description provided for @secondStepOfflineTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está sem conexão'**
+  String get secondStepOfflineTitle;
+
+  /// No description provided for @secondStepOfflineMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'O código não foi conferido. Tente de novo quando a internet voltar.'**
+  String get secondStepOfflineMessage;
+
+  /// No description provided for @secondStepEnrolled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segundo passo criado.'**
+  String get secondStepEnrolled;
+
+  /// No description provided for @secondStepCodesFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Códigos de recuperação do Horélia Negócios. Cada um vale uma vez.'**
+  String get secondStepCodesFile;
+
+  /// No description provided for @accountSecurityTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta e segurança'**
+  String get accountSecurityTitle;
+
+  /// No description provided for @accountSecurityTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligado'**
+  String get accountSecurityTag;
+
+  /// No description provided for @accountSecurityTagOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligado'**
+  String get accountSecurityTagOff;
+
+  /// No description provided for @accountSecuritySecondStep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segundo passo'**
+  String get accountSecuritySecondStep;
+
+  /// No description provided for @accountSecurityOnSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com o app autenticador desde {date}.'**
+  String accountSecurityOnSince(String date);
+
+  /// No description provided for @accountSecurityRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigatório para dona e gerência e recepção.'**
+  String get accountSecurityRequired;
+
+  /// No description provided for @accountSecurityOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opcional para a profissional. Protege a sua conta com um código do celular na entrada.'**
+  String get accountSecurityOptional;
+
+  /// No description provided for @accountSecurityTurnOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligar o segundo passo'**
+  String get accountSecurityTurnOn;
+
+  /// No description provided for @accountSecurityNewCodes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar códigos novos'**
+  String get accountSecurityNewCodes;
+
+  /// No description provided for @accountSecurityNewCodesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Gerar códigos novos?'**
+  String get accountSecurityNewCodesTitle;
+
+  /// No description provided for @accountSecurityNewCodesMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os códigos de hoje deixam de valer. Os novos aparecem uma vez, para guardar.'**
+  String get accountSecurityNewCodesMessage;
+
+  /// No description provided for @accountSecurityCancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get accountSecurityCancel;
+
+  /// No description provided for @accountSecurityEverywhereTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde você está conectada'**
+  String get accountSecurityEverywhereTitle;
+
+  /// No description provided for @accountSecurityEverywhereMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termina as sessões no Horélia Negócios e no app da Horélia, em todos os aparelhos.'**
+  String get accountSecurityEverywhereMessage;
+
+  /// No description provided for @accountSecurityEverywhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair de todos os lugares'**
+  String get accountSecurityEverywhere;
+
+  /// No description provided for @accountSecurityEverywhereConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair de todos os lugares?'**
+  String get accountSecurityEverywhereConfirmTitle;
+
+  /// No description provided for @accountSecurityEverywhereConfirmMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'As sessões no Horélia Negócios terminam agora em todos os aparelhos, e no app da Horélia na próxima vez que ele conversar com a Horélia. Esta também.'**
+  String get accountSecurityEverywhereConfirmMessage;
+
+  /// No description provided for @accountSecurityEverywhereConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair de todos'**
+  String get accountSecurityEverywhereConfirm;
+
+  /// No description provided for @accountSecurityLeaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saindo'**
+  String get accountSecurityLeaving;
+
+  /// No description provided for @accountSecurityEverywhereFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para sair de todos os lugares. Nada mudou. Tente de novo.'**
+  String get accountSecurityEverywhereFailed;
+
+  /// No description provided for @accountSecurityEverywherePartial.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você saiu deste aparelho, mas não conseguimos encerrar os outros. Entre e tente de novo.'**
+  String get accountSecurityEverywherePartial;
+
+  /// No description provided for @accountSecuritySharedTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Computador do salão'**
+  String get accountSecuritySharedTitle;
+
+  /// No description provided for @accountSecuritySharedOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nesta aba, a sessão termina ao fechar ou em 8 horas, e nada fica guardado. Outra aba pede para entrar de novo.'**
+  String get accountSecuritySharedOn;
+
+  /// No description provided for @accountSecuritySharedOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Neste navegador, a sessão fica guardada. No computador do salão, marque \"Este é o computador do salão\" ao entrar.'**
+  String get accountSecuritySharedOff;
+
+  /// No description provided for @accountSecurityLoadFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para carregar a sua conta. Tente de novo.'**
+  String get accountSecurityLoadFailed;
+
+  /// No description provided for @accountMenuSecurity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta e segurança'**
+  String get accountMenuSecurity;
+
+  /// No description provided for @accountMenuSwitchPerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar de pessoa'**
+  String get accountMenuSwitchPerson;
 }
 
 class _AppLocalizationsDelegate

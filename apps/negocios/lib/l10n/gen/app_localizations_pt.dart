@@ -5099,4 +5099,695 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get skipToContent => 'Pular para o conteúdo';
+
+  @override
+  String get panelUpdatingTitle => 'Atualizando antes de continuar';
+
+  @override
+  String get panelUpdatingMessage =>
+      'Esta versão não funciona mais. O que você digitou fica guardado e volta depois.';
+
+  @override
+  String get panelUpdatingProgress => 'Atualizando';
+
+  @override
+  String get panelUpdateNow => 'Atualizar agora';
+
+  @override
+  String get bannerOfflineLead => 'Sem internet.';
+
+  @override
+  String get bannerOfflineMessage => 'A agenda volta quando a conexão voltar.';
+
+  @override
+  String get bannerRetry => 'Tentar de novo';
+
+  @override
+  String get bannerVersionLead => 'Nova versão do Horélia Negócios.';
+
+  @override
+  String get bannerVersionMessage =>
+      'Atualize quando terminar o que está fazendo.';
+
+  @override
+  String get bannerVersionAction => 'Atualizar';
+
+  @override
+  String get bannerUpdatingLead => 'Atualizando.';
+
+  @override
+  String get bannerUpdatingMessage => 'Volta em instantes, no mesmo lugar.';
+
+  @override
+  String bannerSuspendedLead(String salon) {
+    return '$salon está suspenso pela Horélia.';
+  }
+
+  @override
+  String bannerSuspendedReason(String reason) {
+    return 'Motivo: $reason.';
+  }
+
+  @override
+  String get bannerSuspendedMessage =>
+      'A agenda e os horários marcados seguem.';
+
+  @override
+  String get bannerClosedLead => 'Salão encerrado: só consulta.';
+
+  @override
+  String get bannerClosedMessage => 'Nada daqui pode ser mudado.';
+
+  @override
+  String bannerTrialEndingLead(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Faltam $days dias do teste grátis',
+      one: 'Falta 1 dia do teste grátis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bannerTrialEndingMessage(String date) {
+    return '(até $date). A Horélia vai combinar o plano com você.';
+  }
+
+  @override
+  String get bannerTrialSummary => 'Ver o resumo';
+
+  @override
+  String get bannerTrialEndedLead => 'O seu teste acabou.';
+
+  @override
+  String get bannerTrialEndedMessage =>
+      'A Horélia vai falar com você para ativar o plano. Tudo segue funcionando.';
+
+  @override
+  String get bannerSharedLead => 'Computador do salão.';
+
+  @override
+  String get bannerSharedMessage =>
+      'A sessão termina ao fechar esta aba ou em 8 horas.';
+
+  @override
+  String get bannerSwitchPerson => 'Trocar de pessoa';
+
+  @override
+  String get bannersLabel => 'Avisos do painel';
+
+  @override
+  String get offlineTitle => 'Você está sem internet';
+
+  @override
+  String get offlineMessage =>
+      'Não mostramos uma agenda velha como se fosse a de agora.';
+
+  @override
+  String get sessionEndedTitle => 'A sua sessão terminou';
+
+  @override
+  String get sessionEndedMessage =>
+      'Computador do salão: passaram 8 horas, ou alguém usou \"Sair de todos os lugares\". Entre de novo.';
+
+  @override
+  String get contactHorelia => 'Falar com a Horélia';
+
+  @override
+  String get contactHoreliaWhatsapp => 'WhatsApp da Horélia';
+
+  @override
+  String get contactHoreliaEmail => 'E-mail da Horélia';
+
+  @override
+  String get signInFromInvite =>
+      'Entre com o e-mail do convite. Depois do código, você volta para o convite.';
+
+  @override
+  String get signInSharedDevice => 'Este é o computador do salão';
+
+  @override
+  String get signInSharedDeviceHint =>
+      'A sessão termina ao fechar a aba ou em 8 horas, e nada fica guardado.';
+
+  @override
+  String get humanCheckLabel => 'Verificação de segurança';
+
+  @override
+  String get humanCheckRunning => 'Conferindo que é uma pessoa';
+
+  @override
+  String get humanCheckDone => 'Pronto, conferido';
+
+  @override
+  String get humanCheckChallenge =>
+      'Depois da verificação, o código sai sozinho.';
+
+  @override
+  String get humanCheckFailedLead => 'Não conseguimos confirmar agora.';
+
+  @override
+  String get humanCheckFailedMessage => 'Tente de novo em instantes.';
+
+  @override
+  String get signInBeta =>
+      'O Horélia Negócios é só para convidados no beta. Quer o seu salão aqui?';
+
+  @override
+  String get establishmentsTagDraft => 'Rascunho';
+
+  @override
+  String get establishmentsTagReview => 'Em análise';
+
+  @override
+  String get establishmentsTagSuspended => 'Suspenso';
+
+  @override
+  String get establishmentsTagClosed => 'Encerrado';
+
+  @override
+  String get establishmentsTagSecondStep => 'Pede o segundo passo';
+
+  @override
+  String establishmentsOwnerInvitation(String date) {
+    return 'A Horélia convidou você para ser a dona. Vale até $date.';
+  }
+
+  @override
+  String get establishmentsInvitationsTitle => 'Convite para você';
+
+  @override
+  String get establishmentsOpenInvitation => 'Abrir';
+
+  @override
+  String get establishmentsBetaTitle =>
+      'O Horélia Negócios é só para convidados';
+
+  @override
+  String get establishmentsBetaMessage =>
+      'No beta, os salões entram a convite da Horélia. Este e-mail ainda não tem convite nem salão.';
+
+  @override
+  String get establishmentsOtherEmail => 'Entrar com outro e-mail';
+
+  @override
+  String get inviteOverline => 'Convite';
+
+  @override
+  String inviteOwnerLead(String salon) {
+    return 'A Horélia convidou você para ser a dona de $salon.';
+  }
+
+  @override
+  String inviteTeamLead(String name, String salon, String role) {
+    return '$name convidou você para a equipe de $salon como $role.';
+  }
+
+  @override
+  String inviteTeamLeadAnonymous(String salon, String role) {
+    return 'Você foi convidada para a equipe de $salon como $role.';
+  }
+
+  @override
+  String get roleWordOwner => 'dona';
+
+  @override
+  String get roleWordManager => 'gerência e recepção';
+
+  @override
+  String get roleWordProfessional => 'profissional';
+
+  @override
+  String get inviteOwnerDoes1 =>
+      'Você cuida do cadastro do salão e envia para a Horélia analisar.';
+
+  @override
+  String get inviteOwnerDoes2 =>
+      'Você convida a equipe e decide o que cada pessoa vê.';
+
+  @override
+  String get inviteOwnerDoes3 =>
+      'Você vê os dados de todas as clientes do salão.';
+
+  @override
+  String get inviteManagerDoes1 =>
+      'Você vê a agenda de todas as profissionais e marca para as clientes.';
+
+  @override
+  String get inviteManagerDoes2 =>
+      'Você cuida das clientes e da recepção do salão.';
+
+  @override
+  String get inviteProDoes1 =>
+      'Você vê a sua agenda e os horários marcados com você.';
+
+  @override
+  String get inviteProDoes2 =>
+      'Você edita o seu perfil e lança as suas folgas.';
+
+  @override
+  String inviteValidUntil(String date) {
+    return 'Vale até $date';
+  }
+
+  @override
+  String inviteOnlyFor(String email) {
+    return 'Só para $email';
+  }
+
+  @override
+  String get inviteAccept => 'Aceitar convite';
+
+  @override
+  String get inviteAccepting => 'Aceitando';
+
+  @override
+  String get inviteNotNow => 'Agora não';
+
+  @override
+  String get inviteNotYou => 'Não é você?';
+
+  @override
+  String get inviteSwitchEmail => 'Sair e entrar com outro e-mail';
+
+  @override
+  String get inviteExpiredTitle => 'Este convite não vale mais';
+
+  @override
+  String inviteExpiredMessage(String salon) {
+    return 'O convite de $salon venceu. Peça um novo a quem convidou.';
+  }
+
+  @override
+  String get inviteCancelledTitle => 'Este convite foi cancelado';
+
+  @override
+  String get inviteCancelledMessage =>
+      'Quem convidou cancelou este convite. Se foi engano, peça um novo.';
+
+  @override
+  String get inviteUsedTitle => 'Este convite já foi usado';
+
+  @override
+  String inviteUsedMemberMessage(String salon) {
+    return 'Você já faz parte de $salon.';
+  }
+
+  @override
+  String inviteUsedMessage(String salon) {
+    return 'O convite de $salon já foi aceito.';
+  }
+
+  @override
+  String get inviteGoToSalon => 'Ir para o salão';
+
+  @override
+  String get inviteOtherEmailTitle => 'Este convite é para outro e-mail';
+
+  @override
+  String inviteOtherEmailMessage(String email) {
+    return 'Ele foi enviado para $email.';
+  }
+
+  @override
+  String get inviteSwitchEmailButton => 'Trocar de e-mail';
+
+  @override
+  String get inviteClosedTitle => 'Este salão foi encerrado';
+
+  @override
+  String inviteClosedMessage(String salon) {
+    return '$salon não usa mais o Horélia Negócios. O convite não vale mais.';
+  }
+
+  @override
+  String get inviteWaitingTitle => 'Aguardando a dona confirmar';
+
+  @override
+  String inviteWaitingMessage(String salon) {
+    return 'Você aceitou pelo link. Quando a dona confirmar, $salon aparece na sua escolha de salão. Avisamos por e-mail.';
+  }
+
+  @override
+  String get inviteNotFoundTitle => 'Não encontramos este convite';
+
+  @override
+  String get inviteNotFoundMessage =>
+      'O link pode estar incompleto. Abra de novo pelo e-mail ou peça outro.';
+
+  @override
+  String get inviteChooseSalon => 'Escolher o salão';
+
+  @override
+  String get inviteOfflineTitle => 'Você está sem conexão';
+
+  @override
+  String get inviteOfflineMessage =>
+      'O convite continua valendo. Abra de novo quando a internet voltar.';
+
+  @override
+  String get inviteLoading => 'Carregando o convite';
+
+  @override
+  String get termsTitleFirst => 'Antes de começar';
+
+  @override
+  String termsMessageOwner(String salon) {
+    return 'Como dona de $salon, você aceita os termos do estabelecimento e a política de privacidade.';
+  }
+
+  @override
+  String get termsTitleNew => 'Os termos mudaram';
+
+  @override
+  String get termsMessageNew => 'Leia o que mudou e aceite para continuar.';
+
+  @override
+  String get termsChangedTitle => 'O que mudou';
+
+  @override
+  String get termsEstablishmentDoc => 'Termos de uso do estabelecimento';
+
+  @override
+  String termsVersion(String version) {
+    return 'Versão $version';
+  }
+
+  @override
+  String get termsPrivacyDoc => 'Política de privacidade';
+
+  @override
+  String get termsPrivacyHint =>
+      'O que a Horélia faz com os dados do salão e das clientes';
+
+  @override
+  String termsOwnerCheck(String salon) {
+    return 'Li e aceito os termos do estabelecimento e a política de privacidade em nome de $salon.';
+  }
+
+  @override
+  String get termsAccept => 'Aceitar e continuar';
+
+  @override
+  String get termsAccepting => 'Aceitando';
+
+  @override
+  String get termsRecord => 'Guardamos a versão, o dia e quem aceitou.';
+
+  @override
+  String get termsOutdated =>
+      'Os termos mudaram enquanto você lia. Mostramos a versão nova; leia e aceite de novo.';
+
+  @override
+  String get termsFailed =>
+      'Não deu para registrar o aceite. Nada mudou. Tente de novo.';
+
+  @override
+  String get termsTeamOverline => 'Equipe';
+
+  @override
+  String get termsTeamTitle => 'Termos da sua conta';
+
+  @override
+  String get termsTeamMessage =>
+      'São os mesmos do app da Horélia. Você aceita uma vez por versão.';
+
+  @override
+  String get termsTeamCheck =>
+      'Li e aceito os termos de uso e a política de privacidade.';
+
+  @override
+  String get termsTeamTerms => 'Termos de uso';
+
+  @override
+  String get termsContinue => 'Continuar';
+
+  @override
+  String termsOpensOutside(String document) {
+    return '$document, abre em outra aba';
+  }
+
+  @override
+  String get secondStepEnrollOverline => 'Segundo passo · 1 de 2';
+
+  @override
+  String get secondStepCodesOverline => 'Segundo passo · 2 de 2';
+
+  @override
+  String get secondStepEnrollTitle => 'Proteja a entrada no salão';
+
+  @override
+  String get secondStepWhy =>
+      'Você vê os dados de todas as suas clientes. Um segundo passo na entrada protege esses dados.';
+
+  @override
+  String get secondStepWhyPro =>
+      'Um código do celular na entrada protege a sua conta.';
+
+  @override
+  String get secondStepStep1Title => 'Abra um app autenticador no celular';
+
+  @override
+  String get secondStepStep1Hint =>
+      'Qualquer um serve: o do Google, o da Microsoft ou o que você já usa.';
+
+  @override
+  String get secondStepStep2Title => 'Leia o código QR com o app';
+
+  @override
+  String get secondStepStep2Hint => 'Sem câmera? Digite a chave no app.';
+
+  @override
+  String get secondStepStep3Title =>
+      'Digite o código de 6 números que aparece no app';
+
+  @override
+  String get secondStepStep3Hint => 'Ele muda a cada 30 segundos.';
+
+  @override
+  String get secondStepKeyLabel => 'Chave para digitar no app';
+
+  @override
+  String get secondStepQrLabel => 'Código QR para o app autenticador';
+
+  @override
+  String get secondStepCopy => 'Copiar';
+
+  @override
+  String get secondStepCopied => 'Copiado';
+
+  @override
+  String get secondStepConfirm => 'Confirmar';
+
+  @override
+  String get secondStepConfirming => 'Conferindo';
+
+  @override
+  String get secondStepRequiredNote =>
+      'Sem o segundo passo, o salão não abre para dona e gerência.';
+
+  @override
+  String get secondStepCodeLabel => 'Código de 6 números';
+
+  @override
+  String get secondStepCodesTitle => 'Guarde os códigos de recuperação';
+
+  @override
+  String get secondStepCodesMessage =>
+      'Se perder o celular, cada código abre a entrada uma vez. Eles aparecem só agora.';
+
+  @override
+  String get secondStepCodesLabel => '10 códigos de recuperação';
+
+  @override
+  String get secondStepDownload => 'Baixar';
+
+  @override
+  String get secondStepCodesWarning =>
+      'Guarde num lugar só seu, fora deste computador. A Horélia não consegue ver estes códigos depois.';
+
+  @override
+  String get secondStepCodesSaved => 'Guardei os códigos';
+
+  @override
+  String get secondStepCodesDone => 'Abrir o salão';
+
+  @override
+  String get secondStepVerifyTitle => 'Segundo passo';
+
+  @override
+  String get secondStepVerifyMessage =>
+      'Digite o código de 6 números do app autenticador.';
+
+  @override
+  String get secondStepVerifyAgain =>
+      'Pedimos de novo em cada navegador novo e a cada 30 dias.';
+
+  @override
+  String get secondStepUseRecovery => 'Usar um código de recuperação';
+
+  @override
+  String get secondStepUseApp => 'Usar o código do app';
+
+  @override
+  String get secondStepLostAll => 'Perdi o celular e os códigos';
+
+  @override
+  String get secondStepWrongCode =>
+      'Código errado. Confira o app e digite de novo.';
+
+  @override
+  String get secondStepLockedTitle => 'Muitas tentativas';
+
+  @override
+  String secondStepLockedMessage(String time) {
+    return 'Por segurança, novas tentativas voltam às $time. Enquanto isso, dá para usar um código de recuperação.';
+  }
+
+  @override
+  String get secondStepRecoveryTitle => 'Código de recuperação';
+
+  @override
+  String get secondStepRecoveryLabel => 'Um dos 10 códigos';
+
+  @override
+  String get secondStepRecoveryEnter => 'Entrar';
+
+  @override
+  String get secondStepRecoveryWrong =>
+      'Este código de recuperação não confere ou já foi usado.';
+
+  @override
+  String get secondStepRecoveryUsedTitle =>
+      'Você entrou com um código de recuperação';
+
+  @override
+  String get secondStepRecoveryUsedMessage =>
+      'Esse código não vale mais. Se trocou de celular, crie o segundo passo de novo.';
+
+  @override
+  String get secondStepRecoveryUsedProMessage =>
+      'Esse código não vale mais. Quando quiser, ligue o segundo passo de novo em Conta e segurança.';
+
+  @override
+  String get secondStepCreateAgain => 'Criar de novo';
+
+  @override
+  String get secondStepGoToAgenda => 'Ir para a agenda';
+
+  @override
+  String get secondStepLostTitle => 'Sem o celular e sem códigos';
+
+  @override
+  String get secondStepLostMessage =>
+      'Fale com a Horélia. Conferimos que é você pelo WhatsApp e pelo e-mail do salão e zeramos o segundo passo. Você recebe um e-mail quando acontecer.';
+
+  @override
+  String get secondStepOfflineTitle => 'Você está sem conexão';
+
+  @override
+  String get secondStepOfflineMessage =>
+      'O código não foi conferido. Tente de novo quando a internet voltar.';
+
+  @override
+  String get secondStepEnrolled => 'Segundo passo criado.';
+
+  @override
+  String get secondStepCodesFile =>
+      'Códigos de recuperação do Horélia Negócios. Cada um vale uma vez.';
+
+  @override
+  String get accountSecurityTitle => 'Conta e segurança';
+
+  @override
+  String get accountSecurityTag => 'Ligado';
+
+  @override
+  String get accountSecurityTagOff => 'Desligado';
+
+  @override
+  String get accountSecuritySecondStep => 'Segundo passo';
+
+  @override
+  String accountSecurityOnSince(String date) {
+    return 'Com o app autenticador desde $date.';
+  }
+
+  @override
+  String get accountSecurityRequired =>
+      'Obrigatório para dona e gerência e recepção.';
+
+  @override
+  String get accountSecurityOptional =>
+      'Opcional para a profissional. Protege a sua conta com um código do celular na entrada.';
+
+  @override
+  String get accountSecurityTurnOn => 'Ligar o segundo passo';
+
+  @override
+  String get accountSecurityNewCodes => 'Gerar códigos novos';
+
+  @override
+  String get accountSecurityNewCodesTitle => 'Gerar códigos novos?';
+
+  @override
+  String get accountSecurityNewCodesMessage =>
+      'Os códigos de hoje deixam de valer. Os novos aparecem uma vez, para guardar.';
+
+  @override
+  String get accountSecurityCancel => 'Cancelar';
+
+  @override
+  String get accountSecurityEverywhereTitle => 'Onde você está conectada';
+
+  @override
+  String get accountSecurityEverywhereMessage =>
+      'Termina as sessões no Horélia Negócios e no app da Horélia, em todos os aparelhos.';
+
+  @override
+  String get accountSecurityEverywhere => 'Sair de todos os lugares';
+
+  @override
+  String get accountSecurityEverywhereConfirmTitle =>
+      'Sair de todos os lugares?';
+
+  @override
+  String get accountSecurityEverywhereConfirmMessage =>
+      'As sessões no Horélia Negócios terminam agora em todos os aparelhos, e no app da Horélia na próxima vez que ele conversar com a Horélia. Esta também.';
+
+  @override
+  String get accountSecurityEverywhereConfirm => 'Sair de todos';
+
+  @override
+  String get accountSecurityLeaving => 'Saindo';
+
+  @override
+  String get accountSecurityEverywhereFailed =>
+      'Não deu para sair de todos os lugares. Nada mudou. Tente de novo.';
+
+  @override
+  String get accountSecurityEverywherePartial =>
+      'Você saiu deste aparelho, mas não conseguimos encerrar os outros. Entre e tente de novo.';
+
+  @override
+  String get accountSecuritySharedTitle => 'Computador do salão';
+
+  @override
+  String get accountSecuritySharedOn =>
+      'Nesta aba, a sessão termina ao fechar ou em 8 horas, e nada fica guardado. Outra aba pede para entrar de novo.';
+
+  @override
+  String get accountSecuritySharedOff =>
+      'Neste navegador, a sessão fica guardada. No computador do salão, marque \"Este é o computador do salão\" ao entrar.';
+
+  @override
+  String get accountSecurityLoadFailed =>
+      'Não deu para carregar a sua conta. Tente de novo.';
+
+  @override
+  String get accountMenuSecurity => 'Conta e segurança';
+
+  @override
+  String get accountMenuSwitchPerson => 'Trocar de pessoa';
 }
