@@ -3,9 +3,13 @@ import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/features/access/data/repositories/establishments_repository_impl.dart';
+import 'package:horelia_negocios/features/access/data/repositories/invitations_repository_impl.dart';
 import 'package:horelia_negocios/features/access/data/services/demo_establishments_service.dart';
+import 'package:horelia_negocios/features/access/data/services/demo_invitations_service.dart';
 import 'package:horelia_negocios/features/access/data/services/establishments_service.dart';
+import 'package:horelia_negocios/features/access/data/services/invitations_service.dart';
 import 'package:horelia_negocios/features/access/domain/repositories/establishments_repository.dart';
+import 'package:horelia_negocios/features/access/domain/repositories/invitations_repository.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/code_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/establishments_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_view_model.dart';
@@ -22,6 +26,18 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
     )
     ..registerLazySingleton<EstablishmentsRepository>(
       () => EstablishmentsRepositoryImpl(getIt()),
+    )
+    // Spec 010: the invitations opened by e-mail or by link (NGW-30).
+    ..registerLazySingleton<InvitationsService>(
+      () => supabase == null
+          ? DemoInvitationsService(
+              getIt<EstablishmentsService>() as DemoEstablishmentsService,
+              clock: getIt<Clock>(),
+            )
+          : SupabaseInvitationsService(supabase),
+    )
+    ..registerLazySingleton<InvitationsRepository>(
+      () => InvitationsRepositoryImpl(getIt()),
     )
     ..registerFactory<SignInViewModel>(
       () => SignInViewModel(

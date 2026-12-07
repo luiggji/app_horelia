@@ -6,6 +6,16 @@ abstract final class DemoIds {
   static const String primavera = '7b1e0c62-4f0a-4c39-9a51-000000000003';
   static const String irisInvitation = '7b1e0c62-4f0a-4c39-9a51-0000000000a1';
 
+  // Spec 010: the owner invitation of Horélia to a salon in draft, and an
+  // invitation that is no longer valid.
+  static const String lirio = '7b1e0c62-4f0a-4c39-9a51-000000000004';
+  static const String lirioInvitation = '7b1e0c62-4f0a-4c39-9a51-0000000000a2';
+  static const String expiredInvitation =
+      '7b1e0c62-4f0a-4c39-9a51-0000000000a3';
+
+  /// The token of the demonstration link to Studio Bela Flor's team.
+  static const String linkToken = 'convite-demonstracao';
+
   static const String anaPaula = '5c2d9f10-1111-4b6e-8d00-000000000001';
   static const String bianca = '5c2d9f10-1111-4b6e-8d00-000000000002';
   static const String carla = '5c2d9f10-1111-4b6e-8d00-000000000003';
