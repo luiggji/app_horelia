@@ -9,6 +9,18 @@ configuração do seu computador ou no painel (Supabase, GitHub, Google).
 
 ---
 
+## 0. Urgente: o CI do GitHub parou (07/12/2026)
+
+Os minutos grátis do GitHub Actions do mês acabaram (aviso: "recent account payments have
+failed or your spending limit needs to be increased"). Sem o CI, nada novo é conferido nem
+vai para a nuvem.
+
+1. No GitHub: foto do perfil → Settings → **Billing and plans** → **Spending limits** →
+   Actions → ponha um limite de **US$ 15 por mês** (precisa de um cartão cadastrado). Só se
+   paga o que passar dos minutos grátis.
+2. Se a mensagem for de pagamento recusado, confira o cartão na mesma página.
+3. Diga **"CI liberado"**.
+
 ## 1. Só responder (um minuto cada)
 
 Pode responder tudo numa mensagem, por exemplo: "1 a 8 como recomendado".

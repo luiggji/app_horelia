@@ -128,6 +128,11 @@ Passo a passo de cada item em `supabase/README.md` e `docs/engineering/chaves-e-
 Versão simples, na ordem, para o dono abrir no app: `docs/engineering/passo-a-passo-do-dono.md`
 (07/12/2026; manter em dia junto com esta seção).
 
+0. **GitHub Actions sem minutos (07/12/2026).** A execução `47866515174` do envio
+   `4501d388` (parte 1 da F81) não começou: "recent account payments have failed or your
+   spending limit needs to be increased". Recomendado ao dono: limite de US$ 15 por mês em
+   Spending limits → Actions. Até ele dizer "CI liberado", nada mais vai para a `main`; ao
+   voltar, rodar de novo essa execução e depois enviar a F83 (ramo local `integ/f83`).
 0. **Token do CI: ainda falha (conferido em 01/12/2026).** Na execução do `4e85445`, tudo
    passou (testes, migrations, Android), menos a etapa `functions-deploy`, que parou de
    novo no 403, "Missing required permission(s): edge_functions_write". As funções
