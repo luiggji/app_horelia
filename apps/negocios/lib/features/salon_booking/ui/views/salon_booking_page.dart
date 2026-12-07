@@ -84,16 +84,9 @@ class _BookingScreen extends StatelessWidget {
       listenWhen: (_, now) => now is SalonBookingDone,
       listener: (context, state) {
         final appointment = (state as SalonBookingDone).appointment;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            padding: EdgeInsets.zero,
-            content: HToastBar(
-              message: l10n.bookDone(appointment.client.name ?? ''),
-            ),
-          ),
+        HToast.show(
+          context,
+          message: l10n.bookDone(appointment.client.name ?? ''),
         );
         AppointmentRoute(
           establishmentId: establishmentId,
