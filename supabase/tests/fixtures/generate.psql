@@ -1154,6 +1154,8 @@ from public.resend_invitation((select i.id from public.invitations i where i.ema
 \o
 reset role;
 savepoint suspended10;
+update public.establishments set status = 'pending_review' where id = pg_temp.v('jasmim')::uuid and status = 'draft';
+update public.establishments set status = 'approved' where id = pg_temp.v('jasmim')::uuid and status = 'pending_review';
 update public.establishments set status = 'suspended' where id = pg_temp.v('jasmim')::uuid and status = 'approved';
 select pg_temp.act(pg_temp.v('jasmim_owner')::uuid) \g /dev/null
 \o :out/create_invitation.refusal.establishment_suspended.json

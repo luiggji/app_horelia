@@ -1,3 +1,5 @@
 {
-    "error": "none"
+    "code": "P0001",
+    "detail": null,
+    "message": "establishment_suspended"
 }
