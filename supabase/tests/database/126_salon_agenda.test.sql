@@ -5,7 +5,7 @@
 -- the server allows, and the marks of Q5. The clock is fixed with p_now.
 begin;
 
-select plan(50);
+select plan(52);
 
 select tests.create_user('dona@agenda.test', 'Dona Agenda', '12600000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@agenda.test', 'Gerente Agenda', '12600000-0000-4000-8000-000000000002');
@@ -198,7 +198,7 @@ select throws_ok(
 );
 select is(
   (private.salon_appointment_at(pg_temp.v('ap_jul')::uuid, pg_temp.at('14:20')) -> 'actions'),
-  '{"can_cancel": false, "can_complete": true, "can_correct": false, "can_mark_no_show": true}'::jsonb,
+  '{"can_cancel": false, "can_complete": true, "can_correct": false, "can_mark_no_show": true, "can_open_record": true}'::jsonb,
   'the actions the server allows at 14h20'
 );
 select is(
@@ -327,7 +327,8 @@ select results_eq(
             array(select jsonb_object_keys(j -> 'items' -> 0) order by 1)
      from private.salon_appointment_at(pg_temp.v('ap_late')::uuid, now()) as j $$,
   $$ values (array['actions', 'appointment', 'history', 'items'],
-             array['attendance', 'client', 'client_reason', 'ends_at', 'establishment_id', 'flags', 'id', 'note', 'starts_at', 'status', 'timezone'],
+             array['attendance', 'booked_by_name', 'client', 'client_id', 'client_reason', 'ends_at', 'establishment_id', 'fit_in', 'flags',
+                   'id', 'note', 'source', 'staff_note', 'starts_at', 'status', 'timezone'],
              array['addon_names', 'buffer_minutes', 'ends_at', 'id', 'service_name', 'staff_display_name', 'staff_member_id', 'starts_at', 'variant_name']) $$,
   'get_salon_appointment has the shape of the contract'
 );
@@ -368,6 +369,33 @@ select throws_ok(
 select throws_ok(
   format('select public.cancel_appointment_by_establishment(%L, %L)', current_setting('test.ap'), 'x'),
   'P0002', 'not_found', 'and the actions answer the same'
+);
+select tests.act_as_postgres();
+
+-- Spec 008, M3: the time of a record without an account is in the agenda
+-- with the name and the WhatsApp of the record, and a time on a day the salon
+-- does not open is marked outside_schedule.
+select tests.act_as_postgres();
+create temp table r008 on commit drop as
+select tests.add_salon_client('126a0000-0000-4000-8000-00000000000a', 'Dona Cida', '+5543998765432') as client;
+grant select on r008 to public;
+create temp table r008a on commit drop as
+select tests.add_record_appointment((select client from r008), tests.ref('126a0000-0000-4000-8000-00000000000a', 'bianca'),
+  tests.at(tests.agenda_day(6, 7), '10:00'), null, '12600000-0000-4000-8000-000000000001') as id;
+grant select on r008a to public;
+select tests.act_as('12600000-0000-4000-8000-000000000001');
+create temp table r008e on commit drop as
+select e from jsonb_array_elements(public.get_salon_agenda('126a0000-0000-4000-8000-00000000000a', tests.agenda_day(6, 7), 1, null) -> 'entries') as e
+where e ->> 'appointment_id' = (select id from r008a)::text;
+grant select on r008e to public;
+select results_eq(
+  $$ select e -> 'client' ->> 'name', e -> 'client' ->> 'whatsapp_e164', (e -> 'client' ->> 'has_app')::boolean, e ->> 'source' from r008e $$,
+  $$ values ('Dona Cida', '+5543998765432', false, 'establishment') $$,
+  'spec 008: the agenda shows the time of a record without an account with the contact of the record'
+);
+select ok(
+  (select e -> 'flags' from r008e) ? 'outside_schedule',
+  'spec 008: a time on a day the salon does not open is marked outside_schedule'
 );
 select tests.act_as_postgres();
 

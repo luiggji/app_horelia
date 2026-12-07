@@ -6,7 +6,7 @@
 -- of R3 with an appointment of a record without an account.
 begin;
 
-select plan(31);
+select plan(45);
 
 select tests.create_user('dona@semconta.test', 'Dona Sem Conta', '17100000-0000-4000-8000-000000000001');
 select tests.create_client('livia@semconta.test', 'Lívia Santos', '+5543999990000', '17100000-0000-4000-8000-000000000002');
@@ -26,6 +26,7 @@ insert into v values
   ('bianca', tests.ref('171a0000-0000-4000-8000-00000000000a', 'bianca')),
   ('ana', tests.ref('171a0000-0000-4000-8000-00000000000a', 'ana'));
 create function pg_temp.v(p_k text) returns uuid language sql stable as $$ select id from v where k = p_k $$;
+grant execute on function pg_temp.v(text) to public;
 
 -- ---------------------------------------------------------------------------
 -- M2: the phone and the shapes of a record
@@ -231,6 +232,123 @@ select lives_ok(
   format($$ update public.appointments set staff_note = null where id = %L $$, pg_temp.v('cida_appt')),
   'the internal note may only be erased'
 );
+
+-- ---------------------------------------------------------------------------
+-- M3: every read of the inventory of R3 with an appointment of a record
+-- without an account (and the record of an account, for contrast)
+-- ---------------------------------------------------------------------------
+
+insert into v values ('cida2', tests.add_salon_client(pg_temp.v('salon'), 'Joana Prado', '+5543998760002'));
+insert into v values ('cida2_appt', tests.add_record_appointment(
+  pg_temp.v('cida2'), pg_temp.v('ana'), tests.at(tests.agenda_day(2), '10:00'), null, pg_temp.v('owner'), 'confirmed', 'traz o próprio esmalte'));
+insert into v values ('livia_salon_appt', tests.add_record_appointment(
+  pg_temp.v('livia_record'), pg_temp.v('bianca'), tests.at(tests.agenda_day(2), '14:00'), null, pg_temp.v('owner')));
+
+select results_eq(
+  format($$ select private.client_contact(%L), private.client_contact(%L) $$, pg_temp.v('cida2'), pg_temp.v('livia_record')),
+  $$ values ('{"name": "Joana Prado", "whatsapp_e164": "+5543998760002", "has_app": false, "account_deleted": false}'::jsonb,
+             '{"name": "Lívia Santos", "whatsapp_e164": "+5543999990000", "has_app": true, "account_deleted": false}'::jsonb) $$,
+  'one point of contact: the record without an account, or the account'
+);
+
+select tests.act_as(pg_temp.v('owner'));
+create temp table agenda on commit drop as
+select e from jsonb_array_elements(public.get_salon_agenda(pg_temp.v('salon'), tests.agenda_day(2), 1, null) -> 'entries') as e
+where e ->> 'type' = 'appointment';
+select results_eq(
+  format($$ select e -> 'client', e ->> 'client_id', e ->> 'source', (e ->> 'fit_in')::boolean
+            from agenda where e ->> 'appointment_id' = %L $$, pg_temp.v('cida2_appt')),
+  format($$ values ('{"name": "Joana Prado", "whatsapp_e164": "+5543998760002", "has_app": false}'::jsonb, %L, 'establishment', false) $$,
+         pg_temp.v('cida2')),
+  'the agenda shows the time of a record without an account, with the name and the WhatsApp of the record'
+);
+select is(
+  (select e -> 'client' ->> 'has_app' from agenda where e ->> 'appointment_id' = pg_temp.v('livia_salon_appt')::text),
+  'true',
+  'and the time of an account, with has_app'
+);
+create temp table detail on commit drop as select public.get_salon_appointment(pg_temp.v('cida2_appt')) as d;
+select results_eq(
+  $$ select d -> 'appointment' -> 'client' ->> 'name', d -> 'appointment' ->> 'booked_by_name', d -> 'appointment' ->> 'staff_note',
+            (d -> 'actions' ->> 'can_open_record')::boolean from detail $$,
+  $$ values ('Joana Prado', 'Dona Sem Conta', 'traz o próprio esmalte', true) $$,
+  'the detail names the record, who booked and the internal note, and opens the record'
+);
+select tests.act_as_postgres();
+select tests.claims_as(pg_temp.v('owner'));
+select is(
+  (private.agenda_conflicts(
+     private.agenda_owner_of(pg_temp.v('ana')),
+     tstzrange(tests.at(tests.agenda_day(2), '10:00'), tests.at(tests.agenda_day(2), '10:30')), null, true, pg_temp.v('salon'))
+   -> 0 ->> 'client_name'),
+  'Joana Prado',
+  'what stands in the way of a block names the record'
+);
+select tests.act_as_postgres();
+
+-- The marks: computed for the record without an account (the inner join
+-- dropped them), and outside_schedule on a day the salon does not open.
+insert into v values ('sunday_appt', tests.add_record_appointment(
+  pg_temp.v('cida2'), pg_temp.v('ana'), tests.at(tests.agenda_day(3, 7), '10:00'), null, pg_temp.v('owner')));
+select ok(
+  private.appointment_flags((select i from public.appointment_items i where i.appointment_id = pg_temp.v('sunday_appt')), now())
+    ? 'outside_schedule',
+  'a time of a record without an account on a closed day is marked outside_schedule'
+);
+select is(
+  private.appointment_flags((select i from public.appointment_items i where i.appointment_id = pg_temp.v('cida2_appt')), now()),
+  '[]'::jsonb,
+  'and a regular time of hers has no mark'
+);
+
+-- No notice of a client is born without an account, and none becomes a
+-- notice of the salon: the reminder, "Horário confirmado" and "cancelado
+-- pelo salão".
+select is(
+  (select count(*)::int from public.notifications n
+   where n.appointment_id in (pg_temp.v('cida_appt'), pg_temp.v('cida2_appt'), pg_temp.v('sunday_appt'))
+     and (n.audience = 'client' or n.kind in ('appointment_reminder', 'appointment_confirmed'))),
+  0,
+  'no reminder nor confirmation for a record without an account'
+);
+select tests.act_as(pg_temp.v('owner'));
+select lives_ok(
+  format($$ select public.cancel_appointment_by_establishment(%L, 'Salão fechado para reforma') $$, pg_temp.v('sunday_appt')),
+  'the salon cancels the time of a record without an account'
+);
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.notifications n where n.appointment_id = pg_temp.v('sunday_appt')
+     and n.kind in ('appointment_cancelled_by_establishment', 'appointment_reminder')),
+  0,
+  'no "cancelado pelo salão" without an account, nor for the salon'
+);
+select is(
+  (select count(*)::int from public.notifications n where n.appointment_id = pg_temp.v('livia_salon_appt') and n.kind = 'appointment_reminder'),
+  1,
+  'the time booked by the salon for an account has its reminder'
+);
+
+-- The reads of the client of specs 005 and 007 never find the time of a
+-- record without an account; her own card says "Marcado pelo salão".
+select tests.act_as(pg_temp.v('livia'));
+select throws_ok(
+  format($$ select public.get_my_appointment(%L) $$, pg_temp.v('cida2_appt')),
+  'P0002', 'not_found',
+  'the client never reads the time of a record without an account'
+);
+select results_eq(
+  $$ select count(*)::int, bool_and((x ->> 'booked_by_establishment')::boolean)
+     from jsonb_array_elements(public.list_my_appointments('upcoming') -> 'appointments') as x $$,
+  $$ values (1, true) $$,
+  'her list has only her time, marked as booked by the salon'
+);
+select ok(
+  not (public.get_my_appointment(pg_temp.v('livia_salon_appt')) ? 'staff_note')
+    and not (public.get_my_appointment(pg_temp.v('livia_salon_appt')) ? 'booked_by'),
+  'the client never reads the internal note nor who booked'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;

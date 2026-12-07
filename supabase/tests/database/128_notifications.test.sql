@@ -3,7 +3,7 @@
 -- and the functions (M6) add their cases below.
 begin;
 
-select plan(56);
+select plan(57);
 
 select tests.create_user('dona@avisos.test', 'Dona Avisos', '12800000-0000-4000-8000-000000000001');
 select tests.create_client('maria@avisos.test', 'Maria Avisos', '+5543990000031', '12800000-0000-4000-8000-000000000002');
@@ -410,6 +410,26 @@ select is((select status::text from public.notifications where id = (select nid 
   'review_invitation without a completed visit is cancelled at the delivery');
 select is(pg_temp.email128((select nid from e128 where label = 'replied')) || ' ' || pg_temp.email128((select nid from e128 where label = 'invited')),
   'none none', 'and neither gets an e-mail');
+
+-- Spec 008, M3: an appointment of a record without an account (written here
+-- as the salon would) makes no notice of a client, no reminder, and the
+-- salon's cancel tells nobody.
+select tests.act_as_postgres();
+create temp table r008 on commit drop as
+select tests.add_record_appointment(
+  tests.add_salon_client('128a0000-0000-4000-8000-00000000000a', 'Dona Cida', '+5543998765432'),
+  tests.ref('128a0000-0000-4000-8000-00000000000a', 'bianca'), tests.at(tests.agenda_day(6), '15:00'), null,
+  '12800000-0000-4000-8000-000000000001') as id;
+grant select on r008 to public;
+select tests.act_as('12800000-0000-4000-8000-000000000001');
+select public.cancel_appointment_by_establishment((select id from r008), 'Imprevisto') is not null;
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.notifications n where n.appointment_id = (select id from r008)
+     and (n.audience = 'client' or n.kind in ('appointment_reminder', 'appointment_confirmed', 'appointment_cancelled_by_establishment'))),
+  0,
+  'spec 008: without an account, no notice of a client is born, and none becomes a notice of the salon'
+);
 
 select * from finish();
 rollback;

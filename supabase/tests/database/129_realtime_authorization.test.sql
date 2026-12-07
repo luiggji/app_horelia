@@ -3,7 +3,7 @@
 -- signals written after each action, with no personal data.
 begin;
 
-select plan(21);
+select plan(23);
 
 select tests.create_user('dona@aovivo.test', 'Dona Ao Vivo', '12900000-0000-4000-8000-000000000001');
 select tests.create_user('gerente@aovivo.test', 'Gerente', '12900000-0000-4000-8000-000000000002');
@@ -114,6 +114,25 @@ select throws_ok(
      values ('client:12900000-0000-4000-8000-000000000006', 'broadcast', '{}', 'appointments_changed', true) $$,
   '42501', null,
   'the app cannot send a signal'
+);
+
+-- Spec 008, M3: an appointment of a record without an account signals only
+-- the agenda (a null topic of the client made realtime.send fail).
+select tests.act_as_postgres();
+create temp table r008 on commit drop as
+select tests.add_record_appointment(
+  tests.add_salon_client('129a0000-0000-4000-8000-00000000000a', 'Dona Cida', '+5543998765432'),
+  tests.ref('129a0000-0000-4000-8000-00000000000a', 'ana'), tests.at(tests.agenda_day(6), '15:00'), null,
+  '12900000-0000-4000-8000-000000000001') as id;
+select ok(
+  exists (select 1 from realtime.messages m where m.topic = 'agenda:129a0000-0000-4000-8000-00000000000a'
+    and m.payload ->> 'dates' is not null),
+  'spec 008: the time of a record without an account signals the agenda'
+);
+select is(
+  (select count(*)::int from realtime.messages m where m.topic is null or m.topic = 'client:'),
+  0,
+  'spec 008: and no signal goes to a topic of a client'
 );
 
 select * from finish();
