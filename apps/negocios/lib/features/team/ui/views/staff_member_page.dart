@@ -19,6 +19,7 @@ import 'package:horelia_negocios/features/team/ui/widgets/staff_avatar.dart';
 import 'package:horelia_negocios/features/team/ui/widgets/staff_profile_section.dart';
 import 'package:horelia_negocios/features/team/ui/widgets/staff_schedule_section.dart';
 import 'package:horelia_negocios/features/team/ui/widgets/staff_services_section.dart';
+import 'package:horelia_negocios/features/team_access/ui/widgets/staff_access_block.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
@@ -471,6 +472,11 @@ class _StaffBody extends StatelessWidget {
           if (member != null) ...[
             _HowClientSees(member: member),
             _PortfolioCard(member: member, onOpen: busy ? null : portfolio),
+            // Spec 010 (T083): access to Horélia Negócios, for the owner.
+            StaffAccessBlock(
+              establishmentId: establishmentId,
+              staffMemberId: member.id,
+            ),
           ],
         ],
         StaffTab.services => [const _BeforeSave()],
