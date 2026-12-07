@@ -1,5 +1,5 @@
 {
     "code": "P0001",
-    "detail": "document,address,location,whatsapp,contact_email,service,business_hours,cover,accent_color",
+    "detail": "document,address,whatsapp,contact_email,service,business_hours,cover,accent_color",
     "message": "establishment_incomplete"
 }

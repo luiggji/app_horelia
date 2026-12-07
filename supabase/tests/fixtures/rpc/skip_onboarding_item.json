@@ -4,7 +4,6 @@
     "missing": [
         "document",
         "address",
-        "location",
         "whatsapp",
         "contact_email",
         "service",
@@ -49,10 +48,6 @@
                 "done": false
             },
             {
-                "key": "location",
-                "done": false
-            },
-            {
                 "key": "whatsapp",
                 "done": false
             },
@@ -89,8 +84,9 @@
             "skipped": false
         }
     ],
+    "has_location": false,
     "submitted_at": null,
     "required_done": 2,
     "return_reason": null,
-    "required_total": 11
+    "required_total": 10
 }
