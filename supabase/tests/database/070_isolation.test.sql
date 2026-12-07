@@ -4,7 +4,7 @@
 -- deactivated. One section per table with establishment_id.
 begin;
 
-select plan(153);
+select plan(154);
 
 -- People.
 select tests.create_user('ana@a.test', 'Ana Dona A', 'f0000000-0000-4000-8000-000000000001');
@@ -1218,6 +1218,20 @@ select results_eq(
   $$ values ('Dona Cida', '+5543998765432', 'Nota de B') $$,
   'spec 008: nothing changed in B'
 );
+
+-- Spec 008, M8: a merge request of B is neither asked nor answered from A.
+select tests.act_as_postgres();
+select tests.create_client('livia8@iso.test', 'Lívia Iso', '+5543999990077', '07080000-0000-4000-8000-0000000000c1');
+insert into public.clients (establishment_id, profile_id) values ('0708a000-0000-4000-8000-00000000000b', '07080000-0000-4000-8000-0000000000c1');
+select set_config('test.r8_b_linked', (select c.id::text from public.clients c where c.establishment_id = '0708a000-0000-4000-8000-00000000000b'
+  and c.profile_id = '07080000-0000-4000-8000-0000000000c1'), true);
+select tests.act_as('07080000-0000-4000-8000-00000000000a');
+select is(
+  tests.error_message($$ select public.request_client_merge(current_setting('test.r8_b')::uuid, current_setting('test.r8_b_linked')::uuid) $$),
+  'not_found',
+  'spec 008 merge: the owner of A asks nothing of B'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;
