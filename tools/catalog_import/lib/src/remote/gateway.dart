@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:horelia_catalog_import/src/remote/admin_auth.dart';
 import 'package:horelia_catalog_import/src/remote/project_config.dart';
 import 'package:supabase/supabase.dart';
 
@@ -83,12 +84,17 @@ abstract interface class CatalogGateway {
   /// Deletes [paths] of [bucket]; a path that is not there is fine.
   Future<void> remove(String bucket, List<String> paths);
 
+  /// Calls the Edge Function at [path] (`second-step/admin-reset`) with
+  /// [body], as the admin; a refusal is a [RemoteError] with the `code` of
+  /// the answer and its HTTP status as [RemoteError.sqlState].
+  Future<Object?> invoke(String path, Map<String, Object?> body);
+
   /// Ends the session and frees the connections.
   Future<void> close();
 }
 
-/// [CatalogGateway] over the Supabase client, signed in as the admin.
-class SupabaseGateway implements CatalogGateway {
+/// [AdminSession] over the Supabase client, signed in as the admin.
+class SupabaseGateway implements AdminSession {
   /// A gateway over [client].
   SupabaseGateway(this.client);
 
@@ -108,15 +114,79 @@ class SupabaseGateway implements CatalogGateway {
   /// The client.
   final SupabaseClient client;
 
-  /// Sends the 6-digit code to [email] (ADR-0011); no account is created.
-  Future<void> sendCode(String email) => _guard(
-    () => client.auth.signInWithOtp(email: email, shouldCreateUser: false),
+  @override
+  Future<void> sendCode(String email, {String? captchaToken}) => _guard(
+    () => client.auth.signInWithOtp(
+      email: email,
+      shouldCreateUser: false,
+      captchaToken: captchaToken,
+    ),
   );
 
-  /// Signs in with the [code] sent to [email].
+  @override
   Future<void> verifyCode(String email, String code) => _guard(
     () => client.auth.verifyOTP(email: email, token: code, type: OtpType.email),
   );
+
+  @override
+  Future<List<TotpFactor>> totpFactors() => _guard(() async {
+    final factors = await client.auth.mfa.listFactors();
+    return [
+      for (final f in factors.all)
+        if (f.factorType == FactorType.totp)
+          TotpFactor(f.id, verified: f.status == FactorStatus.verified),
+    ];
+  });
+
+  @override
+  Future<TotpEnrollment> enrollTotp() => _guard(() async {
+    final response = await client.auth.mfa.enroll(
+      issuer: 'Horélia',
+      friendlyName: 'Horélia admin',
+    );
+    final totp = response.totp;
+    if (totp == null) throw const RemoteError('unexpected_answer');
+    return TotpEnrollment(response.id, secret: totp.secret, uri: totp.uri);
+  });
+
+  @override
+  Future<void> removeFactor(String id) =>
+      _guard(() => client.auth.mfa.unenroll(id));
+
+  @override
+  Future<void> verifySecondStep(String factorId, String code) async {
+    final answer = await invoke('second-step/verify', {
+      'factor_id': factorId,
+      'code': code,
+    });
+    final session = answer is Map ? answer['session'] : null;
+    if (session is! Map) throw const RemoteError('unexpected_answer');
+    // The aal2 session of the function takes the place of the aal1 one;
+    // every later call reads the token from it.
+    await _guard(() => client.auth.recoverSession(jsonEncode(session)));
+  }
+
+  @override
+  Future<void> recover(String code) async {
+    await invoke('second-step/recover', {'code': code});
+  }
+
+  @override
+  Future<Object?> invoke(String path, Map<String, Object?> body) async {
+    try {
+      final response = await client.functions.invoke(path, body: body);
+      return response.data;
+    } on FunctionException catch (e) {
+      final details = e.details;
+      final code = details is Map ? details['code'] ?? details['error'] : null;
+      final lockedUntil = details is Map ? details['locked_until'] : null;
+      throw RemoteError(
+        code is String ? code : 'http_${e.status}',
+        detail: lockedUntil is String ? lockedUntil : null,
+        sqlState: '${e.status}',
+      );
+    }
+  }
 
   @override
   Future<Object?> rpc(String name, [Map<String, Object?> params = const {}]) =>
