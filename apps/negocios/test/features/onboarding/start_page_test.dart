@@ -61,7 +61,7 @@ void main() {
       router.routerDelegate.currentConfiguration.uri.path,
       '/e/${DemoIds.lirio}/start',
     );
-    expect(find.text(l10n.startProgress(4, 7)), findsOneWidget);
+    expect(find.text(l10n.startProgress(3, 6)), findsOneWidget);
     expect(find.text(l10n.startSubmitBlocked(3)), findsOneWidget);
     // Without spec 009 on, the cover is filled by Horélia.
     expect(find.text(l10n.startHoreliaFills), findsOneWidget);
@@ -95,35 +95,38 @@ void main() {
         ..registerSingleton<OnboardingRepository>(repository);
     });
 
-    OnboardingState draft({bool ready = false, String? reason}) =>
-        OnboardingState(
-          status: EstablishmentStatus.draft,
-          returnReason: reason,
-          required: [
-            for (final key in [
-              'name',
-              'document',
-              'whatsapp',
-              'contact_email',
-              'timezone',
-              'address',
-              'location',
-              'service',
-              'business_hours',
-              'cover',
-              'accent_color',
-            ])
-              Requirement(
-                group: RequirementGroup.registration,
-                key: key,
-                done: ready || key != 'service',
-              ),
-          ],
-          recommended: const [
-            Recommendation(item: RecommendedItem.inviteTeam, done: true),
-            Recommendation(item: RecommendedItem.agendaRules),
-          ],
-        );
+    OnboardingState draft({
+      bool ready = false,
+      String? reason,
+      bool located = true,
+    }) => OnboardingState(
+      status: EstablishmentStatus.draft,
+      returnReason: reason,
+      required: [
+        for (final key in [
+          'name',
+          'document',
+          'whatsapp',
+          'contact_email',
+          'timezone',
+          'address',
+          'location',
+          'service',
+          'business_hours',
+          'cover',
+          'accent_color',
+        ])
+          Requirement(
+            group: RequirementGroup.registration,
+            key: key,
+            done: key == 'location' ? located : ready || key != 'service',
+          ),
+      ],
+      recommended: const [
+        Recommendation(item: RecommendedItem.inviteTeam, done: true),
+        Recommendation(item: RecommendedItem.agendaRules),
+      ],
+    );
 
     Future<void> show(WidgetTester tester, {double textScale = 1}) async {
       useScreen(tester, wideScreen);
@@ -169,6 +172,26 @@ void main() {
         find.text(l10n.startRefusedMissing(l10n.missingBusinessHours)),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the point on the map is a notice, never holds "Enviar"', (
+      tester,
+    ) async {
+      when(() => repository.state('s1'))
+          .thenAnswer((_) async => Success(draft(ready: true, located: false)));
+      when(() => repository.submit('s1'))
+          .thenAnswer((_) async => const Success(null));
+      await show(tester);
+      expect(
+        find.textContaining(l10n.startItemAddressPoint, findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.startProgress(6, 6)), findsOneWidget);
+      expect(find.text(l10n.startSubmitHint), findsOneWidget);
+      await tester.ensureVisible(find.text(l10n.startSubmit));
+      await tester.tap(find.text(l10n.startSubmit));
+      await tester.settle();
+      verify(() => repository.submit('s1')).called(1);
     });
 
     testWidgets('a missing item without its screen: Horélia fills it', (
