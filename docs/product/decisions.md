@@ -719,6 +719,9 @@ O contrato não dizia alguns nomes; a frente A da 010 precisa casar com eles (de
   as horas da regra ainda pela frente, vale a regra. O texto "prazo igual ao tempo que faltava"
   daria "fora do prazo" no próprio exemplo; o dono confirma no passo a passo (item 9).
 - `booked_by`, `requested_by` e os outros `*_by` da 008 vão a nulo na exclusão da conta.
+- Revisão F89: agendamento cancelado não dá à profissional acesso à ficha (FR-019, "atendeu ou vai
+  atender"); as outras situações dão. Resposta sem `has_app` continua lida como "tem o app" no
+  Negócios ("Sem app" nunca aparece por engano); as respostas reais sempre trazem o campo.
 
 ### Respostas do dono em 07/12/2026 (passo a passo, itens 1 a 9)
 
