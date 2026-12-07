@@ -7,7 +7,7 @@
 -- name of who acted.
 begin;
 
-select plan(16);
+select plan(19);
 
 select tests.create_user('dona@avisos8.test', 'Dona Avisos', '17700000-0000-4000-8000-000000000001');
 select tests.create_user('carla@avisos8.test', 'Carla Recepção', '17700000-0000-4000-8000-000000000002');
@@ -172,6 +172,41 @@ select is(
   1,
   'and is not told of her own action'
 );
+
+-- ---------------------------------------------------------------------------
+-- The list of the client (T123; contracts/rpc-cliente.md, "Avisos novos na
+-- lista do app"): "Juntar o seu histórico" carries its request in the
+-- payload, so the list opens CLI-47; the other kinds carry no payload.
+-- ---------------------------------------------------------------------------
+insert into v values ('paper', tests.add_salon_client('177a0000-0000-4000-8000-00000000000a', 'Lívia (caderno)', '+5543999990000'));
+select tests.claims_as(pg_temp.v('owner'));
+select private.request_client_merge_at(pg_temp.v('paper'), pg_temp.v('livia_record'), now()) is not null;
+select tests.act_as_postgres();
+insert into v select 'merge', r.id from public.client_merge_requests r where r.unlinked_client_id = pg_temp.v('paper');
+select private.deliver_notification(n.id, n.deliver_at) from public.notifications n
+where n.recipient_profile_id = pg_temp.v('livia') and n.kind = 'client_merge_request' and n.status = 'scheduled';
+-- In the quiet hours it waits for 8h: the list only shows it delivered.
+update public.notifications set status = 'delivered', delivered_at = coalesce(delivered_at, now())
+where recipient_profile_id = pg_temp.v('livia') and kind = 'client_merge_request';
+select tests.claims_as(pg_temp.v('livia'));
+select results_eq(
+  $$ select x -> 'payload' from jsonb_array_elements(public.list_my_notifications()) as x where x ->> 'kind' = 'client_merge_request' $$,
+  $$ values (jsonb_build_object('merge_request_id', pg_temp.v('merge')::text)) $$,
+  'the notice "Juntar o seu histórico" in the list carries merge_request_id in its payload'
+);
+select is(
+  (select count(*)::int from jsonb_array_elements(public.list_my_notifications()) as x
+   where x ->> 'kind' <> 'client_merge_request' and x ? 'payload'),
+  0,
+  'the other notices of the list carry no payload'
+);
+select is(
+  (select count(*)::int from jsonb_array_elements(public.list_my_notifications()) as x
+   where x ->> 'kind' = 'client_merge_request' and (x -> 'payload') ?| array['completed_count', 'upcoming_count', 'establishment_name']),
+  0,
+  'and the payload of the list is only the request'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;
