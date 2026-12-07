@@ -677,22 +677,28 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
 **Purpose**: o admin entra com Turnstile e segundo passo e abre salões pelo convite. Começa com
 o `gateway` falso e as respostas de exemplo; **Espera T057** para o `captchaToken`.
 
-- [ ] T093 [US5] `tool/`: `login` pede o token do Turnstile colado (abre a página de
+- [x] T093 [US5] `tool/`: `login` pede o token do Turnstile colado (abre a página de
   `TURNSTILE_PAGE_URL` no navegador do computador, que só existe depois de T115), o código do e-mail e o código do app autenticador (por
   `second-step /verify`); a chave secreta nunca é usada; testes com o `gateway` falso
-- [ ] T094 [US5] `tool/`: `mfa enroll` (mostra a chave e o `otpauth://`; confirma com um
+  Pronta no ramo `feat/010-admin-tool` (F87, 07/12/2026); entra na `main` depois do banco da 009 (com a trava da importação) e da frente A da 010.
+- [x] T094 [US5] `tool/`: `mfa enroll` (mostra a chave e o `otpauth://`; confirma com um
   código; mostra os 10 códigos uma vez) e `mfa reset --email --reason`
   (`admin_reset_second_factor` e `second-step /admin-reset`); testes
-- [ ] T095 [US1] [US6] [US9] `tool/`: `salon create --name --kind --owner-email`, `salon
+  Pronta no ramo `feat/010-admin-tool` (F87, 07/12/2026); entra na `main` depois do banco da 009 (com a trava da importação) e da frente A da 010.
+- [x] T095 [US1] [US6] [US9] `tool/`: `salon create --name --kind --owner-email`, `salon
   invite-owner --slug --email`, **(P1)** `salon set-location --slug --lat --lng --reason` (sai
   com a P1-B ou C), `plan activate --slug --plan`, `trial extend --slug --days --reason`, `terms
   publish --kind --version --summary`; `import --submit` sai com a mensagem de que o envio é da
   dona; a análise mostra quando o documento está em outro salão (FR-057; conferir o que a
   função de plataforma da spec 001 já devolve); testes
-- [ ] T096 [P] [US8] `tools/web_push/generate_vapid_keys.ts`: gera o par VAPID sem rede (Deno,
+  Pronta no ramo `feat/010-admin-tool` (F87, 07/12/2026); entra na `main` depois do banco da 009 (com a trava da importação) e da frente A da 010.
+  O `publish` ficou só para tirar da busca, com motivo (FR-003); o `salon set-location` ficou, como manda a P1-A.
+- [x] T096 [P] [US8] `tools/web_push/generate_vapid_keys.ts`: gera o par VAPID sem rede (Deno,
   WebCrypto), escreve a pública na tela e diz onde guardar a privada; teste
+  Pronta no ramo `feat/010-admin-tool` (F87, 07/12/2026); entra na `main` depois do banco da 009 (com a trava da importação) e da frente A da 010.
 - [ ] T097 Contrato com as respostas de exemplo de T046 (**Espera T046**); `tool/README.md` com
   os comandos novos; `fvm dart analyze` e `fvm dart test`
+  O `README.md` já tem os comandos novos (F87); falta o contrato.
 
 ---
 
