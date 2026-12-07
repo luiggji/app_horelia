@@ -217,15 +217,16 @@ select tests.act_as_postgres();
 select tests.act_as('13100000-0000-4000-8000-000000000005');
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(public.get_account_deletion_summary()) as k),
-  array['blocking_establishments', 'drafts_to_close', 'first_name', 'live_reviews', 'push_devices', 'review_photos', 'staff_profiles', 'upcoming_appointments'],
-  'the summary keeps the keys of 003, 005 and 006 and gains live_reviews, review_photos (007) and staff_profiles (009)'
+  array['blocking_establishments', 'drafts_to_close', 'first_name', 'live_reviews', 'push_devices', 'review_photos', 'second_factor',
+        'staff_profiles', 'upcoming_appointments', 'web_push_devices'],
+  'the summary keeps the keys of 003, 005 and 006 and gains live_reviews, review_photos (007), staff_profiles (009), second_factor and web_push_devices (010)'
 );
 select tests.act_as_postgres();
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005')) as k),
-  array['account', 'agenda', 'data_copy_requests', 'favorites', 'generated_at', 'memberships', 'platform_roles', 'profile', 'reviews', 'salon_records',
-        'staff_profiles'],
-  'the copy keeps its parts and gains favorites and reviews (007), staff_profiles (009) and salon_records (008)'
+  array['account', 'agenda', 'data_copy_requests', 'favorites', 'generated_at', 'memberships', 'negocios_access', 'platform_roles', 'profile',
+        'reviews', 'salon_records', 'staff_profiles'],
+  'the copy keeps its parts and gains favorites and reviews (007), staff_profiles (009), salon_records (008) and negocios_access (010)'
 );
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005') -> 'agenda') as k),
