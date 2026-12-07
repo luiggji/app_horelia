@@ -6,7 +6,7 @@
 -- of R3 with an appointment of a record without an account.
 begin;
 
-select plan(45);
+select plan(46);
 
 select tests.create_user('dona@semconta.test', 'Dona Sem Conta', '17100000-0000-4000-8000-000000000001');
 select tests.create_client('livia@semconta.test', 'Lívia Santos', '+5543999990000', '17100000-0000-4000-8000-000000000002');
@@ -273,6 +273,11 @@ select results_eq(
             (d -> 'actions' ->> 'can_open_record')::boolean from detail $$,
   $$ values ('Joana Prado', 'Dona Sem Conta', 'traz o próprio esmalte', true) $$,
   'the detail names the record, who booked and the internal note, and opens the record'
+);
+select results_eq(
+  $$ select (e ->> 'service_id')::uuid from detail, jsonb_array_elements(d -> 'items') as e order by e ->> 'starts_at' $$,
+  $$ select service_id from public.appointment_items where appointment_id = pg_temp.v('cida2_appt') order by starts_at $$,
+  'each service of the detail brings its service_id, for the Remarcar of the salon'
 );
 select tests.act_as_postgres();
 select tests.claims_as(pg_temp.v('owner'));
