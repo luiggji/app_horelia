@@ -147,7 +147,10 @@ select is(
   'owner', 'and is still the owner of the salon'
 );
 
--- In Botão (one place), the record of the owner takes the only place.
+-- In Botão (one place) activated, the record of the owner takes the only
+-- place (spec 010: the limit holds once the plan is activated).
+select tests.act_as_postgres();
+select tests.set_plan(current_setting('test.c')::uuid, 'botao');
 select tests.act_as('16600000-0000-4000-8000-00000000000c');
 select lives_ok(
   $$ select public.add_me_as_staff_member(current_setting('test.c')::uuid, '{"display_name": "Dona C"}') $$,
