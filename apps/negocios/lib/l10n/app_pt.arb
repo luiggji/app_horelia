@@ -3626,5 +3626,366 @@
   "skipToContent": "Pular para o conteúdo",
   "@skipToContent": {
     "description": "Hidden link, first stop of the keyboard, that takes the focus past the menus (FR-041)."
-  }
+  },
+  "panelUpdatingTitle": "Atualizando antes de continuar",
+  "@panelUpdatingTitle": {
+    "description": "Spec 010 block. NGW-38: the open build is older than the minimum (client_outdated, FR-040)."
+  },
+  "panelUpdatingMessage": "Esta versão não funciona mais. O que você digitou fica guardado e volta depois.",
+  "panelUpdatingProgress": "Atualizando",
+  "panelUpdateNow": "Atualizar agora",
+  "bannerOfflineLead": "Sem internet.",
+  "bannerOfflineMessage": "A agenda volta quando a conexão voltar.",
+  "bannerRetry": "Tentar de novo",
+  "bannerVersionLead": "Nova versão do Horélia Negócios.",
+  "bannerVersionMessage": "Atualize quando terminar o que está fazendo.",
+  "bannerVersionAction": "Atualizar",
+  "bannerUpdatingLead": "Atualizando.",
+  "bannerUpdatingMessage": "Volta em instantes, no mesmo lugar.",
+  "bannerSuspendedLead": "{salon} está suspenso pela Horélia.",
+  "@bannerSuspendedLead": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerSuspendedReason": "Motivo: {reason}.",
+  "@bannerSuspendedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerSuspendedMessage": "A agenda e os horários marcados seguem.",
+  "bannerClosedLead": "Salão encerrado: só consulta.",
+  "bannerClosedMessage": "Nada daqui pode ser mudado.",
+  "bannerTrialEndingLead": "{days, plural, =1{Falta 1 dia do teste grátis} other{Faltam {days} dias do teste grátis}}",
+  "@bannerTrialEndingLead": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bannerTrialEndingMessage": "(até {date}). A Horélia vai combinar o plano com você.",
+  "@bannerTrialEndingMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bannerTrialSummary": "Ver o resumo",
+  "bannerTrialEndedLead": "O seu teste acabou.",
+  "bannerTrialEndedMessage": "A Horélia vai falar com você para ativar o plano. Tudo segue funcionando.",
+  "bannerSharedLead": "Computador do salão.",
+  "bannerSharedMessage": "A sessão termina ao fechar esta aba ou em 8 horas.",
+  "bannerSwitchPerson": "Trocar de pessoa",
+  "bannersLabel": "Avisos do painel",
+  "offlineTitle": "Você está sem internet",
+  "offlineMessage": "Não mostramos uma agenda velha como se fosse a de agora.",
+  "sessionEndedTitle": "A sua sessão terminou",
+  "sessionEndedMessage": "Computador do salão: passaram 8 horas, ou alguém usou \"Sair de todos os lugares\". Entre de novo.",
+  "contactHorelia": "Falar com a Horélia",
+  "contactHoreliaWhatsapp": "WhatsApp da Horélia",
+  "contactHoreliaEmail": "E-mail da Horélia",
+  "signInFromInvite": "Entre com o e-mail do convite. Depois do código, você volta para o convite.",
+  "signInSharedDevice": "Este é o computador do salão",
+  "signInSharedDeviceHint": "A sessão termina ao fechar a aba ou em 8 horas, e nada fica guardado.",
+  "humanCheckLabel": "Verificação de segurança",
+  "humanCheckRunning": "Conferindo que é uma pessoa",
+  "humanCheckDone": "Pronto, conferido",
+  "humanCheckChallenge": "Depois da verificação, o código sai sozinho.",
+  "humanCheckFailedLead": "Não conseguimos confirmar agora.",
+  "humanCheckFailedMessage": "Tente de novo em instantes.",
+  "signInBeta": "O Horélia Negócios é só para convidados no beta. Quer o seu salão aqui?",
+  "establishmentsTagDraft": "Rascunho",
+  "establishmentsTagReview": "Em análise",
+  "establishmentsTagSuspended": "Suspenso",
+  "establishmentsTagClosed": "Encerrado",
+  "establishmentsTagSecondStep": "Pede o segundo passo",
+  "establishmentsOwnerInvitation": "A Horélia convidou você para ser a dona. Vale até {date}.",
+  "@establishmentsOwnerInvitation": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "establishmentsInvitationsTitle": "Convite para você",
+  "establishmentsOpenInvitation": "Abrir",
+  "establishmentsBetaTitle": "O Horélia Negócios é só para convidados",
+  "establishmentsBetaMessage": "No beta, os salões entram a convite da Horélia. Este e-mail ainda não tem convite nem salão.",
+  "establishmentsOtherEmail": "Entrar com outro e-mail",
+  "inviteOverline": "Convite",
+  "inviteOwnerLead": "A Horélia convidou você para ser a dona de {salon}.",
+  "@inviteOwnerLead": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteTeamLead": "{name} convidou você para a equipe de {salon} como {role}.",
+  "@inviteTeamLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "salon": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteTeamLeadAnonymous": "Você foi convidada para a equipe de {salon} como {role}.",
+  "@inviteTeamLeadAnonymous": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "roleWordOwner": "dona",
+  "roleWordManager": "gerência e recepção",
+  "roleWordProfessional": "profissional",
+  "inviteOwnerDoes1": "Você cuida do cadastro do salão e envia para a Horélia analisar.",
+  "inviteOwnerDoes2": "Você convida a equipe e decide o que cada pessoa vê.",
+  "inviteOwnerDoes3": "Você vê os dados de todas as clientes do salão.",
+  "inviteManagerDoes1": "Você vê a agenda de todas as profissionais e marca para as clientes.",
+  "inviteManagerDoes2": "Você cuida das clientes e da recepção do salão.",
+  "inviteProDoes1": "Você vê a sua agenda e os horários marcados com você.",
+  "inviteProDoes2": "Você edita o seu perfil e lança as suas folgas.",
+  "inviteValidUntil": "Vale até {date}",
+  "@inviteValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteOnlyFor": "Só para {email}",
+  "@inviteOnlyFor": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteAccept": "Aceitar convite",
+  "inviteAccepting": "Aceitando",
+  "inviteNotNow": "Agora não",
+  "inviteNotYou": "Não é você?",
+  "inviteSwitchEmail": "Sair e entrar com outro e-mail",
+  "inviteExpiredTitle": "Este convite não vale mais",
+  "inviteExpiredMessage": "O convite de {salon} venceu. Peça um novo a quem convidou.",
+  "@inviteExpiredMessage": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteCancelledTitle": "Este convite foi cancelado",
+  "inviteCancelledMessage": "Quem convidou cancelou este convite. Se foi engano, peça um novo.",
+  "inviteUsedTitle": "Este convite já foi usado",
+  "inviteUsedMemberMessage": "Você já faz parte de {salon}.",
+  "@inviteUsedMemberMessage": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteUsedMessage": "O convite de {salon} já foi aceito.",
+  "@inviteUsedMessage": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteGoToSalon": "Ir para o salão",
+  "inviteOtherEmailTitle": "Este convite é para outro e-mail",
+  "inviteOtherEmailMessage": "Ele foi enviado para {email}.",
+  "@inviteOtherEmailMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteSwitchEmailButton": "Trocar de e-mail",
+  "inviteClosedTitle": "Este salão foi encerrado",
+  "inviteClosedMessage": "{salon} não usa mais o Horélia Negócios. O convite não vale mais.",
+  "@inviteClosedMessage": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteWaitingTitle": "Aguardando a dona confirmar",
+  "inviteWaitingMessage": "Você aceitou pelo link. Quando a dona confirmar, {salon} aparece na sua escolha de salão. Avisamos por e-mail.",
+  "@inviteWaitingMessage": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteNotFoundTitle": "Não encontramos este convite",
+  "inviteNotFoundMessage": "O link pode estar incompleto. Abra de novo pelo e-mail ou peça outro.",
+  "inviteChooseSalon": "Escolher o salão",
+  "inviteOfflineTitle": "Você está sem conexão",
+  "inviteOfflineMessage": "O convite continua valendo. Abra de novo quando a internet voltar.",
+  "inviteLoading": "Carregando o convite",
+  "termsTitleFirst": "Antes de começar",
+  "termsMessageOwner": "Como dona de {salon}, você aceita os termos do estabelecimento e a política de privacidade.",
+  "@termsMessageOwner": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "termsTitleNew": "Os termos mudaram",
+  "termsMessageNew": "Leia o que mudou e aceite para continuar.",
+  "termsChangedTitle": "O que mudou",
+  "termsEstablishmentDoc": "Termos de uso do estabelecimento",
+  "termsVersion": "Versão {version}",
+  "@termsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "termsPrivacyDoc": "Política de privacidade",
+  "termsPrivacyHint": "O que a Horélia faz com os dados do salão e das clientes",
+  "termsOwnerCheck": "Li e aceito os termos do estabelecimento e a política de privacidade em nome de {salon}.",
+  "@termsOwnerCheck": {
+    "placeholders": {
+      "salon": {
+        "type": "String"
+      }
+    }
+  },
+  "termsAccept": "Aceitar e continuar",
+  "termsAccepting": "Aceitando",
+  "termsRecord": "Guardamos a versão, o dia e quem aceitou.",
+  "termsOutdated": "Os termos mudaram enquanto você lia. Mostramos a versão nova; leia e aceite de novo.",
+  "termsFailed": "Não deu para registrar o aceite. Nada mudou. Tente de novo.",
+  "termsTeamOverline": "Equipe",
+  "termsTeamTitle": "Termos da sua conta",
+  "termsTeamMessage": "São os mesmos do app da Horélia. Você aceita uma vez por versão.",
+  "termsTeamCheck": "Li e aceito os termos de uso e a política de privacidade.",
+  "termsTeamTerms": "Termos de uso",
+  "termsContinue": "Continuar",
+  "termsOpensOutside": "{document}, abre em outra aba",
+  "@termsOpensOutside": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "secondStepEnrollOverline": "Segundo passo · 1 de 2",
+  "secondStepCodesOverline": "Segundo passo · 2 de 2",
+  "secondStepEnrollTitle": "Proteja a entrada no salão",
+  "secondStepWhy": "Você vê os dados de todas as suas clientes. Um segundo passo na entrada protege esses dados.",
+  "secondStepWhyPro": "Um código do celular na entrada protege a sua conta.",
+  "secondStepStep1Title": "Abra um app autenticador no celular",
+  "secondStepStep1Hint": "Qualquer um serve: o do Google, o da Microsoft ou o que você já usa.",
+  "secondStepStep2Title": "Leia o código QR com o app",
+  "secondStepStep2Hint": "Sem câmera? Digite a chave no app.",
+  "secondStepStep3Title": "Digite o código de 6 números que aparece no app",
+  "secondStepStep3Hint": "Ele muda a cada 30 segundos.",
+  "secondStepKeyLabel": "Chave para digitar no app",
+  "secondStepQrLabel": "Código QR para o app autenticador",
+  "secondStepCopy": "Copiar",
+  "secondStepCopied": "Copiado",
+  "secondStepConfirm": "Confirmar",
+  "secondStepConfirming": "Conferindo",
+  "secondStepRequiredNote": "Sem o segundo passo, o salão não abre para dona e gerência.",
+  "secondStepCodeLabel": "Código de 6 números",
+  "secondStepCodesTitle": "Guarde os códigos de recuperação",
+  "secondStepCodesMessage": "Se perder o celular, cada código abre a entrada uma vez. Eles aparecem só agora.",
+  "secondStepCodesLabel": "10 códigos de recuperação",
+  "secondStepDownload": "Baixar",
+  "secondStepCodesWarning": "Guarde num lugar só seu, fora deste computador. A Horélia não consegue ver estes códigos depois.",
+  "secondStepCodesSaved": "Guardei os códigos",
+  "secondStepCodesDone": "Abrir o salão",
+  "secondStepVerifyTitle": "Segundo passo",
+  "secondStepVerifyMessage": "Digite o código de 6 números do app autenticador.",
+  "secondStepVerifyAgain": "Pedimos de novo em cada navegador novo e a cada 30 dias.",
+  "secondStepUseRecovery": "Usar um código de recuperação",
+  "secondStepUseApp": "Usar o código do app",
+  "secondStepLostAll": "Perdi o celular e os códigos",
+  "secondStepWrongCode": "Código errado. Confira o app e digite de novo.",
+  "secondStepLockedTitle": "Muitas tentativas",
+  "secondStepLockedMessage": "Por segurança, novas tentativas voltam às {time}. Enquanto isso, dá para usar um código de recuperação.",
+  "@secondStepLockedMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "secondStepRecoveryTitle": "Código de recuperação",
+  "secondStepRecoveryLabel": "Um dos 10 códigos",
+  "secondStepRecoveryEnter": "Entrar",
+  "secondStepRecoveryWrong": "Este código de recuperação não confere ou já foi usado.",
+  "secondStepRecoveryUsedTitle": "Você entrou com um código de recuperação",
+  "secondStepRecoveryUsedMessage": "Esse código não vale mais. Se trocou de celular, crie o segundo passo de novo.",
+  "secondStepRecoveryUsedProMessage": "Esse código não vale mais. Quando quiser, ligue o segundo passo de novo em Conta e segurança.",
+  "secondStepCreateAgain": "Criar de novo",
+  "secondStepGoToAgenda": "Ir para a agenda",
+  "secondStepLostTitle": "Sem o celular e sem códigos",
+  "secondStepLostMessage": "Fale com a Horélia. Conferimos que é você pelo WhatsApp e pelo e-mail do salão e zeramos o segundo passo. Você recebe um e-mail quando acontecer.",
+  "secondStepOfflineTitle": "Você está sem conexão",
+  "secondStepOfflineMessage": "O código não foi conferido. Tente de novo quando a internet voltar.",
+  "secondStepEnrolled": "Segundo passo criado.",
+  "secondStepCodesFile": "Códigos de recuperação do Horélia Negócios. Cada um vale uma vez.",
+  "accountSecurityTitle": "Conta e segurança",
+  "accountSecurityTag": "Ligado",
+  "accountSecurityTagOff": "Desligado",
+  "accountSecuritySecondStep": "Segundo passo",
+  "accountSecurityOnSince": "Com o app autenticador desde {date}.",
+  "@accountSecurityOnSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSecurityRequired": "Obrigatório para dona e gerência e recepção.",
+  "accountSecurityOptional": "Opcional para a profissional. Protege a sua conta com um código do celular na entrada.",
+  "accountSecurityTurnOn": "Ligar o segundo passo",
+  "accountSecurityNewCodes": "Gerar códigos novos",
+  "accountSecurityNewCodesTitle": "Gerar códigos novos?",
+  "accountSecurityNewCodesMessage": "Os códigos de hoje deixam de valer. Os novos aparecem uma vez, para guardar.",
+  "accountSecurityCancel": "Cancelar",
+  "accountSecurityEverywhereTitle": "Onde você está conectada",
+  "accountSecurityEverywhereMessage": "Termina as sessões no Horélia Negócios e no app da Horélia, em todos os aparelhos.",
+  "accountSecurityEverywhere": "Sair de todos os lugares",
+  "accountSecurityEverywhereConfirmTitle": "Sair de todos os lugares?",
+  "accountSecurityEverywhereConfirmMessage": "As sessões no Horélia Negócios terminam agora em todos os aparelhos, e no app da Horélia na próxima vez que ele conversar com a Horélia. Esta também.",
+  "accountSecurityEverywhereConfirm": "Sair de todos",
+  "accountSecurityLeaving": "Saindo",
+  "accountSecurityEverywhereFailed": "Não deu para sair de todos os lugares. Nada mudou. Tente de novo.",
+  "accountSecurityEverywherePartial": "Você saiu deste aparelho, mas não conseguimos encerrar os outros. Entre e tente de novo.",
+  "accountSecuritySharedTitle": "Computador do salão",
+  "accountSecuritySharedOn": "Nesta aba, a sessão termina ao fechar ou em 8 horas, e nada fica guardado. Outra aba pede para entrar de novo.",
+  "accountSecuritySharedOff": "Neste navegador, a sessão fica guardada. No computador do salão, marque \"Este é o computador do salão\" ao entrar.",
+  "accountSecurityLoadFailed": "Não deu para carregar a sua conta. Tente de novo.",
+  "accountMenuSecurity": "Conta e segurança",
+  "accountMenuSwitchPerson": "Trocar de pessoa"
 }
