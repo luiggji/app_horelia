@@ -34,6 +34,12 @@ class CatalogCommandRunner extends CommandRunner<int> {
              '(spec 007, US-076).',
        ) {
     addCommand(_LoginCommand(this));
+    addCommand(
+      _Group('mfa', 'O segundo fator do admin e o de quem o perdeu.', [
+        _MfaEnrollCommand(this),
+        _MfaResetCommand(this),
+      ]),
+    );
     addCommand(_TemplateCommand(this));
     addCommand(_CheckCommand(this));
     addCommand(_ImportCommand(this));
@@ -96,22 +102,35 @@ class MissingOption implements Exception {
 }
 
 abstract class _Base extends Command<int> {
-  _Base(this.runner_, {bool env = true, bool envMandatory = true}) {
+  _Base(
+    this.runner_, {
+    bool env = true,
+    bool envMandatory = true,
+    this.adminEmail = true,
+  }) {
     if (env) {
-      argParser
-        ..addOption(
-          'env',
-          help: envMandatory
-              ? 'local (pilha da CLI) ou stg (o projeto da nuvem)'
-              : 'local ou stg: com ele, também pergunta ao banco se o salão '
-                    'já edita pelo Negócios',
-          mandatory: envMandatory,
-        )
-        ..addOption('email', help: 'o e-mail do admin (senão, é perguntado)');
+      argParser.addOption(
+        'env',
+        help: envMandatory
+            ? 'local (pilha da CLI) ou stg (o projeto da nuvem)'
+            : 'local ou stg: com ele, também pergunta ao banco se o salão '
+                  'já edita pelo Negócios',
+        mandatory: envMandatory,
+      );
+      if (adminEmail) {
+        argParser.addOption(
+          'email',
+          help: 'o e-mail do admin (senão, é perguntado)',
+        );
+      }
     }
   }
 
   final CatalogCommandRunner runner_;
+
+  /// Whether `--email` is the admin's own (otherwise the command uses it
+  /// for someone else, and the admin's is asked in the sign-in).
+  final bool adminEmail;
 
   Terminal get out => runner_.terminal;
 
@@ -135,7 +154,7 @@ abstract class _Base extends Command<int> {
     final gateway = await runner_.connect(
       option('env'),
       out,
-      email: argResults!.option('email'),
+      email: adminEmail ? argResults!.option('email') : null,
       enrolling: enrolling,
     );
     try {
