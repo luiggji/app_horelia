@@ -29,6 +29,7 @@ abstract final class EstablishmentsMapper {
       role: role,
       staffMemberId: map['staff_member_id'] as String?,
       accentColor: colorOf(map['accent_color']),
+      secondStepNeeded: map['second_step_needed'] == true,
     );
   }
 
