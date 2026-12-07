@@ -3,7 +3,7 @@
 -- last owner; then the owner's functions of migration 7.
 begin;
 
-select plan(57);
+select plan(58);
 
 select tests.create_user('ana@example.com', 'Ana Dona', 'c0000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@example.com', 'Mia Gerente', 'c0000000-0000-4000-8000-000000000002');
@@ -50,11 +50,19 @@ select is(
   tests.affected($$
     update public.establishments
     set name = '  Studio Bela Flor Centro ', whatsapp_e164 = '+5543900000001',
-      accent_color = '#b63b64', tagline = 'Beleza no seu tempo', listed = false
+      accent_color = '#b63b64', tagline = 'Beleza no seu tempo'
     where id = 'ca000000-0000-4000-8000-000000000001'
   $$),
   1,
-  'the owner edits name, WhatsApp, color, tagline and listing'
+  'the owner edits name, WhatsApp, color and tagline'
+);
+-- Spec 010 (security review B5): the listing and the point on the map go
+-- only through the functions (set_establishment_listed and Horélia's
+-- admin_set_establishment_location).
+select throws_ok(
+  $$ update public.establishments set listed = false, latitude = -23.3, longitude = -50.1
+     where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  '42501', null, 'the listing and the point on the map are not edited directly'
 );
 select results_eq(
   $$ select name, accent_color from public.establishments where id = 'ca000000-0000-4000-8000-000000000001' $$,
@@ -125,10 +133,12 @@ select throws_ok(
   $$ update public.establishments set whatsapp_e164 = '43900000001' where id = 'ca000000-0000-4000-8000-000000000001' $$,
   'P0001', 'invalid_phone', 'the WhatsApp must be in E.164'
 );
+select tests.act_as_postgres();
 select throws_ok(
   $$ update public.establishments set latitude = -23.3 where id = 'ca000000-0000-4000-8000-000000000001' $$,
   'P0001', 'invalid_address', 'latitude without longitude is refused'
 );
+select tests.act_as('c0000000-0000-4000-8000-000000000001');
 select throws_ok(
   $$ update public.establishments set state = 'XX' where id = 'ca000000-0000-4000-8000-000000000001' $$,
   'P0001', 'invalid_address', 'the state must be a UF'
@@ -263,8 +273,13 @@ select is(
 update public.establishments
 set postal_code = '86430-000', street = 'Rua Rui Barbosa', street_number = 's/n',
   district = 'Centro', city = 'Santo Antônio da Platina', state = 'pr',
-  latitude = -23.29, longitude = -50.07, whatsapp_e164 = '+5543900000001'
+  whatsapp_e164 = '+5543900000001'
 where id = current_setting('tests.lia_salon')::uuid;
+-- The point on the map is Horélia's (spec 010, choice P1-A).
+select tests.act_as_postgres();
+update public.establishments set latitude = -23.29, longitude = -50.07
+where id = current_setting('tests.lia_salon')::uuid;
+select tests.act_as('c1000000-0000-4000-8000-000000000001');
 update public.establishments_private
 set document_type = 'cpf', document_number = '529.982.247-25', contact_email = 'lia@example.com'
 where establishment_id = current_setting('tests.lia_salon')::uuid;
