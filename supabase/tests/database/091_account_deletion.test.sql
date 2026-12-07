@@ -301,10 +301,11 @@ select is(
   public.get_account_deletion_summary(),
   -- push_devices: spec 006, M4; live_reviews and review_photos: spec 007,
   -- M8; staff_profiles: spec 009, M6; second_factor and web_push_devices:
-  -- spec 010, M9.
+  -- spec 010, M9; kept_invitations: spec 010 (the invitation she made in
+  -- S2 goes on in the name of the salon).
   '{"first_name": "Paula", "upcoming_appointments": 0, "blocking_establishments": [], "drafts_to_close": ["Rascunho Paula"],
     "push_devices": 0, "live_reviews": 0, "review_photos": 0, "staff_profiles": [], "second_factor": false,
-    "web_push_devices": 0}'::jsonb,
+    "web_push_devices": 0, "kept_invitations": 1}'::jsonb,
   'the summary lists the draft to close and nothing that blocks'
 );
 
@@ -325,10 +326,12 @@ select results_eq(
             ('91000000-0000-4000-8000-000000000006'::uuid, 'active'::public.membership_status) $$,
   'her membership is deactivated and the other owner stays'
 );
-select is(
-  (select status from public.invitations where id = current_setting('tests.inv_s2_sent')::uuid),
-  'cancelled'::public.invitation_status,
-  'the invitation she sent as owner is cancelled'
+-- Spec 010 ("Dona que exclui a conta"): with another owner, the invitations
+-- she made go on in the name of the salon, without the link to her.
+select results_eq(
+  $$ select status, invited_by from public.invitations where id = current_setting('tests.inv_s2_sent')::uuid $$,
+  $$ values ('pending'::public.invitation_status, null::uuid) $$,
+  'the invitation she sent as owner goes on in the name of the salon (spec 010)'
 );
 select is(
   (select status from public.memberships
@@ -393,7 +396,6 @@ select results_eq(
   $$ values
        ('establishment.status_changed', 'self', 'owner_account_deleted', 1),
        ('invitation.cancelled', 'self', 'account_deleted', 3),
-       ('invitation.cancelled', 'self', 'inviter_no_longer_owner', 1),
        ('membership.deactivated', 'self', 'account_deleted', 2),
        ('platform_role.revoked', 'self', 'account_deleted', 2),
        ('support_access.closed', 'self', 'account_deleted', 1) $$,
