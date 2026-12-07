@@ -44,6 +44,32 @@ Map<String, Object?> reviewData({Map<String, Object?> more = const {}}) => {
   ...more,
 };
 
+/// The notices of spec 008 (contracts/avisos.md): the time the salon
+/// booked or moved carries the appointment and its start; the request to
+/// join the history, only its id. The decoys never reach the message.
+Map<String, Object?> salonData(
+  String kind, {
+  Map<String, Object?> more = const {},
+}) => {
+  'v': '1',
+  'notification_id': 'n-$kind',
+  'kind': kind,
+  'device_id': 'd-1',
+  'establishment_name': 'Studio Bela Flor',
+  'timezone': 'America/Sao_Paulo',
+  'staff_note': 'NOTA_ISCA',
+  'client_name': 'CLIENTE_ISCA',
+  if (kind == 'client_merge_request') ...{
+    'merge_request_id': 'm-1',
+    'expires_at': '2026-12-11T15:00:00Z',
+  } else ...{
+    'appointment_id': 'a-1',
+    'starts_at': '2026-12-09T17:00:00Z',
+    'expires_at': '2026-12-09T17:00:00Z',
+  },
+  ...more,
+};
+
 PushMessage? read(Map<String, Object?> data) =>
     PushMessageMapper.toMessage(PushMessageDto.read(data));
 
@@ -149,6 +175,56 @@ void main() {
       expect(
         read(reminderData(more: {'starts_at': '2026-12-05T09:00:00-03:00'})),
         isNotNull,
+      );
+    });
+
+    test('reads the time the salon booked or moved (spec 008)', () {
+      for (final (name, kind) in [
+        (
+          'appointment_booked_by_establishment',
+          PushKind.appointmentBookedByEstablishment,
+        ),
+        (
+          'appointment_rescheduled_by_establishment',
+          PushKind.appointmentRescheduledByEstablishment,
+        ),
+      ]) {
+        expect(
+          read(salonData(name)),
+          PushMessage(
+            notificationId: 'n-$name',
+            kind: kind,
+            deviceId: 'd-1',
+            establishmentName: 'Studio Bela Flor',
+            timezone: 'America/Sao_Paulo',
+            expiresAt: DateTime.utc(2026, 12, 9, 17),
+            startsAt: DateTime.utc(2026, 12, 9, 17),
+            appointmentId: 'a-1',
+          ),
+        );
+        expect(kind.isAboutAppointment, isTrue);
+        expect(read(salonData(name, more: {'starts_at': null})), isNull);
+        expect(read(salonData(name, more: {'appointment_id': ''})), isNull);
+      }
+    });
+
+    test('reads the request of a salon to join the history (spec 008)', () {
+      expect(
+        read(salonData('client_merge_request')),
+        PushMessage(
+          notificationId: 'n-client_merge_request',
+          kind: PushKind.clientMergeRequest,
+          deviceId: 'd-1',
+          establishmentName: 'Studio Bela Flor',
+          timezone: 'America/Sao_Paulo',
+          expiresAt: DateTime.utc(2026, 12, 11, 15),
+          mergeRequestId: 'm-1',
+        ),
+      );
+      expect(PushKind.clientMergeRequest.isAboutAppointment, isFalse);
+      expect(
+        read(salonData('client_merge_request', more: {'merge_request_id': ''})),
+        isNull,
       );
     });
 

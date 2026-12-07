@@ -8,7 +8,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/pump_app.dart';
-import 'push_message_mapper_test.dart' show reminderData, waitlistData;
+import 'push_message_mapper_test.dart'
+    show reminderData, salonData, waitlistData;
 
 class _Notifications extends Mock implements LocalNotificationsService;
 
@@ -64,6 +65,47 @@ void main() {
       'device_id': 'd-1',
       'appointment_id': 'a-1',
     });
+  });
+
+  test('the time the salon moved takes the place of the reminder', () async {
+    final handler = handlerAt(now);
+    await handler.handle(reminderData());
+    expect(
+      await handler.handle(
+        salonData('appointment_rescheduled_by_establishment'),
+      ),
+      PushOutcome.shown,
+    );
+
+    expect(shown[1].tag, shown[0].tag);
+    expect(shown[1].id, shown[0].id);
+    expect(shown[1].category, PushCategory.appointments);
+    expect(shown[1].payload, {
+      'notification_id': 'n-appointment_rescheduled_by_establishment',
+      'kind': 'appointment_rescheduled_by_establishment',
+      'device_id': 'd-1',
+      'appointment_id': 'a-1',
+    });
+  });
+
+  test('the request of a salon shows with its id, never a decoy', () async {
+    expect(
+      await handlerAt(now).handle(salonData('client_merge_request')),
+      PushOutcome.shown,
+    );
+
+    final display = shown.single;
+    expect(display.title, 'Juntar o seu histórico');
+    expect(display.category, PushCategory.appointments);
+    expect(display.tag, 'notification:n-client_merge_request');
+    expect(display.payload, {
+      'notification_id': 'n-client_merge_request',
+      'kind': 'client_merge_request',
+      'device_id': 'd-1',
+      'merge_request_id': 'm-1',
+    });
+    final all = '${display.title} ${display.body} ${display.payload}';
+    expect(all, isNot(contains('ISCA')));
   });
 
   test('goes away when the appointment starts (P3)', () async {

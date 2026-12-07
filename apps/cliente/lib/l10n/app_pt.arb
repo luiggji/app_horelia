@@ -3946,5 +3946,63 @@
   "mergeRequestGuest": "O pedido é para a sua conta. Depois de entrar, você volta direto para ele.",
   "@mergeRequestGuest": {
     "description": "Spec 008, CLI-47 aberto sem conta."
+  },
+  "pushBookedTitle": "Horário marcado pelo salão: {day} às {time} · {place}",
+  "@pushBookedTitle": {
+    "description": "Spec 008 (FR-026, Q7 da 006): título da notificação do horário que o salão marcou para a cliente, sem serviço nem profissional. Rascunho até a T006.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "amanhã"
+      },
+      "time": {
+        "type": "String",
+        "example": "09:00"
+      },
+      "place": {
+        "type": "String",
+        "example": "Studio Bela Flor"
+      }
+    }
+  },
+  "pushBookedBody": "Toque para ver os detalhes.",
+  "@pushBookedBody": {
+    "description": "Spec 008 (FR-026): texto da notificação do horário marcado pelo salão."
+  },
+  "pushRescheduledTitle": "Seu horário mudou: {day} às {time} · {place}",
+  "@pushRescheduledTitle": {
+    "description": "Spec 008 (FR-026, Q7 da 006): título da notificação do horário que o salão mudou, com o horário novo, sem serviço nem profissional. Rascunho até a T006.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "amanhã"
+      },
+      "time": {
+        "type": "String",
+        "example": "09:00"
+      },
+      "place": {
+        "type": "String",
+        "example": "Studio Bela Flor"
+      }
+    }
+  },
+  "pushRescheduledBody": "Toque para ver o novo horário.",
+  "@pushRescheduledBody": {
+    "description": "Spec 008 (FR-026): texto da notificação do horário mudado pelo salão."
+  },
+  "pushMergeRequestTitle": "Juntar o seu histórico",
+  "@pushMergeRequestTitle": {
+    "description": "Spec 008 (FR-024): título da notificação do pedido do salão para juntar o histórico, como o assunto do aviso. Rascunho até a T006."
+  },
+  "pushMergeRequest": "{place} quer juntar o seu histórico de lá à sua conta. Toque para responder.",
+  "@pushMergeRequest": {
+    "description": "Spec 008 (FR-024): texto da notificação do pedido para juntar o histórico, sem as contagens nem a nota do salão.",
+    "placeholders": {
+      "place": {
+        "type": "String",
+        "example": "Studio Bela Flor"
+      }
+    }
   }
 }

@@ -59,6 +59,50 @@ void main() {
       expect(text.body, 'Toque para escolher outro horário.');
     });
 
+    test('the time the salon booked, in the zone of the place', () {
+      final text = at(DateTime.utc(2026, 12, 4, 15))
+          .of(reminder(kind: PushKind.appointmentBookedByEstablishment));
+      expect(
+        text.title,
+        'Horário marcado pelo salão: amanhã às 09:00 · Studio Bela Flor',
+      );
+      expect(text.body, 'Toque para ver os detalhes.');
+    });
+
+    test('the time the salon moved, with the new time', () {
+      final text = at(DateTime.utc(2026, 12, 4, 15)).of(
+        reminder(
+          kind: PushKind.appointmentRescheduledByEstablishment,
+          zone: 'America/Manaus',
+        ),
+      );
+      expect(
+        text.title,
+        'Seu horário mudou: amanhã às 08:00 · Studio Bela Flor',
+      );
+      expect(text.body, 'Toque para ver o novo horário.');
+    });
+
+    test('the request to join the history, without the counts', () {
+      final text = at(DateTime.utc(2026, 12, 4, 15)).of(
+        PushMessage(
+          notificationId: 'n-4',
+          kind: PushKind.clientMergeRequest,
+          deviceId: 'd-1',
+          establishmentName: 'Studio Bela Flor',
+          timezone: 'America/Sao_Paulo',
+          expiresAt: DateTime.utc(2026, 12, 11, 15),
+          mergeRequestId: 'm-1',
+        ),
+      );
+      expect(text.title, 'Juntar o seu histórico');
+      expect(
+        text.body,
+        'Studio Bela Flor quer juntar o seu histórico de lá à sua conta. '
+        'Toque para responder.',
+      );
+    });
+
     test('the invitation to review, without the service', () {
       final text = at(DateTime.utc(2026, 12, 2, 15)).of(
         PushMessage(

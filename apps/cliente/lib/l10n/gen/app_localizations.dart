@@ -4689,6 +4689,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'O pedido é para a sua conta. Depois de entrar, você volta direto para ele.'**
   String get mergeRequestGuest;
+
+  /// Spec 008 (FR-026, Q7 da 006): título da notificação do horário que o salão marcou para a cliente, sem serviço nem profissional. Rascunho até a T006.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário marcado pelo salão: {day} às {time} · {place}'**
+  String pushBookedTitle(String day, String time, String place);
+
+  /// Spec 008 (FR-026): texto da notificação do horário marcado pelo salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para ver os detalhes.'**
+  String get pushBookedBody;
+
+  /// Spec 008 (FR-026, Q7 da 006): título da notificação do horário que o salão mudou, com o horário novo, sem serviço nem profissional. Rascunho até a T006.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu horário mudou: {day} às {time} · {place}'**
+  String pushRescheduledTitle(String day, String time, String place);
+
+  /// Spec 008 (FR-026): texto da notificação do horário mudado pelo salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para ver o novo horário.'**
+  String get pushRescheduledBody;
+
+  /// Spec 008 (FR-024): título da notificação do pedido do salão para juntar o histórico, como o assunto do aviso. Rascunho até a T006.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar o seu histórico'**
+  String get pushMergeRequestTitle;
+
+  /// Spec 008 (FR-024): texto da notificação do pedido para juntar o histórico, sem as contagens nem a nota do salão.
+  ///
+  /// In pt, this message translates to:
+  /// **'{place} quer juntar o seu histórico de lá à sua conta. Toque para responder.'**
+  String pushMergeRequest(String place);
 }
 
 class _AppLocalizationsDelegate

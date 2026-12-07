@@ -30,9 +30,16 @@ abstract final class PushMessageMapper {
     final appointmentId = dto.appointmentId;
     final localDate = _date(dto.localDate);
     final period = dto.periodLabel;
+    final mergeRequestId = dto.mergeRequestId;
     final complete = switch (kind) {
-      PushKind.appointmentReminder || PushKind.appointmentCancelled =>
+      PushKind.appointmentReminder ||
+      PushKind.appointmentCancelled ||
+      PushKind.appointmentBookedByEstablishment ||
+      PushKind.appointmentRescheduledByEstablishment =>
         startsAt != null && appointmentId != null,
+      // The request only (contracts/avisos.md): never the counts or the
+      // salon's note.
+      PushKind.clientMergeRequest => mergeRequestId != null,
       // Hour and place only (Q7): the visit to review, never the service.
       PushKind.reviewInvitation => appointmentId != null,
       PushKind.waitlistOpening => localDate != null && period != null,
@@ -53,6 +60,7 @@ abstract final class PushMessageMapper {
       },
       localDate: localDate,
       periodLabel: period,
+      mergeRequestId: mergeRequestId,
     );
   }
 
@@ -63,6 +71,11 @@ abstract final class PushMessageMapper {
     'appointment_cancelled_by_establishment' => PushKind.appointmentCancelled,
     'waitlist_opening' => PushKind.waitlistOpening,
     'review_invitation' => PushKind.reviewInvitation,
+    'appointment_booked_by_establishment' =>
+      PushKind.appointmentBookedByEstablishment,
+    'appointment_rescheduled_by_establishment' =>
+      PushKind.appointmentRescheduledByEstablishment,
+    'client_merge_request' => PushKind.clientMergeRequest,
     _ => null,
   };
 
@@ -72,6 +85,11 @@ abstract final class PushMessageMapper {
     PushKind.appointmentCancelled => 'appointment_cancelled_by_establishment',
     PushKind.waitlistOpening => 'waitlist_opening',
     PushKind.reviewInvitation => 'review_invitation',
+    PushKind.appointmentBookedByEstablishment =>
+      'appointment_booked_by_establishment',
+    PushKind.appointmentRescheduledByEstablishment =>
+      'appointment_rescheduled_by_establishment',
+    PushKind.clientMergeRequest => 'client_merge_request',
   };
 
   /// An instant with its zone (`Z` or an offset), read in UTC. One with no
