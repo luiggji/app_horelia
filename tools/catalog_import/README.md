@@ -45,7 +45,7 @@ Rode dentro de `tools/catalog_import` (`fvm dart run bin/catalog.dart <comando>`
 | `trial extend --env <env> --slug <endereço> --days <dias> --reason <texto>` | spec 010: estende o teste de 30 dias (`admin_extend_trial`) |
 | `terms publish --env <env> --kind <terms\|privacy\|establishment_terms> --version <versão> --summary <texto>` | spec 010: publica uma versão nova dos termos (`admin_publish_legal_version`); a partir daí, o aceite é pedido. Só com a página do texto no ar |
 | `approve --env <env> --slug <endereço>` | aprova o salão em análise (`approve_establishment`), mostrando antes a dona e o aviso do mesmo documento em outro salão |
-| `publish --env <env> --slug <endereço> --reason <texto> [--off]` | liga (ou desliga) "aparecer na busca" em nome da dona (`admin_set_listed`) |
+| `publish --env <env> --slug <endereço> --reason <texto> --off` | tira o salão da busca por moderação, com motivo (`admin_set_listed`). Desde a spec 010 (FR-003), ligar "aparecer na busca" é só da dona, pelo Negócios: sem `--off`, a ferramenta para com esse aviso |
 | `takedown --env <env> (--photo <id> \| --service <id>) --reason <texto>` | tira do ar e, na foto, move as duas versões para `catalog-held` |
 | `restore --env <env> (--photo <id> \| --service <id>)` | devolve; a foto volta para `catalog-media` (ou é apagada, se a dona publicou outra no lugar) |
 | `reviews --env <env> [--status open\|upheld\|dismissed]` | spec 007: lista os pedidos de análise (abertos, por padrão) com o salão, o motivo, a avaliação e as fotos (`admin_list_review_reports`) |
@@ -255,7 +255,6 @@ de contrato (`test/reviews/contract_test.dart`) as confere contra a migration e 
    fvm dart run bin/catalog.dart list --env local --slug exemplo-bela-flor
    fvm dart run bin/catalog.dart import --env local --sheet test/fixtures/demonstracao-corrigida.xlsx --photos ../../apps/cliente/assets/demo
    fvm dart run bin/catalog.dart reconcile --env local
-   fvm dart run bin/catalog.dart publish --env local --slug exemplo-bela-flor --reason "Confirmado pela dona"
    ```
 
    Desde a spec 010, o envio para análise é da dona (pelo Negócios, ou na pilha local com

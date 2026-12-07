@@ -617,9 +617,13 @@ class _PublishCommand extends _Base {
       ..addOption(
         'reason',
         mandatory: true,
-        help: 'como a dona confirmou ("confirmado pela dona por WhatsApp")',
+        help: 'por que o salão sai da busca (fica no histórico)',
       )
-      ..addFlag('off', negatable: false, help: 'tira o salão da busca');
+      ..addFlag(
+        'off',
+        negatable: false,
+        help: 'tira o salão da busca (obrigatório: ligar é da dona)',
+      );
   }
 
   @override
@@ -627,20 +631,32 @@ class _PublishCommand extends _Base {
 
   @override
   String get description =>
-      'Liga "aparecer na busca" em nome da dona, depois que ela confirmou.';
+      'Tira o salão da busca, por moderação e com motivo (admin_set_listed). '
+      'Ligar "aparecer na busca" é da dona, pelo Horélia Negócios (spec 010).';
 
   @override
-  Future<int> run() => withAdmin((gateway) async {
-    final salon = await salonBySlug(gateway, option('slug'));
-    final listed = !argResults!.flag('off');
-    await gateway.rpc('admin_set_listed', {
-      'p_establishment_id': salon['id'],
-      'p_listed': listed,
-      'p_reason': option('reason'),
+  Future<int> run() async {
+    if (!argResults!.flag('off')) {
+      // Spec 010 (FR-003): the end of the exception of spec 004, FR-059.
+      out.warn(
+        'Ligar "aparecer na busca" é da dona, pelo Horélia Negócios (spec '
+        '010). A ferramenta só tira da busca: use --off com --reason.',
+      );
+      return 64;
+    }
+    final reason = option('reason').trim();
+    if (reason.isEmpty) throw const MissingOption('reason');
+    return await withAdmin((gateway) async {
+      final salon = await salonBySlug(gateway, option('slug'));
+      await gateway.rpc('admin_set_listed', {
+        'p_establishment_id': salon['id'],
+        'p_listed': false,
+        'p_reason': reason,
+      });
+      out.say('${salon['slug']}: fora da busca.');
+      return 0;
     });
-    out.say('${salon['slug']}: ${listed ? 'na busca' : 'fora da busca'}.');
-    return 0;
-  });
+  }
 }
 
 class _ModerationCommand extends _Base {
