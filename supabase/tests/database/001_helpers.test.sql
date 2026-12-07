@@ -910,6 +910,86 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------------------
+-- Spec 010 (M5, the door of the salon): a token with a session is alive only
+-- while its session is in auth.sessions, as the Auth server keeps it. The
+-- act_as with the sign-in methods registers the session it makes up;
+-- act_as_session builds a token with a given session, aal and amr (the
+-- second step) and, when given, the build of the panel in the headers.
+-- ---------------------------------------------------------------------------
+
+create or replace function tests.act_as(p_user_id uuid, p_amr jsonb)
+returns void
+language plpgsql
+as $$
+begin
+  perform tests.act_as_session(p_user_id, gen_random_uuid(), 'aal1', p_amr);
+end;
+$$;
+
+create or replace function tests.act_as_session(
+  p_user_id uuid,
+  p_session_id uuid,
+  p_aal text default 'aal1',
+  p_amr jsonb default null,
+  p_build text default null
+)
+returns void
+language plpgsql
+as $$
+declare
+  v_email text;
+begin
+  perform set_config('role', 'none', true);
+  select u.email into v_email from auth.users u where u.id = p_user_id;
+  -- A deleted account (spec 003) keeps no session.
+  insert into auth.sessions (id, user_id, created_at, updated_at, aal)
+  select p_session_id, p_user_id, clock_timestamp(), clock_timestamp(), p_aal::auth.aal_level
+  where exists (select 1 from auth.users u where u.id = p_user_id)
+  on conflict (id) do nothing;
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object(
+      'sub', p_user_id,
+      'role', 'authenticated',
+      'aud', 'authenticated',
+      'email', v_email,
+      'session_id', p_session_id,
+      'aal', p_aal,
+      'amr', coalesce(p_amr, tests.email_code_amr())
+    )::text,
+    true
+  );
+  perform set_config('request.jwt.claim.sub', p_user_id::text, true);
+  perform set_config('request.headers',
+    case when p_build is null then '{}' else json_build_object('x-horelia-build', p_build)::text end, true);
+  perform set_config('role', 'authenticated', true);
+end;
+$$;
+
+-- Auth deletes a session (signing out, "Sair de todos os lugares"): the
+-- token of the caller stays as it was.
+create or replace function tests.end_session(p_session_id uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.sessions where id = p_session_id;
+$$;
+
+-- The amr of a session whose second step (TOTP) was checked p_days_ago days
+-- ago, after the code by e-mail.
+create or replace function tests.totp_amr(p_days_ago int default 0)
+returns jsonb
+language sql
+as $$
+  select tests.email_code_amr(p_days_ago * 1440 + 1) || jsonb_build_array(
+    jsonb_build_object('method', 'totp',
+      'timestamp', floor(extract(epoch from now() - make_interval(days => p_days_ago)))::bigint)
+  );
+$$;
+
 grant execute on all functions in schema tests to anon, authenticated;
 
 select plan(1);
