@@ -1,0 +1,15 @@
+{
+    "role": "owner",
+    "terms": "accept",
+    "active": true,
+    "client": "outdated",
+    "session": "ok",
+    "min_build": 100,
+    "second_step": "ok",
+    "terms_version": "2026-12-teste",
+    "change_summary": "Versão de teste da pilha local.",
+    "privacy_version": "2026-11-rascunho",
+    "staff_member_id": "5eed0004-0000-4000-8000-00000000f101",
+    "suspension_reason": null,
+    "establishment_status": "approved"
+}
