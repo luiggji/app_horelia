@@ -5096,4 +5096,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String rescheduleMoment(String day, String start, String staff) {
     return '$day, $start · $staff';
   }
+
+  @override
+  String get skipToContent => 'Pular para o conteúdo';
 }
