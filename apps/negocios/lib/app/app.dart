@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_negocios/app/access/access_gate.dart';
+import 'package:horelia_negocios/app/access/install_prompt.dart';
 import 'package:horelia_negocios/app/access/panel_watch.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/flavor.dart';
@@ -52,6 +53,7 @@ class _HoreliaNegociosAppState extends State<HoreliaNegociosApp> {
       _lost = watch.lost.listen((_) => _leaveLostSalon());
     }
     if (getIt.isRegistered<VersionWatch>()) getIt<VersionWatch>().start();
+    if (getIt.isRegistered<InstallPrompt>()) getIt<InstallPrompt>().start();
   }
 
   /// Her access went while the salon was open (FR-019): nothing of it stays

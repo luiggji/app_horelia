@@ -10580,6 +10580,96 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Fechar por hoje'**
   String get bannerTrialDismiss;
+
+  /// NGW-38: the suggestion to install, in Chrome and Edge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Instalar na tela inicial'**
+  String get installTitle;
+
+  /// NGW-38: what installing does.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Horélia Negócios abre como um app, em tela própria, sem a barra do navegador.'**
+  String get installMessage;
+
+  /// NGW-38: closes the suggestion for good on this device.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get installNotNow;
+
+  /// NGW-38: opens the browser's question.
+  ///
+  /// In pt, this message translates to:
+  /// **'Instalar'**
+  String get installAction;
+
+  /// NGW-38: the suggestion on the iPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar à Tela de Início'**
+  String get installAppleTitle;
+
+  /// NGW-38: what adding does, on the iPhone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abre como um app, com o ícone da Horélia.'**
+  String get installAppleMessage;
+
+  /// NGW-38: opens the steps of Safari.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver como'**
+  String get installAppleSee;
+
+  /// NGW-38: before the steps.
+  ///
+  /// In pt, this message translates to:
+  /// **'No iPhone, pelo Safari:'**
+  String get installAppleIntro;
+
+  /// NGW-38: step 1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em Compartilhar'**
+  String get installStep1Title;
+
+  /// NGW-38: step 1, where.
+  ///
+  /// In pt, this message translates to:
+  /// **'O quadrado com a seta, na barra do Safari.'**
+  String get installStep1Hint;
+
+  /// NGW-38: step 2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolha \"Adicionar à Tela de Início\"'**
+  String get installStep2Title;
+
+  /// NGW-38: step 2, when it is not there.
+  ///
+  /// In pt, this message translates to:
+  /// **'Role a lista para baixo se não aparecer.'**
+  String get installStep2Hint;
+
+  /// NGW-38: step 3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque em Adicionar'**
+  String get installStep3Title;
+
+  /// NGW-38: step 3, what happens.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Horélia Negócios aparece na tela, com o ícone da Horélia.'**
+  String get installStep3Hint;
+
+  /// NGW-38: closes the steps and does not show them again.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get installUnderstood;
 }
 
 class _AppLocalizationsDelegate
