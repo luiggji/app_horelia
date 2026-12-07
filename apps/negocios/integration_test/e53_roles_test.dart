@@ -8,8 +8,9 @@
 //   2. She launches a day off for Ana on a free day, and it is saved with
 //      her as the author (choice 1 of the owner).
 //   3. The owner of Espaço Hortênsia (Salão B) opens the screens of Lírio by
-//      their links: none shows anything of Lírio, each one shows a state
-//      with a way out, and the database refuses her the reads.
+//      their links: none shows anything of Lírio, the lists and the rules
+//      say "não encontrada" with the way to her salons (rule 15, FR-052),
+//      and the database refuses her the reads.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_negocios/app/bootstrap.dart';
 import 'package:horelia_negocios/app/flavor.dart';
@@ -131,17 +132,23 @@ void main() {
       // 3. The owner of another salon, by the links of Lírio.
       await signOut(tester);
       await signIn(tester, otherOwnerEmail);
-      for (final path in [
-        'services',
-        'services/$corte',
-        'team',
-        'team/$livia',
-        'hours',
-        'time-off',
-        'rules',
+      // The lists and the rules say "não encontrada" with the way to her
+      // salons; a service or a professional by its id, its own state.
+      for (final (path, notFound) in [
+        ('services', true),
+        ('team', true),
+        ('hours', true),
+        ('time-off', true),
+        ('rules', true),
+        ('services/$corte', false),
+        ('team/$livia', false),
       ]) {
         go(tester, '/e/$lirio/$path');
         await waitFor(tester, find.byType(HStateView));
+        if (notFound) {
+          expect(find.text(l10n.notFoundTitle), findsOneWidget, reason: path);
+          expect(find.text(l10n.notFoundAction), findsOneWidget, reason: path);
+        }
         for (final text in [
           'Studio Lírio',
           'Corte feminino',
