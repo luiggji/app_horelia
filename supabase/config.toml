@@ -218,10 +218,14 @@ token_verifications = 30
 web3 = 30
 
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-# [auth.captcha]
-# enabled = true
-# provider = "hcaptcha"
-# secret = ""
+# Spec 010 (ADR-0039): the Turnstile on the request of the code. Off here and
+# with the public TEST secret of Cloudflare (it always passes): the real key
+# lives only in the project, turned on by the owner after the three clients
+# send the token (T112, finding A6).
+[auth.captcha]
+enabled = false
+provider = "turnstile"
+secret = "1x0000000000000000000000000000000AA"
 
 [auth.email]
 # Allow/disallow the email provider. When false, users can't sign up or sign in with email.
@@ -326,9 +330,10 @@ auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 max_enrolled_factors = 10
 
 # Control MFA via App Authenticator (TOTP)
+# Spec 010 (ADR-0038): the second factor of the panel.
 [auth.mfa.totp]
-enroll_enabled = false
-verify_enabled = false
+enroll_enabled = true
+verify_enabled = true
 
 # Configure MFA via Phone Messaging
 [auth.mfa.phone]
@@ -428,6 +433,13 @@ import_map = "./functions/deno.json"
 [functions.dispatch-notifications]
 enabled = true
 verify_jwt = false
+import_map = "./functions/deno.json"
+
+# Spec 010: the second step of the panel, called by the person with her own
+# token (contracts/rpc.md, "Function second-step").
+[functions.second-step]
+enabled = true
+verify_jwt = true
 import_map = "./functions/deno.json"
 
 [analytics]
