@@ -1,0 +1,82 @@
+{
+    "days": [
+        {
+            "date": "2026-11-23",
+            "open": true,
+            "work": [
+                {
+                    "ends_at": "2026-11-23T15:00:00+00:00",
+                    "starts_at": "2026-11-23T12:00:00+00:00",
+                    "staff_member_id": "5eed0004-0000-4000-8000-00000000f102"
+                },
+                {
+                    "ends_at": "2026-11-23T22:00:00+00:00",
+                    "starts_at": "2026-11-23T16:00:00+00:00",
+                    "staff_member_id": "5eed0004-0000-4000-8000-00000000f102"
+                }
+            ]
+        }
+    ],
+    "staff": [
+        {
+            "id": "5eed0004-0000-4000-8000-00000000f102",
+            "active": true,
+            "photo_path": null,
+            "sort_order": 2,
+            "display_name": "Carla"
+        }
+    ],
+    "viewer": {
+        "role": "owner",
+        "staff_member_id": "5eed0004-0000-4000-8000-00000000f101"
+    },
+    "entries": [
+        {
+            "note": null,
+            "type": "appointment",
+            "flags": [
+                "unclosed"
+            ],
+            "client": {
+                "name": "Dona Cida",
+                "has_app": false,
+                "whatsapp_e164": "+5543988887777"
+            },
+            "fit_in": false,
+            "source": "establishment",
+            "status": "confirmed",
+            "ends_at": "2026-11-23T18:00:00+00:00",
+            "item_id": "26ab238f-8f69-44f1-8806-d18f14a2098c",
+            "client_id": "5eed0008-0000-4000-8000-0000000000c1",
+            "starts_at": "2026-11-23T17:00:00+00:00",
+            "attendance": "no_answer",
+            "addon_names": [
+            ],
+            "service_name": "Esmaltação em gel",
+            "variant_name": null,
+            "appointment_id": "83e2bc3c-0851-404f-bff4-427f61c42266",
+            "staff_member_id": "5eed0004-0000-4000-8000-00000000f102"
+        }
+    ],
+    "unclosed": [
+        {
+            "client_id": "5eed0008-0000-4000-8000-0000000000c1",
+            "starts_at": "2026-11-23T17:00:00+00:00",
+            "client_name": "Dona Cida",
+            "service_name": "Esmaltação em gel",
+            "appointment_id": "83e2bc3c-0851-404f-bff4-427f61c42266",
+            "staff_member_ids": [
+                "5eed0004-0000-4000-8000-00000000f102"
+            ]
+        }
+    ],
+    "establishment": {
+        "id": "5eed0000-0000-4000-8000-0000000000e1",
+        "city": "Santo Antônio da Platina",
+        "name": "Studio Bela Flor",
+        "status": "approved",
+        "timezone": "America/Sao_Paulo",
+        "logo_path": null,
+        "accent_color": "#B63B64"
+    }
+}
