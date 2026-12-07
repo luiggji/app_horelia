@@ -3,7 +3,7 @@
 -- rule 12). The deletion runs private.erase_account of spec 003.
 begin;
 
-select plan(44);
+select plan(47);
 
 select tests.create_user('dona@efeitos.test', 'Dona Efeitos', '13100000-0000-4000-8000-000000000001');
 select tests.create_user('dona@fecha.test', 'Dona Fecha', '13100000-0000-4000-8000-000000000002');
@@ -295,6 +295,28 @@ select is(
 select is(
   (select count(*)::int from public.appointment_flag_reviews where appointment_id = current_setting('test.n3_time')::uuid),
   1, 'and keeps the decision itself, which belongs to the salon'
+);
+
+-- Spec 008, M3: closing a salon with a future time of a record without an
+-- account cancels it like any other, telling nobody.
+select tests.act_as_postgres();
+select tests.create_user('dona@fecha8.test', 'Dona Fecha Oito', '13100000-0000-4000-8000-000000000008');
+select tests.create_agenda_salon('13100000-0000-4000-8000-000000000008', '131a0000-0000-4000-8000-0000000000c8', 'Studio Fecha Oito');
+create temp table r008 on commit drop as
+select tests.add_record_appointment(
+  tests.add_salon_client('131a0000-0000-4000-8000-0000000000c8', 'Dona Cida', '+5543998765432'),
+  pg_temp.id('bianca', '131a0000-0000-4000-8000-0000000000c8'), tests.at(tests.agenda_day(5), '10:00'), null,
+  '13100000-0000-4000-8000-000000000008') as id;
+select tests.act_as('13100000-0000-4000-8000-000000000008');
+select lives_ok($$ select public.close_establishment('131a0000-0000-4000-8000-0000000000c8') $$,
+  'spec 008: the owner closes a salon with a time of a record without an account');
+select tests.act_as_postgres();
+select is((select status::text from public.appointments where id = (select id from r008)), 'cancelled_by_establishment',
+  'spec 008: the time of the record without an account is cancelled');
+select is(
+  (select count(*)::int from public.notifications n where n.appointment_id = (select id from r008) and n.audience = 'client'),
+  0,
+  'spec 008: and nobody is told'
 );
 
 select * from finish();

@@ -5,7 +5,7 @@
 -- (Q5, P1). The appointment blocks are written as `postgres`.
 begin;
 
-select plan(31);
+select plan(32);
 
 -- Studio Bela Flor (A) and Espaço Dália (B); Ana Paula works in both, with
 -- one account.
@@ -265,6 +265,24 @@ select throws_ok(
   'P0001', 'establishment_closed',
   'a closed salon takes no new block'
 );
+
+-- Spec 008, M3: what stands in the way names the record of a client without
+-- an account too (private.client_contact).
+select tests.act_as_postgres();
+create temp table r008 on commit drop as
+select tests.add_record_appointment(
+  tests.add_salon_client('121a0000-0000-4000-8000-00000000000a', 'Dona Cida', '+5543998765432'),
+  tests.ref('121a0000-0000-4000-8000-00000000000a', 'bianca'), tests.at(tests.agenda_day(6), '15:00'), null,
+  '12100000-0000-4000-8000-000000000001') as id;
+select tests.claims_as('12100000-0000-4000-8000-000000000001');
+select is(
+  private.agenda_conflicts(private.agenda_owner_of(tests.ref('121a0000-0000-4000-8000-00000000000a', 'bianca')),
+    tstzrange(tests.at(tests.agenda_day(6), '15:00'), tests.at(tests.agenda_day(6), '15:30')), null, true,
+    '121a0000-0000-4000-8000-00000000000a') -> 0 ->> 'client_name',
+  'Dona Cida',
+  'spec 008: a conflict with the time of a record without an account names the record'
+);
+select tests.act_as_postgres();
 
 select * from finish();
 rollback;

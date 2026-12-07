@@ -11,7 +11,7 @@
 -- does not depend on the hour.
 begin;
 
-select plan(33);
+select plan(34);
 
 select tests.create_user('dona@avisos7.test', 'Dona Avisos', '15800000-0000-4000-8000-000000000001');
 select tests.create_client('nina@avisos7.test', 'Nina Ramos', '+5543990000221', '15800000-0000-4000-8000-000000000002');
@@ -208,6 +208,21 @@ select is((private.notification_text('review_invitation', '{}', 'America/Sao_Pau
 select private.erase_account('15800000-0000-4000-8000-000000000002', 'admin');
 select is((select count(*)::int from public.notifications where recipient_profile_id = '15800000-0000-4000-8000-000000000002'), 0,
   'the deletion of the account takes her invitations');
+
+-- Spec 008, M3: a completed visit of a record without an account never asks
+-- "Como foi?" (no account to ask).
+select tests.act_as_postgres();
+create temp table r008 on commit drop as
+select tests.add_record_appointment(
+  tests.add_salon_client('158a0000-0000-4000-8000-00000000000a', 'Dona Cida', '+5543998765432'),
+  tests.ref('158a0000-0000-4000-8000-00000000000a', 'bianca'), (select tests.at(today - 2, '16:00') from v), null,
+  '15800000-0000-4000-8000-000000000001') as id;
+update public.appointments set status = 'completed', closed_at = now() where id = (select id from r008);
+select is(
+  (select count(*)::int from public.notifications n where n.appointment_id = (select id from r008) and n.kind = 'review_invitation'),
+  0,
+  'spec 008: no invitation for a visit of a record without an account'
+);
 
 select * from finish();
 rollback;
