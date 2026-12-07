@@ -162,13 +162,13 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String query)?  loading,TResult Function( AppFailure failure,  String query)?  failure,TResult Function( String query)?  empty,TResult Function( List<SalonClient> items,  String query,  ClientsCursor? next,  EstablishmentTimeZone? zone,  bool loadingMore,  AppFailure? moreFailure)?  success,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String query)?  loading,TResult Function( AppFailure failure,  String query)?  failure,TResult Function( String query)?  empty,TResult Function( List<SalonClient> items,  EstablishmentTimeZone zone,  String query,  ClientsCursor? next,  bool loadingMore,  AppFailure? moreFailure)?  success,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ClientsLoading() when loading != null:
 return loading(_that.query);case ClientsFailure() when failure != null:
 return failure(_that.failure,_that.query);case ClientsEmpty() when empty != null:
 return empty(_that.query);case ClientsSuccess() when success != null:
-return success(_that.items,_that.query,_that.next,_that.zone,_that.loadingMore,_that.moreFailure);case _:
+return success(_that.items,_that.zone,_that.query,_that.next,_that.loadingMore,_that.moreFailure);case _:
   return orElse();
 
 }
@@ -186,13 +186,13 @@ return success(_that.items,_that.query,_that.next,_that.zone,_that.loadingMore,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String query)  loading,required TResult Function( AppFailure failure,  String query)  failure,required TResult Function( String query)  empty,required TResult Function( List<SalonClient> items,  String query,  ClientsCursor? next,  EstablishmentTimeZone? zone,  bool loadingMore,  AppFailure? moreFailure)  success,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String query)  loading,required TResult Function( AppFailure failure,  String query)  failure,required TResult Function( String query)  empty,required TResult Function( List<SalonClient> items,  EstablishmentTimeZone zone,  String query,  ClientsCursor? next,  bool loadingMore,  AppFailure? moreFailure)  success,}) {final _that = this;
 switch (_that) {
 case ClientsLoading():
 return loading(_that.query);case ClientsFailure():
 return failure(_that.failure,_that.query);case ClientsEmpty():
 return empty(_that.query);case ClientsSuccess():
-return success(_that.items,_that.query,_that.next,_that.zone,_that.loadingMore,_that.moreFailure);}
+return success(_that.items,_that.zone,_that.query,_that.next,_that.loadingMore,_that.moreFailure);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -206,13 +206,13 @@ return success(_that.items,_that.query,_that.next,_that.zone,_that.loadingMore,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String query)?  loading,TResult? Function( AppFailure failure,  String query)?  failure,TResult? Function( String query)?  empty,TResult? Function( List<SalonClient> items,  String query,  ClientsCursor? next,  EstablishmentTimeZone? zone,  bool loadingMore,  AppFailure? moreFailure)?  success,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String query)?  loading,TResult? Function( AppFailure failure,  String query)?  failure,TResult? Function( String query)?  empty,TResult? Function( List<SalonClient> items,  EstablishmentTimeZone zone,  String query,  ClientsCursor? next,  bool loadingMore,  AppFailure? moreFailure)?  success,}) {final _that = this;
 switch (_that) {
 case ClientsLoading() when loading != null:
 return loading(_that.query);case ClientsFailure() when failure != null:
 return failure(_that.failure,_that.query);case ClientsEmpty() when empty != null:
 return empty(_that.query);case ClientsSuccess() when success != null:
-return success(_that.items,_that.query,_that.next,_that.zone,_that.loadingMore,_that.moreFailure);case _:
+return success(_that.items,_that.zone,_that.query,_that.next,_that.loadingMore,_that.moreFailure);case _:
   return null;
 
 }
@@ -430,7 +430,7 @@ as String,
 
 
 class ClientsSuccess implements ClientsState {
-  const ClientsSuccess({required  List<SalonClient> items, this.query = '', this.next, this.zone, this.loadingMore = false, this.moreFailure}): _items = items;
+  const ClientsSuccess({required  List<SalonClient> items, required this.zone, this.query = '', this.next, this.loadingMore = false, this.moreFailure}): _items = items;
   
 
  final  List<SalonClient> _items;
@@ -440,9 +440,9 @@ class ClientsSuccess implements ClientsState {
   return EqualUnmodifiableListView(_items);
 }
 
+ final  EstablishmentTimeZone zone;
 @override@JsonKey() final  String query;
  final  ClientsCursor? next;
- final  EstablishmentTimeZone? zone;
 @JsonKey() final  bool loadingMore;
  final  AppFailure? moreFailure;
 
@@ -456,18 +456,18 @@ $ClientsSuccessCopyWith<ClientsSuccess> get copyWith => _$ClientsSuccessCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ClientsSuccess&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.query, query) || other.query == query)&&(identical(other.next, next) || other.next == next)&&(identical(other.zone, zone) || other.zone == zone)&&(identical(other.loadingMore, loadingMore) || other.loadingMore == loadingMore)&&(identical(other.moreFailure, moreFailure) || other.moreFailure == moreFailure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ClientsSuccess&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.zone, zone) || other.zone == zone)&&(identical(other.query, query) || other.query == query)&&(identical(other.next, next) || other.next == next)&&(identical(other.loadingMore, loadingMore) || other.loadingMore == loadingMore)&&(identical(other.moreFailure, moreFailure) || other.moreFailure == moreFailure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),query,next,zone,loadingMore,moreFailure);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),zone,query,next,loadingMore,moreFailure);
 }
 
 @override
 String toString() {
-    return 'ClientsState.success(items: $items, query: $query, next: $next, zone: $zone, loadingMore: $loadingMore, moreFailure: $moreFailure)';
+    return 'ClientsState.success(items: $items, zone: $zone, query: $query, next: $next, loadingMore: $loadingMore, moreFailure: $moreFailure)';
 }
 
 
@@ -478,7 +478,7 @@ abstract mixin class $ClientsSuccessCopyWith<$Res> implements $ClientsStateCopyW
   factory $ClientsSuccessCopyWith(ClientsSuccess value, $Res Function(ClientsSuccess) _then) = _$ClientsSuccessCopyWithImpl;
 @override @useResult
 $Res call({
- List<SalonClient> items, String query, ClientsCursor? next, EstablishmentTimeZone? zone, bool loadingMore, AppFailure? moreFailure
+ List<SalonClient> items, EstablishmentTimeZone zone, String query, ClientsCursor? next, bool loadingMore, AppFailure? moreFailure
 });
 
 
@@ -495,13 +495,13 @@ class _$ClientsSuccessCopyWithImpl<$Res>
 
 /// Create a copy of ClientsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? query = null,Object? next = freezed,Object? zone = freezed,Object? loadingMore = null,Object? moreFailure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? zone = null,Object? query = null,Object? next = freezed,Object? loadingMore = null,Object? moreFailure = freezed,}) {
   return _then(ClientsSuccess(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
-as List<SalonClient>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as List<SalonClient>,zone: null == zone ? _self.zone : zone // ignore: cast_nullable_to_non_nullable
+as EstablishmentTimeZone,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,next: freezed == next ? _self.next : next // ignore: cast_nullable_to_non_nullable
-as ClientsCursor?,zone: freezed == zone ? _self.zone : zone // ignore: cast_nullable_to_non_nullable
-as EstablishmentTimeZone?,loadingMore: null == loadingMore ? _self.loadingMore : loadingMore // ignore: cast_nullable_to_non_nullable
+as ClientsCursor?,loadingMore: null == loadingMore ? _self.loadingMore : loadingMore // ignore: cast_nullable_to_non_nullable
 as bool,moreFailure: freezed == moreFailure ? _self.moreFailure : moreFailure // ignore: cast_nullable_to_non_nullable
 as AppFailure?,
   ));
