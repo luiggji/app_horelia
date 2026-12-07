@@ -567,6 +567,9 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
   texto e sem endereço.
 - **Canal push**: a chave da Horélia que liga o push como um todo, ao lado dos outros canais
   (spec 005, research R18).
+
+  Atualizado pela spec 010: canal `web_push` (avisos do salão no navegador, ADR-0040), com
+  inscrições numa tabela própria; `push_devices` continua só do Android.
 - **Aviso** (da spec 005, sem mudança): a lista do app continua com o título e o texto
   completos; o push usa só o tipo, o dia, a hora e o salão dele (Q7).
 

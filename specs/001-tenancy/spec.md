@@ -110,6 +110,9 @@ Quem aceita ganha o acesso do papel: na hora, se o convite foi pelo e-mail dela;
 da confirmação da dona, se foi pelo link. A dona pode trocar o papel, desativar e
 reativar vínculos, e pode haver mais de uma dona, mas nunca nenhuma.
 
+Atualizado pela spec 010: o convite de dona existe, só emitido pelo admin
+(`issued_by_platform`), para o rascunho de salão sem dona.
+
 **Why this priority**: o salão com equipe é o caso principal do produto (planos Flor,
 Buquê e Jardim); sem papéis, recepção e profissionais não usam a agenda.
 

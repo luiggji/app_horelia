@@ -379,6 +379,15 @@ Ainda não existe: o mapa no iPhone e na web (o app diz que não há mapa nessas
 mesmo com chave). Área sem resultado mostra o estado vazio, e o mapa some até limpar os
 filtros: anote se isso incomodar.
 
+### 4.5 Spec 010: Turnstile no `WebView` invisível (T006 (d))
+
+**Quando:** depois da publicação no Cloudflare.
+
+**A bancada roda** o roteiro do ADR-0039, "Resultado da prova curta", item (d): token em até
+5 s sem nada na tela; desafio forçado; chave que falha; modo avião.
+
+**Anote:** modelo, Android, versão do WebView, tempo até o token.
+
 ---
 
 ## 5. O que olhar além de "funciona" (para a rodada de design)

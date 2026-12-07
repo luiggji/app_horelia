@@ -948,6 +948,9 @@ de quem atende em casa.
   histórico. Essa exceção à spec 001 vale só até o app Negócios ter a configuração do
   salão (Fase 4).
 
+  Atualizado pela spec 010: a importação não envia mais para análise (`p_submit = true` é
+  recusado com `submit_is_owner_only`) e aceita e-mail sem conta, convidando a dona.
+
 **Envio para análise** (US-021 a US-023, US-028)
 
 - **FR-060**: O envio do salão para análise (spec 001, FR-005) DEVE exigir também: pelo

@@ -864,7 +864,8 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
 - **Sessão do painel**: se é de computador do salão, quando começou e quando termina.
 - **Teste e plano do salão**: plano ativo (existe, spec 004), início e fim do teste, extensões
   feitas pela Horélia, com motivo.
-- **Inscrição de avisos no navegador**: pessoa, navegador, salão, quando ligou, se está ativa.
+- **Inscrição de avisos no navegador**: pessoa, navegador, quando ligou, se está ativa. O
+  salão é decidido na hora do aviso, pelo papel de agora.
 - **Versão do painel**: o número da versão publicada e se ela ainda funciona com o servidor.
 - **Registro do histórico** (existe, spec 001): ganha os tipos de ação do FR-022.
 
@@ -1017,8 +1018,8 @@ Nenhuma chave entra na spec, no repositório nem no chat. Passo a passo no plano
    páginas onde eles ficam (`TERMS_URL`, `PRIVACY_URL`).
 6. **Pranchas do Negócios** das telas novas (convite, primeiros passos, equipe, segundo fator,
    resumo, avisos, versão nova), no padrão das NGW-01 a 04, aprovadas antes das tarefas de tela.
-7. **Envio de avisos no navegador:** a chave do serviço de push para a web, no mesmo projeto da
-   spec 006 (ADR-0033).
+7. **Envio de avisos no navegador:** um par de chaves VAPID, gerado com um comando do
+   repositório, sem o Firebase (ADR-0040).
 8. **O primeiro admin com segundo fator**, antes de convidar o primeiro salão.
 
 ## Dependências

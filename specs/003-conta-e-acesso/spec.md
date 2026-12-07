@@ -716,14 +716,15 @@ depois de reabrir o app.
   até 1 hora depois de uma exclusão, o tempo de vida de cada acesso.
 - **Sessão encerrada pelo servidor vira convidada**, com um aviso, em vez de abrir o
   Entrar à força: segue a regra "conta só quando precisa".
-- **Sem CAPTCHA no beta.** O beta é fechado e pequeno. Se aparecer abuso de pedidos de
-  código (que gasta o limite diário de e-mails), a proteção entra por ADR.
+- **CAPTCHA a partir da spec 010** (ADR-0039): o pedido do código passa pelo Turnstile, no
+  app também (por um `WebView` invisível). Ligado no Auth por último, pelo dono.
 - **A convidada não tem conta no servidor** (nenhuma conta anônima): o que ela faz como
   convidada não vai para a conta quando ela entra, além da tela onde estava.
 - **Sem e-mail de confirmação da exclusão**, para não guardar o endereço depois de a
   pessoa pedir para apagar.
-- **"Sair da conta" sai só deste aparelho.** "Sair de todos os aparelhos" fica para
-  depois.
+- **"Sair da conta" sai só deste aparelho.** "Sair de todos os lugares" entra no perfil com a
+  spec 010 (FR-029). Quanto tempo leva para valer no app da cliente espera a resposta do dono
+  (T008 da spec 010).
 - **Formas de entrar só para leitura.** Ligar e desligar métodos (ADR-0011, P1) fica para
   uma spec própria; a CLI-61 já mostra só "Ligado".
 - **Foto de perfil fora desta spec:** "Trocar foto" continua "Em breve", e a foto do Google

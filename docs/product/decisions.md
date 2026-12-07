@@ -648,6 +648,22 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - A demonstração ainda apaga a folga inteira ao cancelar (o banco corta só o restante,
   FR-030); não aparece na tela, porque a lista só mostra as folgas por vir ou em curso.
 
+### Decisões técnicas da spec 010 na prova e na publicação (07/12/2026)
+
+- 07/12/2026, spec 010 (técnica, ADR-0040): o painel registra o `push-sw.js` no próprio
+  `flutter_bootstrap.js` e não registra mais o service worker do Flutter, que no mesmo
+  escopo cancelava o `push-sw.js` (provado no Chromium).
+- 07/12/2026, spec 010 (técnica, ADR-0031): sem as chaves do Cloudflare, o job
+  `negocios-web` só confere e avisa, e essa execução conta como feita para a área (não ocupa
+  uma máquina a cada push). Para o orquestrador mudar: pôr `"negocios-web": "Publish to
+  Cloudflare Pages"` em `PROOF_STEPS` do `tools/ci/changes.py` faz o job rodar a cada push
+  até a primeira publicação de verdade.
+- 07/12/2026, spec 010 (técnica, ADR-0031): o `wrangler` 4.166.0 fica fixado com um lockfile
+  próprio em `tools/ci/wrangler`, fora do `package.json` da raiz (que é só dos hooks,
+  ADR-0014).
+- 07/12/2026, spec 010 (técnica): o `checks.yml` ganhou a área `negocios_web` (saída e
+  filtro), sem a qual o job novo não teria área para comparar.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |

@@ -400,7 +400,9 @@ cada ação permitida e tenta as proibidas no Chrome; o passo a passo da seção
 - [x] T130 [US4] Revisar `apps/negocios/lib/l10n/app_pt.arb` com `design:ux-copy` e as três telas com `design:accessibility-review` (teclado, leitor de tela, contraste, 48 × 48)
 - [x] T131 [US4] Incluir `apps/negocios/**` e `packages/horelia_auth/**` nos filtros de caminho do job Flutter de `.github/workflows/checks.yml` (já cobertos por `apps/**` e `packages/**`; nada a mudar) (`ci(ci): check the negocios app and horelia_auth`)
 - [ ] T132 [US4] **Espera o dono: conta e token do Cloudflare (P6).** Job `negocios-web` em `.github/workflows/main.yml`: `flutter build web --no-web-resources-cdn` com o `config/stg.json` do Environment `staging` e a publicação pelo `wrangler` fixado no `package.json` da raiz, com o token como segredo do Environment e o id da conta como variável (`ci(ci): publish the negocios web app`). **Achados 1 e 10 da T136 (01/12/2026):** o build de publicação é sempre `--no-web-resources-cdn`, porque a CSP do `_headers` só aceita script do próprio site (ADR-0031); um passo confere que o `flutter_bootstrap.js` gerado tem `"useLocalCanvasKit":true` (o endereço do `gstatic.com` fica no carregador mesmo com a opção, então procurar por ele não serve) e troca `<projeto>` e o host do Sentry no `_headers`. Antes do primeiro salão, abrir o endereço publicado e conferir o console sem recusa de CSP
-  - Espera o dono (conferido em 02/12/2026): conta e token do Cloudflare (P6). O job ainda não existe no `main.yml`.
+  - Feito pela spec 010 (T101, frente F83, 07/12/2026): o job `negocios-web` está no `main.yml`;
+    sem a conta e o token do Cloudflare, só confere e avisa. A conferência de 5 minutos sobe
+    para o topo do app com a spec 010 (`AccessWatch`).
 
 **Checkpoint**: a agenda do salão na web, ao vivo, igual à das clientes.
 

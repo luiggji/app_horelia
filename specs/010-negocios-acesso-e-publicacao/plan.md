@@ -297,7 +297,7 @@ Cada peça nasce desligada; ligar é o último passo e não muda código.
 
 | Peça | Espera | Desligada como | Último passo |
 |---|---|---|---|
-| Publicação do Negócios | conta e token do Cloudflare (ORQUESTRADOR 4, item 6) | job `negocios-web` pulado com aviso | `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no `staging`; o próximo push na `main` publica |
+| Publicação do Negócios | conta e token do Cloudflare (ORQUESTRADOR 4, item 6) | job `negocios-web` pulado com aviso | `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no `staging`; o próximo push que mexer no painel publica (ou o `main.yml` rodado à mão) |
 | Endereço da Horélia | domínio (item 7) | fica no `*.pages.dev` | domínio no projeto do Cloudflare, `_redirects` e `NEGOCIOS_WEB_URL` novo |
 | CAPTCHA | chaves do Turnstile (item 6), **depois da publicação no Cloudflare**: a `turnstile.html` (`TURNSTILE_PAGE_URL`) que o app da cliente e a ferramenta abrem só existe com o Negócios no ar | `TURNSTILE_SITE_KEY` vazia: sem widget; CAPTCHA desligado no Auth | 1) chave do site nos configs e no `staging`; 2) novo app da cliente com quem testa; 3) **só então** o segredo no painel do Supabase (Auth, CAPTCHA) |
 | E-mail do convite para qualquer endereço | domínio de envio do Resend (item 4) | o e-mail chega só ao seu endereço; o Negócios mostra "E-mail não enviado" e "Copiar link" | domínio no Resend e `NOTIFICATIONS_FROM` com ele |

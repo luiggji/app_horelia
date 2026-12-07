@@ -359,6 +359,9 @@ Decididas pelo plano, sem pergunta ao dono (o porquê e as alternativas no [rese
 
 ## O que esta spec divide com as specs 009 e 010
 
+As regras da seção "Entre as specs 008, 009 e 010" do `specs/010-negocios-acesso-e-publicacao/plan.md`
+valem para este plano (porta do salão, casca e menu, `AccessWatch`, `UnsavedChangesGuard`).
+
 ### Ordem sugerida: 009, depois 008, depois 010
 
 - **009 antes da 008**: a 008 usa a leitura do catálogo do salão que a 009 cria no Negócios (para

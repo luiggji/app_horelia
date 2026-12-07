@@ -127,7 +127,8 @@ celular.
 
 - **Domínio da Horélia** e o domínio de envio no Resend (avisos por e-mail da agenda).
 - **Cloudflare:** conta e token para publicar o Negócios na web, e as chaves do Turnstile
-  (o "não sou robô" do login).
+  (o "não sou robô" do login). Crie uma vez o projeto do Cloudflare Pages `horelia-negocios`
+  ("Direct Upload", branch de produção `main`); o CI publica nele e não cria outro.
 - **Páginas de Termos e de Privacidade** (`TERMS_URL`, `PRIVACY_URL`).
 - **Advogado:** LGPD, menores de idade, análise de uso ligada ou desligada por padrão,
   termo de autorização de fotos e o perfil da profissional que exclui a conta.

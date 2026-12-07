@@ -152,7 +152,7 @@ tarefas listadas nele.
 - [ ] T005 Orquestrador: revisar, sem prancha, a **NGW-39 Conta e segurança** e o "Sair de todos
   os lugares" do app da cliente (ajustes no padrão existente). **Trava só** a parte visual de
   T076 e T061
-- [ ] T006 Prova curta na pilha local (frente própria, só scratch, nada vai para a `main`),
+- [x] T006 Prova curta na pilha local (frente própria, só scratch, nada vai para a `main`),
   com o resultado escrito para os ADRs (T098): (a) TOTP do Supabase, `aal` e `amr` do `totp` no
   token depois do `verify`, e a idade do `amr` renovada a cada `verify`; (b) quais chamadas do
   Auth o CAPTCHA cobre (`/otp` sim; `/verify` a conferir) com a chave de teste; (c) o
@@ -161,6 +161,9 @@ tarefas listadas nele.
   invisível devolvendo o token; (e) Web Push no Chromium com um service worker próprio na raiz
   ao lado do `flutter_service_worker.js`. Trava: (a) T029, T050, T074; (b) T057, T112; (c) T058;
   (d) T060; (e) T087, T100
+  - (a), (b), (c) e (e) feitos na F83 em 07/12/2026 (resultado nos ADR-0038 a 0040); (d) não
+    provado: roteiro no ADR-0039 para a bancada no celular. Destrava T029, T050, T074, T057,
+    T112, T058, T087 e a parte da T100 que dependia de (e); a T060 espera o roteiro (d).
 - [ ] T007 Orquestrador: montar `base/010-impl` a partir da `main` com o banco da 009 e da 008
   (**Espera a 009 e a 008: migrations na `main` ou nas branches delas**). A frente A parte daí.
   Pelo plano, a M5 (porta do salão) pode ser feita antes da 008, ligada com
@@ -688,17 +691,19 @@ o `gateway` falso e as respostas de exemplo; **Espera T057** para o `captchaToke
 **Purpose**: o site, a regra de segurança, o job de publicação e os documentos. Começa já;
 T098 primeiro.
 
-- [ ] T098 `docs/architecture/adr/0038-segundo-fator-e-sessao-do-painel.md`,
+- [x] T098 `docs/architecture/adr/0038-segundo-fator-e-sessao-do-painel.md`,
   `0039-verificacao-de-entrada-com-turnstile.md` (com `webview_flutter` e a versão exata) e
   `0040-avisos-no-navegador-e-versao-nova.md`, com o resultado da prova T006; ADR-0031
   atualizado (acréscimos da CSP, `Cache-Control`, `_redirects`); ADR-0011 e ADR-0033 com a nota
   de que foram completados
-- [ ] T099 [US7] `apps/negocios/web/_headers`: a CSP do
+  - Feito no ramo da F83 (07/12/2026).
+- [x] T099 [US7] `apps/negocios/web/_headers`: a CSP do
   [web-e-avisos.md](contracts/web-e-avisos.md#csp-depois-desta-spec) e `Cache-Control: no-cache`
   em `/index.html`, `/version.json`, `/flutter_bootstrap.js`, `/main.dart.js`, `/push-sw.js`,
   `/turnstile.html`; HSTS e redirecionamento para HTTPS (FR-036); checagem em
   `tools/quality/check_negocios_csp.sh` (nenhum `'unsafe-inline'` em `script-src`, nenhum `*`,
   só as origens da lista) com teste de exemplos. **(P1)** O Google Maps só entra em T125
+  - Feito no ramo da F83 (07/12/2026).
 - [ ] T100 [US7] [US8] `apps/negocios/web/`: `manifest.json` (`id: "/"`, `start_url:
   "/#/establishments"`, `scope: "/"`); `push-sw.js` (push com os dois textos montados por
   `Intl.DateTimeFormat('pt-BR', {timeZone})`, `tag = appointment_id`, `notificationclick` abre ou
@@ -706,7 +711,11 @@ T098 primeiro.
   (sem script de fora); `turnstile.html` (`?sitekey=`; manda o token ao WebView e mostra para
   copiar na ferramenta); teste em Node que confere os textos do `push-sw.js` contra as chaves do
   ARB do Negócios (**Espera T064** para as chaves) (**Espera T006 (e)**)
-- [ ] T101 [US7] `.github/workflows/main.yml`: job `negocios-web` (T132 da spec 005):
+  - Na F83 (07/12/2026): feitos `manifest.json`, `push-sw.js`, `offline.html`, `turnstile.html`
+    (com `turnstile.js` e `turnstile.css`) e o teste do `push-sw.js` em Node; falta o teste que
+    confere os textos contra o ARB (espera T064). A T087 precisa responder
+    `horelia.isShowingSalon`.
+- [x] T101 [US7] `.github/workflows/main.yml`: job `negocios-web` (T132 da spec 005):
   `flutter build web --no-web-resources-cdn -t lib/main_stg.dart` com
   `NEGOCIOS_BUILD=${{ github.run_number }}` e o config montado das variáveis do Environment
   `staging` (`TURNSTILE_SITE_KEY`, `WEB_PUSH_VAPID_PUBLIC_KEY`, `ESTABLISHMENT_TERMS_URL` e a
@@ -714,21 +723,24 @@ T098 primeiro.
   Sentry, a checagem de T099, `wrangler pages deploy` com a versão fixada; **pulado com aviso
   sem `CLOUDFLARE_ACCOUNT_ID`**; ações fixadas pelo hash (ADR-0022); a área em
   `tools/ci/changes.py` (ADR-0036)
+  - Feito no ramo da F83 (07/12/2026).
 - [ ] T102 `tools/e2e/run.sh` e `.github/workflows/e2e.yml`: os cenários de T091 e T062
   (E70 a E75), o Chromium com a permissão de notificação e o serviço de push falso, o
   Mailpit
-- [ ] T103 [P] `docs/architecture/ARCHITECTURE.md` (3.1 segundo fator, 5 porta do salão e Web
+- [x] T103 [P] `docs/architecture/ARCHITECTURE.md` (3.1 segundo fator, 5 porta do salão e Web
   Push, 13 hospedagem), `docs/engineering/chaves-e-segredos.md` (`TURNSTILE_SITE_KEY`,
   `WEB_PUSH_VAPID_*`, `WEB_PUSH_SUBJECT`, `ESTABLISHMENT_TERMS_URL`, `HORELIA_OPS_EMAIL`,
   `TURNSTILE_PAGE_URL`), `supabase/README.md` (a function `second-step`, as chaves de
   segurança e como ligar o canal `web_push`)
-- [ ] T104 Texto para o orquestrador aplicar nos arquivos dele: `CLAUDE.md` (seções 2, 3, 5 e
+  - Feito no ramo da F83 (07/12/2026).
+- [x] T104 Texto para o orquestrador aplicar nos arquivos dele: `CLAUDE.md` (seções 2, 3, 5 e
   13), `docs/engineering/ORQUESTRADOR.md`, `docs/product/decisions.md`, e as correções nas outras
   specs da tabela [Contradições e ajustes](plan.md#contradições-e-ajustes-em-outros-documentos):
   001 (convite de dona), 003 (CAPTCHA, "Sair de todos os lugares"), 004 (FR-059 e
   `admin_import_catalog`), 005 (T132 e a conferência no topo), 006 (canal `web_push`), 008 e 009
   (as regras de "Entre as specs"), e nesta spec o item 7 de "O que o dono configura", o FR-029 e
   a entidade "Inscrição de avisos no navegador" (o FR-029 só depois da resposta do dono em T008)
+  - Feito no ramo da F83 (07/12/2026).
 
 ---
 

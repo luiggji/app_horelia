@@ -303,6 +303,9 @@ nuvem. As telas entram com o item de menu desligado no `config/<flavor>.json` at
 
 ## Entre specs: o que a 009 divide com a 008 e a 010
 
+As regras da seção "Entre as specs 008, 009 e 010" do `specs/010-negocios-acesso-e-publicacao/plan.md`
+valem para este plano (porta do salão, casca e menu, `AccessWatch`, `UnsavedChangesGuard`).
+
 As três specs do Negócios do beta foram escritas no mesmo dia. Este é o combinado sugerido
 para elas não se pisarem; o orquestrador leva às outras duas o que for delas.
 

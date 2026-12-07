@@ -4,12 +4,14 @@
 
 | Arquivo | Novo ou muda | Conteúdo |
 |---|---|---|
-| `_headers` | muda | CSP abaixo; `Cache-Control: no-cache` em `/index.html`, `/version.json`, `/flutter_bootstrap.js`, `/main.dart.js`, `/push-sw.js`, `/turnstile.html`; `Service-Worker-Allowed` não é preciso (o `push-sw.js` fica na raiz) |
+| `_headers` | muda | CSP abaixo; `Cache-Control: no-cache` em `/`, `/index.html`, `/version.json`, `/flutter_bootstrap.js`, `/main.dart.js`, `/push-sw.js`, `/offline.html`, `/turnstile.html`, `/turnstile.js`; `Service-Worker-Allowed` não é preciso (o `push-sw.js` fica na raiz) |
 | `_redirects` | novo, só quando o domínio entrar | `https://<projeto>.pages.dev/* https://<endereço novo>/:splat 301` (FR-038) |
 | `manifest.json` | muda | `id: "/"`, `start_url: "/#/establishments"`, `scope: "/"` |
 | `push-sw.js` | novo | Web Push, toque, página sem internet (sem guardar nada além de `offline.html`) |
 | `offline.html` | novo | marca, "Você está sem internet", "Tentar de novo"; sem script de fora |
 | `turnstile.html` | novo | o widget do Turnstile para o app da cliente (WebView) e para a ferramenta do admin (mostra o token para copiar); a chave do site no endereço (`?sitekey=`) |
+| `flutter_bootstrap.js` | novo | o bootstrap do painel: registra o `push-sw.js` e não registra o service worker do Flutter, que no mesmo escopo cancelava o `push-sw.js` (ADR-0040) |
+| `turnstile.js`, `turnstile.css` | novos | o script e o estilo da `turnstile.html`, em arquivos do site para a CSP seguir sem `'unsafe-inline'` em `script-src`; o token vai ao `WebView` pelo canal `TurnstileBridge` |
 
 ## CSP depois desta spec
 
@@ -61,6 +63,13 @@ teste confere que são iguais às chaves do ARB do Negócios.
 
 Respostas do serviço de push: `201` sucesso; `404` e `410` apagam a inscrição; `429` e `5xx`
 repetem pela regra da fila; o resto termina `failed`. O log leva só o id da entrega e o código.
+
+Com a página aberta, o `push-sw.js` pergunta a cada janela visível, por um `MessageChannel`,
+`{type: 'horelia.isShowingSalon', establishmentId}`; a janela que mostra aquele salão responde
+`{showing: true}` e o aviso não aparece. Sem resposta em 500 ms, aparece. O service worker não
+lê a rota porque `Client.url` não acompanha a troca do `#` (provado no Chromium). Os títulos
+são "Novo horário" e "Horário cancelado pela cliente"; o corpo é "quinta 10/12, 14:30 ·
+Escova" (ou só o dia e a hora, no cancelamento).
 
 ## Chaves (nenhum valor no repositório)
 
