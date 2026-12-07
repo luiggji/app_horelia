@@ -978,6 +978,46 @@ as $$
   delete from auth.sessions where id = p_session_id;
 $$;
 
+-- Spec 010 (M7): the trial has no limit of professionals; the plan a test
+-- sets is an activated one (no trial), as the tests of spec 004 meant.
+-- tests.start_trial gives a salon its trial.
+create or replace function tests.set_plan(p_establishment uuid, p_plan_code text)
+returns void
+language plpgsql
+as $$
+begin
+  insert into public.subscriptions (establishment_id, plan_id, assigned_by, activated_at)
+  values (
+    p_establishment,
+    (select p.id from public.plans p where p.code = p_plan_code),
+    (select m.profile_id from public.memberships m
+     where m.establishment_id = p_establishment and m.role = 'owner' order by m.created_at limit 1),
+    now()
+  )
+  on conflict (establishment_id) do update
+    set plan_id = excluded.plan_id, activated_at = coalesce(public.subscriptions.activated_at, excluded.activated_at);
+end;
+$$;
+
+create or replace function tests.start_trial(p_establishment uuid, p_plan_code text, p_starts_on date)
+returns void
+language plpgsql
+as $$
+begin
+  insert into public.subscriptions (establishment_id, plan_id, assigned_by, trial_starts_on, trial_ends_on)
+  values (
+    p_establishment,
+    (select p.id from public.plans p where p.code = p_plan_code),
+    (select m.profile_id from public.memberships m
+     where m.establishment_id = p_establishment and m.role = 'owner' order by m.created_at limit 1),
+    p_starts_on, p_starts_on + 30
+  )
+  on conflict (establishment_id) do update
+    set plan_id = excluded.plan_id, trial_starts_on = excluded.trial_starts_on,
+      trial_ends_on = excluded.trial_ends_on, activated_at = null;
+end;
+$$;
+
 -- The amr of a session whose second step (TOTP) was checked p_days_ago days
 -- ago, after the code by e-mail.
 create or replace function tests.totp_amr(p_days_ago int default 0)

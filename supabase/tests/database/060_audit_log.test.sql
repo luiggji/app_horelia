@@ -303,6 +303,9 @@ select bag_eq(
        ('establishment.status_changed', 'platform_admin', 'Falta a foto', 1),
        ('establishment_private.read', 'platform_support', '', 1),
        ('platform_role.granted', 'platform_admin', '', 1),
+       -- Spec 010 (M7): the first approval gives the salon its plan and trial.
+       ('subscription.plan_set', 'platform_admin', '', 1),
+       ('subscription.trial_started', 'platform_admin', '', 1),
        ('platform_role.revoked', 'platform_admin', '', 1),
        ('support_access.closed', 'platform_support', '', 1),
        ('support_access.opened', 'platform_support', 'Ajuda com a agenda', 1) $$,
@@ -310,7 +313,7 @@ select bag_eq(
 );
 select is(
   (select count(*)::int from public.audit_log) - current_setting('tests.audit_before')::int,
-  11,
+  13,
   'and nothing else'
 );
 
