@@ -2,7 +2,7 @@
 -- the rules of CLAUDE.md, section 7, true as the schema grows.
 begin;
 
-select plan(79);
+select plan(81);
 
 -- The extensions of the MVP are installed.
 select has_extension('btree_gist', 'btree_gist is installed');
@@ -776,6 +776,28 @@ select is(
           or has_function_privilege('service_role', p.oid, 'execute'))),
   0,
   'the helpers of the record are reached by no API role'
+);
+
+-- Spec 008, M5: booking and fit-in by the salon are for signed-in people
+-- only; the core and its helpers for nobody.
+select is(
+  (select count(*)::int from unnest(array['public.book_appointment_by_establishment(uuid, uuid, jsonb, timestamptz, uuid, text)',
+     'public.fit_in_appointment(uuid, uuid, jsonb, date, time, boolean, uuid, text)']) as f
+   where has_function_privilege('authenticated', f, 'execute')
+     and not has_function_privilege('anon', f, 'execute')
+     and not has_function_privilege('service_role', f, 'execute')
+     and (select p.prosecdef and coalesce(p.proconfig @> array['search_path=""'], false) from pg_catalog.pg_proc p where p.oid = f::regprocedure)),
+  2,
+  'booking and fit-in by the salon are for authenticated only, security definer with an empty search_path'
+);
+select is(
+  (select count(*)::int from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'private' and p.proname in ('lock_client_record', 'client_overlap_in_salon', 'salon_local_start', 'outside_hours',
+     'salon_cancel_notice_hours', 'lines_conflicts', 'salon_book_at')
+     and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute')
+          or has_function_privilege('service_role', p.oid, 'execute'))),
+  0,
+  'the core of the booking of the salon and its helpers are reached by no API role'
 );
 
 select * from finish();
