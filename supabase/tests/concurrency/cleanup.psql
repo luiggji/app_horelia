@@ -67,4 +67,39 @@ delete from public.establishments where id in (select id from run_ids_009);
 delete from public.profiles where id in (select id from run_ids_009);
 delete from auth.users where id in (select id from run_ids_009);
 delete from pgmq.q_agenda_openings where (message ->> 'establishment_id')::uuid in (select id from run_ids_009);
+-- Spec 008: the salons, owners and clients scenarios 22 to 31 create for
+-- themselves (labels *:s22-1 ... *:s31-N, and the clients of the merge and of
+-- the shared professional).
+create temp table run_ids_008 on commit drop as
+select tests.ref(md5(:'run')::uuid, l) as id
+from (
+  select x || ':' || s || '-' || n as l
+  from unnest(array['salon', 'owner', 'client']) as x,
+    unnest(array['s22', 's23', 's24', 's25', 's26', 's27', 's28', 's29', 's30', 's31']) as s, generate_series(1, 5) as n
+  union all select unnest(array['client:s29-ana', 'client:s30-livia'])
+) as t;
+do $$
+declare
+  v_col record;
+begin
+  for v_col in
+    select c.table_schema, c.table_name, c.column_name
+    from information_schema.columns c
+    join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
+    where t.table_type = 'BASE TABLE'
+      and c.table_schema in ('public', 'private', 'auth')
+      and c.data_type = 'uuid'
+      and c.column_name in ('establishment_id', 'profile_id', 'client_profile_id', 'recipient_profile_id',
+        'user_id', 'actor_id', 'created_by', 'cancelled_by', 'closed_by', 'agenda_owner_id', 'invited_by', 'accepted_by',
+        'kept_by', 'last_edited_by', 'booked_by', 'erased_by', 'updated_by', 'requested_by')
+  loop
+    execute format('delete from %I.%I where %I in (select id from run_ids_008)',
+      v_col.table_schema, v_col.table_name, v_col.column_name);
+  end loop;
+end;
+$$;
+delete from public.establishments where id in (select id from run_ids_008);
+delete from public.profiles where id in (select id from run_ids_008);
+delete from auth.users where id in (select id from run_ids_008);
+delete from pgmq.q_agenda_openings where (message ->> 'establishment_id')::uuid in (select id from run_ids_008);
 commit;
