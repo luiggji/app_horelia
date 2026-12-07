@@ -29,6 +29,7 @@ import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.da
 import 'package:horelia_negocios/features/salon_booking/ui/views/salon_booking_page.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/business_hours_page.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/time_off_page.dart';
+import 'package:horelia_negocios/features/security/ui/views/account_security_page.dart';
 import 'package:horelia_negocios/features/security/ui/views/second_step_pages.dart';
 import 'package:horelia_negocios/features/services/ui/views/service_form_page.dart';
 import 'package:horelia_negocios/features/services/ui/views/services_page.dart';
@@ -827,4 +828,17 @@ class SecondStepEnrollRoute extends GoRouteData with $SecondStepEnrollRoute {
         key: state.pageKey,
         child: SecondStepEnrollPage(from: from, optional: optional ?? false),
       );
+}
+
+/// NGW-39, "Conta e segurança": the second step, new codes, "Sair de
+/// todos os lugares" and the salon computer.
+@TypedGoRoute<AccountSecurityRoute>(path: AccountSecurityRoute.path)
+class AccountSecurityRoute extends GoRouteData with $AccountSecurityRoute {
+  const AccountSecurityRoute();
+
+  static const String path = '/account/security';
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage(key: state.pageKey, child: const AccountSecurityPage());
 }
