@@ -2970,5 +2970,92 @@
   "photoRefusalPortfolioService": "Escolha um serviço que ela faz.",
   "photoRefusalTitle": "Dê um título à foto.",
   "photoRefusalTakenDown": "Esta foto foi tirada do ar pela Horélia e não pode ser apagada.",
-  "photoRefusalMedia": "Não deu para usar este arquivo. Escolha a foto de novo."
+  "photoRefusalMedia": "Não deu para usar este arquivo. Escolha a foto de novo.",
+  "navClients": "Clientes",
+  "@navClients": {
+    "description": "Spec 008: seção do menu do salão com as fichas das clientes, para os três papéis."
+  },
+  "bookAction": "Marcar",
+  "@bookAction": {
+    "description": "Spec 008: botão primário que abre o \"Marcar\" para a cliente (NGW-03 e NGW-25)."
+  },
+  "bookActionSemantic": "Marcar um horário para uma cliente",
+  "agendaBySalon": "Pelo salão",
+  "@agendaBySalon": {
+    "description": "Spec 008: marca do horário marcado pela equipe, no cartão da agenda, no detalhe e na legenda."
+  },
+  "agendaFitIn": "Encaixe",
+  "clientHasApp": "Tem o app",
+  "clientNoApp": "Sem app",
+  "legendBySalon": "Pelo salão: marcado pela equipe",
+  "legendFitIn": "Encaixe: fora dos horários livres",
+  "legendNoApp": "Sem app: a cliente não recebe avisos",
+  "detailReschedule": "Remarcar",
+  "detailOpenRecordSemantic": "Abrir a ficha de {name}",
+  "@detailOpenRecordSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailBookedBy": "Marcado pelo salão, por {name}",
+  "@detailBookedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "detailBookedBySalon": "Marcado pelo salão",
+  "detailStaffNote": "Recado da equipe",
+  "detailStaffNoteHint": "Só a equipe vê",
+  "historyBookedByEstablishment": "{name} marcou pelo salão.",
+  "@historyBookedByEstablishment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyFitIn": "{name} marcou pelo salão, como encaixe.",
+  "@historyFitIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "historyRescheduledByEstablishment": "{name} remarcou pelo salão.",
+  "@historyRescheduledByEstablishment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientsComingTitle": "Clientes",
+  "clientsComingMessage": "As fichas das clientes chegam aqui em breve.",
+  "bookRefusalOutsideHours": "Este horário está fora da jornada. Confirme para marcar mesmo assim.",
+  "bookRefusalStartInPast": "Este horário já passou.",
+  "bookRefusalInvalidLocalTime": "Este horário não existe por causa do horário de verão.",
+  "bookRefusalProfessionalRequired": "No encaixe, escolha a profissional de cada serviço.",
+  "bookRefusalClientOverlap": "A cliente já tem um horário neste salão nesse período.",
+  "bookRefusalClientUnavailable": "Esta ficha não está mais disponível.",
+  "bookRefusalPhoneInUse": "Este celular já está em outra ficha do salão.",
+  "bookRefusalInvalidClientName": "Escreva o nome da cliente, com até 80 letras.",
+  "bookRefusalInvalidPhone": "Confira o celular, com o DDD. Para outro país, comece com + e o código do país.",
+  "bookRefusalNoteTooLong": "O texto passou do limite de letras.",
+  "bookRefusalNoteChanged": "Alguém mudou esta observação enquanto você escrevia.",
+  "bookRefusalClientHasAccount": "Esta cliente usa o app: o nome e o celular são dela.",
+  "bookRefusalMergeNotSuggested": "Estas duas fichas não podem ser juntadas.",
+  "bookRefusalMergeRequestOpen": "Já existe um pedido esperando a resposta da cliente.",
+  "bookRefusalMergeRequestTooSoon": "A cliente não aceitou há pouco tempo. Espere para pedir de novo.",
+  "bookRefusalSlotUnavailable": "Este horário acabou de ser ocupado. Escolha outro.",
+  "bookRefusalServiceUnavailable": "Um dos serviços saiu do ar. Escolha de novo.",
+  "bookRefusalInvalidServiceChoice": "Confira a opção e os adicionais do serviço.",
+  "bookRefusalProfessionalUnavailable": "Esta profissional não está disponível. Escolha outra.",
+  "bookRefusalInvalidPeriod": "Confira o dia e a hora.",
+  "bookRefusalInvalidAppointmentStatus": "Este horário mudou de situação. Veja o detalhe.",
+  "bookRefusalAgendaConflict": "Este horário cruza com outro compromisso."
 }
