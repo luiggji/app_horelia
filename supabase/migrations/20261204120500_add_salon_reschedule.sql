@@ -328,6 +328,10 @@ begin
 
   perform set_config('horelia.salon_action', 'reschedule', true);
   perform private.set_audit_context(v_role);
+  -- Up to five tries: a deadlock in the exclusion (two sessions writing the
+  -- same moment at once) gives way and tries again, now waiting for the
+  -- other.
+  for v_try in 1..5 loop
   begin
     perform private.release_appointment_blocks(v_row.id, p_now);
     update public.appointment_items i
@@ -346,7 +350,13 @@ begin
       cancel_notice_hours = private.salon_cancel_notice_hours(v_rule, v_start, p_now)
     where id = v_row.id;
     perform private.write_appointment_blocks(v_row.id);
+    exit;
   exception
+    when deadlock_detected then
+      if v_try = 5 then
+        perform set_config('horelia.salon_action', '', true);
+        raise exception 'slot_unavailable';
+      end if;
     when exclusion_violation then
       perform set_config('horelia.salon_action', '', true);
       if v_fit_in then
@@ -360,6 +370,7 @@ begin
       end if;
       raise exception 'slot_unavailable';
   end;
+  end loop;
 
   -- One record (SC-007): the start and the professionals before and after.
   perform private.write_audit(
