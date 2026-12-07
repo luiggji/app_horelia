@@ -631,6 +631,13 @@ Decisões técnicas do orquestrador depois das frentes F63 a F65 (03/12/2026):
 - **Folga já terminada:** cancelar de novo não muda nada (antes apagava o trecho vivido).
 - **Numeração do pgTAP:** a 009 usou 160 a 170; a 008 começa no 171 e a 010 no 181.
 
+### Revisão de segurança do banco da 009: veredito final (03/12/2026)
+
+- **"Pode enviar"** para os 18 commits do ramo (`f9b1191` a `6e5d14f`, nove migrations,
+  `20261203120000` a `20261203120800`), conferidos sozinhos e com o lote de ajustes da 007 por
+  baixo. Ordem de envio, cada um depois do "pode enviar" do dono: o lote de ajustes, depois o
+  banco da 009 junto com a ferramenta do admin (a função antiga da importação é revogada).
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
