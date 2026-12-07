@@ -23,14 +23,19 @@ import { safeEqual } from "../_shared/secret.ts";
 import { noopReporter, type Reporter } from "../_shared/sentry.ts";
 import { FCM_RETRY_CODES, type FcmResult, type PushSender } from "./push/fcm.ts";
 import { buildMessage } from "./push/message.ts";
-import { templates } from "./templates/mod.ts";
+import { requiresLink, templates } from "./templates/mod.ts";
 
 /** One item of public.claim_notification_deliveries. */
 export interface DeliveryItem {
   delivery_id: string;
-  channel: "email" | "whatsapp" | "push";
+  channel: "email" | "whatsapp" | "push" | "web_push";
   kind: string;
-  audience: "client" | "establishment";
+  /**
+   * Who receives (spec 010 adds invitee, the address of an invitation, and
+   * platform, the inbox of Horélia, which the function knows and the
+   * database does not).
+   */
+  audience: "client" | "establishment" | "invitee" | "platform";
   to: string | null;
   /** Kept by the database for the app's list; never used here. */
   title?: string | null;
@@ -81,6 +86,8 @@ export interface DispatchConfig {
   negociosWebUrl?: string;
   /** CLIENTE_APP_URL: the https address the client app opens by link (spec 007). */
   clienteAppUrl?: string;
+  /** HORELIA_OPS_EMAIL: the inbox of Horélia (audience platform, spec 010). */
+  horeliaOpsEmail?: string;
 }
 
 export interface DispatchDeps {
@@ -313,15 +320,26 @@ async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
   if (!template) {
     return { status: "skipped", errorCode: "unknown_kind" };
   }
-  if (!item.to) {
+  // The inbox of Horélia comes from the secret, never from the queue.
+  const to = item.audience === "platform" ? deps.config.horeliaOpsEmail : item.to;
+  if (item.audience === "platform" && !to) {
+    return { status: "skipped", errorCode: "not_configured" };
+  }
+  if (!to) {
     return { status: "skipped", errorCode: "no_address" };
   }
-  const email = template({
+  const input = {
     payload: item.payload ?? {},
     timezone: item.timezone || "America/Sao_Paulo",
-    negociosWebUrl: item.audience === "establishment" ? deps.config.negociosWebUrl : undefined,
+    // The address of the panel goes to anyone but a client; the client app
+    // links only to a client.
+    negociosWebUrl: item.audience === "client" ? undefined : deps.config.negociosWebUrl,
     clienteAppUrl: item.audience === "client" ? deps.config.clienteAppUrl : undefined,
-  });
+  };
+  if (requiresLink[item.kind] && !requiresLink[item.kind](input)) {
+    return { status: "skipped", errorCode: "no_link" };
+  }
+  const email = template(input);
 
   let response: Response;
   try {
@@ -335,7 +353,7 @@ async function send(item: DeliveryItem, deps: DispatchDeps): Promise<Outcome> {
       },
       body: JSON.stringify({
         from: resend.from,
-        to: [item.to],
+        to: [to],
         subject: email.subject,
         html: email.html,
         text: email.text,

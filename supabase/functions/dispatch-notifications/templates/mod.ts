@@ -12,6 +12,16 @@ import { render as reviewInvitation } from "./review_invitation.ts";
 import { render as appointmentBookedByEstablishment } from "./appointment_booked_by_establishment.ts";
 import { render as appointmentRescheduledByEstablishment } from "./appointment_rescheduled_by_establishment.ts";
 import { render as clientMergeRequest } from "./client_merge_request.ts";
+import {
+  establishmentApproved,
+  establishmentReturned,
+  establishmentSubmitted,
+  invitationLink,
+  invitationSent,
+  secondFactorReset,
+  trialEnded,
+  trialEnding,
+} from "./access_notices.ts";
 
 export type { RenderedEmail, TemplateInput };
 
@@ -28,4 +38,19 @@ export const templates: Record<string, (input: TemplateInput) => RenderedEmail> 
   appointment_booked_by_establishment: appointmentBookedByEstablishment,
   appointment_rescheduled_by_establishment: appointmentRescheduledByEstablishment,
   client_merge_request: clientMergeRequest,
+  invitation_sent: invitationSent,
+  establishment_submitted: establishmentSubmitted,
+  establishment_approved: establishmentApproved,
+  establishment_returned: establishmentReturned,
+  trial_ending: trialEnding,
+  trial_ended: trialEnded,
+  second_factor_reset: secondFactorReset,
+};
+
+/**
+ * Kinds that are not sent without their link: the invitation is only its
+ * button (spec 010, T051; NEGOCIOS_WEB_URL empty, the invitation does not go).
+ */
+export const requiresLink: Record<string, (input: TemplateInput) => boolean> = {
+  invitation_sent: (input) => invitationLink(input) !== undefined,
 };
