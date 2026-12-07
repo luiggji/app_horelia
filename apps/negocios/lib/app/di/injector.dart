@@ -28,6 +28,7 @@ import 'package:horelia_negocios/features/reviews/reviews_di.dart';
 import 'package:horelia_negocios/features/salon_booking/salon_booking_di.dart';
 import 'package:horelia_negocios/features/salon_changes/salon_changes_di.dart';
 import 'package:horelia_negocios/features/schedule/schedule_di.dart';
+import 'package:horelia_negocios/features/security/security_di.dart';
 import 'package:horelia_negocios/features/services/services_di.dart';
 import 'package:horelia_negocios/features/team/team_di.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -154,8 +155,10 @@ void configureDependencies({
     (establishmentId, _) =>
         SalonShellViewModel(locator(), establishmentId: establishmentId),
   );
-  // Spec 010: the gate of the routes of a salon (get_my_access).
+  // Spec 010: the gate of the routes of a salon (get_my_access), the
+  // second step and the session of the panel.
   registerAccessGate(locator);
+  registerSecurityFeature(locator, supabase: data);
 }
 
 /// The gate of spec 010: when the database says the session ended, it ends
