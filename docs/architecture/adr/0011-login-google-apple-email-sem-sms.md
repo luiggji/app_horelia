@@ -69,3 +69,14 @@ Outras regras:
 - Risco: código de e-mail cair no spam. A tela do código avisa para conferir o spam, e o
   domínio de envio precisa de SPF, DKIM e DMARC configurados no Resend.
 - Sai do desenho da arquitetura o provedor de SMS.
+
+## Nota: completado pela spec 010 (07/12/2026)
+
+- **Segundo fator** para dona, gerência e admin no painel do salão, pelo TOTP do Supabase Auth,
+  com códigos de recuperação próprios e a sessão do computador do salão (ADR-0038). A cliente
+  continua entrando só com o código do e-mail (ou Google e Apple).
+- **Verificação de entrada** (Turnstile) no pedido do código, para os três clientes do Auth: o
+  Negócios, o app da cliente e a ferramenta do admin (ADR-0039). Pela prova da spec 010, só o
+  pedido do código passa pelo CAPTCHA; conferir o código e renovar a sessão, não. Se o login
+  pelo Google passa, fica para conferir quando o provedor for ligado.
+

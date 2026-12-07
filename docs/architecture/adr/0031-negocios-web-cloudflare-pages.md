@@ -64,6 +64,26 @@ Acréscimos registrados:
   muda nada, porque todo `.dev` já está na lista de pré-carga de HSTS dos navegadores; vale
   para o domínio próprio quando ele entrar. Sem `includeSubDomains` e sem `preload`: isso
   prenderia outros subdomínios da Horélia e fica para quando o domínio estiver decidido.
+- **Spec 010 (07/12/2026; ADR-0038 a ADR-0040):**
+  - `script-src` e `frame-src https://challenges.cloudflare.com`: o widget do Turnstile
+    (ADR-0039). Sem a chave do site, o script não é carregado.
+  - `img-src data:`: o QR do segundo fator, que o `gotrue` do Dart entrega como
+    `data:image/svg+xml` (ADR-0038). Imagem não roda código.
+  - `worker-src 'self'`: o `push-sw.js` (ADR-0040), explícito para não depender do recuo
+    para `script-src`.
+  - O Google Maps (`maps.googleapis.com`, `maps.gstatic.com`) **só quando a chave existir**
+    (escolha P1-A da spec 010); até lá, fora.
+  - `Cache-Control: no-cache` em `/`, `/index.html`, `/version.json`, `/flutter_bootstrap.js`,
+    `/main.dart.js`, `/push-sw.js`, `/offline.html`, `/turnstile.html` e `/turnstile.js`
+    (versão nova, ADR-0040). `/` entrou porque, sem ele, o Chromium serviu sem internet o
+    `index.html` velho do cache em vez da página sem internet (prova T006).
+  - `_redirects` do `*.pages.dev` para o domínio próprio (301, mantendo o caminho e o `#`)
+    só quando o domínio entrar (FR-038).
+  - HTTPS: o `*.pages.dev` já redireciona `http` para `https`; no domínio próprio, "Always
+    Use HTTPS" no painel do Cloudflare (FR-036).
+  - `tools/quality/check_negocios_csp.sh` confere o `_headers` do repositório (com os
+    marcadores) e, no job, o do build (com os hosts de verdade): só as diretivas e origens do
+    contrato, nenhum `'unsafe-inline'` em `script-src`, nenhum curinga.
 - O build de publicação é sempre `--no-web-resources-cdn`. O padrão busca o CanvasKit em
   `https://www.gstatic.com/flutter-canvaskit`, que `script-src 'self'` recusa. O endereço
   continua escrito no `flutter_bootstrap.js` mesmo com a opção; o que prova o modo é
@@ -98,3 +118,24 @@ Negócios passar a mostrar conteúdo vindo de fora ou ganhar dado sensível (ana
 - A publicação de produção espera o projeto de produção do Supabase (ADR-0021); até lá, o
   endereço `*.pages.dev` aponta para o projeto da nuvem que faz o papel de staging.
 - Trocar de hospedagem depois custa só o job de publicação e o arquivo de cabeçalhos.
+
+## Nota: o job `negocios-web` (spec 010, T101, 07/12/2026)
+
+O job entrou no `main.yml` com a spec 010 (era a T132 da spec 005), numa área própria do
+`tools/ci/changes.py` (`negocios_web`, ADR-0036). Duas diferenças com o texto acima:
+
+- **O `wrangler` não está no `package.json` da raiz**, e sim em `tools/ci/wrangler/`, com o
+  próprio `package-lock.json` (versão exata 4.166.0, de 20/11/2026, pela regra dos 14 dias do
+  ADR-0035). Assim o `npm ci` dos outros jobs não baixa o `wrangler` e o que ele puxa.
+- **Sem `CLOUDFLARE_ACCOUNT_ID` ou sem o token, o job só confere o `_headers` e o
+  `push-sw.js` e avisa**, e essa execução verde conta como feita para a área: não ocupa uma
+  máquina a cada push enquanto o Cloudflare não existe. Depois das chaves, o próximo push que
+  mexer no painel publica (ou rodar o `main.yml` à mão).
+
+O build continua `--no-web-resources-cdn`, com o `config/stg.json` montado das variáveis do
+Environment `staging` (só valores públicos) e `NEGOCIOS_BUILD` igual ao número da execução.
+O job confere o `"useLocalCanvasKit":true` e o registro do `push-sw.js` no
+`flutter_bootstrap.js`, preenche os marcadores do `_headers` (`tools/ci/negocios_headers.sh`)
+e confere o resultado antes de publicar. O projeto do Cloudflare Pages é criado uma vez pelo
+dono (`docs/engineering/chaves-e-segredos.md`).
+

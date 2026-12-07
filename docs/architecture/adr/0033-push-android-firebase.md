@@ -104,3 +104,10 @@ falha se aparecer permissão fora da lista.
 
 Pendente. Quando T003 sair, esta nota diz qual caminho valeu (o Firebase ligado só pelo Dart
 ou a saída com o plugin do Gradle) e em que celular foi provado.
+
+## Nota: completado pela spec 010 (07/12/2026)
+
+O Horélia Negócios recebe avisos no navegador pelo **Web Push padrão, com a chave VAPID, sem o
+Firebase** (ADR-0040): canal `web_push` na mesma fila, tabela de inscrições própria e um
+service worker do site (`push-sw.js`). O push do app da cliente continua como está aqui.
+
