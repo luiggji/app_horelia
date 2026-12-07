@@ -172,17 +172,38 @@ String _utc(String? timestamp) {
       '${two(utc.day)}/${two(utc.month)}/${utc.year}';
 }
 
-/// Opens [url] with the browser of the system (`open`, `xdg-open` or
-/// `start`); any failure is ignored.
+/// Opens [url] with the browser of the system; any failure is ignored (the
+/// address is on the screen). Nothing goes through a shell: an address with
+/// `&` or `|` (from `TURNSTILE_PAGE_URL`) is never run as a command (B7 of
+/// the security review of spec 010).
 Future<void> openInBrowser(Uri url) async {
-  final (command, args) = Platform.isMacOS
-      ? ('open', [url.toString()])
-      : Platform.isWindows
-      ? ('cmd', ['/c', 'start', '', url.toString()])
-      : ('xdg-open', [url.toString()]);
+  final command = browserCommand(url, os: Platform.operatingSystem);
+  if (command == null) return;
   try {
-    await Process.run(command, args);
+    await Process.run(command.$1, command.$2);
   } on ProcessException {
     // The address is on the screen.
   }
+}
+
+/// The program and arguments that open [url] on [os] (the values of
+/// `Platform.operatingSystem`), run without a shell; `null` for an address
+/// that is not `https` (or `http` on this computer, for the local stack).
+/// On Windows, `rundll32 url.dll,FileProtocolHandler` hands the address to
+/// the default browser without `cmd`.
+(String, List<String>)? browserCommand(Uri url, {required String os}) {
+  final local =
+      url.isScheme('http') &&
+      const {'localhost', '127.0.0.1', '::1', '[::1]'}.contains(url.host);
+  if (!(url.isScheme('https') || local) ||
+      url.host.isEmpty ||
+      url.userInfo.isNotEmpty) {
+    return null;
+  }
+  final address = url.toString();
+  return switch (os) {
+    'macos' => ('open', [address]),
+    'windows' => ('rundll32', ['url.dll,FileProtocolHandler', address]),
+    _ => ('xdg-open', [address]),
+  };
 }
