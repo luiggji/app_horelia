@@ -19,13 +19,13 @@ Papéis: "dona" = `owner`; "gerência" = `manager` (gerência e recepção, um p
 | `outside_hours` | encaixe ou remarcação fora da jornada ou em dia fechado, sem `p_confirm_outside_hours` | `[{ "staff_member_id", "display_name", "reason": "outside_schedule" \| "closed_day" }]` |
 | `start_in_past` | início antes de agora (1 minuto de folga) | |
 | `invalid_local_time` | hora que não existe no fuso do salão (horário de verão) | |
-| `professional_required` | encaixe com um serviço sem profissional | posição do serviço |
+| `professional_required` | encaixe com um serviço sem profissional | `{ "position": 1 }` (a posição do serviço em `p_lines`, contando de 1) |
 | `client_overlap` | a cliente tem outro horário **neste salão** no intervalo | `{ "appointment_id", "starts_at" }` |
 | `client_unavailable` | ficha apagada, juntada ou de conta excluída | |
 | `phone_in_use` | corrigir o celular para um que já está em outra ficha do salão | `{ "client_id", "name" }` |
 | `invalid_client_name` | nome vazio ou com mais de 80 caracteres | |
 | `invalid_phone` | celular fora do formato | |
-| `note_too_long` | observação com mais de 500, recado interno com mais de 300 | limite |
+| `note_too_long` | observação com mais de 500, recado interno com mais de 300 | o limite, em texto (`"500"` ou `"300"`) |
 | `note_changed` | a observação mudou depois que a tela leu | `{ "body", "updated_at", "updated_by_name" }` |
 | `client_has_account` | corrigir nome ou celular, ou apagar dados, de uma ficha com conta | |
 | `merge_not_suggested` | pedir junção de um par que não é o sugerido (mesmo salão, uma sem conta, uma com conta, mesmo celular) | |
@@ -50,8 +50,10 @@ Já existentes e usados aqui: `slot_unavailable`, `agenda_conflict`, `invalid_pe
   ```json
   { "items": [ { "client_id", "name", "whatsapp_e164", "has_app": true,
                  "last_visit_at": "2026-11-20T17:00:00Z", "possible_duplicate": false } ],
-    "next_cursor": { "last_visit_at", "client_id" } }
+    "next_cursor": { "last_visit_at", "client_id", "name" } }
   ```
+  O cursor é opaco: a tela devolve o objeto como recebeu. `name` (o nome sem acento e sem
+  maiúscula) só pesa nas fichas sem visita, ordenadas por nome.
   `possible_duplicate` só para dona e gerência (escolha 3): a ficha tem o par sugerido.
 
 ### `get_salon_client(p_client_id uuid, p_before timestamptz default null) returns jsonb`
@@ -87,6 +89,7 @@ Já existentes e usados aqui: `slot_unavailable`, `agenda_conflict`, `invalid_pe
   ficha sem conta. Nunca procura contas da Horélia (escolha 5). O mesmo pedido de novo cai na
   ficha criada (celular único), então não precisa de `request_id`.
 - **Retorno**: `{ "client": { "id", "name", "whatsapp_e164", "has_app" }, "existing": true }`.
+  Para a profissional que não vê a ficha existente (P3A), `client` traz só `{ "id", "name" }`.
 - **Recusas**: `invalid_client_name`, `invalid_phone`, `forbidden`, `not_found`.
 
 ### `update_salon_client(p_client_id uuid, p_full_name text, p_phone_e164 text) returns jsonb`
@@ -137,7 +140,13 @@ sem mudança (`get_availability_month`, `get_available_slots`, `get_nearest_slot
   abaixo).
 - **Recusas**: `slot_unavailable` (a tela chama `get_nearest_slots`), `client_overlap`,
   `client_unavailable`, `establishment_unavailable`, `service_unavailable`,
-  `invalid_service_choice`, `professional_unavailable`, `note_too_long`, `invalid_request`.
+  `invalid_service_choice`, `professional_unavailable`, `note_too_long`, `invalid_request`,
+  `forbidden` (outro salão; profissional com linha de outra pessoa ou sem profissional) e
+  `not_found` (ficha de outro salão ou inexistente).
+- **Prazo de cancelamento (P2A)**: o da regra do salão quando ainda faltam as horas da
+  regra; marcado dentro da regra, `cancel_notice_hours = 0` (a cliente cancela no prazo até o
+  início, o exemplo aprovado pelo dono: marcado às 14h para as 15h, cancela às 14h20 sem ser
+  "fora do prazo").
 
 ### `fit_in_appointment(p_establishment_id uuid, p_client_id uuid, p_lines jsonb, p_local_date date, p_local_time time, p_confirm_outside_hours boolean, p_request_id uuid, p_staff_note text default null) returns jsonb`
 
@@ -147,7 +156,11 @@ sem mudança (`get_availability_month`, `get_available_slots`, `get_nearest_slot
 - **Retorno**: como acima.
 - **Recusas**: `outside_hours`, `start_in_past`, `invalid_local_time`, `invalid_period`,
   `professional_required`, `agenda_conflict` (com o que atrapalha), `client_overlap`, e as
-  de cima.
+  de cima. O `detail` de `agenda_conflict` é a lista de `private.agenda_conflicts` (005):
+  `[{ "kind", "starts_at", "ends_at", "client_name"? }]`, com o nome só para quem o vê; um
+  horário da profissional em outro salão vem como `{ "kind": "busy_elsewhere", "starts_at",
+  "ends_at" }`, sem nome e sem o tipo. Duas gravações simultâneas do mesmo instante que se
+  travam na exclusão (`deadlock`) tentam de novo, até cinco vezes, antes de recusar.
 
 ## Remarcar
 
@@ -169,8 +182,11 @@ sem mudança (`get_availability_month`, `get_available_slots`, `get_nearest_slot
   novo (mesmo início e mesmas profissionais) não muda nada.
 - **Retorno**: o detalhe do horário.
 - **Recusas**: `invalid_appointment_status` (já começou, fechado ou cancelado; `detail` com a
-  situação atual), `slot_unavailable`, `invalid_request` (os dois inícios, nenhum, ou
-  `p_moves` com serviço de outro horário), as do encaixe.
+  situação atual em texto, por exemplo `"cancelled_by_client"`), `slot_unavailable`,
+  `invalid_request` (os dois inícios, nenhum, ou `p_moves` fora do formato ou com serviço de
+  outro horário), `professional_unavailable` (profissional inativa ou que não faz o serviço),
+  `forbidden` (profissional com serviço de outra pessoa ou movendo para outra), as do encaixe.
+  `fit_in` passa a dizer se a última marcação ou remarcação foi fora das regras públicas.
 
 ## Leituras da 005 que mudam (M3, M6)
 
@@ -193,6 +209,7 @@ ganha `client_id`. A marca `outside_schedule` passa a valer também em dia fecha
 ```
 
 `history[]` ganha as ações `appointment.booked_by_establishment`, `appointment.fit_in` e
-`appointment.rescheduled_by_establishment` (com `from_staff`, `to_staff` por serviço, só nomes
-de exibição das profissionais). `can_reschedule`: aberto, antes do início, salão aprovado, e o
+`appointment.rescheduled_by_establishment`. Só nesta última, cada item traz também
+`from_staff` e `to_staff`: uma lista, na ordem dos serviços, de
+`{ "position": 1, "display_name": "Juliana" }` (só nomes de exibição das profissionais). `can_reschedule`: aberto, antes do início, salão aprovado, e o
 papel permite. `can_open_record`: a ficha está viva e quem chama a vê.
