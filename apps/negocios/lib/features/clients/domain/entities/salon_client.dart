@@ -32,10 +32,14 @@ class SalonClient {
 
 /// Where the next page of the list starts; opaque to the screens.
 class ClientsCursor {
-  const ClientsCursor({required this.clientId, this.lastVisitAt});
+  const ClientsCursor({required this.clientId, this.lastVisitAt, this.name});
 
   final String clientId;
   final DateTime? lastVisitAt;
+
+  /// The folded name the list orders the clients without a visit by; the
+  /// function takes it back as it gave it.
+  final String? name;
 }
 
 /// A page of the list of clients.

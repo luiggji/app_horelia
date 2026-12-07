@@ -118,6 +118,7 @@ void main() {
         );
       }
       expect(page.next?.clientId, next['client_id']);
+      expect(page.next?.name, next['name']);
       expect(page.isLast, isFalse);
       expect(service.calls.single['query'], 'ci');
     });
@@ -144,11 +145,13 @@ void main() {
         cursor: ClientsCursor(
           clientId: 'c9',
           lastVisitAt: DateTime.utc(2026, 11, 20, 17),
+          name: 'livia souza',
         ),
       );
       expect(service.calls.single['cursor'], {
         'last_visit_at': '2026-11-20T17:00:00.000Z',
         'client_id': 'c9',
+        'name': 'livia souza',
       });
     });
   });
