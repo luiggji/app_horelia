@@ -90,12 +90,21 @@ class OnboardingState {
   /// "Aparecer na busca".
   final bool listed;
 
-  /// Every required item is done: "Enviar" turns on.
-  bool get ready => required.isNotEmpty && required.every((item) => item.done);
+  /// Keys Horélia completes during the review, never hers to do: the
+  /// point on the map (P1-A). They never hold "Enviar".
+  static const Set<String> doneByHorelia = {'location'};
 
-  /// The keys still missing.
-  List<String> get missing => [
+  List<Requirement> get _hers => [
     for (final item in required)
+      if (!doneByHorelia.contains(item.key)) item,
+  ];
+
+  /// Every required item of hers is done: "Enviar" turns on.
+  bool get ready => _hers.isNotEmpty && _hers.every((item) => item.done);
+
+  /// The keys of hers still missing.
+  List<String> get missing => [
+    for (final item in _hers)
       if (!item.done) item.key,
   ];
 
