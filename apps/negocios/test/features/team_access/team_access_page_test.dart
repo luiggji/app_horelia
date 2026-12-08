@@ -181,6 +181,14 @@ void main() {
     await tester.tap(find.text(l10n.teamAccessConfirm));
     await tester.settle();
     expect(find.text(l10n.confirmDialogTitle('Bianca Reis')), findsOneWidget);
+    // The role shows in the confirmation, right under the title.
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(teamRoleLabel(l10n, MembershipRole.professional)),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.text(
         l10n.confirmDialogMessage(
