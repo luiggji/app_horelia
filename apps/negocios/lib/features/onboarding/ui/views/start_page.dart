@@ -297,7 +297,7 @@ class _Start extends StatelessWidget {
       ),
       // The point on the map is Horélia's, during the review (P1-A): a
       // notice, never an item that holds "Enviar".
-      if (!steps.isDone('location'))
+      if (!steps.hasLocation)
         HAlert(icon: HoreliaIcons.place, message: l10n.startItemAddressPoint),
       if (refusal != null)
         HAlert(
