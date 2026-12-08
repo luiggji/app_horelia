@@ -18,7 +18,16 @@
 #      as e2e.yml writes it (never in the default of the app);
 #   4. spec 008 (booking for the client and the client record): E60 and E61
 #      in Chrome alone, then the pairs E62 (the salon books and moves a time
-#      of Lívia) and E63 (the request to join her record of paper).
+#      of Lívia) and E63 (the request to join her record of paper);
+#   5. spec 010 (access and publishing), Negócios alone in Chrome: E70 (the
+#      owner invitation up to the review), E71 (the team by e-mail and by
+#      link), E72 (the second step and the salon computer; needs the Edge
+#      Functions of the stack, for `second-step`), E73 (the new version,
+#      built with NEGOCIOS_BUILD=7) and E74 (the browser notices: the
+#      bridge allows the notifications in that Chrome and plays the push
+#      service). E74 needs WEB_PUSH_VAPID_PUBLIC_KEY in
+#      apps/negocios/config/e2e.json (any public key: nothing is sent to a
+#      real push service), as e2e.yml writes it.
 #
 # One scenario that hangs cannot take the run: a watchdog gives each one
 # E2E_SCENARIO_MINUTES (8 by default) from the moment Patrol starts it. When
@@ -36,10 +45,12 @@
 # (a filter runs only Patrol scenarios whose file name contains it, and
 # skips each pair and each Chrome scenario unless it matches its name:
 # e24_e25, e44, e50_services, e51_team, e52_hours, e53_roles, e60_book,
-# e61_fit_in, e62 or e63. `e5` runs E50 to E53 and also the Patrol E5
+# e61_fit_in, e62, e63, e70_owner, e71_team, e72_second_step,
+# e73_new_version or e74_notices. `e5` runs E50 to E53 and also the Patrol E5
 # (e5_back_to_origin); 'e5[0-3]' runs only E50 to E53, without the
 # emulator. A scenario number in capitals names scenarios, not text: `E62`
-# runs E62 alone, and `E6` the scenarios E60 to E69, never the Patrol E6.)
+# runs E62 alone, and `E6` the scenarios E60 to E69, never the Patrol E6;
+# `E7` runs E70 to E74 in Chrome and the Patrol E75, `E72` only E72.)
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -207,10 +218,12 @@ run_pair() {
 }
 
 # A scenario of Negócios alone in Chrome: $1 its name (for the filter and
-# the logs), $2 the test. The time off, the times and the hours it needs are
-# written by the test itself through the bridge.
+# the logs), $2 the test, and what follows more options of `flutter drive`
+# (E73: its build number). The time off, the times and the hours it needs
+# are written by the test itself through the bridge.
 run_web() {
   local name="$1" web_target="$2" driver
+  shift 2
   if [ -n "$filter" ] && ! matches <<<"${name}_" >/dev/null; then return; fi
   echo "e2e: $name (Chrome)"
   chromedriver="${CHROMEWEBDRIVER:+$CHROMEWEBDRIVER/}chromedriver"
@@ -222,7 +235,7 @@ run_web() {
         --driver=test_driver/integration_test.dart \
         --target="$web_target" \
         -d web-server --browser-name=chrome \
-        --dart-define-from-file=config/e2e.json
+        --dart-define-from-file=config/e2e.json "$@"
   ) >"$LOGS/negocios-web-$name.log" 2>&1; then
     status=1
     echo "::error::e2e: $name failed in Chrome"
@@ -247,6 +260,12 @@ run_pair e62 integration_test/agenda/e62_booked_by_salon_test.dart \
   integration_test/e62_book_and_move_test.dart
 run_pair e63 integration_test/agenda/e63_merge_request_test.dart \
   integration_test/e63_merge_request_test.dart
+run_web e70_owner integration_test/e70_owner_invitation_test.dart
+run_web e71_team integration_test/e71_team_access_test.dart
+run_web e72_second_step integration_test/e72_second_step_test.dart
+run_web e73_new_version integration_test/e73_new_version_test.dart \
+  --dart-define=NEGOCIOS_BUILD=7
+run_web e74_notices integration_test/e74_browser_notices_test.dart
 kill "$logcat" 2>/dev/null || true
 
 if [ -s "$LOGS/timed_out" ]; then
