@@ -55,7 +55,9 @@ class EnrollViewModel extends Cubit<EnrollState> {
         unawaited(_analytics.track(PanelEvents.secondFactorEnrolled));
         await _codes();
       case Failure(
-        failure: ConflictFailure(code: ConflictCodes.secondStepInvalid),
+        failure: ConflictFailure(code: ConflictCodes.secondStepInvalid) ||
+            // The same wrong code, as horelia_auth tells it.
+            ValidationFailure(reason: ValidationReason.invalidCode),
       ):
         emit(EnrollState.scanning(enrollment, wrongCode: true));
       case Failure(:final failure)
