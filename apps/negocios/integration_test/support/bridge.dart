@@ -72,6 +72,28 @@ abstract final class Bridge {
     return _decode(response)['id']! as String;
   }
 
+  /// Allows the notifications of [origin] in the Chrome of the test, as
+  /// the answer "Permitir" (spec 010, E74).
+  static Future<void> grantNotifications(String origin) async {
+    final response = await http.post(
+      _base.replace(path: '/browser/grant'),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({'origin': origin}),
+    );
+    _decode(response);
+  }
+
+  /// Hands [data] to the service worker of [origin], as its push service
+  /// would: the fake push service of spec 010 (E74).
+  static Future<void> push(String origin, Map<String, Object?> data) async {
+    final response = await http.post(
+      _base.replace(path: '/browser/push'),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({'origin': origin, 'data': data}),
+    );
+    _decode(response);
+  }
+
   static Future<void> signal(String name, [Object? payload]) async {
     final response = await http.post(
       _base.replace(path: '/signal/$name'),
