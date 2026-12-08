@@ -471,9 +471,8 @@ Os baixos podem seguir para depois do envio, com dono e tarefa.
 Cada ramo foi lido e rodado num `git worktree` separado, contra a pilha local. Só leitura, nada
 na nuvem.
 
-A migration `20261205121900` (o `plan_usage` sem limite quando não há plano ativado) **ainda
-não estava no ramo** quando conferi (`git fetch` às 00h de 08/12). **Ficou de fora** desta
-reconferência.
+A migration `20261205121900` (o `plan_usage` sem limite quando não há plano ativado) chegou
+depois, em `72f7ddee`. Ela foi conferida à parte, no fim desta seção.
 
 ### O que rodou
 
@@ -568,3 +567,29 @@ A10 continua igual: `invitation_email_mismatch` e `other_email` com o e-mail mas
   não foi revisada: se entrar no mesmo push, precisa de uma leitura antes.
 - **Funções da 010 (até `70575e27`): pode enviar.** O canal `web_push` continua desligado até a
   T116.
+
+### A `20261205121900` (commit `72f7ddee`)
+
+A migration recria duas funções:
+
+- `private.plan_usage`: o limite e o próximo plano vêm nulos até o plano ser ativado;
+- `public.get_salon_summary`: `max_active_staff` nulo e `over_limit` falso até a ativação.
+
+As duas continuam `SECURITY DEFINER`, com `search_path = ''` e nomes qualificados.
+`plan_usage` está fechada para todos os papéis da API. `get_salon_summary` está aberta só para
+`authenticated` e passa pela porta (`salon_door`), ou pelo admin, que agora exige sessão viva.
+Nenhum dado pessoal entra: só código e nome do plano, contagens e datas.
+
+| Verificação | Resultado |
+|---|---|
+| `db reset` (até `20261205121900`) | ok |
+| `test db` | 98 arquivos, **3467 testes, PASS** |
+| `db lint` | sem erro |
+| Disputa | 168 checagens, 0 falhas, um vencedor em cada cenário |
+| `get_salon_summary`: `anon`, cliente, dona de outro salão, gerência, profissional | `permission denied`, `not_found`, `not_found`, `forbidden`, `forbidden` |
+| `get_salon_summary`: dona com sessão encerrada; dona sem o segundo passo, com a chave ligada | `session_ended`; `second_step_required` |
+| `private.plan_usage` chamada pela dona | `permission denied` |
+| Dona do Lírio, em teste e sem plano ativado | `"plan": {"code": "flor", "max_active_staff": null}` |
+
+**Veredito da `20261205121900`: pode enviar.** Com ela, o banco da 010 completo, até
+`72f7ddee`, **pode enviar**.
