@@ -45,26 +45,31 @@ void main() {
 
   group('RegistrationMapper', () {
     test('reads the owner and the management', () {
+      // The shapes of `get_establishment_registration` (migration M3).
       final owner = RegistrationMapper.fromJson({
-        'public': {
-          'name': 'Studio Bela Flor',
-          'kind': 'home_service',
-          'whatsapp_e164': '+5543999012233',
-          'street': 'Rua das Acácias',
-          'street_number': '120',
-          'district': 'Centro',
-          'city': 'Santo Antônio da Platina',
-          'state': 'PR',
-          'has_location': true,
-          'listed': true,
-          'status': 'approved',
-        },
-        'private': {
-          'document_number': '12345678000190',
-          'contact_email': 'contato@belaflor.com.br',
-        },
-        'can_edit': true,
+        'establishment_id': 's1',
+        'name': 'Studio Bela Flor',
+        'kind': 'home_service',
+        'slug': 'studio-bela-flor',
+        'timezone': 'America/Sao_Paulo',
+        'whatsapp_e164': '+5543999012233',
+        'postal_code': '86430000',
+        'street': 'Rua das Acácias',
+        'street_number': '120',
+        'address_complement': null,
+        'district': 'Centro',
+        'city': 'Santo Antônio da Platina',
+        'state': 'PR',
+        'latitude': -23.293,
+        'longitude': -50.0795,
+        'listed': true,
+        'status': 'approved',
+        'document_type': 'cnpj',
+        'document_number': '12345678000190',
+        'contact_email': 'contato@belaflor.com.br',
+        'missing_requirements': ['cover'],
       });
+      expect(owner.hasLocation, isTrue);
       expect(owner.kind, EstablishmentKind.homeService);
       expect(owner.approved, isTrue);
       expect(owner.canEdit, isTrue);
@@ -75,8 +80,12 @@ void main() {
         'Rua das Acácias, 120 · Centro, Santo Antônio da Platina (PR)',
       );
       final manager = RegistrationMapper.fromJson({
-        'public': {'name': 'Salão Primavera', 'city': 'Cidade'},
+        'establishment_id': 's2',
+        'name': 'Salão Primavera',
+        'city': 'Cidade',
+        'address_complement': null,
       });
+      expect(manager.hasLocation, isFalse);
       expect(manager.private, isNull);
       expect(manager.canEdit, isFalse);
       expect(manager.address.oneLine, 'Cidade');

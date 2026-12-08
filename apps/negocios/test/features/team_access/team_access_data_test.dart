@@ -53,15 +53,31 @@ void main() {
         {'display_name': 'Sem situação'},
         {'access': 'none'},
         {'display_name': 'Eu', 'access': 'active', 'is_me': true},
+        // An invitation by e-mail to someone with no record (migration M2).
+        {
+          'role': 'manager',
+          'access': 'invited',
+          'invitation': {
+            'id': 'i2',
+            'expires_at': '2026-12-14T22:09:11.944766+00:00',
+            'email_failed': false,
+            'email_masked': 'r***@horelia.test',
+          },
+          'display_name': null,
+          'membership_id': null,
+          'staff_member_id': null,
+        },
       ]);
-      expect(entries, hasLength(2));
+      expect(entries, hasLength(3));
+      expect(entries.last.displayName, 'r***@horelia.test');
+      expect(entries.last.role, MembershipRole.manager);
       final bianca = entries.first;
       expect(bianca.access, TeamAccessStatus.awaiting);
       expect(bianca.invitation?.emailFailed, isTrue);
       expect(bianca.invitation?.acceptedEmail, 'bianca@email.com');
       expect(bianca.invitation?.expiresAt, DateTime.utc(2026, 12, 10, 3));
       expect(bianca.invitation.toString(), 'TeamInvitation(***)');
-      expect(entries.last.isMe, isTrue);
+      expect(entries[1].isMe, isTrue);
       expect(TeamAccessMapper.listFromJson(null), isEmpty);
       for (final value in [
         'none',

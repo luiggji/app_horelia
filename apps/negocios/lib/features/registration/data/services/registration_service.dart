@@ -74,7 +74,8 @@ class DemoRegistrationService implements RegistrationService {
       'district': 'Centro',
       'city': 'Santo Antônio da Platina',
       'state': 'PR',
-      'has_location': true,
+      'latitude': -23.293,
+      'longitude': -50.0795,
       'listed': true,
       'status': 'approved',
     },
@@ -93,7 +94,8 @@ class DemoRegistrationService implements RegistrationService {
       'slug': 'clinica-lirio',
       'timezone': 'America/Sao_Paulo',
       'whatsapp_e164': '+5543997776655',
-      'has_location': false,
+      'latitude': null,
+      'longitude': null,
       'listed': false,
       'status': 'draft',
     },
@@ -120,11 +122,19 @@ class DemoRegistrationService implements RegistrationService {
     if (public == null) {
       throw const PostgrestException(message: 'not_found', code: 'P0002');
     }
+    // The flat shape of `private.registration_json`: the management gets
+    // the name, the address and the WhatsApp only.
     final owner = establishmentId != DemoIds.primavera;
     return {
-      'public': public,
-      if (owner) 'private': _private[establishmentId] ?? {},
-      'can_edit': owner,
+      'establishment_id': establishmentId,
+      ...public,
+      if (owner) ...{
+        'document_type': null,
+        'document_number': null,
+        'contact_email': null,
+        ...?_private[establishmentId],
+        'missing_requirements': <String>[],
+      },
     };
   }
 

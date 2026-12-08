@@ -19,21 +19,18 @@ void main() {
   setUpAll(() => registerFallbackValue(const SummaryMonth(2026, 1)));
 
   group('SummaryMapper', () {
-    test('reads the plan, the trial and the numbers', () {
+    test('in the trial: the trial, no limit, and the numbers', () {
       final summary = SummaryMapper.fromJson({
-        'plan': {
-          'code': 'flor',
-          'name': 'Flor',
-          'staff_limit': 3,
-          'activated_at': '2027-01-04T13:00:00Z',
-        },
+        'plan': {'code': 'flor', 'name': 'Flor', 'max_active_staff': 3},
         'active_staff': 4,
         'over_limit': true,
         'trial': {
-          'days_left': 3,
+          'starts_on': '2026-12-01',
           'ends_on': '2026-12-31',
+          'days_left': 3,
           'ending_soon': true,
           'ended': false,
+          'activated': false,
         },
         'metrics': {
           'booked': 40,
@@ -46,14 +43,7 @@ void main() {
           'late_cancel_rate': 0.05,
         },
       });
-      expect(
-        summary.plan,
-        SummaryPlan(
-          name: 'Flor',
-          staffLimit: 3,
-          activatedAt: DateTime.utc(2027, 1, 4, 13),
-        ),
-      );
+      expect(summary.plan, isNull, reason: 'not activated yet');
       expect(
         summary.trial,
         SummaryTrial(
@@ -78,6 +68,24 @@ void main() {
         ),
       );
       expect(summary.hashCode, isNot(0));
+    });
+
+    test('activated by Horélia: the plan and its limit, no trial', () {
+      final summary = SummaryMapper.fromJson({
+        'plan': {'code': 'flor', 'name': 'Flor', 'max_active_staff': 3},
+        'active_staff': 3,
+        'over_limit': false,
+        'trial': {
+          'starts_on': '2026-12-01',
+          'ends_on': '2026-12-31',
+          'days_left': 0,
+          'ending_soon': false,
+          'ended': true,
+          'activated': true,
+        },
+      });
+      expect(summary.plan, const SummaryPlan(name: 'Flor', staffLimit: 3));
+      expect(summary.trial, isNull);
     });
 
     test('nothing in the answer reads as no plan, no trial and zeros', () {
