@@ -307,8 +307,32 @@ Deno.test("recover: a matching code is spent, the factors leave Auth, the histor
   deepStrictEqual(res, { status: 200, body: {} });
   deepStrictEqual(world.factors(), []);
   deepStrictEqual(world.resets, [[USER, "recovery_code", USER]]);
-  deepStrictEqual(world.sessions, [[USER, SESSION_ID]], "the session is marked (M1)");
+  deepStrictEqual(world.sessions, [], "a recovery code marks no session (R-N4)");
   ok(world.adminCalls.includes(`DELETE /auth/v1/admin/users/${USER}/factors/${FACTOR}`));
+});
+
+Deno.test("recover: the session gets no mark; only the first check of a new factor marks it (R-N4)", async () => {
+  const world = fakeWorld();
+  strictEqual(
+    (await handleSecondStep(post("recover", { code: RECOVERY }), world.deps)).status,
+    200,
+  );
+  deepStrictEqual(world.sessions, []);
+  // She creates the factor again in Auth and checks it here: now the mark.
+  strictEqual(
+    (await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps)).status,
+    200,
+  );
+  deepStrictEqual(world.sessions, [[USER, SESSION_ID]]);
+});
+
+Deno.test("recover: Auth admin failing leaves no mark on the session either (R-N4)", async () => {
+  const world = fakeWorld({ adminStatus: 500 });
+  strictEqual(
+    (await handleSecondStep(post("recover", { code: RECOVERY }), world.deps)).status,
+    503,
+  );
+  deepStrictEqual(world.sessions, []);
 });
 
 Deno.test("recover: a code used twice is refused the second time and counted", async () => {
@@ -323,7 +347,7 @@ Deno.test("recover: a code used twice is refused the second time and counted", a
   deepStrictEqual(again, { status: 409, body: { code: INVALID, locked_until: null } });
   strictEqual(world.attempts.failures, 1);
   strictEqual(world.resets.length, 1);
-  strictEqual(world.sessions.length, 1, "a refused code marks nothing");
+  strictEqual(world.sessions.length, 0, "no recovery code marks a session");
 });
 
 Deno.test("recover: shares the lock with the app codes", async () => {

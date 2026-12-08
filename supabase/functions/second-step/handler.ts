@@ -11,11 +11,16 @@
 // - POST /recover {code}: a recovery code. Same lock and count; a code that
 //   matches is spent, and the factors of the person leave Auth (she creates
 //   one again).
-// - After each right code (verify and recover), the session of the token is
+// - After a right code of the app (verify), the session of the token is
 //   marked in the database (private.record_second_step_session, finding M1
 //   of the security review): the salon gate takes an aal2 session only with
 //   this mark, so an aal2 obtained from Auth directly, outside the lock of
-//   five failures, does not open the salon.
+//   five failures, does not open the salon. A recovery code marks nothing
+//   (note R-N4): its session stays at aal1 and loses its factors, so a
+//   factor created on it straight in Auth would find the mark already
+//   there. The owner and the manager create the factor again, and its first
+//   check here (verify) marks the session; the professional goes on without
+//   it (FR-024, NGW-31).
 // - POST /admin-reset {request_id}: Horélia, after checking who the person
 //   is, resets her second factor. The database decides, with the token of
 //   the caller, whether she is an admin with the second step done.
@@ -309,7 +314,8 @@ async function recover(
     return response;
   }
   await deps.store.recordAttempt(profileId, true);
-  await deps.store.recordSession(profileId, caller.sessionId);
+  // No mark for this session (note R-N4): see the top of this file. The
+  // reset below also removes the marks she had (B3).
   // The code is spent: deleting the factors is tried twice before giving up,
   // since a code cannot be given back.
   let failed = await deleteAllFactors(profileId, project, deps.fetch);
