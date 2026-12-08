@@ -2,10 +2,12 @@ import 'package:horelia_negocios/features/access/data/mappers/establishments_map
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/team_access/domain/entities/team_access.dart';
 
-/// Reads `list_team_access` and the invitations (spec 010, contracts/
-/// rpc.md): `[{staff_member_id, display_name, membership_id, role, access,
-/// is_me, invitation: {id, expires_at, email_masked, email_failed,
-/// accepted_email}}]`.
+/// Reads `list_team_access` and the invitations (spec 010, migration M2):
+/// `[{staff_member_id, display_name, membership_id, role, access,
+/// invitation: {id, expires_at, email_masked, email_failed}}]`. An
+/// invitation by e-mail to someone with no record yet comes with no name:
+/// the masked e-mail names it. `is_me` and `accepted_email` are read when
+/// they come.
 abstract final class TeamAccessMapper {
   static List<TeamAccessEntry> listFromJson(Object? json) => [
     if (json is List)
@@ -14,10 +16,11 @@ abstract final class TeamAccessMapper {
   ];
 
   static TeamAccessEntry? _entry(Map<String, dynamic> map) {
-    final name = _text(map['display_name']);
+    final invitation = _map(map['invitation']);
+    final name =
+        _text(map['display_name']) ?? _text(invitation['email_masked']);
     final access = accessOf(map['access']);
     if (name == null || access == null) return null;
-    final invitation = _map(map['invitation']);
     final invitationId = _text(invitation['id']);
     return TeamAccessEntry(
       displayName: name,

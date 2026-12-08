@@ -371,7 +371,9 @@ class _Line extends StatelessWidget {
           size: HButtonSize.compact,
           onPressed: enabled ? () => unawaited(viewModel.restore(entry)) : null,
         ),
+      // Never on herself, nor on the owner (the database refuses it too).
       if (!entry.isMe &&
+          entry.role != MembershipRole.owner &&
           (entry.access == TeamAccessStatus.active ||
               entry.access == TeamAccessStatus.invited))
         PopupMenuButton<String>(
