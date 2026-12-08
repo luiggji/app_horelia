@@ -20,6 +20,14 @@
 //   POST /catalog/sample                 -> the example sheet of spec 004 in
 //        the stack, approved and in the search: {"slugs": [...], "state":
 //        "imported" | "already"}
+//   POST /browser/push  (body: {"origin": "http://localhost:<port>",
+//        "data": {...}}) -> hands the data to the service worker of the
+//        page, as its push service would (spec 010, E74; Linux, the Chrome
+//        of chromedriver): {"ok": true}
+//   POST /browser/grant (body: {"origin": "http://localhost:<port>"})
+//        -> allows the notifications of the page, as the answer
+//        "Permitir", through the session of the local chromedriver on it
+//        (E2E_CHROMEDRIVER_URL, port 4444 by default; E74): {"ok": true}
 //   GET  /android/screen                 -> what the emulator has on top
 //        and the location grants of the app: {"top": "...", "location": "..."}
 //   GET  /android/logcat                 -> the last lines of the logcat about
@@ -110,6 +118,13 @@ Future<void> main(List<String> args) async {
   }
 }
 
+bool _isLocalOrigin(String origin) {
+  final uri = Uri.tryParse(origin);
+  return uri != null &&
+      uri.scheme == 'http' &&
+      const {'127.0.0.1', 'localhost'}.contains(uri.host);
+}
+
 bool _isLocalDatabase(String url) =>
     url.contains('@127.0.0.1:54322/') || url.contains('@localhost:54322/');
 
@@ -197,6 +212,21 @@ class _Bridge {
           }
           await _adb(['emu', 'geo', 'fix', '$longitude', '$latitude']);
           _json(response, {'ok': true});
+        case ('POST', ['browser', 'push']):
+          final body = jsonDecode(await utf8.decodeStream(request));
+          final origin = (body as Map<String, Object?>)['origin'];
+          final data = body['data'];
+          if (origin is! String || !_isLocalOrigin(origin) || data is! Map) {
+            throw const FormatException('invalid push');
+          }
+          _json(response, await _browserPush(origin, jsonEncode(data)));
+        case ('POST', ['browser', 'grant']):
+          final body = jsonDecode(await utf8.decodeStream(request));
+          final origin = (body as Map<String, Object?>)['origin'];
+          if (origin is! String || !_isLocalOrigin(origin)) {
+            throw const FormatException('invalid origin');
+          }
+          _json(response, await _browserGrant(origin));
         case ('GET', ['signal', final name]):
           final deadline = DateTime.now().add(timeout);
           while (!_signals.containsKey(name)) {
@@ -218,6 +248,174 @@ class _Bridge {
     } finally {
       await response.close();
     }
+  }
+
+  /// POST /browser/push: hands [data] to the service worker of [origin] in
+  /// the Chrome that chromedriver started, as its push service would
+  /// (`ServiceWorker.deliverPushMessage` of the DevTools protocol, the
+  /// "Push" button of DevTools). The web build only ever subscribes to a
+  /// push service of Google, Mozilla, Apple or Microsoft, which a test
+  /// cannot reach; this is the fake one of spec 010 (E74).
+  Future<Map<String, Object?>> _browserPush(String origin, String data) async {
+    final port = await _devToolsPort();
+    final targets =
+        await _get(Uri.parse('http://127.0.0.1:$port/json/list'))
+            as List<Object?>? ??
+        const [];
+    final page = targets.cast<Map<String, Object?>>().firstWhere(
+      (target) =>
+          target['type'] == 'page' &&
+          '${target['url']}'.startsWith(origin) &&
+          !'${target['url']}'.contains('e72tab='),
+      orElse: () => throw StateError('no page of $origin in Chrome'),
+    );
+    final socket = await WebSocket.connect(
+      page['webSocketDebuggerUrl']! as String,
+    );
+    final answers = <int, Completer<Map<String, Object?>>>{};
+    final registration = Completer<String>();
+    final scope = origin.endsWith('/') ? origin : '$origin/';
+    final listening = socket.listen((message) {
+      final event = jsonDecode(message as String) as Map<String, Object?>;
+      final id = event['id'];
+      if (id is int) {
+        answers.remove(id)?.complete(event);
+        return;
+      }
+      if (event['method'] != 'ServiceWorker.workerRegistrationUpdated') {
+        return;
+      }
+      final params = event['params']! as Map<String, Object?>;
+      for (final item in (params['registrations']! as List<Object?>)) {
+        final found = item! as Map<String, Object?>;
+        if (found['scopeURL'] == scope &&
+            found['isDeleted'] != true &&
+            !registration.isCompleted) {
+          registration.complete(found['registrationId']! as String);
+        }
+      }
+    });
+    var next = 0;
+    Future<Map<String, Object?>> send(
+      String method, [
+      Map<String, Object?> params = const {},
+    ]) {
+      final id = ++next;
+      final answer = answers[id] = Completer<Map<String, Object?>>();
+      socket.add(jsonEncode({'id': id, 'method': method, 'params': params}));
+      return answer.future.timeout(const Duration(seconds: 20));
+    }
+
+    try {
+      await send('ServiceWorker.enable');
+      final id = await registration.future.timeout(
+        const Duration(seconds: 20),
+        onTimeout: () => throw StateError('no service worker for $scope'),
+      );
+      final answer = await send('ServiceWorker.deliverPushMessage', {
+        'origin': scope.substring(0, scope.length - 1),
+        'registrationId': id,
+        'data': data,
+      });
+      if (answer['error'] != null) throw StateError('${answer['error']}');
+      stdout.writeln('bridge: push delivered to $scope');
+      return {'ok': true, 'registration_id': id};
+    } finally {
+      await listening.cancel();
+      await socket.close();
+    }
+  }
+
+  /// POST /browser/grant: the notifications of [origin] allowed in the
+  /// Chrome of chromedriver, as she would answer "Permitir"; the headless
+  /// browser never shows the question. Through chromedriver itself (its
+  /// session on that page and the "Set Permission" command of WebDriver):
+  /// `Browser.grantPermissions` of DevTools leaves the page on "default"
+  /// in this Chrome.
+  Future<Map<String, Object?>> _browserGrant(String origin) async {
+    final driver = Uri.parse(
+      Platform.environment['E2E_CHROMEDRIVER_URL'] ?? 'http://127.0.0.1:4444',
+    );
+    if (!const {'127.0.0.1', 'localhost'}.contains(driver.host)) {
+      throw StateError('only the local chromedriver');
+    }
+    final sessions =
+        ((await _get(driver.replace(path: '/sessions')))!
+                as Map<String, Object?>)['value']!
+            as List<Object?>;
+    var granted = 0;
+    for (final session in sessions.cast<Map<String, Object?>>()) {
+      final id = session['id'] ?? session['sessionId'];
+      // A session whose browser is gone answers an error: not this one.
+      final String? at;
+      try {
+        at =
+            ((await _get(driver.replace(path: '/session/$id/url')))!
+                    as Map<String, Object?>)['value']
+                as String?;
+        // _get throws a StateError on an answer that is not 200.
+        // ignore: avoid_catching_errors
+      } on StateError {
+        continue;
+      }
+      if (at == null || !at.startsWith(origin)) continue;
+      final request = await _http.postUrl(
+        driver.replace(path: '/session/$id/permissions'),
+      );
+      // chromedriver closes a chunked request: the length goes first.
+      final body = utf8.encode(
+        jsonEncode({
+          'descriptor': {'name': 'notifications'},
+          'state': 'granted',
+        }),
+      );
+      request.headers.contentType = ContentType.json;
+      request
+        ..contentLength = body.length
+        ..add(body);
+      final response = await request.close();
+      final answer = await utf8.decodeStream(response);
+      if (response.statusCode != HttpStatus.ok) {
+        throw StateError('chromedriver ${response.statusCode}: $answer');
+      }
+      granted++;
+    }
+    if (granted == 0) throw StateError('no Chrome page on $origin');
+    stdout.writeln('bridge: notifications allowed for $origin');
+    return {'ok': true};
+  }
+
+  /// The DevTools port of the Chrome chromedriver started (Linux): from its
+  /// command line, or its DevToolsActivePort when the port is 0.
+  Future<int> _devToolsPort() async {
+    for (final entry in Directory('/proc').listSync().reversed) {
+      final file = File('${entry.path}/cmdline');
+      if (!file.existsSync()) continue;
+      final String line;
+      try {
+        line = file.readAsStringSync();
+      } on FileSystemException {
+        continue;
+      }
+      final args = line.split('\u0000');
+      if (!args.contains('--enable-automation')) continue;
+      String? value(String name) {
+        for (final arg in args) {
+          if (arg.startsWith('$name=')) return arg.substring(name.length + 1);
+        }
+        return null;
+      }
+
+      final port = int.tryParse(value('--remote-debugging-port') ?? '');
+      if (port == null) continue;
+      if (port != 0) return port;
+      final dir = value('--user-data-dir');
+      final active = File('$dir/DevToolsActivePort');
+      if (dir != null && active.existsSync()) {
+        return int.parse(active.readAsLinesSync().first.trim());
+      }
+    }
+    throw StateError('no Chrome with DevTools started by chromedriver');
   }
 
   void _json(HttpResponse response, Object body) {
