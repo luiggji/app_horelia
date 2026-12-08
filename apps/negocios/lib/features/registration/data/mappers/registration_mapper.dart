@@ -1,15 +1,19 @@
 import 'package:horelia_negocios/features/registration/domain/entities/salon_registration.dart';
 
 /// Reads and writes `get_establishment_registration` and
-/// `save_establishment_registration` (spec 010, data-model, migration 3):
-/// `{public: {...}, private: {...} (only the owner), can_edit}`.
+/// `save_establishment_registration` (spec 010, migration M3,
+/// `private.registration_json`): one flat object. The management gets the
+/// name, the address and the WhatsApp; the owner also `kind`, `slug`,
+/// `timezone`, `latitude`, `longitude`, `status`, `listed`,
+/// `document_type`, `document_number`, `contact_email` and
+/// `missing_requirements`, and only she writes.
 abstract final class RegistrationMapper {
   static SalonRegistration fromJson(Object? json) {
-    final map = _map(json);
-    final public = _map(map['public']);
+    final public = _map(json);
     final name = _text(public['name']);
     if (name == null) throw const FormatException('registration');
-    final private = map['private'];
+    // The whole shape is the owner's: she edits and sees the private part.
+    final owner = public.containsKey('status');
     return SalonRegistration(
       name: name,
       kind: kindOf(public['kind']),
@@ -25,16 +29,16 @@ abstract final class RegistrationMapper {
         city: _text(public['city']),
         state: _text(public['state']),
       ),
-      hasLocation: public['has_location'] == true,
+      hasLocation: public['latitude'] is num && public['longitude'] is num,
       listed: public['listed'] == true,
       approved: public['status'] == 'approved',
-      private: private is Map
+      private: owner
           ? SalonPrivateData(
-              document: _text(private['document_number']),
-              contactEmail: _text(private['contact_email']),
+              document: _text(public['document_number']),
+              contactEmail: _text(public['contact_email']),
             )
           : null,
-      canEdit: map['can_edit'] == true,
+      canEdit: owner,
     );
   }
 

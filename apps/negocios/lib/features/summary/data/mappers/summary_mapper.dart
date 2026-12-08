@@ -1,11 +1,12 @@
 import 'package:horelia_negocios/features/summary/domain/entities/salon_summary.dart';
 
-/// Reads `get_salon_summary` (spec 010, data-model, migration 7): `{plan:
-/// {code, name, staff_limit, activated_at} | null, active_staff,
-/// over_limit, trial: {days_left, ends_on, ending_soon, ended} | null,
-/// metrics: {booked, completed, no_show, cancelled_by_client,
-/// cancelled_late, cancelled_by_establishment, no_show_rate,
-/// late_cancel_rate}}`.
+/// Reads `get_salon_summary` (spec 010, migration M7): `{plan: {code,
+/// name, max_active_staff}, active_staff, over_limit, trial: {starts_on,
+/// ends_on, days_left, ending_soon, ended, activated}, metrics: {booked,
+/// completed, no_show, cancelled_by_client, cancelled_late,
+/// cancelled_by_establishment, no_show_rate, late_cancel_rate}}`. The plan
+/// counts only once Horélia activated it (`trial.activated`); until then
+/// the summary shows the trial, with no limit of professionals.
 abstract final class SummaryMapper {
   static SalonSummary fromJson(Object? json) {
     final map = _map(json);
@@ -13,15 +14,16 @@ abstract final class SummaryMapper {
     final trial = _map(map['trial']);
     final metrics = _map(map['metrics']);
     final endsOn = _day(trial['ends_on']);
+    final activated = trial.isEmpty || trial['activated'] == true;
     return SalonSummary(
-      plan: plan['name'] is String
+      plan: activated && plan['name'] is String
           ? SummaryPlan(
               name: plan['name'] as String,
-              staffLimit: _int(plan['staff_limit']),
+              staffLimit: _int(plan['max_active_staff']),
               activatedAt: _instant(plan['activated_at']),
             )
           : null,
-      trial: endsOn == null
+      trial: endsOn == null || activated
           ? null
           : SummaryTrial(
               daysLeft: _int(trial['days_left']) ?? 0,
