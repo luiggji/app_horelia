@@ -7,7 +7,7 @@
 -- point on the map by Horélia with a reason.
 begin;
 
-select plan(34);
+select plan(37);
 
 select tests.create_user('marta@cadastro.test', 'Marta Souza', '18300000-0000-4000-8000-000000000001');
 select tests.create_user('julia@cadastro.test', 'Júlia Lima', '18300000-0000-4000-8000-000000000002');
@@ -250,6 +250,32 @@ select results_eq(
      from public.establishments e where e.id = pg_temp.v('salon') $$,
   $$ values (-23.3::double precision, -50.1::double precision, 'Conferido no Google Maps com a dona') $$,
   'the point is saved with the reason in the history'
+);
+-- The owner does not move it (note R-N3): the keys of the point are not of
+-- her screen.
+select tests.act_as(pg_temp.v('marta'));
+select results_eq(
+  $$ select tests.error_message(format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())',
+              pg_temp.v('salon'), j)),
+            tests.error_detail(format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())',
+              pg_temp.v('salon'), j))
+     from (values ('{"latitude": -22.0}'), ('{"name": "Studio", "longitude": -49.0}')) as t (j) $$,
+  $$ values ('invalid_request', 'latitude'), ('invalid_request', 'longitude') $$,
+  'the owner does not send the point: refused with the key'
+);
+select tests.act_as_postgres();
+select results_eq(
+  $$ select latitude, longitude from public.establishments where id = pg_temp.v('salon') $$,
+  $$ values (-23.3::double precision, -50.1::double precision) $$,
+  'the point stays the one Horélia put'
+);
+select tests.act_as(pg_temp.v('admin'));
+select public.admin_set_establishment_location(pg_temp.v('salon'), -23.29, -50.08, 'Ajuste fino com a dona');
+select tests.act_as_postgres();
+select results_eq(
+  $$ select latitude, longitude from public.establishments where id = pg_temp.v('salon') $$,
+  $$ values (-23.29::double precision, -50.08::double precision) $$,
+  'the admin still moves it'
 );
 
 -- ---------------------------------------------------------------------------
