@@ -7,14 +7,16 @@
 -- invitation in the queue and the retention of the e-mail at 30 days.
 begin;
 
-select plan(41);
+select plan(48);
 
 select tests.create_user('marta@time.test', 'Marta Souza', '18200000-0000-4000-8000-000000000001');
 select tests.create_user('julia@time.test', 'Júlia Lima', '18200000-0000-4000-8000-000000000002');
 select tests.create_user('carla@time.test', 'Carla Dias', '18200000-0000-4000-8000-000000000003');
 select tests.create_user('bia@time.test', 'Bia Rocha', '18200000-0000-4000-8000-000000000004');
 select tests.create_user('fora@time.test', 'De Fora', '18200000-0000-4000-8000-000000000005');
+select tests.create_user('outra@time.test', 'Outra Dona', '18200000-0000-4000-8000-000000000006');
 select tests.create_agenda_salon('18200000-0000-4000-8000-000000000001', '182e0000-0000-4000-8000-000000000001');
+select tests.create_agenda_salon('18200000-0000-4000-8000-000000000006', '182f0000-0000-4000-8000-000000000002');
 
 create temp table v (k text primary key, id uuid) on commit drop;
 grant all on v to public;
@@ -26,6 +28,7 @@ insert into v values
   ('carla', '18200000-0000-4000-8000-000000000003'),
   ('bia', '18200000-0000-4000-8000-000000000004'),
   ('fora', '18200000-0000-4000-8000-000000000005'),
+  ('outra', '18200000-0000-4000-8000-000000000006'),
   ('salon', '182e0000-0000-4000-8000-000000000001'),
   ('ana', tests.ref('182e0000-0000-4000-8000-000000000001', 'ana')),
   ('juliana', tests.ref('182e0000-0000-4000-8000-000000000001', 'juliana')),
@@ -236,6 +239,44 @@ select is(
    where x ->> 'access' = 'invited' and x -> 'invitation' ->> 'email_masked' is not null),
   true, 'an e-mail skipped counts as not sent (the owner copies the link)'
 );
+-- Who accepted by the link (US-103 scenario 5): only on the line waiting for
+-- the owner, with the name and the whole e-mail of the account.
+select is(
+  (select x -> 'invitation' from jsonb_array_elements(public.list_team_access(pg_temp.v('salon'))) x
+   where x ->> 'access' = 'awaiting') - 'id'::text - 'expires_at'::text,
+  '{"email_masked": null, "email_failed": false, "acceptor_name": "De Fora", "acceptor_email": "fora@time.test"}'::jsonb,
+  'the owner sees the name and the e-mail of who accepted the link, next to the record'
+);
+select is(
+  (select count(*)::int from jsonb_array_elements(public.list_team_access(pg_temp.v('salon'))) x
+   where x ->> 'access' <> 'awaiting'
+     and (x -> 'invitation' ? 'acceptor_name' or x -> 'invitation' ? 'acceptor_email')),
+  0, 'no other line shows who accepted'
+);
+-- A link accepted and then refused (Juliana's, by Carla) shows nobody.
+select tests.act_as_postgres();
+select is(
+  private.invitation_acceptor((select invitation_id from tok where k = 'juliana')),
+  '{}'::jsonb, 'an invitation refused by the owner no longer names who accepted'
+);
+select is(
+  private.invitation_acceptor((select invitation_id from tok where k = 'new')),
+  '{}'::jsonb, 'nor a pending one'
+);
+select ok(
+  not exists (select 1 from public.audit_log where new_data::text like '%fora@time.test%' or old_data::text like '%fora@time.test%'),
+  'the history has no e-mail of who accepted in clear'
+);
+select tests.act_as(pg_temp.v('outra'));
+select throws_ok(
+  format('select public.list_team_access(%L)', pg_temp.v('salon')),
+  'P0002', 'not_found', 'the owner of another salon does not find the team'
+);
+select tests.act_as_anon();
+select throws_ok(
+  format('select public.list_team_access(%L)', pg_temp.v('salon')),
+  '42501', null, 'nor does anyone signed out'
+);
 select tests.act_as(pg_temp.v('julia'));
 select throws_ok(
   format('select public.list_team_access(%L)', pg_temp.v('salon')),
@@ -334,7 +375,9 @@ select ok(
     and has_function_privilege('authenticated', 'public.resend_invitation(uuid)', 'execute')
     and not has_function_privilege('anon', 'public.resend_invitation(uuid)', 'execute')
     and not has_function_privilege('anon', 'public.list_team_access(uuid)', 'execute')
-    and not has_function_privilege('anon', 'public.get_invitation_by_token(text)', 'execute'),
+    and not has_function_privilege('anon', 'public.get_invitation_by_token(text)', 'execute')
+    and not has_function_privilege('authenticated', 'private.invitation_acceptor(uuid)', 'execute')
+    and not has_function_privilege('anon', 'private.invitation_acceptor(uuid)', 'execute'),
   'the functions of the team are for signed-in people; the erasure for nobody'
 );
 
