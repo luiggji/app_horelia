@@ -10,8 +10,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 abstract final class MergeRequestMapper {
   /// The request, with its dates in the time zone of the salon. [mediaUrl]
   /// turns the path of the logo in the bucket of the catalog into its
-  /// address. The answer brings no color of the salon: the ring of the logo
-  /// takes the one of the app ([AppointmentMapper.defaultAccent]).
+  /// address. Without the initials, the color or the street in the answer,
+  /// the initials come from the name, the ring takes the color of the app
+  /// ([AppointmentMapper.defaultAccent]) and the line says the district and
+  /// the city.
   static MergeRequest toRequest(
     MergeRequestDto dto, {
     required String Function(String path) mediaUrl,
@@ -24,17 +26,28 @@ abstract final class MergeRequestMapper {
       status: status(dto.state),
       establishmentId: dto.establishmentId,
       establishmentName: dto.establishmentName,
-      initials: initialsOf(dto.establishmentName),
-      accentColor: AppointmentMapper.defaultAccent,
+      initials: _initials(dto),
+      accentColor: AppointmentMapper.accent(dto.accentColor),
       completedCount: dto.completedCount < 0 ? 0 : dto.completedCount,
       upcomingCount: dto.upcomingCount < 0 ? 0 : dto.upcomingCount,
       expiresAt: ZonedDateTime.fromUtc(dto.expiresAt, zone),
       logoRef: logo == null ? null : mediaUrl(logo),
-      addressLine: addressLine(dto.district, dto.city),
+      addressLine:
+          _street(dto.addressLine) ?? addressLine(dto.district, dto.city),
       answeredAt: answeredAt == null
           ? null
           : ZonedDateTime.fromUtc(answeredAt, zone),
     );
+  }
+
+  static String _initials(MergeRequestDto dto) {
+    final given = dto.initials?.trim() ?? '';
+    return given.isEmpty ? initialsOf(dto.establishmentName) : given;
+  }
+
+  static String? _street(String? line) {
+    final value = line?.trim() ?? '';
+    return value.isEmpty ? null : value;
   }
 
   /// "Centro · Santo Antônio da Platina", leaving out what is blank; null
