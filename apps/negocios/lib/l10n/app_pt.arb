@@ -4689,5 +4689,17 @@
   "noticesRetry": "Tentar de novo",
   "@noticesRetry": {
     "description": "NGW-37: try again."
+  },
+  "summaryBeforeApproval": "O resumo aparece quando a Horélia aprovar o salão",
+  "@summaryBeforeApproval": {
+    "description": "NGW-36 opened by a link before the approval: the trial starts there."
+  },
+  "summaryBeforeApprovalAction": "Ver os primeiros passos",
+  "@summaryBeforeApprovalAction": {
+    "description": "NGW-36 before the approval: the way to the first steps."
+  },
+  "summaryBeforeApprovalMessage": "O teste grátis de 30 dias começa no dia da aprovação.",
+  "@summaryBeforeApprovalMessage": {
+    "description": "NGW-36 before the approval: why there is nothing yet."
   }
 }

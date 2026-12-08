@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/failure_messages.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/widgets/salon_shell.dart';
+import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/summary/domain/entities/salon_summary.dart';
 import 'package:horelia_negocios/features/summary/ui/view_models/summary_state.dart';
@@ -57,6 +59,27 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
+    final status = getIt.isRegistered<AccessGate>()
+        ? getIt<AccessGate>().current(establishmentId)?.establishmentStatus
+        : null;
+    // Before the approval there is no trial yet (rule 15: a way out).
+    if (status == EstablishmentStatus.draft ||
+        status == EstablishmentStatus.pendingReview) {
+      return SalonShell(
+        establishmentId: establishmentId,
+        area: SalonArea.summary,
+        child: Center(
+          child: HStateView(
+            icon: HoreliaIcons.time,
+            title: l10n.summaryBeforeApproval,
+            message: l10n.summaryBeforeApprovalMessage,
+            actionLabel: l10n.summaryBeforeApprovalAction,
+            onAction: () =>
+                goToSalonArea(context, establishmentId, SalonArea.start),
+          ),
+        ),
+      );
+    }
     return BlocBuilder<SummaryViewModel, SummaryState>(
       builder: (context, state) {
         final viewModel = context.read<SummaryViewModel>();
