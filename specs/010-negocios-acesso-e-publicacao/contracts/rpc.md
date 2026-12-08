@@ -79,8 +79,15 @@ Os que já existem e esta spec mostra na tela: `invitation_not_pending`, `invita
 |---|---|---|
 | `create_recovery_codes()` | conta com `aal2` | 10 códigos, uma vez |
 | `private.use_recovery_code(p_profile_id, p_code)` | `service_role` (function) | marca o código como usado |
-| `private.record_second_step_attempt(p_profile_id, p_ok)` | `service_role` | conta, trava, zera |
+| `private.record_second_step_attempt(p_profile_id, p_ok)` | `service_role` | conta, trava, zera; fica no banco para a versão da function já publicada |
+| `claim_second_step_attempt(p_profile_id)` | `service_role` (function) | reserva a tentativa e confere a trava num comando só, antes de conferir o código (migration `20261205122300`, F97); recusa com a trava |
+| `release_second_step_attempt(p_profile_id)` | `service_role` (function) | devolve a tentativa quando a recusa do Auth não é código errado; o acerto zera a contagem |
 | `private.reset_second_factor(p_profile_id, p_reason, p_actor)` | `service_role` | histórico; aviso por e-mail quando é o admin |
+
+A function `second-step` grava a marca da sessão (`record_second_step_session`) só no `/verify`,
+depois do código certo. O `/recover` não grava marca: depois do código de recuperação, a pessoa
+cadastra o fator de novo, e a primeira conferência dele no `/verify` marca a sessão (F97, nota
+R-N4 da revisão).
 
 ## Avisos no navegador
 

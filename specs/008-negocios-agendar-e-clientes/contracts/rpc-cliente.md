@@ -25,13 +25,17 @@ regras públicas, com o prazo de cancelamento gravado nele (resposta P2).
 - **Retorno**:
   ```json
   { "id", "state": "pending | expired | accepted | declined | cancelled",
-    "establishment": { "id", "name", "logo_path", "district", "city" },
+    "establishment": { "id", "name", "logo_path", "district", "city",
+                       "address_line", "initials", "accent_color" },
     "completed_count": 6, "upcoming_count": 1,
     "expires_at": "2026-12-09T15:00:00Z", "answered_at": null,
     "timezone": "America/Sao_Paulo" }
   ```
   `answered_at` é quando ela aceitou ou recusou (nulo enquanto aberto); `logo_path`, `district`
-  (bairro) e `city` servem ao topo da CLI-47.
+  (bairro) e `city` servem ao topo da CLI-47. `address_line` (rua e número, como no perfil do
+  lugar; nula quando o salão atende em domicílio, e então a tela mostra bairro e cidade),
+  `initials` e `accent_color` (o anel do logo, DS-02) entraram na migration `20261205122000`
+  (F97, 08/12/2026).
   Os números são calculados na hora, sem detalhe de nenhum atendimento até o aceite (FR-024).
 
 ### `answer_merge_request(p_request_id uuid, p_accept boolean) returns jsonb`

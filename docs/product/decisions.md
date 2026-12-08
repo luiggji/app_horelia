@@ -929,6 +929,16 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
   - R-N5: a contagem de tentativas do `/verify` fica atômica (cenário de disputa 35).
   - A R-N1 (texto da FR-029 com a decisão de até 1 hora no app da cliente) é do orquestrador,
     na spec.
+- **F97 entregue (08/12/2026, `fix/f97-db-functions-follow-ups`, migrations `20261205122000` a
+  `20261205122300`):**
+  - nada escrevia direto nas colunas do cadastro, então o `UPDATE` direto saiu de todas; sete
+    pgTAP antigos que escreviam como a dona passaram a usar a função;
+  - latitude e longitude da dona dão `invalid_request`; o Negócios só lê o ponto;
+  - o `/recover` não marca a sessão; a contagem do segundo passo é reservada antes de conferir o
+    código (`claim_second_step_attempt` e `release_second_step_attempt`, só `service_role`).
+  - O telefone de contato com a Horélia (`contact_phone_e164`, opcional, spec 001) fica só com
+    a Horélia: não está na lista do que a dona edita no cadastro da spec 010.
+  - Na CLI-47, salão que atende em domicílio mostra bairro e cidade, como no perfil do lugar.
 
 ## 7. Perguntas abertas
 
