@@ -856,9 +856,12 @@ no banco local e T087 a T095** para rodar; o código pode ser escrito antes.
 - [ ] T124 Opcional, depois da integração: a Carla (gerência, o papel da recepção na spec 008)
   com login de teste na Bela Flor, e o E60 com ela em vez da dona. A permissão da gerência para
   marcar já é provada no pgTAP `174_salon_booking`
-- [ ] T125 [US7] App da cliente: a CLI-47 mostra o logo, o endereço e a data da resposta que
+- [x] T125 [US7] App da cliente: a CLI-47 mostra o logo, o endereço e a data da resposta que
   `get_merge_request` já devolve, como na prancha aprovada (diferença anotada na T094); widget
-  tests. Depois da T123
+  tests. Depois da T123. **Feita (F96, `ef50e5dd` e `d55c865f`, na `main` em 08/12/2026):** logo
+  ou iniciais, "bairro · cidade" e "Você aceitou/não aceitou este pedido em {dia}" no fuso do
+  salão. A rua e o número, as iniciais e a cor do salão da prancha entram com a frente F97
+  (`address_line`, `initials` e `accent_color` em `get_merge_request`)
 - [ ] T126 Negócios: a agenda aberta por link logo depois do detalhe de um horário fica no dia
   anterior (achado da F92 no E62). Reproduzir; se for defeito, corrigir com teste (regra 15)
 

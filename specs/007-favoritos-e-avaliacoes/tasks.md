@@ -754,10 +754,13 @@ textos e pelos ViewModels, com falsos e o modo demonstração; as telas esperam 
   com as avaliações deles pelo `DemoReviewsRepository`, os favoritos pelo
   `DemoFavoritesRepository`, e nenhuma tela de demonstração chama o Supabase. Teste em
   `apps/cliente/test/demo/`
-- [ ] T091 **Espera T054.** Somar ao `apps/cliente/test/contract/rpc_fixtures_test.dart` as
+- [x] T091 **Espera T054.** Somar ao `apps/cliente/test/contract/rpc_fixtures_test.dart` as
   respostas novas da cliente (favoritos, contexto, envio e recusas, apagar, leitura pública
   com 0, 2 e muitas avaliações, `appointment_json` em cada `review.status`, o resumo da
-  exclusão, `claim_store_review_prompt`), lidas pelos DTOs e mapeadores de verdade
+  exclusão, `claim_store_review_prompt`), lidas pelos DTOs e mapeadores de verdade.
+  **Feita (F96, `9ff8068b`, na `main` em 08/12/2026):** somou `can_review`,
+  `review_deadline_passed` e `review_*` nos 4 status, `past.reviews` e o resumo da exclusão;
+  nenhuma resposta de exemplo faltou
 - [x] T092 **Espera a frente A no banco local da frente** (a branch da A trazida pelo
   orquestrador). Em `tools/e2e/bridge.dart`, só para a pilha local: concluir um atendimento
   de teste, mudar a data dele (40 dias atrás) e marcar "faltou"

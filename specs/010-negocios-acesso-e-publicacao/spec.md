@@ -742,7 +742,8 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
   sair, nada da sessão ou do salão fica guardado no navegador; e "Trocar de pessoa" fica à mão
   no topo.
 - **FR-029**: A pessoa DEVE poder "Sair de todos os lugares", o que termina todas as sessões
-  dela no Negócios e no app da cliente na consulta seguinte.
+  dela: no Negócios, na consulta seguinte; no app da cliente, em até 1 hora (decidido pelo dono
+  em 07/12/2026, `docs/product/decisions.md`, "Respostas do dono", item 7).
 - **FR-030**: Todo pedido de código de entrada DEVE passar por uma verificação de que é uma
   pessoa; sem ela, o pedido é recusado. A verificação DEVE ser invisível na maioria das vezes e,
   quando pedir algo, acessível por teclado e leitor de tela. Como a conta é a mesma, a regra
@@ -979,7 +980,8 @@ Tudo isso entra na exclusão da conta, no resumo da exclusão e na cópia dos da
   salões, como já previa a T105 da spec 003 e a seção 5 do `ORQUESTRADOR.md`. Como a conta é a
   mesma, o app da cliente passa a mandar a verificação também.
 - **Spec 003 ("Sair da conta sai só deste aparelho"):** esta spec acrescenta "Sair de todos os
-  lugares" (FR-029), que vale para os dois apps.
+  lugares" (FR-029), que vale para os dois apps: na hora no Negócios e em até 1 hora no app da
+  cliente.
 - **Spec 001, convites:** o convite da equipe não oferece o papel de dona; esta spec cria o
   convite de dona só para a Horélia (FR-001).
 - **Arquitetura, seção 3.1:** o 2FA aparecia para "dona e gerência"; esta spec mantém isso como

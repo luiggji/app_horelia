@@ -895,6 +895,41 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
   - COOP no `_headers`;
   - o DI do `horelia_auth` com `supabase.functions`.
 
+### Ajustes depois da 010 (orquestrador, 08/12/2026)
+
+- **Partes 3 e 4 do Negócios (F90), aceitas:**
+  - `Cross-Origin-Opener-Policy: same-origin`; o HSTS fica sem `includeSubDomains` (e sem
+    `preload`) até existir o domínio próprio;
+  - P1-A como aviso da Horélia ("A Horélia confere o ponto"), e os primeiros passos seguem sem
+    o ponto no mapa;
+  - "aprovado uma vez" guardado numa marca do navegador; o item "Resumo" só aparece com o salão
+    aprovado;
+  - computador do salão (B4): a sessão fica só naquela aba (`web/tab_guard.js`); aba copiada
+    ou reaberta depois de fechada pede entrada, e recarregar mantém;
+  - quando o navegador trava e restaura as abas, a sessão da aba volta. Aceito: o limite de
+    8 horas do servidor continua valendo, e fechar isso pediria uma marca de "aba viva" com
+    prazo curto, que derrubaria a sessão também numa pausa comum;
+  - o DI do `horelia_auth` recebe `supabase.functions` na junção (`c63f73ed`).
+- **Campos que o Negócios pediu e o banco não traz (sem frente de banco):**
+  - `is_me` em `list_team_access`: o app compara o `membership_id` da linha com o do salão
+    aberto;
+  - `accepted_email`: fica escondido (não está no contrato e é dado pessoal);
+  - `establishment_id` em `get_invitation`: depois do aceite, o app usa o `membership_id` que
+    `accept_invitation` devolve e recarrega a lista de salões;
+  - `already_member`: vem como recusa do aceite e vira o estado "você já faz parte".
+- **CLI-47 ("Juntar histórico"):** a prancha aprovada manda. `get_merge_request` ganha
+  `address_line`, `initials` e `accent_color` (frente F97). Até lá, o app mostra "bairro ·
+  cidade", as iniciais do nome e o anel Framboesa.
+- **Notas da revisão de segurança da 010, na frente F97:**
+  - R-N2: o `UPDATE` direto que ainda passa em `establishments` (`slug`, `name`, `timezone`)
+    e em `establishments_private` é revogado, se nada escrever direto nessas colunas;
+  - R-N3: o banco passa a cumprir a P1-A, e a dona não salva `latitude` nem `longitude`
+    (o caminho do admin fica igual);
+  - R-N4: a marca da sessão deixa de valer depois do `/recover`;
+  - R-N5: a contagem de tentativas do `/verify` fica atômica (cenário de disputa 35).
+  - A R-N1 (texto da FR-029 com a decisão de até 1 hora no app da cliente) é do orquestrador,
+    na spec.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |
