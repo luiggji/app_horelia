@@ -10904,6 +10904,24 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tentar de novo'**
   String get noticesRetry;
+
+  /// NGW-36 opened by a link before the approval: the trial starts there.
+  ///
+  /// In pt, this message translates to:
+  /// **'O resumo aparece quando a Horélia aprovar o salão'**
+  String get summaryBeforeApproval;
+
+  /// NGW-36 before the approval: the way to the first steps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver os primeiros passos'**
+  String get summaryBeforeApprovalAction;
+
+  /// NGW-36 before the approval: why there is nothing yet.
+  ///
+  /// In pt, this message translates to:
+  /// **'O teste grátis de 30 dias começa no dia da aprovação.'**
+  String get summaryBeforeApprovalMessage;
 }
 
 class _AppLocalizationsDelegate
