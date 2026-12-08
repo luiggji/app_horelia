@@ -12,6 +12,7 @@ import 'package:horelia_negocios/app/widgets/not_found_view.dart';
 import 'package:horelia_negocios/demo/demo_ids.dart';
 import 'package:horelia_negocios/features/access/domain/entities/invitation.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
+import 'package:horelia_negocios/features/access/domain/repositories/establishments_repository.dart';
 import 'package:horelia_negocios/features/access/domain/repositories/invitations_repository.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/invitation_state.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/invitation_view_model.dart';
@@ -22,6 +23,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/test_app.dart';
 
 class _MockInvitations extends Mock implements InvitationsRepository;
+
+class _MockSalons extends Mock implements EstablishmentsRepository;
 
 final InvitationView _pending = InvitationView(
   state: InvitationStatus.pending,
@@ -37,7 +40,11 @@ final InvitationView _pending = InvitationView(
 void main() {
   group('InvitationViewModel', () {
     late _MockInvitations invitations;
-    setUp(() => invitations = _MockInvitations());
+    late _MockSalons salons;
+    setUp(() {
+      invitations = _MockInvitations();
+      salons = _MockSalons();
+    });
 
     blocTest<InvitationViewModel, InvitationState>(
       'reads the invitation by its id',
@@ -81,8 +88,27 @@ void main() {
         when(() => invitations.get('i1'))
             .thenAnswer((_) async => Success(_pending));
         when(() => invitations.accept('i1'))
-            .thenAnswer((_) async => const Success(JoinedEstablishment('s1')));
-        return InvitationViewModel(invitations, invitationId: 'i1');
+            .thenAnswer((_) async => const Success(JoinedEstablishment('m1')));
+        // The salon joined is the new one in the list read again.
+        final lists = [
+          const MyEstablishments(),
+          const MyEstablishments(
+            establishments: [
+              MyEstablishment(
+                id: 's1',
+                name: 'Studio Bela Flor',
+                status: EstablishmentStatus.approved,
+                role: MembershipRole.professional,
+              ),
+            ],
+          ),
+        ];
+        when(salons.list).thenAnswer((_) async => Success(lists.removeAt(0)));
+        return InvitationViewModel(
+          invitations,
+          invitationId: 'i1',
+          salons: salons,
+        );
       },
       act: (vm) async {
         await vm.load();
@@ -95,6 +121,44 @@ void main() {
         const InvitationState.joined('s1'),
       ],
       verify: (_) => verify(() => invitations.accept('i1')).called(1),
+    );
+
+    blocTest<InvitationViewModel, InvitationState>(
+      'without telling the salon apart: the list; already in the team',
+      build: () {
+        when(() => invitations.get('i1'))
+            .thenAnswer((_) async => Success(_pending));
+        final answers = <Result<InvitationAcceptance>>[
+          const Success(JoinedEstablishment('m1')),
+          const Failure(ConflictFailure(code: 'already_member')),
+        ];
+        when(() => invitations.accept('i1'))
+            .thenAnswer((_) async => answers.removeAt(0));
+        return InvitationViewModel(invitations, invitationId: 'i1');
+      },
+      act: (vm) async {
+        await vm.load();
+        await vm.accept();
+        await vm.load();
+        await vm.accept();
+      },
+      expect: () => [
+        const InvitationState.loading(),
+        InvitationState.shown(_pending),
+        InvitationState.accepting(_pending),
+        const InvitationState.joined(null),
+        const InvitationState.loading(),
+        InvitationState.shown(_pending),
+        InvitationState.accepting(_pending),
+        const InvitationState.shown(
+          InvitationView(
+            state: InvitationStatus.used,
+            establishmentName: 'Studio Bela Flor',
+            role: MembershipRole.professional,
+            alreadyMember: true,
+          ),
+        ),
+      ],
     );
 
     blocTest<InvitationViewModel, InvitationState>(

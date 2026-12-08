@@ -135,7 +135,7 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( InvitationView view,  AppFailure? acceptFailure)?  shown,TResult Function( InvitationView view)?  accepting,TResult Function( InvitationView view)?  awaiting,TResult Function( String establishmentId)?  joined,TResult Function()?  notFound,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( InvitationView view,  AppFailure? acceptFailure)?  shown,TResult Function( InvitationView view)?  accepting,TResult Function( InvitationView view)?  awaiting,TResult Function( String? establishmentId)?  joined,TResult Function()?  notFound,TResult Function( AppFailure failure)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case InvitationLoading() when loading != null:
 return loading();case InvitationShown() when shown != null:
@@ -162,7 +162,7 @@ return failure(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( InvitationView view,  AppFailure? acceptFailure)  shown,required TResult Function( InvitationView view)  accepting,required TResult Function( InvitationView view)  awaiting,required TResult Function( String establishmentId)  joined,required TResult Function()  notFound,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( InvitationView view,  AppFailure? acceptFailure)  shown,required TResult Function( InvitationView view)  accepting,required TResult Function( InvitationView view)  awaiting,required TResult Function( String? establishmentId)  joined,required TResult Function()  notFound,required TResult Function( AppFailure failure)  failure,}) {final _that = this;
 switch (_that) {
 case InvitationLoading():
 return loading();case InvitationShown():
@@ -185,7 +185,7 @@ return failure(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( InvitationView view,  AppFailure? acceptFailure)?  shown,TResult? Function( InvitationView view)?  accepting,TResult? Function( InvitationView view)?  awaiting,TResult? Function( String establishmentId)?  joined,TResult? Function()?  notFound,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( InvitationView view,  AppFailure? acceptFailure)?  shown,TResult? Function( InvitationView view)?  accepting,TResult? Function( InvitationView view)?  awaiting,TResult? Function( String? establishmentId)?  joined,TResult? Function()?  notFound,TResult? Function( AppFailure failure)?  failure,}) {final _that = this;
 switch (_that) {
 case InvitationLoading() when loading != null:
 return loading();case InvitationShown() when shown != null:
@@ -447,7 +447,7 @@ class InvitationJoined implements InvitationState {
   const InvitationJoined(this.establishmentId);
   
 
- final  String establishmentId;
+ final  String? establishmentId;
 
 /// Create a copy of InvitationState
 /// with the given fields replaced by the non-null parameter values.
@@ -481,7 +481,7 @@ abstract mixin class $InvitationJoinedCopyWith<$Res> implements $InvitationState
   factory $InvitationJoinedCopyWith(InvitationJoined value, $Res Function(InvitationJoined) _then) = _$InvitationJoinedCopyWithImpl;
 @useResult
 $Res call({
- String establishmentId
+ String? establishmentId
 });
 
 
@@ -498,10 +498,10 @@ class _$InvitationJoinedCopyWithImpl<$Res>
 
 /// Create a copy of InvitationState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? establishmentId = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? establishmentId = freezed,}) {
   return _then(InvitationJoined(
-null == establishmentId ? _self.establishmentId : establishmentId // ignore: cast_nullable_to_non_nullable
-as String,
+freezed == establishmentId ? _self.establishmentId : establishmentId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
