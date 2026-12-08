@@ -67,7 +67,7 @@ abstract final class AccessMapper {
     _ => null,
   };
 
-  /// `accept_invitation`: the id of the salon she joined.
+  /// `accept_invitation`: the id of the membership she got (spec 001).
   static InvitationAcceptance acceptanceFromJson(Object? json) {
     if (json is String && json.isNotEmpty) return JoinedEstablishment(json);
     throw const FormatException('accept_invitation');

@@ -85,15 +85,16 @@ class DemoEstablishmentsService implements EstablishmentsService {
 
   @override
   Future<Object?> acceptInvitation(String invitationId) async {
+    // As the database: the id of the membership, never the salon.
     if (invitationId == DemoIds.lirioInvitation) {
       joinAsOwner();
-      return DemoIds.lirio;
+      return 'b1e0c62a-4f0a-4c39-9a51-00000000a001';
     }
     if (invitationId != DemoIds.irisInvitation) {
       throw const PostgrestException(message: 'not_found', code: 'P0002');
     }
     _accepted = true;
-    return DemoIds.irisInvitation;
+    return 'b1e0c62a-4f0a-4c39-9a51-00000000a002';
   }
 
   @override
