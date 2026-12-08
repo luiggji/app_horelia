@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/appointments/data/mappers/appointment_mapper.dart';
 import 'package:horelia_cliente/features/salon_merge/data/mappers/merge_request_mapper.dart';
 import 'package:horelia_cliente/features/salon_merge/data/models/merge_request_dto.dart';
 import 'package:horelia_cliente/features/salon_merge/domain/entities/merge_request.dart';
@@ -56,18 +57,61 @@ void main() {
       final local = expiresUtc.subtract(const Duration(hours: 3));
       expect(request.expiresAt.hour, local.hour);
       expect(request.expiresAt.day, local.day);
-      // The salon as the sheet shows it: no logo in the sample, so the
-      // letters of its name (the answer brings no `initials`); where it is;
-      // and no answer yet.
+      // The salon as the board shows it: no logo in the sample, so its
+      // initials; the ring in its color; the street with the district; and
+      // no answer yet.
       expect(raw['answered_at'], isNull);
       expect(request.answeredAt, isNull);
       expect(establishment['logo_path'], isNull);
       expect(request.logoRef, isNull);
-      expect(request.initials, 'SF');
-      expect(
-        request.addressLine,
-        '${establishment['district']} · ${establishment['city']}',
+      expect(request.initials, establishment['initials']);
+      final hex = (establishment['accent_color']! as String).substring(1);
+      expect(request.accentColor, 0xFF000000 | int.parse(hex, radix: 16));
+      expect(request.addressLine, establishment['address_line']);
+    });
+
+    test('the initials, the color and the street the salon has', () {
+      final request = MergeRequestMapper.toRequest(
+        MergeRequestDto.read({
+          ...requestJson(),
+          'establishment': {
+            'id': 'e1',
+            'name': 'Studio Bela Flor',
+            'district': 'Centro',
+            'city': 'Santo Antônio da Platina',
+            'address_line': ' Rua das Acácias, 120 · Centro ',
+            'initials': 'BF',
+            'accent_color': '#2F6B4F',
+          },
+        }),
+        mediaUrl: _url,
       );
+      expect(request.addressLine, 'Rua das Acácias, 120 · Centro');
+      expect(request.initials, 'BF');
+      expect(request.accentColor, 0xFF2F6B4F);
+    });
+
+    test('an answer without them (older, or whoever goes to the client): the '
+        'letters of the name, the color of the app and district with '
+        'city', () {
+      final request = MergeRequestMapper.toRequest(
+        MergeRequestDto.read({
+          ...requestJson(),
+          'establishment': {
+            'id': 'e1',
+            'name': 'Studio Bela Flor',
+            'district': 'Centro',
+            'city': 'Jacarezinho',
+            'address_line': null,
+            'initials': ' ',
+            'accent_color': 'rosa',
+          },
+        }),
+        mediaUrl: _url,
+      );
+      expect(request.addressLine, 'Centro · Jacarezinho');
+      expect(request.initials, 'SF');
+      expect(request.accentColor, AppointmentMapper.defaultAccent);
     });
 
     test('the logo, the address and the day of the answer, in the zone of '
@@ -91,7 +135,7 @@ void main() {
       expect(request.addressLine, 'Centro · Jacarezinho');
       expect(request.answeredAt?.utc, DateTime.utc(2026, 12, 5, 1));
       expect(request.answeredAt?.day, 4);
-      expect(request.accentColor, isNonZero);
+      expect(request.accentColor, AppointmentMapper.defaultAccent);
     });
 
     test('the address leaves out what is blank, and is null with nothing', () {

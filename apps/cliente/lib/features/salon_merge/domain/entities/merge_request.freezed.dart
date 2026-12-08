@@ -21,8 +21,10 @@ mixin _$MergeRequest {
  int get completedCount;/// The appointments still to come, counted now.
  int get upcomingCount;/// Until when she can answer, in the time zone of the salon.
  ZonedDateTime get expiresAt;/// The address of the logo of the salon; null while it has none.
- String? get logoRef;/// Where the salon is ("Centro · Santo Antônio da Platina"); null when
-/// the salon did not say.
+ String? get logoRef;/// Where the salon is: the street and number with the district ("Rua
+/// das Acácias, 120 · Centro"), or else the district and the city
+/// ("Centro · Santo Antônio da Platina"); null when the salon did not
+/// say.
  String? get addressLine;/// When she answered, in the time zone of the salon; null while it waits.
  ZonedDateTime? get answeredAt;
 /// Create a copy of MergeRequest
@@ -251,8 +253,10 @@ class _MergeRequest implements MergeRequest {
 @override final  ZonedDateTime expiresAt;
 /// The address of the logo of the salon; null while it has none.
 @override final  String? logoRef;
-/// Where the salon is ("Centro · Santo Antônio da Platina"); null when
-/// the salon did not say.
+/// Where the salon is: the street and number with the district ("Rua
+/// das Acácias, 120 · Centro"), or else the district and the city
+/// ("Centro · Santo Antônio da Platina"); null when the salon did not
+/// say.
 @override final  String? addressLine;
 /// When she answered, in the time zone of the salon; null while it waits.
 @override final  ZonedDateTime? answeredAt;

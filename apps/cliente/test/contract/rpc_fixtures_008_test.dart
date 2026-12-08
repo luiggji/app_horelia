@@ -119,6 +119,9 @@ void main() {
         'logo_path',
         'city',
         'district',
+        'address_line',
+        'initials',
+        'accent_color',
       ], '$name.establishment');
       final result = await repository.get(id);
       final request = (result as Success<MergeRequest>).value;
@@ -128,6 +131,10 @@ void main() {
       expect(request.establishmentName, establishment['name']);
       expect(request.completedCount, json['completed_count']);
       expect(request.upcomingCount, json['upcoming_count']);
+      expect(request.addressLine, establishment['address_line']);
+      expect(request.initials, establishment['initials']);
+      final hex = (establishment['accent_color']! as String).substring(1);
+      expect(request.accentColor, 0xFF000000 | int.parse(hex, radix: 16));
       expect(request.expiresAt.zone.name, json['timezone']);
       expect(
         request.expiresAt.utc,

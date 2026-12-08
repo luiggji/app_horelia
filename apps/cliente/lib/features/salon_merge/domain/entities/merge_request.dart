@@ -52,8 +52,10 @@ abstract class MergeRequest with _$MergeRequest {
     /// The address of the logo of the salon; null while it has none.
     String? logoRef,
 
-    /// Where the salon is ("Centro · Santo Antônio da Platina"); null when
-    /// the salon did not say.
+    /// Where the salon is: the street and number with the district ("Rua
+    /// das Acácias, 120 · Centro"), or else the district and the city
+    /// ("Centro · Santo Antônio da Platina"); null when the salon did not
+    /// say.
     String? addressLine,
 
     /// When she answered, in the time zone of the salon; null while it waits.

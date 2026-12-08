@@ -146,6 +146,26 @@ void main() {
       );
     });
 
+    testWidgets('the street of the board and the ring in the color of the '
+        'salon, around its initials', (tester) async {
+      show(
+        MergeRequestState.pending(
+          request: request.copyWith(
+            initials: 'BF',
+            accentColor: 0xFF2F6B4F,
+            addressLine: 'Rua das Acácias, 120 · Centro',
+          ),
+        ),
+      );
+      await open(tester);
+
+      final logo = tester.widget<HSalonLogo>(find.byType(HSalonLogo));
+      expect(logo.accent, const Color(0xFF2F6B4F));
+      expect(logo.initials, 'BF');
+      expect(find.text('BF'), findsOneWidget);
+      expect(find.text('Rua das Acácias, 120 · Centro'), findsOneWidget);
+    });
+
     testWidgets('without a logo, the letters of the salon; without an '
         'address, only the name', (tester) async {
       await open(tester);
