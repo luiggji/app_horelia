@@ -1,0 +1,17 @@
+[
+    {
+        "role": "manager",
+        "access": "awaiting",
+        "invitation": {
+            "id": "effc1dac-df52-46d7-abba-016b698f4a81",
+            "expires_at": "2026-12-15T05:03:18.196949+00:00",
+            "email_failed": false,
+            "email_masked": null,
+            "acceptor_name": "Cliente Local",
+            "acceptor_email": "cliente.local@horelia.test"
+        },
+        "display_name": null,
+        "membership_id": null,
+        "staff_member_id": null
+    }
+]
