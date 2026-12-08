@@ -32,7 +32,7 @@ void registerSecurityFeature(GetIt getIt, {SupabaseClient? supabase}) {
   } else {
     getIt
       ..registerLazySingleton<MfaService>(
-        () => SupabaseMfaService(supabase.auth),
+        () => SupabaseMfaService(supabase.auth, functions: supabase.functions),
       )
       ..registerLazySingleton<SecondStepService>(
         () => SupabaseSecondStepService(supabase),
