@@ -100,6 +100,42 @@ expect "HSTS curto falha" 1 bash "$check" \
   "$(variant hsts "s#max-age=31536000#max-age=600#")" -- \
   "Strict-Transport-Security com max-age de pelo menos 31536000"
 
+expect "falta do nosniff falha" 1 bash "$check" \
+  "$(variant nonosniff "/^  X-Content-Type-Options:/d")" -- \
+  "precisa de exatamente um X-Content-Type-Options: nosniff"
+
+expect "nosniff com outro valor falha" 1 bash "$check" \
+  "$(variant sniff "s#X-Content-Type-Options: nosniff#X-Content-Type-Options: sniff#")" -- \
+  "precisa de exatamente um X-Content-Type-Options: nosniff"
+
+expect "nosniff repetido falha" 1 bash "$check" \
+  "$(variant twonosniff "s#^  X-Content-Type-Options: nosniff#&\n  X-Content-Type-Options: nosniff#")" -- \
+  "precisa de exatamente um X-Content-Type-Options: nosniff"
+
+expect "nosniff só em outro caminho falha" 1 bash "$check" \
+  "$(variant movednosniff "/^  X-Content-Type-Options:/d; s#^/index.html\$#&\n  X-Content-Type-Options: nosniff#")" -- \
+  "precisa de exatamente um X-Content-Type-Options: nosniff"
+
+expect "falta do Referrer-Policy falha" 1 bash "$check" \
+  "$(variant noreferrer "/^  Referrer-Policy:/d")" -- \
+  "precisa de exatamente um Referrer-Policy"
+
+expect "Referrer-Policy unsafe-url falha" 1 bash "$check" \
+  "$(variant unsafereferrer "s#^  Referrer-Policy: .*#  Referrer-Policy: unsafe-url#")" -- \
+  "precisa de exatamente um Referrer-Policy, sem unsafe-url"
+
+expect "falta do Permissions-Policy falha" 1 bash "$check" \
+  "$(variant nopermissions "/^  Permissions-Policy:/d")" -- \
+  "precisa de exatamente um Permissions-Policy"
+
+expect "falta do Cross-Origin-Opener-Policy falha" 1 bash "$check" \
+  "$(variant nocoop "/^  Cross-Origin-Opener-Policy:/d")" -- \
+  "precisa de exatamente um Cross-Origin-Opener-Policy: same-origin"
+
+expect "Cross-Origin-Opener-Policy mais frouxo falha" 1 bash "$check" \
+  "$(variant loosecoop "s#Cross-Origin-Opener-Policy: same-origin#Cross-Origin-Opener-Policy: same-origin-allow-popups#")" -- \
+  "precisa de exatamente um Cross-Origin-Opener-Policy: same-origin"
+
 expect "endereço de verdade no arquivo do repositório falha" 1 bash "$check" \
   "$(variant real "s#<projeto>#$project#g")" -- \
   "origem fora da lista em connect-src: https://$project.supabase.co"
