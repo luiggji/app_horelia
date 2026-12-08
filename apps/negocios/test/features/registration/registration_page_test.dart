@@ -144,7 +144,6 @@ void main() {
   test('the parts of "Seu salão" by role', () {
     expect(visibleAreas(MembershipRole.owner, EstablishmentStatus.draft), [
       SalonArea.start,
-      SalonArea.summary,
       SalonArea.registration,
       SalonArea.teamAccess,
     ]);

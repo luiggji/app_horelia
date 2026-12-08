@@ -38,7 +38,12 @@ List<SalonArea> visibleAreas(
       (status == EstablishmentStatus.draft ||
           status == EstablishmentStatus.pendingReview))
     SalonArea.start,
-  if (role == MembershipRole.owner) SalonArea.summary,
+  // The trial starts at the approval: no summary before it.
+  if (role == MembershipRole.owner &&
+      status != null &&
+      status != EstablishmentStatus.draft &&
+      status != EstablishmentStatus.pendingReview)
+    SalonArea.summary,
   if (role == MembershipRole.owner || role == MembershipRole.manager)
     SalonArea.registration,
   if (role == MembershipRole.owner) SalonArea.teamAccess,
