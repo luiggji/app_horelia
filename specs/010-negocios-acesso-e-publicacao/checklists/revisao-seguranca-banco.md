@@ -675,3 +675,56 @@ aberto hoje.
 - **B4: pode enviar.**
 - **B7 web: pode enviar.** Os cabeçalhos valem. Fica a pendência baixa de a checagem exigir
   `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e, de preferência, a COOP.
+
+---
+
+## Reconferência das notas R-N2 a R-N5 (F97, 08/12/2026)
+
+**Alvo**: os 7 commits de `origin/fix/f97-db-functions-follow-ups` sobre
+`origin/integ/010-db-ready`, de `19da8e2e` a `0b7924a0`. São as migrations `20261205122000` a
+`20261205122300`, a function `second-step`, o cenário de disputa 35 e o app da cliente
+(`get_merge_request`). Foram lidos e rodados num `git worktree`, contra a pilha local. Só
+leitura, nada na nuvem.
+
+### O que rodou
+
+| Verificação | Resultado |
+|---|---|
+| `db reset` (até `20261205122300`) | ok |
+| `test db` | 98 arquivos, **3489 testes, PASS** |
+| `db lint --schema public,private --fail-on error` | sem erro |
+| Disputa inteira | 180 checagens, 0 falhas, um vencedor em cada cenário |
+| Cenário 35 (dez códigos errados ao mesmo tempo) | 5 permitidos, 5 recusados, contagem parada em 5, trava de 15 minutos |
+| Cenário 33 (aceite do convite) | verde |
+| `deno fmt --check`, `deno lint`, `deno check --frozen` | ok |
+| `deno test --frozen --allow-env` | **206 passed, 0 failed** |
+
+Os testes do app da cliente desta frente não rodaram aqui; ficam com o CI.
+
+### Nota por nota
+
+| Nota | Situação | Prova |
+|---|---|---|
+| **R-N2** (`UPDATE` direto do cadastro) | **fechada** | `20261205122100` revoga `slug`, `name` e `timezone` de `establishments` e as quatro colunas de `establishments_private`. Ataques T1: a dona recebe `permission denied` em `slug`, `name`, `timezone`, `latitude` e `listed` e nas colunas de contato e documento. `description`, que é da identidade (spec 009), continua gravável, como deve. |
+| **R-N3** (latitude e longitude no cadastro) | **fechada** | `save_establishment_registration` recusa as duas chaves com `invalid_request` (T2). Salvar o nome continua passando. |
+| **R-N4** (marca gravada no `/recover`) | **fechada** | No `/recover`, a function não chama mais `recordSession`, e o reset apaga as marcas antigas. A marca nasce só no `/verify` que deu certo, depois de `clearAttempts`. |
+| **R-N5** (disputa entre `/verify` em paralelo) | **fechada** | `claim_second_step_attempt` conta a tentativa antes de conferir o código, numa só instrução e com `for update`. `release_second_step_attempt` só devolve a tentativa quando o Auth não chegou a conferir o código (falha no `challenge` ou erro diferente de `mfa_verification_failed`). As duas são `SECURITY DEFINER`, com `search_path = ''`, as `private.*` fechadas para todos e as `public.*` só para `service_role`. Ataque T3: `anon` e `authenticated` recebem `permission denied`. O cenário 35 está acima. |
+| `20261205122000` (`get_merge_request`) | **ok** | Acrescenta só dados públicos do salão: endereço (nulo para quem atende em casa), iniciais e cor. A função e o GRANT não mudam. T4: `anon` recebe `permission denied`, e outra conta com id aleatório recebe `not_found`. |
+
+### Notas novas (sem correção pedida)
+
+- **R-N6.** Algumas colunas do endereço e do contato público continuam abertas à escrita
+  direta pela dona: `street`, `street_number`, `district`, `city`, `state`, `postal_code`,
+  `address_complement`, `kind` e `whatsapp_e164`. Isso passa ao largo do registro
+  `establishment.registration_updated`. A validação (`establishments_validate`) e o histórico do
+  gatilho continuam valendo, e nada disso é segredo. Fica baixo, para quando a tela "Dados do
+  salão" for a única via.
+- **R-N7.** O `release_second_step_attempt` depende de o Auth responder
+  `mfa_verification_failed` para todo código errado. Se uma versão nova do Auth mudar esse
+  código, o código errado passaria a ser devolvido, e a trava deixaria de contar. Os testes da
+  function prendem o nome do erro, mas só com o Auth falso. Vale um teste de ponta a ponta na
+  bancada, ou trocar a lógica para "devolve só nos erros conhecidos de antes da conferência".
+
+### Veredito
+
+**Os 7 commits da F97 podem enviar**, junto com o banco da 010 ou logo depois.
