@@ -102,6 +102,7 @@ void main() {
     }) => OnboardingState(
       status: EstablishmentStatus.draft,
       returnReason: reason,
+      hasLocation: located,
       required: [
         for (final key in [
           'name',
@@ -110,7 +111,6 @@ void main() {
           'contact_email',
           'timezone',
           'address',
-          'location',
           'service',
           'business_hours',
           'cover',
@@ -119,7 +119,7 @@ void main() {
           Requirement(
             group: RequirementGroup.registration,
             key: key,
-            done: key == 'location' ? located : ready || key != 'service',
+            done: ready || key != 'service',
           ),
       ],
       recommended: const [
