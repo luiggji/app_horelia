@@ -6845,4 +6845,8 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get summaryBeforeApprovalMessage =>
       'O teste grátis de 30 dias começa no dia da aprovação.';
+
+  @override
+  String get secondStepLockedNoTime =>
+      'Muitas tentativas. Por segurança, espere alguns minutos e tente de novo.';
 }

@@ -10922,6 +10922,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'O teste grátis de 30 dias começa no dia da aprovação.'**
   String get summaryBeforeApprovalMessage;
+
+  /// NGW-31: the second step locked, when the answer brings no time.
+  ///
+  /// In pt, this message translates to:
+  /// **'Muitas tentativas. Por segurança, espere alguns minutos e tente de novo.'**
+  String get secondStepLockedNoTime;
 }
 
 class _AppLocalizationsDelegate
