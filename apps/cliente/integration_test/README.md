@@ -3,7 +3,7 @@
 Os cenários das specs 003 (E1 a E11), 004 (E26 e E27), 005 (E20 a E25), 007 (E40 a E44) e
 008 (E62 e E63), no emulador Android, contra a pilha local do Supabase com o seed. Rodam no CI
 pelo `.github/workflows/e2e.yml` (manual, pela aba Actions, sob demanda e antes de cada
-release). A web do Negócios (E24, E25, E44, E50 a E53 e E60 a E63) fica em
+release). A web do Negócios (E24, E25, E44, E50 a E53, E60 a E63 e E70 a E74) fica em
 `apps/negocios/integration_test/`.
 
 | Arquivo | Cenário |
@@ -25,6 +25,40 @@ ocupado, recebe "horário indisponível" com os mais próximos), o E61
 sábado com a confirmação de fora da jornada e o recado interno; a agenda mostra "Encaixe" e
 "Sem app") e o lado web do E62 e do E63 (`e62_book_and_move_test.dart` e
 `e63_merge_request_test.dart`).
+
+A spec 010 (acesso e publicação) tem cinco cenários só do Negócios, no Chrome e sem o
+emulador (`bash tools/e2e/run.sh E7`; `E72` roda um só):
+
+| Arquivo | Cenário | O que prova |
+|---|---|---|
+| `e70_owner_invitation_test.dart` | E70 (US-100 a US-102) | a Horélia abre um rascunho e convida a dona por e-mail; ela entra pelo botão do e-mail (código no Mailpit), aceita como "Dona", aceita os termos em nome do salão, preenche os dados nos primeiros passos e manda o salão para análise (`pending_review`, com o aviso na caixa da Horélia) |
+| `e71_team_access_test.dart` | E71 (US-103) | a dona convida a gerência por e-mail e uma profissional nova por link; a gerente entra pelo convite; a profissional abre o link e espera; a dona vê o nome e o e-mail de quem aceitou o link ao lado do cadastro, confirma, troca o papel e tira o acesso; a gerente com a agenda aberta sai do salão com o aviso quando a aba volta para a frente |
+| `e72_second_step_test.dart` | E72 (US-104) | "Este é o computador do salão" (a sessão só na aba e as 8 horas no banco), o segundo passo criado com o código do app autenticador (calculado no teste), os 10 códigos de recuperação, a nova aba e a aba reaberta pedindo a entrada, e o código de recuperação gasto |
+| `e73_new_version_test.dart` | E73 (US-107) | com o build 7 (`--dart-define=NEGOCIOS_BUILD=7`, só neste cenário), o `version.json` responde o build 8: a faixa da versão nova aparece, nada recarrega sozinho, e "Atualizar" volta para a mesma tela com o que ela digitou |
+| `e74_browser_notices_test.dart` | E74 (US-107) | a dona liga os avisos do navegador; a cliente do seed marca pelo app; o aviso não aparece com a agenda aberta e aparece com "Avisos" na tela, com o dia, a hora e o serviço, sem nome |
+
+O que eles precisam, além da pilha e da ponte:
+
+- **Chrome e `chromedriver`** da mesma versão principal (`CHROMEWEBDRIVER` aponta a pasta),
+  e o build com `--no-web-resources-cdn` (o `run.sh` já passa).
+- **Mailpit** da pilha local: o código de entrada de cada conta nova sai de lá, pela ponte.
+- **Edge Functions da pilha** (`npx supabase start` sem `-x edge-runtime`): o E72 chama a
+  `second-step`. Numa máquina atrás de um proxy que troca o certificado, o edge runtime não
+  confia nele e a função não sobe (`invalid peer certificate: UnknownIssuer`); aí, só na
+  máquina, encha o cache do Deno do volume `supabase_edge_runtime_<projeto>` antes
+  (`deno cache --frozen */index.ts` com o `DENO_DIR` do volume e o certificado do proxy).
+  Nada disso vai para o repositório.
+- **Push falso** no E74: o `config/e2e.json` do Negócios precisa de uma
+  `WEB_PUSH_VAPID_PUBLIC_KEY` qualquer (o `e2e.yml` gera uma por execução). O "Permitir" das
+  notificações sai pelo `chromedriver`; a página assina com o `PushManager.subscribe`
+  trocado, e a ponte entrega a mensagem ao service worker pelo DevTools. A cifra até o
+  serviço de push de verdade é provada pelos testes da `dispatch-notifications`.
+- **Limites do Auth**: o `e2e.yml` sobe os limites de e-mail e de código só no runner; à
+  mão, faça o mesmo no `supabase/config.toml` local e não suba a mudança.
+- Os interruptores do segundo passo (E72) e do canal `web_push` (E74), desligados no seed,
+  são ligados pelo próprio cenário só enquanto ele roda. O E70, o E71 e o E72 criam contas,
+  endereços e cadastros novos a cada execução; o E73 e o E74 entram com a dona do Salão
+  Jasmim do seed.
 
 ## Como os testes falam com a pilha
 
@@ -133,10 +167,10 @@ Precisa de Docker, de um emulador Android ligado e do `patrol_cli` 4.10.0
    (roda os arquivos cujo nome contém o filtro; `e24_e25`, `e44`, `e62` e `e63` rodam os pares
    com o Chrome). Um número de cenário em maiúscula escolhe cenários, não texto: `E62` roda só
    o E62, e `E6` roda do E60 ao E69 (nunca o E6 do Patrol). `bash tools/e2e/run.sh E6` roda os
-   quatro da spec 008;
+   quatro da spec 008, e `bash tools/e2e/run.sh E7` os cinco da spec 010 (E70 a E74);
 6. tudo, como o CI: `bash tools/e2e/run.sh`.
 
-O Chrome do E24, do E25, do E44 e do E50 ao E63 precisa de um `chromedriver` da mesma versão principal dele
+O Chrome do E24, do E25, do E44, do E50 ao E63 e do E70 ao E74 precisa de um `chromedriver` da mesma versão principal dele
 (`CHROMEWEBDRIVER` aponta a pasta). O CanvasKit vem do próprio Flutter
 (`--no-web-resources-cdn`), então o navegador não precisa alcançar o gstatic.
 
