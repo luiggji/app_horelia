@@ -50,6 +50,9 @@ String failureLine(AppLocalizations l10n, AppFailure failure) =>
         l10n.readOnlyAction,
       ConflictFailure(code: NegociosConflictCodes.establishmentClosed) =>
         l10n.establishmentClosedAction,
+      // Spec 010: the second step locked with no time in the answer.
+      ConflictFailure(code: ConflictCodes.secondStepLocked) =>
+        l10n.secondStepLockedNoTime,
       _ => l10n.errorGenericMessage,
     };
 
