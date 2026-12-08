@@ -8,7 +8,7 @@
 -- the request.
 begin;
 
-select plan(29);
+select plan(32);
 
 select tests.create_user('dona@juntar.test', 'Dona Juntar', '17900000-0000-4000-8000-000000000001');
 select tests.create_user('carla@juntar.test', 'Carla Recepção', '17900000-0000-4000-8000-000000000002');
@@ -120,12 +120,45 @@ select is(
 -- ---------------------------------------------------------------------------
 select tests.claims_as(pg_temp.v('livia'));
 select results_eq(
-  $$ select r ->> 'state', r -> 'establishment', (r ->> 'completed_count')::int, (r ->> 'upcoming_count')::int, r ->> 'answered_at', r ->> 'timezone'
+  $$ select r ->> 'state', (r -> 'establishment') - array['address_line', 'initials', 'accent_color'], (r ->> 'completed_count')::int, (r ->> 'upcoming_count')::int, r ->> 'answered_at', r ->> 'timezone'
      from (select private.merge_request_at((select id from req where k = 'r1'), pg_temp.t0() + interval '1 day') as r) as x $$,
   $$ values ('pending', jsonb_build_object('id', pg_temp.v('salon'), 'name', 'Studio Bela Flor', 'logo_path', null, 'district', 'Centro',
              'city', 'Santo Antônio da Platina'), 2, 1, null::text, 'America/Sao_Paulo') $$,
   'she reads the request: the salon, the numbers, no detail'
 );
+-- The top of CLI-47 as the board draws it (CLI-47 follow-up): the street
+-- and number with the district, the initials and the color of the salon.
+select results_eq(
+  $$ select e ->> 'address_line', e ->> 'initials', e ->> 'accent_color'
+     from (select private.merge_request_at((select id from req where k = 'r1'), pg_temp.t0() + interval '1 day') -> 'establishment' as e) as x $$,
+  $$ values ('Rua das Flores, 100 · Centro', 'SF', '#B63B64') $$,
+  'the street and number with the district, the initials suggested from the name and the color of the salon'
+);
+select tests.act_as_postgres();
+create temp table place_before as
+select street, street_number from public.establishments where id = pg_temp.v('salon');
+update public.establishments set street = 'Rua das Acácias', street_number = '120', initials = 'BF', accent_color = '#2F6B4F'
+where id = pg_temp.v('salon');
+select tests.claims_as(pg_temp.v('livia'));
+select results_eq(
+  $$ select e ->> 'address_line', e ->> 'initials', e ->> 'accent_color'
+     from (select private.merge_request_at((select id from req where k = 'r1'), pg_temp.t0() + interval '1 day') -> 'establishment' as e) as x $$,
+  $$ values ('Rua das Acácias, 120 · Centro', 'BF', '#2F6B4F') $$,
+  'another address, the initials the salon chose and its new color'
+);
+select tests.act_as_postgres();
+update public.establishments set kind = 'home_service' where id = pg_temp.v('salon');
+select tests.claims_as(pg_temp.v('livia'));
+select is(
+  private.merge_request_at((select id from req where k = 'r1'), pg_temp.t0() + interval '1 day') -> 'establishment' -> 'address_line',
+  'null'::jsonb,
+  'whoever goes to the client shows no street, as on the profile of the place'
+);
+select tests.act_as_postgres();
+update public.establishments e set kind = 'salon', street = b.street, street_number = b.street_number, initials = null,
+  accent_color = '#B63B64'
+from place_before b where e.id = pg_temp.v('salon');
+select tests.claims_as(pg_temp.v('livia'));
 select is(
   private.merge_request_at((select id from req where k = 'r1'), pg_temp.t0() + interval '7 days 1 minute') ->> 'state',
   'expired',

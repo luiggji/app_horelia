@@ -9,7 +9,10 @@
         "city": "Santo Antônio da Platina",
         "name": "Studio Bela Flor",
         "district": "Centro",
-        "logo_path": null
+        "initials": "SF",
+        "logo_path": null,
+        "accent_color": "#B63B64",
+        "address_line": "Rua Rui Barbosa, 120 · Centro"
     },
     "upcoming_count": 1,
     "completed_count": 6
