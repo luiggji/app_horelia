@@ -20,15 +20,23 @@ const String jasmimOwnerId = '5eed0000-0000-4000-8000-000000000004';
 const String seedAdminId = '5eed0000-0000-4000-8000-000000000005';
 
 /// The sign-in, from the e-mail to the code (Mailpit), and the wait for
-/// [until] (the screen she lands on). With [sharedDevice] she ticks "Este é
-/// o computador do salão" first (FR-028).
+/// [until] (the screen she lands on; the menu of the account by default).
+/// With [sharedDevice] she ticks "Este é o computador do salão" first
+/// (FR-028).
 Future<void> enter(
   WidgetTester tester,
   String email, {
-  required Finder until,
+  Finder? until,
   bool sharedDevice = false,
 }) async {
   await waitFor(tester, find.text(l10n.signInSubmit));
+  // Auth sends one code a minute to the same address (E7 proves it).
+  final last = _lastCode[email];
+  if (last != null) {
+    final wait = const Duration(seconds: 62) - last.elapsed;
+    if (wait > Duration.zero) await idle(tester, wait);
+  }
+  _lastCode[email] = Stopwatch()..start();
   await tester.enterText(field(l10n.signInEmailLabel), email);
   await tester.pump(const Duration(milliseconds: 300));
   if (sharedDevice) await tap(tester, find.text(l10n.signInSharedDevice));
@@ -37,9 +45,25 @@ Future<void> enter(
   final code = await Bridge.code(email, count: before + 1);
   await waitFor(tester, find.byType(HCodeField));
   await tester.enterText(find.byType(HCodeField), code);
-  await waitFor(tester, until, timeout: const Duration(seconds: 45));
+  await waitFor(
+    tester,
+    until ?? accountButton(),
+    timeout: const Duration(seconds: 45),
+  );
   // The redirect of the sign-in may still move once after the screen shows.
   await idle(tester, const Duration(seconds: 2));
+}
+
+final Map<String, Stopwatch> _lastCode = {};
+
+/// The menu of the account, on top of every screen of the panel once in.
+Finder accountButton() {
+  final prefix = l10n.accountMenu('\u0000').split('\u0000').first;
+  return find.byWidgetPredicate(
+    (widget) =>
+        widget is PopupMenuButton &&
+        (widget.tooltip?.startsWith(prefix) ?? false),
+  );
 }
 
 /// The terms of the establishment (NGW-32), when the gate asks for them:
