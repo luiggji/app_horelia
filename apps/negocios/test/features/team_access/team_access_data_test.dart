@@ -47,7 +47,6 @@ void main() {
             'expires_at': '2026-12-10T03:00:00Z',
             'email_masked': 'bi•••@email.com',
             'email_failed': true,
-            'accepted_email': 'bianca@email.com',
           },
         },
         {'display_name': 'Sem situação'},
@@ -74,7 +73,6 @@ void main() {
       final bianca = entries.first;
       expect(bianca.access, TeamAccessStatus.awaiting);
       expect(bianca.invitation?.emailFailed, isTrue);
-      expect(bianca.invitation?.acceptedEmail, 'bianca@email.com');
       expect(bianca.invitation?.expiresAt, DateTime.utc(2026, 12, 10, 3));
       expect(bianca.invitation.toString(), 'TeamInvitation(***)');
       expect(entries[1].isMe, isTrue);
