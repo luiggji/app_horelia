@@ -243,13 +243,27 @@ void main() {
       establishments: const [_bela, _dalia],
       invitations: [_invite],
     );
+    const joinedIris = MyEstablishments(
+      establishments: [
+        _bela,
+        _dalia,
+        MyEstablishment(
+          id: 'iris',
+          name: 'Ateliê Íris',
+          status: EstablishmentStatus.approved,
+          role: MembershipRole.professional,
+        ),
+      ],
+    );
 
     blocTest<EstablishmentsViewModel, EstablishmentsState>(
       'accepting locks the list, then opens the salon joined',
       setUp: () {
-        when(repository.list).thenAnswer((_) async => Success(both));
+        when(repository.list)
+            .thenAnswer((_) async => const Success(joinedIris));
+        // accept_invitation answers the membership, never the salon.
         when(() => repository.acceptInvitation('inv'))
-            .thenAnswer((_) async => const Success('iris'));
+            .thenAnswer((_) async => const Success('membership-1'));
       },
       build: () => EstablishmentsViewModel(repository),
       seed: () => EstablishmentsState.success(data: both),
@@ -261,10 +275,26 @@ void main() {
       },
       expect: () => [
         EstablishmentsState.success(data: both, accepting: 'inv'),
-        EstablishmentsState.success(data: both, joined: 'iris'),
-        EstablishmentsState.success(data: both),
+        const EstablishmentsState.success(data: joinedIris, joined: 'iris'),
+        const EstablishmentsState.success(data: joinedIris),
       ],
       verify: (_) => verify(() => repository.acceptInvitation('inv')).called(1),
+    );
+
+    blocTest<EstablishmentsViewModel, EstablishmentsState>(
+      'the salon joined not told apart: the list read again stays',
+      setUp: () {
+        when(repository.list).thenAnswer((_) async => Success(both));
+        when(() => repository.acceptInvitation('inv'))
+            .thenAnswer((_) async => const Success('membership-1'));
+      },
+      build: () => EstablishmentsViewModel(repository),
+      seed: () => EstablishmentsState.success(data: both),
+      act: (vm) => vm.accept('inv'),
+      expect: () => [
+        EstablishmentsState.success(data: both, accepting: 'inv'),
+        EstablishmentsState.success(data: both),
+      ],
     );
 
     blocTest<EstablishmentsViewModel, EstablishmentsState>(

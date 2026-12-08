@@ -56,14 +56,17 @@ class EstablishmentsViewModel extends Cubit<EstablishmentsState> {
           ),
         );
         emit(current.copyWith(accepting: null, acceptFailure: failure));
-      case Success(:final value):
+      case Success():
         unawaited(_analytics.track('invitation_accepted'));
         final list = await _repository.list();
         if (isClosed) return;
+        final after = list.valueOrNull ?? current.data;
+        // The answer is the membership: the salon is the new one in the
+        // list. Not found, the list read again stays on screen.
         emit(
           EstablishmentsState.success(
-            data: list.valueOrNull ?? current.data,
-            joined: value,
+            data: after,
+            joined: after.joinedSince(current.data),
           ),
         );
     }

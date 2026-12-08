@@ -48,7 +48,11 @@ class _InvitationScreen extends StatelessWidget {
     return BlocConsumer<InvitationViewModel, InvitationState>(
       listener: (context, state) {
         if (state case InvitationJoined(:final establishmentId)) {
-          SalonHomeRoute(establishmentId: establishmentId).go(context);
+          if (establishmentId != null) {
+            SalonHomeRoute(establishmentId: establishmentId).go(context);
+          } else {
+            const EstablishmentsRoute(list: true).go(context);
+          }
         }
       },
       builder: (context, state) => PopScope(
