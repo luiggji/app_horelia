@@ -728,3 +728,40 @@ Os testes do app da cliente desta frente não rodaram aqui; ficam com o CI.
 ### Veredito
 
 **Os 7 commits da F97 podem enviar**, junto com o banco da 010 ou logo depois.
+
+---
+
+## Reconferência da `20261205122400` (F99, 08/12/2026)
+
+**Alvo**: `origin/fix/f99-010-close`, commits `e785ddcc` (a migration `20261205122400` e o
+pgTAP 182) e `a1b6c71c` (a resposta `list_team_access.awaiting.json`). O ramo foi lido e rodado
+num `git worktree`, contra a pilha local, com todas as migrations até `20261205122300`. Só
+leitura.
+
+**O que muda**:
+
+- `list_team_access` passa a trazer, dentro de `invitation`, `acceptor_name` e
+  `acceptor_email` (o e-mail inteiro);
+- isso vem da função nova `private.invitation_acceptor`, que só responde quando o convite está
+  `awaiting_confirmation` e tem `accepted_by`;
+- o resto de `list_team_access` é igual à versão da M5.
+
+| Verificação | Resultado |
+|---|---|
+| `db reset` (até `20261205122400`) | ok |
+| `test db` | 98 arquivos, **3496 testes, PASS** |
+| `db lint --schema public,private --fail-on error` | sem erro |
+| Catálogo | as duas funções são `SECURITY DEFINER`, com `search_path=""`. `invitation_acceptor` não tem `EXECUTE` para nenhum papel da API; `list_team_access` só para `authenticated`, como antes. |
+| Dona do Lírio, com um convite por link aguardando e outro pendente | o aguardando traz o nome e o e-mail de quem aceitou; o pendente e as linhas sem convite não trazem nada |
+| Gerência e profissional | `forbidden` |
+| Dona de outro salão e a própria conta que aceitou | `not_found` |
+| `anon` | `permission denied` |
+| Dona com a sessão encerrada; dona sem o segundo passo (chave ligada) | `session_ended`; `second_step_required` |
+| `private.invitation_acceptor` chamada pela dona | `permission denied` |
+| E-mail em claro no `audit_log` | 0 linhas (a função só lê) |
+
+O e-mail inteiro de quem aceitou aparece só para a dona do salão, só enquanto o convite espera
+a confirmação dela, e só para reconhecer a pessoa (US-103, cenário 5). Isso é do contrato. A
+resposta de exemplo traz só uma conta de teste da pilha local (`@horelia.test`).
+
+**Veredito: a `20261205122400` pode enviar**, junto com o banco da 010.
