@@ -17,7 +17,9 @@ mixin _$MergeRequestDto {
 
  String get id;/// `pending`, `expired`, `accepted`, `declined` or `cancelled`.
  String get state; String get establishmentId; String get establishmentName; int get completedCount; int get upcomingCount; DateTime get expiresAt;/// The IANA zone of the salon.
- String get timezone;
+ String get timezone;/// The path of the logo in the bucket of the catalog.
+ String? get logoPath; String? get district; String? get city;/// When she answered; null while the request waits.
+ DateTime? get answeredAt;
 /// Create a copy of MergeRequestDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +31,20 @@ $MergeRequestDtoCopyWith<MergeRequestDto> get copyWith => _$MergeRequestDtoCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as MergeRequestDto;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MergeRequestDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.establishmentId, _this.establishmentId) || other.establishmentId == _this.establishmentId)&&(identical(other.establishmentName, _this.establishmentName) || other.establishmentName == _this.establishmentName)&&(identical(other.completedCount, _this.completedCount) || other.completedCount == _this.completedCount)&&(identical(other.upcomingCount, _this.upcomingCount) || other.upcomingCount == _this.upcomingCount)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MergeRequestDto&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.state, _this.state) || other.state == _this.state)&&(identical(other.establishmentId, _this.establishmentId) || other.establishmentId == _this.establishmentId)&&(identical(other.establishmentName, _this.establishmentName) || other.establishmentName == _this.establishmentName)&&(identical(other.completedCount, _this.completedCount) || other.completedCount == _this.completedCount)&&(identical(other.upcomingCount, _this.upcomingCount) || other.upcomingCount == _this.upcomingCount)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.logoPath, _this.logoPath) || other.logoPath == _this.logoPath)&&(identical(other.district, _this.district) || other.district == _this.district)&&(identical(other.city, _this.city) || other.city == _this.city)&&(identical(other.answeredAt, _this.answeredAt) || other.answeredAt == _this.answeredAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MergeRequestDto;
-  return Object.hash(runtimeType,_this.id,_this.state,_this.establishmentId,_this.establishmentName,_this.completedCount,_this.upcomingCount,_this.expiresAt,_this.timezone);
+  return Object.hash(runtimeType,_this.id,_this.state,_this.establishmentId,_this.establishmentName,_this.completedCount,_this.upcomingCount,_this.expiresAt,_this.timezone,_this.logoPath,_this.district,_this.city,_this.answeredAt);
 }
 
 @override
 String toString() {
   final _this = this as MergeRequestDto;
-  return 'MergeRequestDto(id: ${_this.id}, state: ${_this.state}, establishmentId: ${_this.establishmentId}, establishmentName: ${_this.establishmentName}, completedCount: ${_this.completedCount}, upcomingCount: ${_this.upcomingCount}, expiresAt: ${_this.expiresAt}, timezone: ${_this.timezone})';
+  return 'MergeRequestDto(id: ${_this.id}, state: ${_this.state}, establishmentId: ${_this.establishmentId}, establishmentName: ${_this.establishmentName}, completedCount: ${_this.completedCount}, upcomingCount: ${_this.upcomingCount}, expiresAt: ${_this.expiresAt}, timezone: ${_this.timezone}, logoPath: ${_this.logoPath}, district: ${_this.district}, city: ${_this.city}, answeredAt: ${_this.answeredAt})';
 }
 
 
@@ -53,7 +55,7 @@ abstract mixin class $MergeRequestDtoCopyWith<$Res>  {
   factory $MergeRequestDtoCopyWith(MergeRequestDto value, $Res Function(MergeRequestDto) _then) = _$MergeRequestDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String state, String establishmentId, String establishmentName, int completedCount, int upcomingCount, DateTime expiresAt, String timezone
+ String id, String state, String establishmentId, String establishmentName, int completedCount, int upcomingCount, DateTime expiresAt, String timezone, String? logoPath, String? district, String? city, DateTime? answeredAt
 });
 
 
@@ -70,7 +72,7 @@ class _$MergeRequestDtoCopyWithImpl<$Res>
 
 /// Create a copy of MergeRequestDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? state = null,Object? establishmentId = null,Object? establishmentName = null,Object? completedCount = null,Object? upcomingCount = null,Object? expiresAt = null,Object? timezone = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? state = null,Object? establishmentId = null,Object? establishmentName = null,Object? completedCount = null,Object? upcomingCount = null,Object? expiresAt = null,Object? timezone = null,Object? logoPath = freezed,Object? district = freezed,Object? city = freezed,Object? answeredAt = freezed,}) {
   return _then(MergeRequestDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
@@ -80,7 +82,11 @@ as String,completedCount: null == completedCount ? _self.completedCount : comple
 as int,upcomingCount: null == upcomingCount ? _self.upcomingCount : upcomingCount // ignore: cast_nullable_to_non_nullable
 as int,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
-as String,
+as String,logoPath: freezed == logoPath ? _self.logoPath : logoPath // ignore: cast_nullable_to_non_nullable
+as String?,district: freezed == district ? _self.district : district // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,answeredAt: freezed == answeredAt ? _self.answeredAt : answeredAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -165,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String state,  String establishmentId,  String establishmentName,  int completedCount,  int upcomingCount,  DateTime expiresAt,  String timezone)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String state,  String establishmentId,  String establishmentName,  int completedCount,  int upcomingCount,  DateTime expiresAt,  String timezone,  String? logoPath,  String? district,  String? city,  DateTime? answeredAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MergeRequestDto() when $default != null:
-return $default(_that.id,_that.state,_that.establishmentId,_that.establishmentName,_that.completedCount,_that.upcomingCount,_that.expiresAt,_that.timezone);case _:
+return $default(_that.id,_that.state,_that.establishmentId,_that.establishmentName,_that.completedCount,_that.upcomingCount,_that.expiresAt,_that.timezone,_that.logoPath,_that.district,_that.city,_that.answeredAt);case _:
   return orElse();
 
 }
@@ -186,10 +192,10 @@ return $default(_that.id,_that.state,_that.establishmentId,_that.establishmentNa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String state,  String establishmentId,  String establishmentName,  int completedCount,  int upcomingCount,  DateTime expiresAt,  String timezone)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String state,  String establishmentId,  String establishmentName,  int completedCount,  int upcomingCount,  DateTime expiresAt,  String timezone,  String? logoPath,  String? district,  String? city,  DateTime? answeredAt)  $default,) {final _that = this;
 switch (_that) {
 case _MergeRequestDto():
-return $default(_that.id,_that.state,_that.establishmentId,_that.establishmentName,_that.completedCount,_that.upcomingCount,_that.expiresAt,_that.timezone);case _:
+return $default(_that.id,_that.state,_that.establishmentId,_that.establishmentName,_that.completedCount,_that.upcomingCount,_that.expiresAt,_that.timezone,_that.logoPath,_that.district,_that.city,_that.answeredAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +212,10 @@ return $default(_that.id,_that.state,_that.establishmentId,_that.establishmentNa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String state,  String establishmentId,  String establishmentName,  int completedCount,  int upcomingCount,  DateTime expiresAt,  String timezone)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String state,  String establishmentId,  String establishmentName,  int completedCount,  int upcomingCount,  DateTime expiresAt,  String timezone,  String? logoPath,  String? district,  String? city,  DateTime? answeredAt)?  $default,) {final _that = this;
 switch (_that) {
 case _MergeRequestDto() when $default != null:
-return $default(_that.id,_that.state,_that.establishmentId,_that.establishmentName,_that.completedCount,_that.upcomingCount,_that.expiresAt,_that.timezone);case _:
+return $default(_that.id,_that.state,_that.establishmentId,_that.establishmentName,_that.completedCount,_that.upcomingCount,_that.expiresAt,_that.timezone,_that.logoPath,_that.district,_that.city,_that.answeredAt);case _:
   return null;
 
 }
@@ -221,7 +227,7 @@ return $default(_that.id,_that.state,_that.establishmentId,_that.establishmentNa
 
 
 class _MergeRequestDto implements MergeRequestDto {
-  const _MergeRequestDto({required this.id, required this.state, required this.establishmentId, required this.establishmentName, required this.completedCount, required this.upcomingCount, required this.expiresAt, required this.timezone});
+  const _MergeRequestDto({required this.id, required this.state, required this.establishmentId, required this.establishmentName, required this.completedCount, required this.upcomingCount, required this.expiresAt, required this.timezone, this.logoPath, this.district, this.city, this.answeredAt});
   
 
 @override final  String id;
@@ -234,6 +240,12 @@ class _MergeRequestDto implements MergeRequestDto {
 @override final  DateTime expiresAt;
 /// The IANA zone of the salon.
 @override final  String timezone;
+/// The path of the logo in the bucket of the catalog.
+@override final  String? logoPath;
+@override final  String? district;
+@override final  String? city;
+/// When she answered; null while the request waits.
+@override final  DateTime? answeredAt;
 
 /// Create a copy of MergeRequestDto
 /// with the given fields replaced by the non-null parameter values.
@@ -245,18 +257,18 @@ _$MergeRequestDtoCopyWith<_MergeRequestDto> get copyWith => __$MergeRequestDtoCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MergeRequestDto&&(identical(other.id, id) || other.id == id)&&(identical(other.state, state) || other.state == state)&&(identical(other.establishmentId, establishmentId) || other.establishmentId == establishmentId)&&(identical(other.establishmentName, establishmentName) || other.establishmentName == establishmentName)&&(identical(other.completedCount, completedCount) || other.completedCount == completedCount)&&(identical(other.upcomingCount, upcomingCount) || other.upcomingCount == upcomingCount)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.timezone, timezone) || other.timezone == timezone));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MergeRequestDto&&(identical(other.id, id) || other.id == id)&&(identical(other.state, state) || other.state == state)&&(identical(other.establishmentId, establishmentId) || other.establishmentId == establishmentId)&&(identical(other.establishmentName, establishmentName) || other.establishmentName == establishmentName)&&(identical(other.completedCount, completedCount) || other.completedCount == completedCount)&&(identical(other.upcomingCount, upcomingCount) || other.upcomingCount == upcomingCount)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.logoPath, logoPath) || other.logoPath == logoPath)&&(identical(other.district, district) || other.district == district)&&(identical(other.city, city) || other.city == city)&&(identical(other.answeredAt, answeredAt) || other.answeredAt == answeredAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,state,establishmentId,establishmentName,completedCount,upcomingCount,expiresAt,timezone);
+    return Object.hash(runtimeType,id,state,establishmentId,establishmentName,completedCount,upcomingCount,expiresAt,timezone,logoPath,district,city,answeredAt);
 }
 
 @override
 String toString() {
-    return 'MergeRequestDto(id: $id, state: $state, establishmentId: $establishmentId, establishmentName: $establishmentName, completedCount: $completedCount, upcomingCount: $upcomingCount, expiresAt: $expiresAt, timezone: $timezone)';
+    return 'MergeRequestDto(id: $id, state: $state, establishmentId: $establishmentId, establishmentName: $establishmentName, completedCount: $completedCount, upcomingCount: $upcomingCount, expiresAt: $expiresAt, timezone: $timezone, logoPath: $logoPath, district: $district, city: $city, answeredAt: $answeredAt)';
 }
 
 
@@ -267,7 +279,7 @@ abstract mixin class _$MergeRequestDtoCopyWith<$Res> implements $MergeRequestDto
   factory _$MergeRequestDtoCopyWith(_MergeRequestDto value, $Res Function(_MergeRequestDto) _then) = __$MergeRequestDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String state, String establishmentId, String establishmentName, int completedCount, int upcomingCount, DateTime expiresAt, String timezone
+ String id, String state, String establishmentId, String establishmentName, int completedCount, int upcomingCount, DateTime expiresAt, String timezone, String? logoPath, String? district, String? city, DateTime? answeredAt
 });
 
 
@@ -284,7 +296,7 @@ class __$MergeRequestDtoCopyWithImpl<$Res>
 
 /// Create a copy of MergeRequestDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? state = null,Object? establishmentId = null,Object? establishmentName = null,Object? completedCount = null,Object? upcomingCount = null,Object? expiresAt = null,Object? timezone = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? state = null,Object? establishmentId = null,Object? establishmentName = null,Object? completedCount = null,Object? upcomingCount = null,Object? expiresAt = null,Object? timezone = null,Object? logoPath = freezed,Object? district = freezed,Object? city = freezed,Object? answeredAt = freezed,}) {
   return _then(_MergeRequestDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
@@ -294,7 +306,11 @@ as String,completedCount: null == completedCount ? _self.completedCount : comple
 as int,upcomingCount: null == upcomingCount ? _self.upcomingCount : upcomingCount // ignore: cast_nullable_to_non_nullable
 as int,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime,timezone: null == timezone ? _self.timezone : timezone // ignore: cast_nullable_to_non_nullable
-as String,
+as String,logoPath: freezed == logoPath ? _self.logoPath : logoPath // ignore: cast_nullable_to_non_nullable
+as String?,district: freezed == district ? _self.district : district // ignore: cast_nullable_to_non_nullable
+as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
+as String?,answeredAt: freezed == answeredAt ? _self.answeredAt : answeredAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

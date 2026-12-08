@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/l10n/formatters.dart';
 import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/app/widgets/content_skeleton.dart';
 import 'package:horelia_cliente/app/widgets/failure_view.dart';
+import 'package:horelia_cliente/app/widgets/ref_image.dart';
 import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pieces.dart';
 import 'package:horelia_cliente/features/salon_merge/domain/entities/merge_request.dart';
 import 'package:horelia_cliente/features/salon_merge/ui/view_models/merge_request_state.dart';
@@ -204,18 +205,31 @@ class MergeRequestContent extends StatelessWidget {
         secondaryLabel: l10n.mergeRequestClose,
         onSecondary: () => close(context),
       ),
+      // Answered before, here or on another phone: with the day of the
+      // answer when the database says it.
       MergeRequestAccepted(:final request) => _state(
         context,
         title: l10n.mergeRequestAnsweredTitle,
-        message: l10n.mergeRequestAnsweredAccepted(request.establishmentName),
+        message: switch (request.answeredAt) {
+          final day? => l10n.mergeRequestAnsweredAcceptedOn(
+            formatLongDate(l10n, day),
+            request.establishmentName,
+          ),
+          null => l10n.mergeRequestAnsweredAccepted(request.establishmentName),
+        },
         actionLabel: l10n.mergeRequestSeeAppointments,
         onAction: () => const AppointmentsRoute().go(context),
       ),
       // Declined here, the sheet is closing with its notice.
-      MergeRequestDeclined() => _state(
+      MergeRequestDeclined(:final request) => _state(
         context,
         title: l10n.mergeRequestAnsweredTitle,
-        message: l10n.mergeRequestAnsweredDeclined,
+        message: switch (request.answeredAt) {
+          final day? => l10n.mergeRequestAnsweredDeclinedOn(
+            formatLongDate(l10n, day),
+          ),
+          null => l10n.mergeRequestAnsweredDeclined,
+        },
         actionLabel: l10n.mergeRequestSeeNotifications,
         onAction: () => _toNotifications(context),
       ),
@@ -296,6 +310,8 @@ class MergeRequestContent extends StatelessWidget {
       title: l10n.mergeRequestTitle,
       children: [
         const SizedBox(height: HoreliaSpacing.s16),
+        _salon(context, l10n, request),
+        const SizedBox(height: HoreliaSpacing.s16),
         Text(l10n.mergeRequestBody(request.establishmentName), style: text),
         const SizedBox(height: HoreliaSpacing.s4),
         Text(
@@ -368,6 +384,53 @@ class MergeRequestContent extends StatelessWidget {
       ],
     );
   }
+
+  /// The salon: its logo (or its letters), its name and where it is.
+  static Widget _salon(
+    BuildContext context,
+    AppLocalizations l10n,
+    MergeRequest request,
+  ) {
+    final colors = HoreliaColors.of(context);
+    final logo = request.logoRef;
+    final address = request.addressLine;
+    return Row(
+      spacing: HoreliaSpacing.s12,
+      children: [
+        Semantics(
+          image: true,
+          label: l10n.mergeRequestSalonLogo(request.establishmentName),
+          child: HSalonLogo(
+            initials: request.initials,
+            accent: Color(request.accentColor),
+            size: _logoSize,
+            image: logo == null ? null : imageFromRef(logo),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                request.establishmentName,
+                style: HoreliaTextStyles.label.copyWith(color: colors.ink),
+              ),
+              if (address != null)
+                Text(
+                  address,
+                  style: HoreliaTextStyles.caption.copyWith(
+                    color: colors.muted,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The logo next to the name, as on the appointment ticket.
+  static const double _logoSize = 44;
 
   /// "6 atendimentos e 1 horário marcado", leaving out a number that is 0.
   static String _counts(AppLocalizations l10n, MergeRequest request) =>

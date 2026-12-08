@@ -4648,6 +4648,24 @@ abstract class AppLocalizations {
   /// **'Você não aceitou este pedido, e nada mudou no seu histórico.'**
   String get mergeRequestAnsweredDeclined;
 
+  /// Spec 008, CLI-47: já aceito, com a data da resposta no fuso do salão ("4 de dezembro").
+  ///
+  /// In pt, this message translates to:
+  /// **'Você aceitou este pedido em {date}. O histórico que {salon} registrou está em Agendamentos.'**
+  String mergeRequestAnsweredAcceptedOn(String date, String salon);
+
+  /// Spec 008, CLI-47: já recusado, com a data da resposta no fuso do salão ("4 de dezembro").
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não aceitou este pedido em {date}, e nada mudou no seu histórico.'**
+  String mergeRequestAnsweredDeclinedOn(String date);
+
+  /// Spec 008, CLI-47: leitor de tela no logo do salão (ou nas iniciais, quando não há logo).
+  ///
+  /// In pt, this message translates to:
+  /// **'Logo de {salon}'**
+  String mergeRequestSalonLogo(String salon);
+
   /// Spec 008, CLI-47 por link: não existe ou não é dela.
   ///
   /// In pt, this message translates to:

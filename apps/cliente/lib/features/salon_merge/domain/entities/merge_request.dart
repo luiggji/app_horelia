@@ -24,8 +24,8 @@ enum MergeRequestStatus {
 
 /// A request of a salon to join to her account the history it typed for her
 /// on a record without an account (CLI-47; spec 008, FR-024). It shows only
-/// the name of the salon and how many visits and appointments would move,
-/// never a detail of any of them.
+/// the salon (logo, name and where it is) and how many visits and
+/// appointments would move, never a detail of any of them.
 @freezed
 abstract class MergeRequest with _$MergeRequest {
   const factory MergeRequest({
@@ -33,6 +33,12 @@ abstract class MergeRequest with _$MergeRequest {
     required MergeRequestStatus status,
     required String establishmentId,
     required String establishmentName,
+
+    /// One or two letters shown while the salon has no logo.
+    required String initials,
+
+    /// The color of the ring around the logo, as 0xAARRGGBB.
+    required int accentColor,
 
     /// The visits that happened, counted now.
     required int completedCount,
@@ -42,6 +48,16 @@ abstract class MergeRequest with _$MergeRequest {
 
     /// Until when she can answer, in the time zone of the salon.
     required ZonedDateTime expiresAt,
+
+    /// The address of the logo of the salon; null while it has none.
+    String? logoRef,
+
+    /// Where the salon is ("Centro · Santo Antônio da Platina"); null when
+    /// the salon did not say.
+    String? addressLine,
+
+    /// When she answered, in the time zone of the salon; null while it waits.
+    ZonedDateTime? answeredAt,
   }) = _MergeRequest;
 }
 

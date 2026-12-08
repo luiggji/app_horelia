@@ -15,10 +15,16 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MergeRequest {
 
- String get id; MergeRequestStatus get status; String get establishmentId; String get establishmentName;/// The visits that happened, counted now.
+ String get id; MergeRequestStatus get status; String get establishmentId; String get establishmentName;/// One or two letters shown while the salon has no logo.
+ String get initials;/// The color of the ring around the logo, as 0xAARRGGBB.
+ int get accentColor;/// The visits that happened, counted now.
  int get completedCount;/// The appointments still to come, counted now.
  int get upcomingCount;/// Until when she can answer, in the time zone of the salon.
- ZonedDateTime get expiresAt;
+ ZonedDateTime get expiresAt;/// The address of the logo of the salon; null while it has none.
+ String? get logoRef;/// Where the salon is ("Centro · Santo Antônio da Platina"); null when
+/// the salon did not say.
+ String? get addressLine;/// When she answered, in the time zone of the salon; null while it waits.
+ ZonedDateTime? get answeredAt;
 /// Create a copy of MergeRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +36,20 @@ $MergeRequestCopyWith<MergeRequest> get copyWith => _$MergeRequestCopyWithImpl<M
 @override
 bool operator ==(Object other) {
   final _this = this as MergeRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MergeRequest&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.establishmentId, _this.establishmentId) || other.establishmentId == _this.establishmentId)&&(identical(other.establishmentName, _this.establishmentName) || other.establishmentName == _this.establishmentName)&&(identical(other.completedCount, _this.completedCount) || other.completedCount == _this.completedCount)&&(identical(other.upcomingCount, _this.upcomingCount) || other.upcomingCount == _this.upcomingCount)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MergeRequest&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.establishmentId, _this.establishmentId) || other.establishmentId == _this.establishmentId)&&(identical(other.establishmentName, _this.establishmentName) || other.establishmentName == _this.establishmentName)&&(identical(other.initials, _this.initials) || other.initials == _this.initials)&&(identical(other.accentColor, _this.accentColor) || other.accentColor == _this.accentColor)&&(identical(other.completedCount, _this.completedCount) || other.completedCount == _this.completedCount)&&(identical(other.upcomingCount, _this.upcomingCount) || other.upcomingCount == _this.upcomingCount)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.logoRef, _this.logoRef) || other.logoRef == _this.logoRef)&&(identical(other.addressLine, _this.addressLine) || other.addressLine == _this.addressLine)&&(identical(other.answeredAt, _this.answeredAt) || other.answeredAt == _this.answeredAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MergeRequest;
-  return Object.hash(runtimeType,_this.id,_this.status,_this.establishmentId,_this.establishmentName,_this.completedCount,_this.upcomingCount,_this.expiresAt);
+  return Object.hash(runtimeType,_this.id,_this.status,_this.establishmentId,_this.establishmentName,_this.initials,_this.accentColor,_this.completedCount,_this.upcomingCount,_this.expiresAt,_this.logoRef,_this.addressLine,_this.answeredAt);
 }
 
 @override
 String toString() {
   final _this = this as MergeRequest;
-  return 'MergeRequest(id: ${_this.id}, status: ${_this.status}, establishmentId: ${_this.establishmentId}, establishmentName: ${_this.establishmentName}, completedCount: ${_this.completedCount}, upcomingCount: ${_this.upcomingCount}, expiresAt: ${_this.expiresAt})';
+  return 'MergeRequest(id: ${_this.id}, status: ${_this.status}, establishmentId: ${_this.establishmentId}, establishmentName: ${_this.establishmentName}, initials: ${_this.initials}, accentColor: ${_this.accentColor}, completedCount: ${_this.completedCount}, upcomingCount: ${_this.upcomingCount}, expiresAt: ${_this.expiresAt}, logoRef: ${_this.logoRef}, addressLine: ${_this.addressLine}, answeredAt: ${_this.answeredAt})';
 }
 
 
@@ -54,7 +60,7 @@ abstract mixin class $MergeRequestCopyWith<$Res>  {
   factory $MergeRequestCopyWith(MergeRequest value, $Res Function(MergeRequest) _then) = _$MergeRequestCopyWithImpl;
 @useResult
 $Res call({
- String id, MergeRequestStatus status, String establishmentId, String establishmentName, int completedCount, int upcomingCount, ZonedDateTime expiresAt
+ String id, MergeRequestStatus status, String establishmentId, String establishmentName, String initials, int accentColor, int completedCount, int upcomingCount, ZonedDateTime expiresAt, String? logoRef, String? addressLine, ZonedDateTime? answeredAt
 });
 
 
@@ -71,16 +77,21 @@ class _$MergeRequestCopyWithImpl<$Res>
 
 /// Create a copy of MergeRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? establishmentId = null,Object? establishmentName = null,Object? completedCount = null,Object? upcomingCount = null,Object? expiresAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? establishmentId = null,Object? establishmentName = null,Object? initials = null,Object? accentColor = null,Object? completedCount = null,Object? upcomingCount = null,Object? expiresAt = null,Object? logoRef = freezed,Object? addressLine = freezed,Object? answeredAt = freezed,}) {
   return _then(MergeRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MergeRequestStatus,establishmentId: null == establishmentId ? _self.establishmentId : establishmentId // ignore: cast_nullable_to_non_nullable
 as String,establishmentName: null == establishmentName ? _self.establishmentName : establishmentName // ignore: cast_nullable_to_non_nullable
-as String,completedCount: null == completedCount ? _self.completedCount : completedCount // ignore: cast_nullable_to_non_nullable
+as String,initials: null == initials ? _self.initials : initials // ignore: cast_nullable_to_non_nullable
+as String,accentColor: null == accentColor ? _self.accentColor : accentColor // ignore: cast_nullable_to_non_nullable
+as int,completedCount: null == completedCount ? _self.completedCount : completedCount // ignore: cast_nullable_to_non_nullable
 as int,upcomingCount: null == upcomingCount ? _self.upcomingCount : upcomingCount // ignore: cast_nullable_to_non_nullable
 as int,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
-as ZonedDateTime,
+as ZonedDateTime,logoRef: freezed == logoRef ? _self.logoRef : logoRef // ignore: cast_nullable_to_non_nullable
+as String?,addressLine: freezed == addressLine ? _self.addressLine : addressLine // ignore: cast_nullable_to_non_nullable
+as String?,answeredAt: freezed == answeredAt ? _self.answeredAt : answeredAt // ignore: cast_nullable_to_non_nullable
+as ZonedDateTime?,
   ));
 }
 
@@ -165,10 +176,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  MergeRequestStatus status,  String establishmentId,  String establishmentName,  int completedCount,  int upcomingCount,  ZonedDateTime expiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  MergeRequestStatus status,  String establishmentId,  String establishmentName,  String initials,  int accentColor,  int completedCount,  int upcomingCount,  ZonedDateTime expiresAt,  String? logoRef,  String? addressLine,  ZonedDateTime? answeredAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MergeRequest() when $default != null:
-return $default(_that.id,_that.status,_that.establishmentId,_that.establishmentName,_that.completedCount,_that.upcomingCount,_that.expiresAt);case _:
+return $default(_that.id,_that.status,_that.establishmentId,_that.establishmentName,_that.initials,_that.accentColor,_that.completedCount,_that.upcomingCount,_that.expiresAt,_that.logoRef,_that.addressLine,_that.answeredAt);case _:
   return orElse();
 
 }
@@ -186,10 +197,10 @@ return $default(_that.id,_that.status,_that.establishmentId,_that.establishmentN
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  MergeRequestStatus status,  String establishmentId,  String establishmentName,  int completedCount,  int upcomingCount,  ZonedDateTime expiresAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  MergeRequestStatus status,  String establishmentId,  String establishmentName,  String initials,  int accentColor,  int completedCount,  int upcomingCount,  ZonedDateTime expiresAt,  String? logoRef,  String? addressLine,  ZonedDateTime? answeredAt)  $default,) {final _that = this;
 switch (_that) {
 case _MergeRequest():
-return $default(_that.id,_that.status,_that.establishmentId,_that.establishmentName,_that.completedCount,_that.upcomingCount,_that.expiresAt);case _:
+return $default(_that.id,_that.status,_that.establishmentId,_that.establishmentName,_that.initials,_that.accentColor,_that.completedCount,_that.upcomingCount,_that.expiresAt,_that.logoRef,_that.addressLine,_that.answeredAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +217,10 @@ return $default(_that.id,_that.status,_that.establishmentId,_that.establishmentN
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  MergeRequestStatus status,  String establishmentId,  String establishmentName,  int completedCount,  int upcomingCount,  ZonedDateTime expiresAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  MergeRequestStatus status,  String establishmentId,  String establishmentName,  String initials,  int accentColor,  int completedCount,  int upcomingCount,  ZonedDateTime expiresAt,  String? logoRef,  String? addressLine,  ZonedDateTime? answeredAt)?  $default,) {final _that = this;
 switch (_that) {
 case _MergeRequest() when $default != null:
-return $default(_that.id,_that.status,_that.establishmentId,_that.establishmentName,_that.completedCount,_that.upcomingCount,_that.expiresAt);case _:
+return $default(_that.id,_that.status,_that.establishmentId,_that.establishmentName,_that.initials,_that.accentColor,_that.completedCount,_that.upcomingCount,_that.expiresAt,_that.logoRef,_that.addressLine,_that.answeredAt);case _:
   return null;
 
 }
@@ -221,19 +232,30 @@ return $default(_that.id,_that.status,_that.establishmentId,_that.establishmentN
 
 
 class _MergeRequest implements MergeRequest {
-  const _MergeRequest({required this.id, required this.status, required this.establishmentId, required this.establishmentName, required this.completedCount, required this.upcomingCount, required this.expiresAt});
+  const _MergeRequest({required this.id, required this.status, required this.establishmentId, required this.establishmentName, required this.initials, required this.accentColor, required this.completedCount, required this.upcomingCount, required this.expiresAt, this.logoRef, this.addressLine, this.answeredAt});
   
 
 @override final  String id;
 @override final  MergeRequestStatus status;
 @override final  String establishmentId;
 @override final  String establishmentName;
+/// One or two letters shown while the salon has no logo.
+@override final  String initials;
+/// The color of the ring around the logo, as 0xAARRGGBB.
+@override final  int accentColor;
 /// The visits that happened, counted now.
 @override final  int completedCount;
 /// The appointments still to come, counted now.
 @override final  int upcomingCount;
 /// Until when she can answer, in the time zone of the salon.
 @override final  ZonedDateTime expiresAt;
+/// The address of the logo of the salon; null while it has none.
+@override final  String? logoRef;
+/// Where the salon is ("Centro · Santo Antônio da Platina"); null when
+/// the salon did not say.
+@override final  String? addressLine;
+/// When she answered, in the time zone of the salon; null while it waits.
+@override final  ZonedDateTime? answeredAt;
 
 /// Create a copy of MergeRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -245,18 +267,18 @@ _$MergeRequestCopyWith<_MergeRequest> get copyWith => __$MergeRequestCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MergeRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.establishmentId, establishmentId) || other.establishmentId == establishmentId)&&(identical(other.establishmentName, establishmentName) || other.establishmentName == establishmentName)&&(identical(other.completedCount, completedCount) || other.completedCount == completedCount)&&(identical(other.upcomingCount, upcomingCount) || other.upcomingCount == upcomingCount)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MergeRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.establishmentId, establishmentId) || other.establishmentId == establishmentId)&&(identical(other.establishmentName, establishmentName) || other.establishmentName == establishmentName)&&(identical(other.initials, initials) || other.initials == initials)&&(identical(other.accentColor, accentColor) || other.accentColor == accentColor)&&(identical(other.completedCount, completedCount) || other.completedCount == completedCount)&&(identical(other.upcomingCount, upcomingCount) || other.upcomingCount == upcomingCount)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.logoRef, logoRef) || other.logoRef == logoRef)&&(identical(other.addressLine, addressLine) || other.addressLine == addressLine)&&(identical(other.answeredAt, answeredAt) || other.answeredAt == answeredAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,status,establishmentId,establishmentName,completedCount,upcomingCount,expiresAt);
+    return Object.hash(runtimeType,id,status,establishmentId,establishmentName,initials,accentColor,completedCount,upcomingCount,expiresAt,logoRef,addressLine,answeredAt);
 }
 
 @override
 String toString() {
-    return 'MergeRequest(id: $id, status: $status, establishmentId: $establishmentId, establishmentName: $establishmentName, completedCount: $completedCount, upcomingCount: $upcomingCount, expiresAt: $expiresAt)';
+    return 'MergeRequest(id: $id, status: $status, establishmentId: $establishmentId, establishmentName: $establishmentName, initials: $initials, accentColor: $accentColor, completedCount: $completedCount, upcomingCount: $upcomingCount, expiresAt: $expiresAt, logoRef: $logoRef, addressLine: $addressLine, answeredAt: $answeredAt)';
 }
 
 
@@ -267,7 +289,7 @@ abstract mixin class _$MergeRequestCopyWith<$Res> implements $MergeRequestCopyWi
   factory _$MergeRequestCopyWith(_MergeRequest value, $Res Function(_MergeRequest) _then) = __$MergeRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String id, MergeRequestStatus status, String establishmentId, String establishmentName, int completedCount, int upcomingCount, ZonedDateTime expiresAt
+ String id, MergeRequestStatus status, String establishmentId, String establishmentName, String initials, int accentColor, int completedCount, int upcomingCount, ZonedDateTime expiresAt, String? logoRef, String? addressLine, ZonedDateTime? answeredAt
 });
 
 
@@ -284,16 +306,21 @@ class __$MergeRequestCopyWithImpl<$Res>
 
 /// Create a copy of MergeRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? establishmentId = null,Object? establishmentName = null,Object? completedCount = null,Object? upcomingCount = null,Object? expiresAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? establishmentId = null,Object? establishmentName = null,Object? initials = null,Object? accentColor = null,Object? completedCount = null,Object? upcomingCount = null,Object? expiresAt = null,Object? logoRef = freezed,Object? addressLine = freezed,Object? answeredAt = freezed,}) {
   return _then(_MergeRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MergeRequestStatus,establishmentId: null == establishmentId ? _self.establishmentId : establishmentId // ignore: cast_nullable_to_non_nullable
 as String,establishmentName: null == establishmentName ? _self.establishmentName : establishmentName // ignore: cast_nullable_to_non_nullable
-as String,completedCount: null == completedCount ? _self.completedCount : completedCount // ignore: cast_nullable_to_non_nullable
+as String,initials: null == initials ? _self.initials : initials // ignore: cast_nullable_to_non_nullable
+as String,accentColor: null == accentColor ? _self.accentColor : accentColor // ignore: cast_nullable_to_non_nullable
+as int,completedCount: null == completedCount ? _self.completedCount : completedCount // ignore: cast_nullable_to_non_nullable
 as int,upcomingCount: null == upcomingCount ? _self.upcomingCount : upcomingCount // ignore: cast_nullable_to_non_nullable
 as int,expiresAt: null == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
-as ZonedDateTime,
+as ZonedDateTime,logoRef: freezed == logoRef ? _self.logoRef : logoRef // ignore: cast_nullable_to_non_nullable
+as String?,addressLine: freezed == addressLine ? _self.addressLine : addressLine // ignore: cast_nullable_to_non_nullable
+as String?,answeredAt: freezed == answeredAt ? _self.answeredAt : answeredAt // ignore: cast_nullable_to_non_nullable
+as ZonedDateTime?,
   ));
 }
 

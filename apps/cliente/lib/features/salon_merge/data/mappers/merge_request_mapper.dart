@@ -1,4 +1,5 @@
 import 'package:horelia_cliente/features/appointments/data/mappers/appointment_mapper.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/professional.dart';
 import 'package:horelia_cliente/features/salon_merge/data/models/merge_request_dto.dart';
 import 'package:horelia_cliente/features/salon_merge/domain/entities/merge_request.dart';
 import 'package:horelia_core/horelia_core.dart';
@@ -7,18 +8,43 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Turns the answers and refusals of the merge functions into entities and
 /// failures (spec 008, contracts/rpc-cliente.md, "Pedido de junção").
 abstract final class MergeRequestMapper {
-  /// The request, with its deadline in the time zone of the salon.
-  static MergeRequest toRequest(MergeRequestDto dto) {
+  /// The request, with its dates in the time zone of the salon. [mediaUrl]
+  /// turns the path of the logo in the bucket of the catalog into its
+  /// address. The answer brings no color of the salon: the ring of the logo
+  /// takes the one of the app ([AppointmentMapper.defaultAccent]).
+  static MergeRequest toRequest(
+    MergeRequestDto dto, {
+    required String Function(String path) mediaUrl,
+  }) {
     final zone = AppointmentMapper.timeZone(dto.timezone);
+    final logo = dto.logoPath;
+    final answeredAt = dto.answeredAt;
     return MergeRequest(
       id: dto.id,
       status: status(dto.state),
       establishmentId: dto.establishmentId,
       establishmentName: dto.establishmentName,
+      initials: initialsOf(dto.establishmentName),
+      accentColor: AppointmentMapper.defaultAccent,
       completedCount: dto.completedCount < 0 ? 0 : dto.completedCount,
       upcomingCount: dto.upcomingCount < 0 ? 0 : dto.upcomingCount,
       expiresAt: ZonedDateTime.fromUtc(dto.expiresAt, zone),
+      logoRef: logo == null ? null : mediaUrl(logo),
+      addressLine: addressLine(dto.district, dto.city),
+      answeredAt: answeredAt == null
+          ? null
+          : ZonedDateTime.fromUtc(answeredAt, zone),
     );
+  }
+
+  /// "Centro · Santo Antônio da Platina", leaving out what is blank; null
+  /// when both are.
+  static String? addressLine(String? district, String? city) {
+    final parts = [
+      for (final part in [district, city])
+        if (part != null && part.trim().isNotEmpty) part.trim(),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 
   /// What the database answered to her choice.

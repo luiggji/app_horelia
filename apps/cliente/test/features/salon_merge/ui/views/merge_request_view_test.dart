@@ -21,6 +21,8 @@ final MergeRequest request = MergeRequest(
   status: MergeRequestStatus.pending,
   establishmentId: 'e1',
   establishmentName: 'Studio Bela Flor',
+  initials: 'SF',
+  accentColor: 0xFFB63B64,
   completedCount: 6,
   upcomingCount: 1,
   // 02:30 UTC on the 10th is still the 9th in Brasília.
@@ -119,6 +121,45 @@ void main() {
         );
       });
     }
+
+    testWidgets('the salon with its logo, its name and where it is', (
+      tester,
+    ) async {
+      show(
+        MergeRequestState.pending(
+          request: request.copyWith(
+            logoRef: 'assets/demo/nicho-cabelo.jpg',
+            addressLine: 'Centro · Santo Antônio da Platina',
+          ),
+        ),
+      );
+      await open(tester);
+
+      final logo = tester.widget<HSalonLogo>(find.byType(HSalonLogo));
+      expect(logo.image, isA<AssetImage>());
+      expect(find.text('SF'), findsNothing);
+      expect(find.text('Studio Bela Flor'), findsOneWidget);
+      expect(find.text('Centro · Santo Antônio da Platina'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(l10n.mergeRequestSalonLogo('Studio Bela Flor')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('without a logo, the letters of the salon; without an '
+        'address, only the name', (tester) async {
+      await open(tester);
+
+      final logo = tester.widget<HSalonLogo>(find.byType(HSalonLogo));
+      expect(logo.image, isNull);
+      expect(find.text('SF'), findsOneWidget);
+      expect(find.text('Studio Bela Flor'), findsOneWidget);
+      expect(find.textContaining(' · '), findsNothing);
+      expect(
+        find.bySemanticsLabel(l10n.mergeRequestSalonLogo('Studio Bela Flor')),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('a number that is 0 is left out', (tester) async {
       show(
@@ -281,6 +322,58 @@ void main() {
         find.text(l10n.mergeRequestAnsweredAccepted('Studio Bela Flor')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('accepted before, with the day of the answer in the zone '
+        'of the salon', (tester) async {
+      show(
+        MergeRequestState.accepted(
+          request: request.copyWith(
+            status: MergeRequestStatus.accepted,
+            // 01:00 UTC on the 5th is still the 4th in Brasília.
+            answeredAt: ZonedDateTime.fromUtc(
+              DateTime.utc(2026, 12, 5, 1),
+              EstablishmentTimeZone.saoPaulo,
+            ),
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(
+        find.text(
+          l10n.mergeRequestAnsweredAcceptedOn(
+            '4 de dezembro',
+            'Studio Bela Flor',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(l10n.mergeRequestAnsweredAccepted('Studio Bela Flor')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('declined before, with the day of the answer', (tester) async {
+      show(
+        MergeRequestState.declined(
+          request: request.copyWith(
+            status: MergeRequestStatus.declined,
+            answeredAt: ZonedDateTime.fromUtc(
+              DateTime.utc(2026, 12, 4, 15),
+              EstablishmentTimeZone.saoPaulo,
+            ),
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(
+        find.text(l10n.mergeRequestAnsweredDeclinedOn('4 de dezembro')),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.mergeRequestAnsweredDeclined), findsNothing);
     });
 
     testWidgets('declined before leads to the notifications', (tester) async {

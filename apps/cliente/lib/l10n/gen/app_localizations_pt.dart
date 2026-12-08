@@ -3093,6 +3093,21 @@ class AppLocalizationsPt extends AppLocalizations {
       'Você não aceitou este pedido, e nada mudou no seu histórico.';
 
   @override
+  String mergeRequestAnsweredAcceptedOn(String date, String salon) {
+    return 'Você aceitou este pedido em $date. O histórico que $salon registrou está em Agendamentos.';
+  }
+
+  @override
+  String mergeRequestAnsweredDeclinedOn(String date) {
+    return 'Você não aceitou este pedido em $date, e nada mudou no seu histórico.';
+  }
+
+  @override
+  String mergeRequestSalonLogo(String salon) {
+    return 'Logo de $salon';
+  }
+
+  @override
   String get mergeRequestNotFoundTitle => 'Não encontramos este pedido';
 
   @override

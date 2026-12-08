@@ -30,6 +30,7 @@ class SupabaseMergeRequestRepository implements MergeRequestRepository {
     () => _guard(
       () async => MergeRequestMapper.toRequest(
         MergeRequestDto.read(await _service.get(id)),
+        mediaUrl: _service.mediaUrl,
       ),
     ),
   );

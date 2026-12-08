@@ -22,6 +22,8 @@ final MergeRequest pending = MergeRequest(
   status: MergeRequestStatus.pending,
   establishmentId: 'e1',
   establishmentName: 'Studio Bela Flor',
+  initials: 'SF',
+  accentColor: 0xFFB63B64,
   completedCount: 6,
   upcomingCount: 1,
   expiresAt: ZonedDateTime.fromUtc(

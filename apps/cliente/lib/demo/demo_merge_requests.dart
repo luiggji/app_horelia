@@ -15,6 +15,13 @@ abstract final class DemoMergeRequests {
   /// The appointments still to come on that record.
   static const int upcoming = 1;
 
+  /// The letters of the Studio, in its color: it has no logo here.
+  static const String initials = 'BF';
+  static const int accentColor = 0xFF5E7A64;
+
+  /// Where the Studio is, as the request says it.
+  static const String addressLine = 'Centro · Santo Antônio da Platina';
+
   /// The request seen from [nowUtc]: sent a little before, it ends in six
   /// days at 12:00 in the time zone of the Studio.
   static MergeRequest belaFlor(
@@ -28,6 +35,9 @@ abstract final class DemoMergeRequests {
       status: status,
       establishmentId: studio.id,
       establishmentName: studio.name,
+      initials: initials,
+      accentColor: accentColor,
+      addressLine: addressLine,
       completedCount: completed,
       upcomingCount: upcoming,
       expiresAt: ZonedDateTime.local(
