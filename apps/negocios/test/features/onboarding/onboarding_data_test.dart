@@ -71,6 +71,65 @@ void main() {
       expect(state.hashCode, isNonZero);
     });
 
+    test('the shape of the follow-up: no point among the items', () {
+      // get_onboarding_state after the follow-up of the database (P1-A).
+      final state = OnboardingMapper.fromJson({
+        'listed': false,
+        'status': 'draft',
+        'missing': ['document', 'service'],
+        'required': {
+          'hours': [
+            {'key': 'business_hours', 'done': true},
+          ],
+          'catalog': [
+            {'key': 'service', 'done': false},
+          ],
+          'identity': [
+            {'key': 'cover', 'done': true},
+            {'key': 'accent_color', 'done': true},
+          ],
+          'registration': [
+            {'key': 'name', 'done': true},
+            {'key': 'document', 'done': false},
+            {'key': 'address', 'done': true},
+            {'key': 'whatsapp', 'done': true},
+            {'key': 'contact_email', 'done': true},
+            {'key': 'timezone', 'done': true},
+          ],
+        },
+        'approved_at': null,
+        'recommended': [
+          {'done': false, 'item': 'invite_team', 'skipped': false},
+          {'done': false, 'item': 'web_notifications', 'skipped': false},
+          {'done': false, 'item': 'install', 'skipped': true},
+          {'done': false, 'item': 'agenda_rules', 'skipped': false},
+        ],
+        'has_location': false,
+        'submitted_at': null,
+        'required_done': 8,
+        'return_reason': null,
+        'required_total': 10,
+      });
+      expect(state.required, hasLength(10));
+      expect(state.missing, ['document', 'service']);
+      expect(state.hasLocation, isFalse);
+      expect(state.recommended, hasLength(4));
+      expect(
+        OnboardingMapper.fromJson({
+          'status': 'draft',
+          'required': <String, Object?>{},
+        }).hasLocation,
+        isTrue,
+      );
+      expect(
+        OnboardingState.missingOf(
+          'document,address,whatsapp,contact_email,service,business_hours,'
+          'cover,accent_color',
+        ),
+        hasLength(8),
+      );
+    });
+
     test('the team gets only the status', () {
       final state = OnboardingMapper.fromJson({'status': 'draft'});
       expect(state.full, isFalse);

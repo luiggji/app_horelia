@@ -1,10 +1,12 @@
 import 'package:horelia_negocios/features/access/data/mappers/establishments_mapper.dart';
 import 'package:horelia_negocios/features/onboarding/domain/entities/onboarding.dart';
 
-/// Reads `get_onboarding_state` (spec 010, data-model, migration 4):
+/// Reads `get_onboarding_state` (spec 010, migration M4 and its follow-up):
 /// `{status, required: {registration: [{key, done}], catalog, hours,
-/// identity}, recommended: [{item, done, skipped}], return_reason,
-/// submitted_at, approved_at, listed}`; the team gets only `status`.
+/// identity}, missing, required_done, required_total, recommended: [{item,
+/// done, skipped}], has_location, return_reason, submitted_at,
+/// approved_at, listed}`; the team gets only `status`. The point on the
+/// map is not a required item (P1-A): `has_location` only informs.
 abstract final class OnboardingMapper {
   static OnboardingState fromJson(Object? json) {
     final map = _map(json);
@@ -36,6 +38,7 @@ abstract final class OnboardingMapper {
       submittedAt: _instant(map['submitted_at']),
       approvedAt: _instant(map['approved_at']),
       listed: map['listed'] == true,
+      hasLocation: map['has_location'] != false,
     );
   }
 
