@@ -47,10 +47,12 @@ class DemoSummaryService implements SummaryService {
     );
     final current = year == now.year && month == now.month;
     return {
-      'plan': null,
+      'plan': {'code': 'flor', 'name': 'Flor', 'max_active_staff': 3},
       'active_staff': 4,
       'over_limit': false,
       'trial': {
+        'starts_on': '2026-12-01',
+        'activated': false,
         'days_left': daysLeft.inDays,
         'ends_on': '2026-12-31',
         'ending_soon': daysLeft.inDays <= 7,
