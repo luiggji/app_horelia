@@ -3,12 +3,15 @@
 // second-step"). Called by the person, with her own token (verify_jwt).
 //
 // - POST /verify {factor_id, code}: the code of the authenticator app. The
-//   lock (5 failures in a row, 15 minutes) is checked first, without calling
-//   Auth; then `challenge` and `verify` of Auth go with the token of the
-//   person (never the service role), so the session that comes back is hers,
-//   at aal2. Each answer is counted. The factor may be one she has just
-//   created (its first check), or one already verified.
-// - POST /recover {code}: a recovery code. Same lock and count; a code that
+//   try is counted and checked against the lock (5 failures in a row, 15
+//   minutes) in one statement of the database, before Auth is called (note
+//   R-N5: calls at the same time cannot all pass a lock not yet written);
+//   then `challenge` and `verify` of Auth go with the token of the person
+//   (never the service role), so the session that comes back is hers, at
+//   aal2. A right code clears the count; a call Auth refuses for another
+//   reason gives its try back. The factor may be one she has just created
+//   (its first check), or one already verified.
+// - POST /recover {code}: a recovery code. Same claim and count; a code that
 //   matches is spent, and the factors of the person leave Auth (she creates
 //   one again).
 // - After a right code of the app (verify), the session of the token is
@@ -35,14 +38,17 @@ import { noopReporter, type Reporter } from "../_shared/sentry.ts";
 
 /** The database side, with the service role (private.* of contracts/rpc.md). */
 export interface SecondStepStore {
-  /** The end of the lock in force (UTC ISO), or null when there is none. */
-  lockedUntil(profileId: string): Promise<string | null>;
   /**
-   * private.record_second_step_attempt: counts a failure (locking at the
-   * fifth in a row) or clears the count on a success. Answers the end of
-   * the lock now in force, or null.
+   * public.claim_second_step_attempt: in one statement, refuses while a
+   * lock is in force, or counts the try (locking at the fifth in a row).
+   * Answers whether the try may go on and the end of the lock now in force
+   * (UTC ISO), or null.
    */
-  recordAttempt(profileId: string, ok: boolean): Promise<string | null>;
+  claimAttempt(profileId: string): Promise<AttemptClaim>;
+  /** public.release_second_step_attempt: gives back a try that checked no code. */
+  releaseAttempt(profileId: string): Promise<void>;
+  /** public.record_second_step_attempt with p_ok true: a right code clears the count. */
+  clearAttempts(profileId: string): Promise<void>;
   /**
    * public.record_second_step_session (service role only): marks the
    * session of the token as having passed the second step here.
@@ -58,6 +64,11 @@ export interface SecondStepStore {
    * step done (forbidden) and a request it does not have (not_found).
    */
   resetRequest(callerToken: string, requestId: string): Promise<ResetRequest>;
+}
+
+export interface AttemptClaim {
+  allowed: boolean;
+  lockedUntil: string | null;
 }
 
 export type ResetRequest =
@@ -231,16 +242,8 @@ function refused(lockedUntil: string | null): Response {
   });
 }
 
-function locked(lockedUntil: string): Response {
-  return jsonResponse(409, { code: LOCKED, locked_until: lockedUntil });
-}
-
-/** The lock in force, or null; a lock already past is no lock. */
-async function currentLock(
-  profileId: string,
-  deps: SecondStepDeps,
-): Promise<string | null> {
-  const until = await deps.store.lockedUntil(profileId);
+/** [until] when it is a lock still in force, or null. */
+function inForce(until: string | null, deps: SecondStepDeps): string | null {
   if (!until) {
     return null;
   }
@@ -248,11 +251,21 @@ async function currentLock(
   return Number.isNaN(end) || end <= (deps.now ?? Date.now)() ? null : until;
 }
 
-/** Counts a failure and answers 409, locked when it was the fifth in a row. */
-async function failure(profileId: string, deps: SecondStepDeps): Promise<Response> {
-  const until = await deps.store.recordAttempt(profileId, false);
-  const end = until ? Date.parse(until) : NaN;
-  return refused(!Number.isNaN(end) && end > (deps.now ?? Date.now)() ? until : null);
+/**
+ * Claims the try before any code is checked. Answers the refusal to send
+ * when the person is locked, or the lock this try put (the fifth in a row),
+ * to answer if the code turns out wrong.
+ */
+async function claim(
+  profileId: string,
+  deps: SecondStepDeps,
+): Promise<{ refusal: Response } | { lockIfWrong: string | null }> {
+  const claimed = await deps.store.claimAttempt(profileId);
+  const until = inForce(claimed.lockedUntil, deps);
+  if (!claimed.allowed) {
+    return { refusal: refused(until ?? claimed.lockedUntil) };
+  }
+  return { lockIfWrong: until };
 }
 
 async function verify(
@@ -264,25 +277,27 @@ async function verify(
   reporter: Reporter,
 ): Promise<Response> {
   const { profileId } = caller;
-  const lock = await currentLock(profileId, deps);
-  if (lock) {
+  const claimed = await claim(profileId, deps);
+  if ("refusal" in claimed) {
     logEvent("second_step_verify", { code: LOCKED });
-    return locked(lock);
+    return claimed.refusal;
   }
   const challenge = await deps.auth.challenge(token, factorId);
   if (!challenge.ok) {
+    await deps.store.releaseAttempt(profileId);
     return authRefusal("verify", "challenge", challenge, reporter);
   }
   const verified = await deps.auth.verify(token, factorId, challenge.body.id, code);
   if (!verified.ok) {
     if (verified.errorCode === "mfa_verification_failed") {
-      const response = await failure(profileId, deps);
+      // Already counted by the claim.
       logEvent("second_step_verify", { code: INVALID });
-      return response;
+      return refused(claimed.lockIfWrong);
     }
+    await deps.store.releaseAttempt(profileId);
     return authRefusal("verify", "verify", verified, reporter);
   }
-  await deps.store.recordAttempt(profileId, true);
+  await deps.store.clearAttempts(profileId);
   // Auth keeps the session of the token on verify (same session_id, now at
   // aal2): the mark goes to it.
   await deps.store.recordSession(profileId, caller.sessionId);
@@ -303,17 +318,17 @@ async function recover(
     logEvent("second_step_recover", { code: "not_configured" });
     return errorResponse(500, "server_misconfigured");
   }
-  const lock = await currentLock(profileId, deps);
-  if (lock) {
+  const claimed = await claim(profileId, deps);
+  if ("refusal" in claimed) {
     logEvent("second_step_recover", { code: LOCKED });
-    return locked(lock);
+    return claimed.refusal;
   }
   if (!(await deps.store.useRecoveryCode(profileId, code))) {
-    const response = await failure(profileId, deps);
+    // Already counted by the claim.
     logEvent("second_step_recover", { code: INVALID });
-    return response;
+    return refused(claimed.lockIfWrong);
   }
-  await deps.store.recordAttempt(profileId, true);
+  await deps.store.clearAttempts(profileId);
   // No mark for this session (note R-N4): see the top of this file. The
   // reset below also removes the marks she had (B3).
   // The code is spent: deleting the factors is tried twice before giving up,
@@ -374,7 +389,7 @@ async function adminReset(
 /**
  * A refusal of Auth that is not a wrong code: a factor that is not the
  * person's (400), too many calls (429) or Auth down (503). None counts as
- * an attempt.
+ * an attempt: the caller gives the claimed try back first.
  */
 function authRefusal(
   step: string,
