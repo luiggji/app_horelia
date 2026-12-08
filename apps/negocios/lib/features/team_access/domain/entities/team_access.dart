@@ -27,7 +27,6 @@ class TeamInvitation {
     this.expiresAt,
     this.emailMasked,
     this.emailFailed = false,
-    this.acceptedEmail,
   });
 
   final String id;
@@ -37,21 +36,16 @@ class TeamInvitation {
   /// The e-mail could not be sent: "Copiar link".
   final bool emailFailed;
 
-  /// Who accepted by the link, for the owner to confirm (FR-060).
-  final String? acceptedEmail;
-
   @override
   bool operator ==(Object other) =>
       other is TeamInvitation &&
       other.id == id &&
       other.expiresAt == expiresAt &&
       other.emailMasked == emailMasked &&
-      other.emailFailed == emailFailed &&
-      other.acceptedEmail == acceptedEmail;
+      other.emailFailed == emailFailed;
 
   @override
-  int get hashCode =>
-      Object.hash(id, expiresAt, emailMasked, emailFailed, acceptedEmail);
+  int get hashCode => Object.hash(id, expiresAt, emailMasked, emailFailed);
 
   @override
   String toString() => 'TeamInvitation(***)';

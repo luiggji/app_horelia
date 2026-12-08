@@ -6,8 +6,8 @@ import 'package:horelia_negocios/features/team_access/domain/entities/team_acces
 /// `[{staff_member_id, display_name, membership_id, role, access,
 /// invitation: {id, expires_at, email_masked, email_failed}}]`. An
 /// invitation by e-mail to someone with no record yet comes with no name:
-/// the masked e-mail names it. `is_me` and `accepted_email` are read when
-/// they come.
+/// the masked e-mail names it. Her own line is told by the screen (her
+/// record in `get_my_access`); `is_me` is read when it comes.
 abstract final class TeamAccessMapper {
   static List<TeamAccessEntry> listFromJson(Object? json) => [
     if (json is List)
@@ -36,7 +36,6 @@ abstract final class TeamAccessMapper {
               expiresAt: _instant(invitation['expires_at']),
               emailMasked: _text(invitation['email_masked']),
               emailFailed: invitation['email_failed'] == true,
-              acceptedEmail: _text(invitation['accepted_email']),
             ),
     );
   }

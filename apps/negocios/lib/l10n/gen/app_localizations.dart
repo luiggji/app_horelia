@@ -9885,12 +9885,6 @@ abstract class AppLocalizations {
   /// **'Aguardando a sua confirmação'**
   String get teamAccessAwaiting;
 
-  /// No description provided for @teamAccessAwaitingFrom.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aceitou pelo link: {email}'**
-  String teamAccessAwaitingFrom(String email);
-
   /// No description provided for @teamAccessNone.
   ///
   /// In pt, this message translates to:

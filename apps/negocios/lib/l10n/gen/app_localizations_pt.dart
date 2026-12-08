@@ -6222,11 +6222,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get teamAccessAwaiting => 'Aguardando a sua confirmação';
 
   @override
-  String teamAccessAwaitingFrom(String email) {
-    return 'Aceitou pelo link: $email';
-  }
-
-  @override
   String get teamAccessNone => 'Sem acesso';
 
   @override
