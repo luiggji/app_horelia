@@ -625,13 +625,111 @@ void main() {
       expect(appointment.review, isNull);
     });
 
+    test('a visit that can be reviewed, and one past the 30 days', () {
+      final open = _appointment('get_my_appointment.can_review');
+      _expectWhole(open);
+      expect(open.canReview, isTrue);
+      expect(open.reviewDeadline, isNotNull);
+      expect(open.reviewDeadline!.zone, open.start.zone);
+      expect(open.review, isNull);
+
+      final late = _appointment('get_my_appointment.review_deadline_passed');
+      _expectWhole(late);
+      expect(late.canReview, isFalse);
+      expect(late.review, isNull);
+      final raw =
+          _fixture('get_my_appointment.review_deadline_passed')!
+              as Map<String, dynamic>;
+      expect(
+        late.reviewDeadline!.utc,
+        DateTime.parse(raw['review_deadline'] as String).toUtc(),
+      );
+    });
+
+    // appointment_json with her review in each review.status: the expected
+    // values come from the files themselves.
+    for (final (suffix, status) in [
+      ('review_published', MyReviewStatus.published),
+      ('review_replaced', MyReviewStatus.replaced),
+      ('review_taken_down', MyReviewStatus.takenDown),
+      ('review_cancelled_no_show', MyReviewStatus.cancelledNoShow),
+    ]) {
+      test('the appointment with her review $status', () {
+        final name = 'get_my_appointment.$suffix';
+        final appointment = _appointment(name);
+        _expectWhole(appointment);
+        final raw =
+            (_fixture(name)! as Map<String, dynamic>)['review']
+                as Map<String, dynamic>;
+        final review = appointment.review!;
+        expect(appointment.canReview, isFalse);
+        expect(review.id, raw['id']);
+        expect(review.status, status);
+        expect(review.rating, raw['rating']);
+        expect(
+          review.publishedAt.utc,
+          DateTime.parse(raw['published_at'] as String).toUtc(),
+        );
+        expect(review.publishedAt.zone, appointment.start.zone);
+        expect(review.takenDownReason, raw['taken_down_reason']);
+        expect(
+          status == MyReviewStatus.takenDown,
+          review.takenDownReason != null,
+        );
+        expect(
+          review.replacedByPublishedAt?.utc,
+          switch (raw['replaced_by_published_at']) {
+            final String at => DateTime.parse(at).toUtc(),
+            _ => null,
+          },
+        );
+        expect(
+          status == MyReviewStatus.replaced,
+          review.replacedByPublishedAt != null,
+        );
+      });
+    }
+
+    test('list_my_appointments past, with a review and without', () {
+      final past = AppointmentMapper.toPast(
+        MyAppointmentsDto.read(_fixture('list_my_appointments.past.reviews')),
+        mediaUrl: _media,
+      );
+      expect(past, isNotEmpty);
+      for (final appointment in past) {
+        _expectWhole(appointment);
+        expect(appointment.isUpcoming, isFalse);
+        expect(appointment.reviewDeadline, isNotNull);
+      }
+      expect(
+        past
+            .where((appointment) => appointment.review != null)
+            .map((appointment) => appointment.review!.status),
+        [MyReviewStatus.published],
+      );
+    });
+
     test('the summary of the deletion counts her reviews', () {
-      final summary = AccountMapper.deletionSummaryOf(
+      final none = AccountMapper.deletionSummaryOf(
         _fixture('get_account_deletion_summary'),
         email: 'cliente@email.com',
       );
-      expect(summary.liveReviews, 0);
-      expect(summary.reviewPhotos, 0);
+      expect(none.liveReviews, 0);
+      expect(none.reviewPhotos, 0);
+
+      final raw =
+          _fixture('get_account_deletion_summary.reviews')!
+              as Map<String, dynamic>;
+      final some = AccountMapper.deletionSummaryOf(
+        raw,
+        email: 'cliente@email.com',
+      );
+      expect(some.liveReviews, raw['live_reviews']);
+      expect(some.reviewPhotos, raw['review_photos']);
+      expect(some.liveReviews, greaterThan(0));
+      expect(some.reviewPhotos, greaterThan(0));
+      expect(some.pushDevices, raw['push_devices']);
+      expect(some.upcomingAppointments, raw['upcoming_appointments']);
     });
 
     test('claim_store_review_prompt answers yes or no', () {
