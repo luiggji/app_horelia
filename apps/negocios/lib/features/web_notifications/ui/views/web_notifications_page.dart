@@ -115,7 +115,7 @@ class _Notices extends StatelessWidget {
 
   /// "Agora não": back to the salon.
   void goToAgenda(BuildContext context) =>
-      SalonHomeRoute(establishmentId: establishmentId).go(context);
+      AgendaRoute(establishmentId: establishmentId).go(context);
 }
 
 class _StatusCard extends StatelessWidget {

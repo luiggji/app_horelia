@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/access/approval_seen.dart';
 import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/failure_messages.dart';
@@ -583,6 +584,10 @@ class _Live extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = HoreliaColors.of(context);
+    // Seen once: the next entry opens the agenda (EST-10).
+    if (getIt.isRegistered<ApprovalSeenStore>()) {
+      getIt<ApprovalSeenStore>().markSeen(establishmentId);
+    }
     return HCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

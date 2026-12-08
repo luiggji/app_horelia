@@ -66,8 +66,18 @@ abstract final class GatePaths {
   /// The first screen of [establishmentId] for her: the first steps for
   /// an owner of a salon not on the air yet (FR-008), the agenda for the
   /// others.
-  static String home(String establishmentId, SalonAccess? access) =>
-      access != null && AccessGate.opensFirstSteps(access)
+  /// [approvalSeen] false: the owner of an approved salon sees once that
+  /// it is on the air (EST-10).
+  static String home(
+    String establishmentId,
+    SalonAccess? access, {
+    bool approvalSeen = true,
+  }) =>
+      access != null &&
+          (AccessGate.opensFirstSteps(access) ||
+              !approvalSeen &&
+                  access.isOwner &&
+                  access.establishmentStatus == EstablishmentStatus.approved)
       ? '/e/$establishmentId/start'
       : '/e/$establishmentId/agenda';
 
@@ -78,7 +88,12 @@ abstract final class GatePaths {
 
 /// Where [uri] goes for [access] in [establishmentId], or null to stay.
 /// The screen a stop opens never stops on itself.
-String? gateLocation(SalonAccess access, String establishmentId, Uri uri) {
+String? gateLocation(
+  SalonAccess access,
+  String establishmentId,
+  Uri uri, {
+  bool approvalSeen = true,
+}) {
   final stop = gateStop(access);
   final terms = GatePaths.terms(establishmentId);
   final location = switch (stop) {
@@ -99,7 +114,7 @@ String? gateLocation(SalonAccess access, String establishmentId, Uri uri) {
   // The address of the salon alone (`/e/<id>`) opens her first screen.
   if (uri.pathSegments.length == 2 ||
       uri.pathSegments.length == 3 && uri.pathSegments[2].isEmpty) {
-    return GatePaths.home(establishmentId, access);
+    return GatePaths.home(establishmentId, access, approvalSeen: approvalSeen);
   }
   return null;
 }
@@ -117,7 +132,11 @@ class AccessGate extends ChangeNotifier {
     this._clock = const SystemClock(),
     this.fresh = const Duration(minutes: 1),
     this.onSessionEnded,
+    this.approvalSeen,
   });
+
+  /// Whether the owner already saw her salon go on the air (EST-10).
+  final bool Function(String establishmentId)? approvalSeen;
 
   final EstablishmentsRepository _establishments;
   final Clock _clock;
@@ -151,7 +170,12 @@ class AccessGate extends ChangeNotifier {
         : (await refresh(id)).valueOrNull;
     if (access == null) return null;
     if (access.sessionEnded) unawaited(_endSession());
-    return gateLocation(access, id, uri);
+    return gateLocation(
+      access,
+      id,
+      uri,
+      approvalSeen: approvalSeen?.call(id) ?? true,
+    );
   }
 
   /// Reads [establishmentId] again; tells the router when it changed.

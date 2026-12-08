@@ -943,7 +943,7 @@ class SummaryRoute extends GoRouteData with $SummaryRoute {
 }
 
 /// NGW-37, the notices of this browser; only with the public VAPID key
-/// (without it the address opens the salon).
+/// (without it the address opens the agenda).
 @TypedGoRoute<WebNotificationsRoute>(path: WebNotificationsRoute.path)
 class WebNotificationsRoute extends GoRouteData with $WebNotificationsRoute {
   const WebNotificationsRoute({required this.establishmentId});
@@ -956,7 +956,7 @@ class WebNotificationsRoute extends GoRouteData with $WebNotificationsRoute {
   String? redirect(BuildContext context, GoRouterState state) =>
       webNoticesEnabled()
       ? null
-      : SalonHomeRoute(establishmentId: establishmentId).location;
+      : AgendaRoute(establishmentId: establishmentId).location;
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
