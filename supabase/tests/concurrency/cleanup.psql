@@ -67,15 +67,15 @@ delete from public.establishments where id in (select id from run_ids_009);
 delete from public.profiles where id in (select id from run_ids_009);
 delete from auth.users where id in (select id from run_ids_009);
 delete from pgmq.q_agenda_openings where (message ->> 'establishment_id')::uuid in (select id from run_ids_009);
--- Spec 008: the salons, owners and clients scenarios 22 to 31 create for
--- themselves (labels *:s22-1 ... *:s31-N, and the clients of the merge and of
--- the shared professional).
+-- Spec 008: the salons, owners and clients scenarios 22 to 32 create for
+-- themselves (labels *:s22-1 ... *:s32-N, and the clients of the merge and of
+-- the shared professional), and the ones of scenario 34 (spec 005, *:s34-1).
 create temp table run_ids_008 on commit drop as
 select tests.ref(md5(:'run')::uuid, l) as id
 from (
   select x || ':' || s || '-' || n as l
   from unnest(array['salon', 'owner', 'client']) as x,
-    unnest(array['s22', 's23', 's24', 's25', 's26', 's27', 's28', 's29', 's30', 's31', 's32']) as s, generate_series(1, 10) as n
+    unnest(array['s22', 's23', 's24', 's25', 's26', 's27', 's28', 's29', 's30', 's31', 's32', 's34']) as s, generate_series(1, 10) as n
   union all select unnest(array['client:s29-ana', 'client:s30-livia'])
 ) as t;
 do $$
