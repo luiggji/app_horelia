@@ -455,3 +455,116 @@ no ADR-0038.
 seguintes). Não segura o banco.
 
 Os baixos podem seguir para depois do envio, com dono e tarefa.
+
+---
+
+## Reconferência de 08/12/2026
+
+**Alvo**:
+
+- o banco em `origin/fix/010-db-follow-ups` (F93, `HEAD` = `6eac0d2f`), sobre
+  `origin/feat/010-db-access`. São dez migrations, `20261205120900` a `20261205121800`, e o pgTAP
+  novo `191_security_review`;
+- as funções, o `horelia_auth` e a ferramenta em `origin/fix/010-functions-security` (F95), os
+  commits `677e0be2` a `70575e27`.
+
+Cada ramo foi lido e rodado num `git worktree` separado, contra a pilha local. Só leitura, nada
+na nuvem.
+
+A migration `20261205121900` (o `plan_usage` sem limite quando não há plano ativado) **ainda
+não estava no ramo** quando conferi (`git fetch` às 00h de 08/12). **Ficou de fora** desta
+reconferência.
+
+### O que rodou
+
+| Verificação | Resultado |
+|---|---|
+| `db reset` (até `20261205121800`) | ok |
+| `test db` | 98 arquivos, **3465 testes, PASS** |
+| `db lint --schema public,private --fail-on error` | sem erro |
+| Disputa, cenários 1 a 33 | 168 checagens, 0 falhas, um vencedor em cada cenário; cenário 33 com as mesmas 8 checagens verdes |
+| `deno fmt --check`, `deno lint`, `deno check --frozen` (F95) | ok |
+| `deno test --frozen --allow-env` (F95) | **200 passed, 0 failed** |
+| `deno test` em `tools/web_push` | 7 passed, 1 ignorado |
+| `flutter test` em `packages/horelia_auth` (F95) | 82 verdes |
+| `dart test` em `tools/catalog_import` (F95) | 164 verdes |
+| Ataques A1 a A13 de novo, mais os grupos novos R1 a R5 | abaixo |
+
+Os testes das funções usam banco, Auth e serviço de push falsos. Não há teste que ligue a
+function ao banco da F93. A ligação entre as duas pontas (a function grava a marca, a porta a
+exige) foi conferida lendo o código e com os ataques R1 no banco.
+
+### Achados da primeira rodada
+
+| Achado | Situação | Prova |
+|---|---|---|
+| **M1** (trava contornável pelo Auth direto) | **corrigido** | `private.second_step_sessions` e `record_second_step_session` (só `service_role`). `second_step_ok` passa a exigir a marca da sessão do token, e a function grava a marca depois de um `verify` que passou pela trava. R1: com `aal2` e TOTP de agora, mas sem a marca, a resposta é `second_step_required` e o RLS dá 0 linhas. A marca de outra sessão também dá 0 linhas. Com a marca, passa. A cliente chamando `record_second_step_session` recebe `permission denied`. O `horelia_auth` passa a verificar pela function (`second-step/verify`) e recebe a sessão nova dela. |
+| **B3** (reset sem encerrar o `aal2`) | **corrigido** | `reset_second_factor` apaga as marcas. R1: depois do reset, `second_step_required`. |
+| **M2** (saída global fora do salão) | **corrigido no painel; aceito no app da cliente** | `session_is_live` agora vale em `is_platform_admin`, `create_recovery_codes`, `mark_shared_device_session`, `accept_invitation` e `register_web_push_subscription`. `create_recovery_codes` passa a exigir `second_step_ok`. R2, com a sessão encerrada: o admin lê 0 linhas do `audit_log`, e `admin_extend_trial` e `approve_establishment` dão `forbidden`. Os códigos de recuperação, a inscrição de aviso e o aceite do convite dão `session_ended`. O app da cliente segue funcionando por até 1 hora, como o dono aceitou (comentário da `20261205121300`). Ver R-N1. |
+| **B2** (aviso sem a porta) | **corrigido** | `sign_out_everywhere` apaga as inscrições da pessoa (R2: 0 depois). `web_push_targets` só serve a quem passa pela porta (`passes_door_offline`). Isso foi lido no código, não provado com envio. |
+| **M3** (SSRF no endereço do aviso) | **corrigido** | No banco, `private.is_known_push_endpoint`. R3 recusa `169.254.169.254`, `fcm…@evil`, a porta `:8443`, `fcm.googleapis.com.evil.example` e `…notify.windows.com.example.org`, e aceita `wns2-…notify.windows.com`. Na function, `isPushServiceEndpoint` faz a mesma lista, sem porta e sem usuário, e o envio usa `redirect: "manual"` com no máximo 5 em paralelo. O banco guarda no máximo 10 inscrições por pessoa. |
+| **B1** (tomada da inscrição) | **corrigido** | R3: `push_subscription_taken` quando as chaves são outras. |
+| **M4** (e-mail em claro no `audit_log`) | **corrigido** | O gatilho mascara (`d***@gmail.com`), e as linhas antigas foram reescritas. A varredura dá 0 e-mails em claro no `audit_log`. |
+| **B5** (`UPDATE` direto) | **corrigido em parte** | `latitude`, `longitude` e `listed` dão `permission denied` (R5). Ver R-N2. |
+| **B6** (fotos sem a porta) | **corrigido** | `can_read_review_media` usa `private.has_role`. Isso foi lido no código, sem prova com arquivo no Storage. |
+| **B7**, ferramenta | **corrigido** | `browserCommand` só abre `https` (ou `http` local) e não usa shell. O gerador VAPID grava a chave privada num arquivo `0600` (`createNew`), fora da tela. |
+| **B4** e a parte web do **B7** | **pendentes, com a F90** | Ver "O que falta" abaixo. |
+
+Os ataques A1 a A13 da primeira rodada deram o mesmo resultado ou passaram a ser recusados. Só
+três linhas mudaram, todas para mais fechado:
+
+- A6, controle com token feito à mão: agora dá 0 linhas, porque o token não tem a marca da
+  function. É o esperado depois do M1.
+- A11: `UPDATE` direto de latitude passou a dar `permission denied`.
+- A12 e A13: viraram recusa.
+
+A10 continua igual: `invitation_email_mismatch` e `other_email` com o e-mail mascarado.
+
+### Notas da reconferência (sem correção pedida antes do envio)
+
+- **R-N1.** A FR-029 (`spec.md:740`) ainda diz "no Negócios e no app da cliente na consulta
+  seguinte", e a linha 978 diz que vale para os dois apps. A decisão do dono (até 1 hora no app
+  da cliente) está só no comentário da migration e em `decisions.md`. Sugiro alinhar o texto da
+  spec, frente de specs.
+- **R-N2.** Continuam abertos para escrita direta da dona:
+  - em `establishments`: `slug`, `name` e `timezone`;
+  - as quatro colunas de `establishments_private`.
+
+  R5 mostra que `slug` e `contact_email` passam. A validação (`establishments_validate`) e o
+  histórico, agora mascarado, continuam valendo. O que se perde é só a recusa
+  `slug_unavailable` com a mensagem certa e o registro `establishment.registration_updated`.
+  Fica baixo.
+- **R-N3.** `save_establishment_registration` ainda aceita `latitude` e `longitude` vindos da
+  dona. A P1-A ("a Horélia põe o ponto") vale pela tela, não pelo banco. Parece de propósito,
+  para quando o mapa existir. Se não for, tirar as duas chaves da lista da função.
+- **R-N4.** Na recuperação por código (`/recover`), a function grava a marca da sessão (ainda
+  `aal1`) e depois zera o fator. Se a pessoa cadastrar um fator novo na mesma sessão chamando o
+  Auth direto, a marca já existe e a porta passa sem a trava. Só chega aqui quem acabou de usar
+  um código de recuperação válido, então o risco é baixo. Para fechar, gravar a marca só no
+  `verify`, ou apagar as marcas no reset que vem do `/recover`.
+- **R-N5.** A disputa entre `/verify` em paralelo (todos leem a trava antes do primeiro erro ser
+  contado) continua. Com códigos de 6 dígitos, isso dá algumas tentativas a mais por rajada.
+  Fica como nota.
+
+### O que falta para B4 e a parte web do B7 (F90)
+
+- **B4.**
+  - Ligar a `PanelSessionStorage` no `bootstrap.dart` do Negócios e chamar `useSharedDevice`
+    na tela de entrar, antes do pedido do código.
+  - Recusar a sessão que chega das outras abas pelo `BroadcastChannel` numa aba de computador
+    do salão.
+  - Decidir o que fazer com o `sessionStorage` que o navegador devolve em "reabrir aba"
+    (desistir dele ou apoiar no limite de 8 horas do servidor) e registrar na spec.
+- **B7 web.**
+  - `Strict-Transport-Security` com `includeSubDomains` quando houver domínio próprio.
+  - `Cross-Origin-Opener-Policy: same-origin`.
+  - A checagem `check_negocios_csp.sh` exigindo `X-Content-Type-Options`, `Referrer-Policy` e
+    `Permissions-Policy`.
+
+### Veredito da reconferência
+
+- **Banco da 010 (até `6eac0d2f`): pode enviar.** Os quatro médios e os baixos de banco estão
+  corrigidos e provados na pilha. As notas R-N1 a R-N5 não seguram o envio. A `20261205121900`
+  não foi revisada: se entrar no mesmo push, precisa de uma leitura antes.
+- **Funções da 010 (até `70575e27`): pode enviar.** O canal `web_push` continua desligado até a
+  T116.
