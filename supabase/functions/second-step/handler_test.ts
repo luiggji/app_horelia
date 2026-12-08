@@ -52,6 +52,8 @@ function fakeWorld(options: {
   adminStatus?: number;
 } = {}) {
   let now = T0;
+  let claims = 0;
+  let releases = 0;
   const attempts = { failures: 0, lockedUntil: null as string | null };
   const recoveryCodes = new Set([RECOVERY]);
   const resets: Array<[string, string, string]> = [];
@@ -68,20 +70,35 @@ function fakeWorld(options: {
   const deps: SecondStepDeps = {
     now: () => now,
     project: { url: "https://proj.supabase.test", serviceRoleKey: SERVICE_KEY },
+    // As private.claim_second_step_attempt and its two companions.
     store: {
-      lockedUntil: () => Promise.resolve(attempts.lockedUntil),
-      recordAttempt(_profileId, success) {
-        if (success) {
+      claimAttempt() {
+        claims++;
+        if (attempts.lockedUntil && Date.parse(attempts.lockedUntil) <= now) {
           attempts.failures = 0;
           attempts.lockedUntil = null;
-        } else {
-          attempts.failures++;
-          if (attempts.failures >= 5) {
-            attempts.failures = 0;
-            attempts.lockedUntil = new Date(now + 15 * MINUTE).toISOString();
-          }
         }
-        return Promise.resolve(attempts.lockedUntil);
+        if (attempts.lockedUntil) {
+          return Promise.resolve({ allowed: false, lockedUntil: attempts.lockedUntil });
+        }
+        attempts.failures++;
+        if (attempts.failures >= 5) {
+          attempts.lockedUntil = new Date(now + 15 * MINUTE).toISOString();
+        }
+        return Promise.resolve({ allowed: true, lockedUntil: attempts.lockedUntil });
+      },
+      releaseAttempt() {
+        releases++;
+        if (attempts.failures > 0) {
+          attempts.failures--;
+          if (attempts.failures < 5) attempts.lockedUntil = null;
+        }
+        return Promise.resolve();
+      },
+      clearAttempts() {
+        attempts.failures = 0;
+        attempts.lockedUntil = null;
+        return Promise.resolve();
       },
       recordSession(profileId, sessionId) {
         sessions.push([profileId, sessionId]);
@@ -147,6 +164,8 @@ function fakeWorld(options: {
     authCalls,
     adminCalls,
     factors: () => factors,
+    claims: () => claims,
+    releases: () => releases,
     advance: (ms: number) => (now += ms),
   };
 }
@@ -251,6 +270,7 @@ Deno.test("verify: the fifth wrong code locks for 15 minutes, and then Auth is n
 
 Deno.test("verify: a lock that is past is no lock: the right code goes through", async () => {
   const world = fakeWorld();
+  world.attempts.failures = 5;
   world.attempts.lockedUntil = new Date(T0 + 15 * MINUTE).toISOString();
   world.advance(15 * MINUTE + 1);
   const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
@@ -271,6 +291,63 @@ Deno.test("verify: a factor that is not hers or Auth refusing never counts as an
   const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), down.deps));
   deepStrictEqual(res, { status: 503, body: { code: "auth_unavailable" } });
   strictEqual(world.attempts.failures + down.attempts.failures, 0);
+});
+
+Deno.test("verify: the try is claimed before Auth is called, once per call (R-N5)", async () => {
+  const world = fakeWorld();
+  world.deps.auth.challenge = () => {
+    world.authCalls.push("challenge");
+    strictEqual(world.attempts.failures, 1, "counted before the code is checked");
+    return Promise.resolve({ ok: true, body: { id: "challenge-1" } });
+  };
+  await handleSecondStep(post("verify", verifyBody("000000")), world.deps);
+  strictEqual(world.claims(), 1);
+  strictEqual(world.attempts.failures, 1, "a wrong code is not counted twice");
+});
+
+Deno.test("verify: ten wrong codes at once never check more than five (R-N5)", async () => {
+  const world = fakeWorld();
+  const answers = await Promise.all(
+    Array.from(
+      { length: 10 },
+      () => handleSecondStep(post("verify", verifyBody("000000")), world.deps).then(answer),
+    ),
+  );
+  strictEqual(world.authCalls.filter((c) => c === "verify").length, 5);
+  strictEqual(
+    answers.filter((a) => a.body.code === LOCKED).length,
+    6,
+    "the fifth and the five refused",
+  );
+  strictEqual(answers.filter((a) => a.body.code === INVALID).length, 4);
+  strictEqual(world.attempts.failures, 5);
+});
+
+Deno.test("verify: the fifth try is right: it goes through and clears the lock it put", async () => {
+  const world = fakeWorld();
+  world.attempts.failures = 4;
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  strictEqual(res.status, 200);
+  deepStrictEqual(world.attempts, { failures: 0, lockedUntil: null });
+});
+
+Deno.test("verify: a call Auth refuses for another reason gives its try back", async () => {
+  const world = fakeWorld();
+  world.attempts.failures = 4;
+  await handleSecondStep(
+    post("verify", { factor_id: "f2000000-0000-4000-8000-000000000002", code: RIGHT }),
+    world.deps,
+  );
+  deepStrictEqual(
+    world.attempts,
+    { failures: 4, lockedUntil: null },
+    "the fifth claim was given back",
+  );
+  strictEqual(world.releases(), 1);
+  const down = fakeWorld({ authDown: true });
+  await handleSecondStep(post("verify", verifyBody(RIGHT)), down.deps);
+  strictEqual(down.attempts.failures, 0);
+  strictEqual(down.releases(), 1);
 });
 
 Deno.test("the input is checked by zod; no token or a token Auth refuses is 401", async () => {
@@ -299,6 +376,7 @@ Deno.test("the input is checked by zod; no token or a token Auth refuses is 401"
   const get = new Request("http://localhost/second-step/verify", { method: "GET" });
   strictEqual((await handleSecondStep(get, world.deps)).status, 405);
   strictEqual(world.attempts.failures, 0, "a malformed request is not an attempt");
+  strictEqual(world.claims(), 0, "nor claims one");
 });
 
 Deno.test("recover: a matching code is spent, the factors leave Auth, the history is written", async () => {
@@ -442,7 +520,7 @@ Deno.test("without the project config, recover and admin-reset fail closed", asy
 Deno.test("an unexpected error answers 500 and goes to Sentry with no data of the person", async () => {
   const sentry = fakeSentryFetch();
   const world = fakeWorld();
-  world.deps.store.lockedUntil = () => Promise.reject(new Error(`db down for ${USER}`));
+  world.deps.store.claimAttempt = () => Promise.reject(new Error(`db down for ${USER}`));
   world.deps.reporter = createReporter({
     dsn: "https://k@o0.ingest.sentry.io/1",
     fetch: sentry.fetch,

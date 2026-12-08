@@ -67,24 +67,35 @@ const auth: UserAuth = {
 function store(): SecondStepStore {
   const client = serviceClient();
   return {
-    async lockedUntil(profileId) {
-      const { data, error } = await client.rpc("second_step_locked_until", {
+    async claimAttempt(profileId) {
+      const { data, error } = await client.rpc("claim_second_step_attempt", {
         p_profile_id: profileId,
       });
       if (error) {
-        throw new Error("lock_read_failed");
+        throw new Error("claim_failed");
       }
-      return typeof data === "string" ? data : null;
+      const row = data as { allowed?: unknown; locked_until?: unknown } | null;
+      return {
+        allowed: row?.allowed === true,
+        lockedUntil: typeof row?.locked_until === "string" ? row.locked_until : null,
+      };
     },
-    async recordAttempt(profileId, ok) {
-      const { data, error } = await client.rpc("record_second_step_attempt", {
+    async releaseAttempt(profileId) {
+      const { error } = await client.rpc("release_second_step_attempt", {
         p_profile_id: profileId,
-        p_ok: ok,
+      });
+      if (error) {
+        throw new Error("release_failed");
+      }
+    },
+    async clearAttempts(profileId) {
+      const { error } = await client.rpc("record_second_step_attempt", {
+        p_profile_id: profileId,
+        p_ok: true,
       });
       if (error) {
         throw new Error("record_failed");
       }
-      return typeof data === "string" ? data : null;
     },
     async recordSession(profileId, sessionId) {
       const { error } = await client.rpc("record_second_step_session", {
