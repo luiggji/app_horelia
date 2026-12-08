@@ -3,10 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/demo/demo_ids.dart';
+import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
+import 'package:horelia_negocios/features/access/domain/entities/salon_access.dart';
+import 'package:horelia_negocios/features/access/domain/repositories/establishments_repository.dart';
+import 'package:horelia_negocios/features/team_access/domain/entities/team_access.dart';
 import 'package:horelia_negocios/features/team_access/domain/repositories/team_access_repository.dart';
 import 'package:horelia_negocios/features/team_access/ui/views/team_access_page.dart';
 import 'package:mocktail/mocktail.dart';
@@ -14,6 +19,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../helpers/test_app.dart';
 
 class _MockRepository extends Mock implements TeamAccessRepository;
+
+class _MockEstablishments extends Mock implements EstablishmentsRepository;
 
 // Spec 010, T082: NGW-35 with the four situations, inviting by e-mail and
 // by link, confirming, changing the role, taking away and the refusals.
@@ -47,13 +54,55 @@ void main() {
     expect(find.text('Marina Alves · ${l10n.teamAccessYou}'), findsOneWidget);
     expect(find.text(l10n.teamAccessWithAccess), findsNWidgets(3));
     expect(find.text(l10n.teamAccessAwaiting), findsOneWidget);
-    expect(
-      find.text(l10n.teamAccessAwaitingFrom('bianca.reis@email.com')),
-      findsOneWidget,
-    );
+    // Who accepted by the link stays hidden (personal data, no contract).
+    expect(find.textContaining('bianca.reis@email.com'), findsNothing);
     expect(find.textContaining('Convite enviado'), findsOneWidget);
     expect(find.text(l10n.teamAccessNone), findsOneWidget);
     expect(find.text(l10n.teamAccessGiveAccess), findsOneWidget);
+  });
+
+  testWidgets('her own line by her record; actions on every owner line', (
+    tester,
+  ) async {
+    final establishments = _MockEstablishments();
+    when(() => establishments.getAccess(DemoIds.belaFlor)).thenAnswer(
+      (_) async => const Success(
+        SalonAccess(
+          role: MembershipRole.owner,
+          establishmentStatus: EstablishmentStatus.approved,
+          staffMemberId: 'st-joana',
+        ),
+      ),
+    );
+    final repository = _MockRepository();
+    // list_team_access sends no is_me (migration M2).
+    when(() => repository.list(any())).thenAnswer(
+      (_) async => const Success([
+        TeamAccessEntry(
+          displayName: 'Joana',
+          access: TeamAccessStatus.active,
+          role: MembershipRole.owner,
+          membershipId: 'm-joana',
+          staffMemberId: 'st-joana',
+        ),
+        TeamAccessEntry(
+          displayName: 'Sócia',
+          access: TeamAccessStatus.active,
+          role: MembershipRole.owner,
+          membershipId: 'm-socia',
+        ),
+      ]),
+    );
+    await getIt.unregister<AccessGate>();
+    await getIt.unregister<TeamAccessRepository>();
+    getIt
+      ..registerSingleton<AccessGate>(AccessGate(establishments))
+      ..registerSingleton<TeamAccessRepository>(repository);
+    await getIt<AccessGate>().refresh(DemoIds.belaFlor);
+    await open(tester, DemoIds.belaFlor);
+    expect(find.text('Joana · ${l10n.teamAccessYou}'), findsOneWidget);
+    expect(find.text('Sócia'), findsOneWidget);
+    expect(find.byType(PopupMenuButton<String>), findsNWidgets(2));
   });
 
   testWidgets('inviting the management by link shows the link to copy', (
@@ -162,6 +211,10 @@ void main() {
     await tester.tap(find.text(l10n.teamAccessResend));
     await tester.settle();
     expect(find.text(l10n.inviteLinkTitle), findsOneWidget);
+    await tester.ensureVisible(
+      find.byTooltip(l10n.teamAccessActions('Juliana Martins')),
+    );
+    await tester.settle();
     await tester.tap(find.byTooltip(l10n.teamAccessActions('Juliana Martins')));
     await tester.settle();
     await tester.tap(find.text(l10n.teamAccessCancel));
