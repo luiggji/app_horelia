@@ -100,7 +100,9 @@ void main() {
       final accepted = await repository.acceptInvitation(
         DemoIds.irisInvitation,
       );
-      expect(accepted.valueOrNull, DemoIds.irisInvitation);
+      // The membership, never the salon (spec 001).
+      expect(accepted.valueOrNull, isNot(DemoIds.irisInvitation));
+      expect(accepted.valueOrNull, isNotNull);
       final after = (await repository.list()).valueOrNull!;
       expect(after.establishments, hasLength(4));
       expect(after.invitations, isEmpty);

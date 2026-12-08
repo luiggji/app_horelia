@@ -23,8 +23,9 @@ sealed class InvitationState with _$InvitationState {
   const factory InvitationState.awaiting(InvitationView view) =
       InvitationAwaiting;
 
-  /// She joined [establishmentId]: the salon opens.
-  const factory InvitationState.joined(String establishmentId) =
+  /// She joined: [establishmentId] opens, or the list of her salons when
+  /// the new one cannot be told apart.
+  const factory InvitationState.joined(String? establishmentId) =
       InvitationJoined;
 
   /// No invitation with this id or token.

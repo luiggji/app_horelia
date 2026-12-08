@@ -5,6 +5,8 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/app/observability/panel_events.dart';
 import 'package:horelia_negocios/features/access/domain/entities/invitation.dart';
+import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
+import 'package:horelia_negocios/features/access/domain/repositories/establishments_repository.dart';
 import 'package:horelia_negocios/features/access/domain/repositories/invitations_repository.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/invitation_state.dart';
 
@@ -17,6 +19,7 @@ class InvitationViewModel extends Cubit<InvitationState> {
     this.invitationId,
     this.token,
     this._analytics = const DisabledAnalytics(),
+    this._salons,
   }) : assert(
          (invitationId == null) != (token == null),
          'an invitation id or a token',
@@ -25,6 +28,10 @@ class InvitationViewModel extends Cubit<InvitationState> {
 
   final InvitationsRepository _invitations;
   final Analytics _analytics;
+
+  /// Her salons, to find the one an accepted invitation joined.
+  final EstablishmentsRepository? _salons;
+  MyEstablishments? _before;
   final String? invitationId;
   final String? token;
 
@@ -32,6 +39,8 @@ class InvitationViewModel extends Cubit<InvitationState> {
 
   Future<void> load() async {
     emit(const InvitationState.loading());
+    _before = (await _salons?.list())?.valueOrNull;
+    if (isClosed) return;
     final result = await _read();
     if (isClosed) return;
     emit(_stateOf(result));
@@ -77,8 +86,27 @@ class InvitationViewModel extends Cubit<InvitationState> {
       );
     }
     switch (result) {
-      case Success(value: JoinedEstablishment(:final establishmentId)):
-        emit(InvitationState.joined(establishmentId));
+      case Success(value: JoinedEstablishment()):
+        final before = _before;
+        final after = (await _salons?.list())?.valueOrNull;
+        if (isClosed) return;
+        emit(
+          InvitationState.joined(
+            before == null || after == null ? null : after.joinedSince(before),
+          ),
+        );
+      case Failure(failure: ConflictFailure(code: 'already_member')):
+        // Already in the team: the invitation reads as used by her.
+        emit(
+          InvitationState.shown(
+            InvitationView(
+              state: InvitationStatus.used,
+              establishmentName: view.establishmentName,
+              role: view.role,
+              alreadyMember: true,
+            ),
+          ),
+        );
       case Success(value: AwaitingOwnerConfirmation()):
         emit(InvitationState.awaiting(view));
       case Failure(:final failure):

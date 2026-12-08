@@ -101,18 +101,19 @@ sealed class InvitationAcceptance {
   const InvitationAcceptance();
 }
 
-/// She joined [establishmentId].
+/// She joined the salon: [membershipId] is what `accept_invitation`
+/// answers (the salon is found in the list read again).
 final class JoinedEstablishment extends InvitationAcceptance {
-  const JoinedEstablishment(this.establishmentId);
+  const JoinedEstablishment(this.membershipId);
 
-  final String establishmentId;
+  final String membershipId;
 
   @override
   bool operator ==(Object other) =>
-      other is JoinedEstablishment && other.establishmentId == establishmentId;
+      other is JoinedEstablishment && other.membershipId == membershipId;
 
   @override
-  int get hashCode => establishmentId.hashCode;
+  int get hashCode => membershipId.hashCode;
 }
 
 /// Accepted by the link: the owner still confirms (FR-014).

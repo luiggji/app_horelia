@@ -9,7 +9,7 @@ abstract interface class EstablishmentsRepository {
   Future<Result<MyEstablishments>> list();
 
   /// Accepts [invitationId] (spec 001, `accept_invitation`) and returns the
-  /// id of the salon she joined.
+  /// id of the membership she got; the salon is the new one in [list].
   Future<Result<String>> acceptInvitation(String invitationId);
 
   /// What the database says about her in [establishmentId]

@@ -79,6 +79,7 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
         getIt(),
         invitationId: invitationId,
         token: token,
+        salons: getIt<EstablishmentsRepository>(),
         analytics: getIt.isRegistered<Analytics>()
             ? getIt<Analytics>()
             : const DisabledAnalytics(),

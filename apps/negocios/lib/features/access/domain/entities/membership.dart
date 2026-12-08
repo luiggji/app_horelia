@@ -128,6 +128,18 @@ class MyEstablishments {
 
   bool get isEmpty => establishments.isEmpty && invitations.isEmpty;
 
+  /// The one salon in this list that was not in [before]: the salon an
+  /// accepted invitation joined (`accept_invitation` answers the id of the
+  /// membership, never the salon). Null when none or more than one.
+  String? joinedSince(MyEstablishments before) {
+    final known = {for (final salon in before.establishments) salon.id};
+    final added = [
+      for (final salon in establishments)
+        if (!known.contains(salon.id)) salon.id,
+    ];
+    return added.length == 1 ? added.single : null;
+  }
+
   /// The salon with [id], or null when she has no link to it.
   MyEstablishment? byId(String id) {
     for (final establishment in establishments) {
