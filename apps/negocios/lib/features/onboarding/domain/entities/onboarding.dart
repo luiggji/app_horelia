@@ -73,6 +73,7 @@ class OnboardingState {
     this.submittedAt,
     this.approvedAt,
     this.listed = false,
+    this.hasLocation = true,
   });
 
   final EstablishmentStatus status;
@@ -90,21 +91,16 @@ class OnboardingState {
   /// "Aparecer na busca".
   final bool listed;
 
-  /// Keys Horélia completes during the review, never hers to do: the
-  /// point on the map (P1-A). They never hold "Enviar".
-  static const Set<String> doneByHorelia = {'location'};
+  /// Whether Horélia already set the point on the map: only information,
+  /// never an item of hers (P1-A; the database asks for it at approval).
+  final bool hasLocation;
 
-  List<Requirement> get _hers => [
-    for (final item in required)
-      if (!doneByHorelia.contains(item.key)) item,
-  ];
+  /// Every required item is done: "Enviar" turns on.
+  bool get ready => required.isNotEmpty && required.every((item) => item.done);
 
-  /// Every required item of hers is done: "Enviar" turns on.
-  bool get ready => _hers.isNotEmpty && _hers.every((item) => item.done);
-
-  /// The keys of hers still missing.
+  /// The keys still missing.
   List<String> get missing => [
-    for (final item in _hers)
+    for (final item in required)
       if (!item.done) item.key,
   ];
 
@@ -140,7 +136,8 @@ class OnboardingState {
       other.returnReason == returnReason &&
       other.submittedAt == submittedAt &&
       other.approvedAt == approvedAt &&
-      other.listed == listed;
+      other.listed == listed &&
+      other.hasLocation == hasLocation;
 
   @override
   int get hashCode => Object.hash(
@@ -152,6 +149,7 @@ class OnboardingState {
     submittedAt,
     approvedAt,
     listed,
+    hasLocation,
   );
 
   static bool _same(List<Object> a, List<Object> b) {
