@@ -4168,6 +4168,26 @@
     }
   },
   "teamAccessAwaiting": "Aguardando a sua confirmação",
+  "teamAccessAwaitingFrom": "Aceitou pelo link: {who}",
+  "@teamAccessAwaitingFrom": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "teamAccessAcceptor": "{name} ({email})",
+  "@teamAccessAcceptor": {
+    "description": "Who accepted an invitation by the link: the name and the whole e-mail of the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "teamAccessNone": "Sem acesso",
   "teamAccessNoneHint": "Não usa o Negócios. A agenda dela continua normal.",
   "teamAccessInactive": "Acesso retirado",
@@ -4233,10 +4253,10 @@
       }
     }
   },
-  "confirmDialogMessage": "{email} aceitou pelo link. Se não for ela, recuse: o link não vale mais e ninguém ganha acesso.",
+  "confirmDialogMessage": "{who} aceitou pelo link. Se não for ela, recuse: o link não vale mais e ninguém ganha acesso.",
   "@confirmDialogMessage": {
     "placeholders": {
-      "email": {
+      "who": {
         "type": "String"
       }
     }

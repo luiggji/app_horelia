@@ -9885,6 +9885,18 @@ abstract class AppLocalizations {
   /// **'Aguardando a sua confirmação'**
   String get teamAccessAwaiting;
 
+  /// No description provided for @teamAccessAwaitingFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitou pelo link: {who}'**
+  String teamAccessAwaitingFrom(String who);
+
+  /// Who accepted an invitation by the link: the name and the whole e-mail of the account.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} ({email})'**
+  String teamAccessAcceptor(String name, String email);
+
   /// No description provided for @teamAccessNone.
   ///
   /// In pt, this message translates to:
@@ -10152,8 +10164,8 @@ abstract class AppLocalizations {
   /// No description provided for @confirmDialogMessage.
   ///
   /// In pt, this message translates to:
-  /// **'{email} aceitou pelo link. Se não for ela, recuse: o link não vale mais e ninguém ganha acesso.'**
-  String confirmDialogMessage(String email);
+  /// **'{who} aceitou pelo link. Se não for ela, recuse: o link não vale mais e ninguém ganha acesso.'**
+  String confirmDialogMessage(String who);
 
   /// No description provided for @confirmDialogConfirm.
   ///

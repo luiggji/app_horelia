@@ -341,7 +341,10 @@ class _Line extends StatelessWidget {
       TeamAccessStatus.none => (l10n.teamAccessNone, HTagTone.neutral),
       TeamAccessStatus.inactive => (l10n.teamAccessInactive, HTagTone.neutral),
     };
+    final acceptor = _acceptor(l10n, invitation);
     final detail = switch (entry.access) {
+      TeamAccessStatus.awaiting when acceptor != null =>
+        l10n.teamAccessAwaitingFrom(acceptor),
       TeamAccessStatus.invited => invitation?.emailMasked,
       TeamAccessStatus.none => l10n.teamAccessNoneHint,
       _ => null,
@@ -517,6 +520,17 @@ class _Line extends StatelessWidget {
     }
   }
 
+  /// Who accepted the link (US-103 scenario 5): the name and the whole
+  /// e-mail of the account, next to the record that will be linked.
+  static String? _acceptor(AppLocalizations l10n, TeamInvitation? invitation) {
+    final name = invitation?.acceptorName;
+    final email = invitation?.acceptorEmail;
+    if (name != null && email != null) {
+      return l10n.teamAccessAcceptor(name, email);
+    }
+    return name ?? email;
+  }
+
   Future<void> _confirmAwaiting(
     BuildContext context,
     TeamAccessEntry entry,
@@ -529,7 +543,11 @@ class _Line extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         backgroundColor: HoreliaColors.of(dialog).surface,
         title: Text(l10n.confirmDialogTitle(entry.displayName)),
-        content: Text(l10n.confirmDialogMessage(entry.displayName)),
+        content: Text(
+          l10n.confirmDialogMessage(
+            _acceptor(l10n, entry.invitation) ?? entry.displayName,
+          ),
+        ),
         actions: [
           HButton.text(
             label: l10n.confirmDialogDecline,

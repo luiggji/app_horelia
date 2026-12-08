@@ -4,10 +4,12 @@ import 'package:horelia_negocios/features/team_access/domain/entities/team_acces
 
 /// Reads `list_team_access` and the invitations (spec 010, migration M2):
 /// `[{staff_member_id, display_name, membership_id, role, access,
-/// invitation: {id, expires_at, email_masked, email_failed}}]`. An
-/// invitation by e-mail to someone with no record yet comes with no name:
-/// the masked e-mail names it. Her own line is told by the screen (her
-/// record in `get_my_access`); `is_me` is read when it comes.
+/// invitation: {id, expires_at, email_masked, email_failed, acceptor_name,
+/// acceptor_email}}]`. Who accepted comes only on a link waiting for the
+/// owner (US-103 scenario 5). An invitation to someone with no record yet
+/// comes with no name: the masked e-mail names it, or who accepted the
+/// link. Her own line is told by the screen (her record in
+/// `get_my_access`); `is_me` is read when it comes.
 abstract final class TeamAccessMapper {
   static List<TeamAccessEntry> listFromJson(Object? json) => [
     if (json is List)
@@ -18,7 +20,10 @@ abstract final class TeamAccessMapper {
   static TeamAccessEntry? _entry(Map<String, dynamic> map) {
     final invitation = _map(map['invitation']);
     final name =
-        _text(map['display_name']) ?? _text(invitation['email_masked']);
+        _text(map['display_name']) ??
+        _text(invitation['email_masked']) ??
+        _text(invitation['acceptor_name']) ??
+        _text(invitation['acceptor_email']);
     final access = accessOf(map['access']);
     if (name == null || access == null) return null;
     final invitationId = _text(invitation['id']);
@@ -36,6 +41,8 @@ abstract final class TeamAccessMapper {
               expiresAt: _instant(invitation['expires_at']),
               emailMasked: _text(invitation['email_masked']),
               emailFailed: invitation['email_failed'] == true,
+              acceptorName: _text(invitation['acceptor_name']),
+              acceptorEmail: _text(invitation['acceptor_email']),
             ),
     );
   }

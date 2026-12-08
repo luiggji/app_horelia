@@ -25,7 +25,11 @@ class DemoTeamAccessService implements TeamAccessService {
         'awaiting',
         role: 'professional',
         staff: DemoIds.bianca,
-        invitation: {'id': 'i-bianca'},
+        invitation: {
+          'id': 'i-bianca',
+          'acceptor_name': 'Bianca Reis',
+          'acceptor_email': 'bianca.reis@email.com',
+        },
       ),
       _row(
         'Juliana Martins',
