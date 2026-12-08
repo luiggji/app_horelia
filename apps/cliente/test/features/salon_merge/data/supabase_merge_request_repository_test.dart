@@ -59,6 +59,43 @@ void main() {
     expect(calls.single.params, {'p_request_id': _id});
   });
 
+  test(
+    'the logo of the salon goes through the address of the bucket',
+    () async {
+      final logo = {
+        ..._fixture('get_merge_request')! as Map<String, Object?>,
+        'establishment': {
+          'id': 'e1',
+          'name': 'Studio Bela Flor',
+          'logo_path': 'e1/logo.webp',
+        },
+      };
+      Future<Object?> rpc(
+        String function,
+        Map<String, Object?>? params,
+      ) async => logo;
+      final withBucket = SupabaseMergeRequestRepository(
+        MergeRequestService(
+          rpc,
+          accountId: () => account,
+          mediaUrl: (path) => 'https://media.test/$path',
+        ),
+      );
+      final withoutBucket = SupabaseMergeRequestRepository(
+        MergeRequestService(rpc, accountId: () => account),
+      );
+
+      expect(
+        (await withBucket.get(_id)).valueOrNull?.logoRef,
+        'https://media.test/e1/logo.webp',
+      );
+      expect(
+        (await withoutBucket.get(_id)).valueOrNull?.logoRef,
+        'e1/logo.webp',
+      );
+    },
+  );
+
   test('sends her answer, yes or no', () async {
     answer('answer_merge_request', _fixture('answer_merge_request'));
 
