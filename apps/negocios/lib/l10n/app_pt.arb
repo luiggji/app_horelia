@@ -4168,14 +4168,6 @@
     }
   },
   "teamAccessAwaiting": "Aguardando a sua confirmação",
-  "teamAccessAwaitingFrom": "Aceitou pelo link: {email}",
-  "@teamAccessAwaitingFrom": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
   "teamAccessNone": "Sem acesso",
   "teamAccessNoneHint": "Não usa o Negócios. A agenda dela continua normal.",
   "teamAccessInactive": "Acesso retirado",

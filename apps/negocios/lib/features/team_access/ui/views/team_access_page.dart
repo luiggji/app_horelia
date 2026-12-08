@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/failure_messages.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
@@ -303,6 +304,16 @@ class _Line extends StatelessWidget {
   final List<TeamAccessEntry> entries;
   final bool enabled;
 
+  /// Her own line: the database does not say it, so it is the line of her
+  /// record in the salon open (`get_my_access`).
+  bool get _isMe {
+    if (entry.isMe) return true;
+    final mine = getIt.isRegistered<AccessGate>()
+        ? getIt<AccessGate>().current(establishmentId)?.staffMemberId
+        : null;
+    return mine != null && entry.staffMemberId == mine;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -310,6 +321,7 @@ class _Line extends StatelessWidget {
     final viewModel = context.read<TeamAccessViewModel>();
     final invitation = entry.invitation;
     final role = entry.role;
+    final isMe = _isMe;
     final roleText = role == null ? null : teamRoleLabel(l10n, role);
     final (situation, tone) = switch (entry.access) {
       TeamAccessStatus.active => (l10n.teamAccessWithAccess, HTagTone.success),
@@ -330,8 +342,6 @@ class _Line extends StatelessWidget {
       TeamAccessStatus.inactive => (l10n.teamAccessInactive, HTagTone.neutral),
     };
     final detail = switch (entry.access) {
-      TeamAccessStatus.awaiting when invitation?.acceptedEmail != null =>
-        l10n.teamAccessAwaitingFrom(invitation!.acceptedEmail!),
       TeamAccessStatus.invited => invitation?.emailMasked,
       TeamAccessStatus.none => l10n.teamAccessNoneHint,
       _ => null,
@@ -371,11 +381,10 @@ class _Line extends StatelessWidget {
           size: HButtonSize.compact,
           onPressed: enabled ? () => unawaited(viewModel.restore(entry)) : null,
         ),
-      // Never on herself, nor on the owner (the database refuses it too).
-      if (!entry.isMe &&
-          entry.role != MembershipRole.owner &&
-          (entry.access == TeamAccessStatus.active ||
-              entry.access == TeamAccessStatus.invited))
+      // On any line, her own and another owner's included: the database
+      // refuses what is not allowed (the only owner, `last_owner`).
+      if (entry.access == TeamAccessStatus.active ||
+          entry.access == TeamAccessStatus.invited)
         PopupMenuButton<String>(
           tooltip: l10n.teamAccessActions(entry.displayName),
           enabled: enabled,
@@ -430,7 +439,7 @@ class _Line extends StatelessWidget {
               spacing: HoreliaSpacing.s4,
               children: [
                 Text(
-                  entry.isMe
+                  isMe
                       ? '${entry.displayName} · ${l10n.teamAccessYou}'
                       : entry.displayName,
                   style: HoreliaTextStyles.label.copyWith(color: colors.ink),
@@ -520,11 +529,7 @@ class _Line extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         backgroundColor: HoreliaColors.of(dialog).surface,
         title: Text(l10n.confirmDialogTitle(entry.displayName)),
-        content: Text(
-          l10n.confirmDialogMessage(
-            entry.invitation?.acceptedEmail ?? entry.displayName,
-          ),
-        ),
+        content: Text(l10n.confirmDialogMessage(entry.displayName)),
         actions: [
           HButton.text(
             label: l10n.confirmDialogDecline,
