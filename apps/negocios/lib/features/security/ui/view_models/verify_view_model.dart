@@ -59,7 +59,9 @@ class VerifyViewModel extends Cubit<VerifyState> {
     emit(switch (result) {
       Success() => const VerifyState.done(),
       Failure(
-        failure: ConflictFailure(code: ConflictCodes.secondStepInvalid),
+        failure: ConflictFailure(code: ConflictCodes.secondStepInvalid) ||
+            // The same wrong code, as horelia_auth tells it.
+            ValidationFailure(reason: ValidationReason.invalidCode),
       ) =>
         VerifyState.ready(mode: mode, wrongCode: true),
       Failure(:final failure)
