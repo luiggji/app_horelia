@@ -593,3 +593,85 @@ Nenhum dado pessoal entra: só código e nome do plano, contagens e datas.
 
 **Veredito da `20261205121900`: pode enviar.** Com ela, o banco da 010 completo, até
 `72f7ddee`, **pode enviar**.
+
+---
+
+## Reconferência do B4 e do B7 web (08/12/2026)
+
+**Alvo**: `origin/integ/010-negocios-ready` em `c63f73ed`, lido num `git worktree`. O topo
+anunciado, `1b10a49a`, **ainda não estava no `origin`** quando conferi e **não foi revisado**.
+Só leitura, nada na nuvem.
+
+### B4: sessão só nesta aba
+
+O que está ligado no código:
+
+- `apps/negocios/lib/app/bootstrap.dart:54-68`: a mesma `PanelSessionStorage` vai para o
+  Supabase e para o DI, então a escolha da tela de entrar muda o armazenamento que o Supabase
+  usa de fato;
+- `sign_in_view_model.dart`: `useSharedDevice` é chamado antes de `requestEmailCode`;
+- `panel_session_repository.dart`: grava `horelia.tab-only` na aba antes do código;
+- `apps/negocios/web/tab_guard.js`: carrega antes do app (`index.html`), e o
+  `flutter_bootstrap.js` espera o `start` antes do `load`. Ele faz três coisas:
+  - corta o `BroadcastChannel` `sb-*-auth-token` nas duas direções numa aba do computador do
+    salão;
+  - esquece a sessão na cópia de uma aba viva;
+  - esquece a sessão na aba que reabre depois de fechada, quando não é recarga.
+
+  O arquivo só apaga chaves e nunca lê o conteúdo da sessão. Está com `no-cache` no `_headers`
+  e é servido pelo próprio site, então `script-src 'self'` basta.
+
+O que rodou:
+
+| Verificação | Resultado |
+|---|---|
+| `node --test apps/negocios/test/web/tab_guard_test.cjs` | 6 de 6 |
+| Prova minha no Chromium (Playwright), só com o `tab_guard.js` numa página de teste | ver abaixo |
+
+Resultado da prova no Chromium:
+
+- a aba do salão não recebe o login de outra aba, e a outra aba não recebe o dela (0 mensagens
+  nos dois sentidos);
+- a cópia aberta por `window.open` sai sem sessão;
+- a recarga mantém a sessão;
+- sair da aba para outra página e voltar com "voltar" esquece a sessão.
+
+Não provado:
+
+- o Ctrl+Shift+T de verdade e a restauração depois de travar o navegador. O Playwright não
+  reabre aba fechada. Com o navegador travado, o `pagehide` não roda e a sessão pode voltar,
+  mas o limite de 8 horas do servidor (`shared_device_sessions`) continua valendo. Esse risco
+  já foi aceito.
+- o app inteiro no Chromium. A F90 diz que provou; eu não refiz.
+
+**Nota**: no computador do salão, quem sai do painel na mesma aba (um link aberto ali mesmo) e
+volta com "voltar" precisa entrar de novo. Falha para o lado seguro, é só incômodo.
+
+**B4: fechado.**
+
+### B7 web: cabeçalhos
+
+Os cabeçalhos estão no `_headers`:
+
+- `Cross-Origin-Opener-Policy: same-origin`;
+- `X-Content-Type-Options: nosniff`;
+- `Referrer-Policy: strict-origin-when-cross-origin`;
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`;
+- HSTS de um ano sem `includeSubDomains`, com o comentário dizendo que ele entra junto com o
+  domínio próprio.
+
+A checagem, porém, **ainda não exige** os três cabeçalhos. `tools/quality/check_negocios_csp.sh`
+não procura `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` nem
+`Cross-Origin-Opener-Policy`. Prova: um `_headers` sem a linha `nosniff` passa com "Cabeçalhos
+do Negócios em ordem". Os testes da checagem (`check_negocios_csp_test.sh`) e a checagem do
+arquivo do repositório passam.
+
+**B7 web: os cabeçalhos estão no lugar. A checagem dos três fica pendente**, a não ser que ela
+venha no `1b10a49a`, que não revisei. Isso é só proteção contra regressão, não deixa nada
+aberto hoje.
+
+### Veredito
+
+- **B4: pode enviar.**
+- **B7 web: pode enviar.** Os cabeçalhos valem. Fica a pendência baixa de a checagem exigir
+  `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e, de preferência, a COOP.
