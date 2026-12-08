@@ -54,8 +54,15 @@ void main() {
     expect(find.text('Marina Alves · ${l10n.teamAccessYou}'), findsOneWidget);
     expect(find.text(l10n.teamAccessWithAccess), findsNWidgets(3));
     expect(find.text(l10n.teamAccessAwaiting), findsOneWidget);
-    // Who accepted by the link stays hidden (personal data, no contract).
-    expect(find.textContaining('bianca.reis@email.com'), findsNothing);
+    // Who accepted by the link, next to the record (US-103 scenario 5).
+    expect(
+      find.text(
+        l10n.teamAccessAwaitingFrom(
+          l10n.teamAccessAcceptor('Bianca Reis', 'bianca.reis@email.com'),
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('Convite enviado'), findsOneWidget);
     expect(find.text(l10n.teamAccessNone), findsOneWidget);
     expect(find.text(l10n.teamAccessGiveAccess), findsOneWidget);
@@ -174,10 +181,31 @@ void main() {
     await tester.tap(find.text(l10n.teamAccessConfirm));
     await tester.settle();
     expect(find.text(l10n.confirmDialogTitle('Bianca Reis')), findsOneWidget);
+    expect(
+      find.text(
+        l10n.confirmDialogMessage(
+          l10n.teamAccessAcceptor('Bianca Reis', 'bianca.reis@email.com'),
+        ),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text(l10n.confirmDialogConfirm));
     await tester.settle();
     expect(find.text(l10n.teamAccessAwaiting), findsNothing);
     expect(find.text(l10n.teamAccessWithAccess), findsNWidgets(4));
+  });
+
+  testWidgets('refusing who accepted by the link when it is not her', (
+    tester,
+  ) async {
+    await open(tester, DemoIds.belaFlor);
+    await tester.tap(find.text(l10n.teamAccessConfirm));
+    await tester.settle();
+    await tester.tap(find.text(l10n.confirmDialogDecline));
+    await tester.settle();
+    expect(find.text(l10n.teamAccessAwaiting), findsNothing);
+    expect(find.textContaining('bianca.reis@email.com'), findsNothing);
+    expect(find.text(l10n.teamAccessWithAccess), findsNWidgets(3));
   });
 
   testWidgets('taking away and giving back access', (tester) async {

@@ -6222,6 +6222,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get teamAccessAwaiting => 'Aguardando a sua confirmação';
 
   @override
+  String teamAccessAwaitingFrom(String who) {
+    return 'Aceitou pelo link: $who';
+  }
+
+  @override
+  String teamAccessAcceptor(String name, String email) {
+    return '$name ($email)';
+  }
+
+  @override
   String get teamAccessNone => 'Sem acesso';
 
   @override
@@ -6370,8 +6380,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String confirmDialogMessage(String email) {
-    return '$email aceitou pelo link. Se não for ela, recuse: o link não vale mais e ninguém ganha acesso.';
+  String confirmDialogMessage(String who) {
+    return '$who aceitou pelo link. Se não for ela, recuse: o link não vale mais e ninguém ganha acesso.';
   }
 
   @override
