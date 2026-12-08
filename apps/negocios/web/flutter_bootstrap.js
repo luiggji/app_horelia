@@ -13,4 +13,9 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-_flutter.loader.load();
+// The session of the salon computer stays in this tab (tab_guard.js, FR-028):
+// the app starts after the guard checks for a copied or reopened tab.
+const tabGuard = window.horeliaTabGuard
+  ? window.horeliaTabGuard.start(window)
+  : Promise.resolve();
+tabGuard.finally(() => _flutter.loader.load());

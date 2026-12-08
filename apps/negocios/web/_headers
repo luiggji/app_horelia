@@ -49,3 +49,6 @@
 
 /turnstile.js
   Cache-Control: no-cache
+
+/tab_guard.js
+  Cache-Control: no-cache
