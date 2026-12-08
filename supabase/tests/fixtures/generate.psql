@@ -1408,4 +1408,20 @@ select jsonb_pretty(coalesce(jsonb_agg(to_jsonb(c) - 'deletion_id' - 'profile_id
 \o
 reset role;
 
+
+-- 20261205122400: who accepted a link of the team, for the owner to
+-- confirm (spec 010, US-103 scenario 5). The client accepts a link of
+-- Salão Jasmim; the owner sees her name and e-mail on the line waiting.
+select pg_temp.act(pg_temp.v('jasmim_owner')::uuid) \g /dev/null
+select c.token as jasmim_link_token from public.create_invitation(pg_temp.v('jasmim')::uuid, 'manager') c \gset
+reset role;
+select pg_temp.act(pg_temp.v('client')::uuid) \g /dev/null
+select public.accept_invitation_link(:'jasmim_link_token') \g /dev/null
+reset role;
+select pg_temp.act(pg_temp.v('jasmim_owner')::uuid) \g /dev/null
+\o :out/list_team_access.awaiting.json
+select jsonb_pretty(jsonb_path_query_array(public.list_team_access(pg_temp.v('jasmim')::uuid), '$[*] ? (@.access == "awaiting")'));
+\o
+reset role;
+
 rollback;
