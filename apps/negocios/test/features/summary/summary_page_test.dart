@@ -7,6 +7,8 @@ import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
 import 'package:horelia_negocios/demo/demo_ids.dart';
+import 'package:horelia_negocios/features/access/data/services/demo_establishments_service.dart';
+import 'package:horelia_negocios/features/access/data/services/establishments_service.dart';
 import 'package:horelia_negocios/features/summary/domain/entities/salon_summary.dart';
 import 'package:horelia_negocios/features/summary/domain/repositories/summary_repository.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -112,6 +114,27 @@ void main() {
     await open(tester, '/e/${DemoIds.primavera}/summary');
     expect(find.text('O resumo é da dona'), findsOneWidget);
     expect(find.text('Teste grátis'), findsNothing);
+    await end(tester);
+  });
+
+  testWidgets('before the approval: no summary yet, the way to the steps', (
+    tester,
+  ) async {
+    await setUpApp();
+    (getIt<EstablishmentsService>() as DemoEstablishmentsService)
+      ..joinAsOwner()
+      ..acceptTerms();
+    final router = await open(tester, '/e/${DemoIds.lirio}/summary');
+    expect(
+      find.text('O resumo aparece quando a Horélia aprovar o salão'),
+      findsOneWidget,
+    );
+    expect(find.text('Teste grátis'), findsNothing);
+    // The menu of a draft salon has no "Resumo".
+    expect(find.text('Resumo'), findsNothing);
+    await tester.tap(find.text('Ver os primeiros passos'));
+    await tester.settle();
+    expect(router.state.uri.path, '/e/${DemoIds.lirio}/start');
     await end(tester);
   });
 
