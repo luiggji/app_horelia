@@ -913,7 +913,11 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 - **Campos que o Negócios pediu e o banco não traz (sem frente de banco):**
   - `is_me` em `list_team_access`: o app compara o `membership_id` da linha com o do salão
     aberto;
-  - `accepted_email`: fica escondido (não está no contrato e é dado pessoal);
+  - `accepted_email`: ~~fica escondido~~ **corrigido em 08/12/2026:** a spec manda mostrar
+    (US-103, cenário 5: a dona vê o nome e o e-mail de quem aceitou o convite pelo link antes de
+    confirmar). `list_team_access` passa a devolver os dois só nas linhas esperando a confirmação,
+    e o Negócios volta a mostrar (frente F99). A decisão anterior foi um erro do orquestrador,
+    achado pelo E71;
   - `establishment_id` em `get_invitation`: depois do aceite, o app usa o `membership_id` que
     `accept_invitation` devolve e recarrega a lista de salões;
   - `already_member`: vem como recusa do aceite e vira o estado "você já faz parte".
