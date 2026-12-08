@@ -7,7 +7,7 @@
 -- point on the map by Horélia with a reason.
 begin;
 
-select plan(30);
+select plan(34);
 
 select tests.create_user('marta@cadastro.test', 'Marta Souza', '18300000-0000-4000-8000-000000000001');
 select tests.create_user('julia@cadastro.test', 'Júlia Lima', '18300000-0000-4000-8000-000000000002');
@@ -154,6 +154,43 @@ select is(
    where record_id = pg_temp.v('salon') and action = 'establishment.registration_updated'
      and (new_data::text like '%52998224725%' or old_data::text like '%52998224725%' or new_data::text ilike '%marta.contato@%')),
   0, 'never the document nor the e-mail in clear in that record'
+);
+
+-- ---------------------------------------------------------------------------
+-- No way around the function (note R-N2): the address on the web, the name,
+-- the time zone and the private data are not written straight through the
+-- Data API; the function keeps writing them.
+-- ---------------------------------------------------------------------------
+
+select tests.act_as(pg_temp.v('marta'));
+select results_eq(
+  $$ select tests.error_message(format('update public.establishments set %s where id = %L', c, pg_temp.v('salon')))
+     from (values ('slug = ''outro-salao'''), ('name = ''Por Fora'''), ('timezone = ''America/Manaus''')) as t (c) $$,
+  $$ values ('permission denied for table establishments'), ('permission denied for table establishments'),
+            ('permission denied for table establishments') $$,
+  'the owner does not write the address on the web, the name nor the time zone straight'
+);
+select results_eq(
+  $$ select tests.error_message(format('update public.establishments_private set %s where establishment_id = %L', c, pg_temp.v('salon')))
+     from (values ('document_type = ''cpf'''), ('document_number = ''52998224725'''), ('contact_email = ''por@fora.test'''),
+                  ('contact_phone_e164 = ''+5543999990000''')) as t (c) $$,
+  $$ values ('permission denied for table establishments_private'), ('permission denied for table establishments_private'),
+            ('permission denied for table establishments_private'), ('permission denied for table establishments_private') $$,
+  'nor the four columns of the private data'
+);
+select is(
+  public.save_establishment_registration(pg_temp.v('salon'),
+    '{"name": "Studio Bela Flor Novo", "slug": "bela-flor-nova", "timezone": "America/Sao_Paulo"}',
+    '{"contact_email": "contato@belaflor.test"}', gen_random_uuid()) - array(
+      select k from jsonb_object_keys(public.get_establishment_registration(pg_temp.v('salon'))) as k
+      where k not in ('name', 'slug', 'timezone', 'contact_email')),
+  '{"name": "Studio Bela Flor Novo", "slug": "bela-flor-nova", "timezone": "America/Sao_Paulo",
+    "contact_email": "contato@belaflor.test"}'::jsonb,
+  'the function keeps writing them'
+);
+select throws_ok(
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', pg_temp.v('salon'), '{"slug": "outro-salao"}'),
+  'P0001', 'slug_unavailable', 'and keeps refusing an address on the web of another salon'
 );
 
 -- ---------------------------------------------------------------------------
