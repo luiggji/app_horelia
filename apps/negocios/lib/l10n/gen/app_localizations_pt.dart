@@ -6834,4 +6834,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noticesRetry => 'Tentar de novo';
+
+  @override
+  String get summaryBeforeApproval =>
+      'O resumo aparece quando a Horélia aprovar o salão';
+
+  @override
+  String get summaryBeforeApprovalAction => 'Ver os primeiros passos';
+
+  @override
+  String get summaryBeforeApprovalMessage =>
+      'O teste grátis de 30 dias começa no dia da aprovação.';
 }
