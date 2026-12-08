@@ -4,8 +4,10 @@ import 'package:horelia_cliente/features/booking/data/models/json_fields.dart';
 part 'merge_request_dto.freezed.dart';
 
 /// The answer of `get_merge_request` (spec 008, contracts/rpc-cliente.md):
-/// `{ id, state, establishment: { id, name, logo_path, district, city },
-/// completed_count, upcoming_count, expires_at, answered_at, timezone }`.
+/// `{ id, state, establishment: { id, name, logo_path, district, city,
+/// address_line, initials, accent_color }, completed_count, upcoming_count,
+/// expires_at, answered_at, timezone }`. The last three keys of the
+/// establishment came later (CLI-47): an older answer may not bring them.
 @freezed
 abstract class MergeRequestDto with _$MergeRequestDto {
   const factory MergeRequestDto({
@@ -26,6 +28,16 @@ abstract class MergeRequestDto with _$MergeRequestDto {
     String? logoPath,
     String? district,
     String? city,
+
+    /// Street and number with the district ("Rua das Acácias, 120 ·
+    /// Centro"); null for whoever goes to the client.
+    String? addressLine,
+
+    /// The initials of the salon.
+    String? initials,
+
+    /// The color of the salon, `#RRGGBB`.
+    String? accentColor,
 
     /// When she answered; null while the request waits.
     DateTime? answeredAt,
@@ -49,6 +61,9 @@ abstract class MergeRequestDto with _$MergeRequestDto {
       logoPath: JsonFields.optionalText(establishment, 'logo_path'),
       district: JsonFields.optionalText(establishment, 'district'),
       city: JsonFields.optionalText(establishment, 'city'),
+      addressLine: JsonFields.optionalText(establishment, 'address_line'),
+      initials: JsonFields.optionalText(establishment, 'initials'),
+      accentColor: JsonFields.optionalText(establishment, 'accent_color'),
       answeredAt: JsonFields.optionalInstant(json, 'answered_at'),
     );
   }
