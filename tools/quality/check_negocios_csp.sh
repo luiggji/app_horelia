@@ -5,6 +5,9 @@
 #   - the Content-Security-Policy of "/*" has only the directives and origins of
 #     the contract: no 'unsafe-inline' in script-src, no wildcard, nothing else;
 #   - Strict-Transport-Security with at least one year;
+#   - X-Content-Type-Options: nosniff, a Referrer-Policy, a Permissions-Policy
+#     and Cross-Origin-Opener-Policy: same-origin (finding B7 of the security
+#     review);
 #   - Cache-Control: no-cache on the files that must never be stale.
 #
 #   tools/quality/check_negocios_csp.sh                      # the source file, with markers
@@ -172,6 +175,37 @@ if [[ -z "$max_age" || "$max_age" -lt 31536000 ]]; then
   problem "\"/*\" precisa de Strict-Transport-Security com max-age de pelo menos 31536000"
 fi
 
+# The other headers of "/*" (finding B7 of the security review): each one
+# once, with its value.
+header_value() {
+  local lines count
+  lines="$(grep -i "^$1:" <<<"$all" || true)"
+  count="$(grep -c . <<<"$lines" || true)"
+  if [[ "$count" -ne 1 ]]; then
+    echo "#$count"
+    return
+  fi
+  local value="${lines#*:}"
+  value="${value#"${value%%[![:space:]]*}"}"
+  echo "${value%"${value##*[![:space:]]}"}"
+}
+nosniff="$(header_value X-Content-Type-Options)"
+if [[ "${nosniff,,}" != nosniff ]]; then
+  problem "\"/*\" precisa de exatamente um X-Content-Type-Options: nosniff"
+fi
+referrer="$(header_value Referrer-Policy)"
+if [[ -z "$referrer" || "$referrer" == \#* || "${referrer,,}" == *unsafe-url* ]]; then
+  problem "\"/*\" precisa de exatamente um Referrer-Policy, sem unsafe-url"
+fi
+permissions="$(header_value Permissions-Policy)"
+if [[ -z "$permissions" || "$permissions" == \#* ]]; then
+  problem "\"/*\" precisa de exatamente um Permissions-Policy"
+fi
+coop="$(header_value Cross-Origin-Opener-Policy)"
+if [[ "${coop,,}" != same-origin ]]; then
+  problem "\"/*\" precisa de exatamente um Cross-Origin-Opener-Policy: same-origin"
+fi
+
 for path in / /index.html /version.json /flutter_bootstrap.js /main.dart.js /push-sw.js /offline.html /turnstile.html /turnstile.js; do
   if ! headers_of "$path" | grep -qiE '^Cache-Control:[[:space:]]*no-cache[[:space:]]*$'; then
     problem "falta Cache-Control: no-cache em $path"
@@ -185,4 +219,4 @@ if [[ ${#problems[@]} -gt 0 ]]; then
 fi
 mode="arquivo do repositório"
 $published && mode="arquivo publicado"
-echo "Cabeçalhos do Negócios em ordem ($mode): CSP do contrato, HSTS e no-cache."
+echo "Cabeçalhos do Negócios em ordem ($mode): CSP do contrato, HSTS, nosniff, Referrer-Policy, Permissions-Policy, COOP e no-cache."
