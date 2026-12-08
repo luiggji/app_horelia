@@ -3,7 +3,7 @@
 -- last owner; then the owner's functions of migration 7.
 begin;
 
-select plan(58);
+select plan(59);
 
 select tests.create_user('ana@example.com', 'Ana Dona', 'c0000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@example.com', 'Mia Gerente', 'c0000000-0000-4000-8000-000000000002');
@@ -44,18 +44,26 @@ select is((select count(*)::int from public.establishments), 1, 'the professiona
 select tests.act_as('c0000000-0000-4000-8000-000000000004');
 select is_empty($$ select * from public.establishments $$, 'a client reads no establishment from the table');
 
--- The owner edits the common data directly; the team does not.
+-- The owner edits the common data directly; the team does not. The name,
+-- the address on the web and the time zone go only through
+-- save_establishment_registration (spec 010, note R-N2).
 select tests.act_as('c0000000-0000-4000-8000-000000000001');
 select is(
   tests.affected($$
     update public.establishments
-    set name = '  Studio Bela Flor Centro ', whatsapp_e164 = '+5543900000001',
-      accent_color = '#b63b64', tagline = 'Beleza no seu tempo'
+    set whatsapp_e164 = '+5543900000001', accent_color = '#b63b64', tagline = 'Beleza no seu tempo'
     where id = 'ca000000-0000-4000-8000-000000000001'
   $$),
   1,
-  'the owner edits name, WhatsApp, color and tagline'
+  'the owner edits WhatsApp, color and tagline'
 );
+select throws_ok(
+  $$ update public.establishments set name = 'Por Fora', slug = 'por-fora', timezone = 'America/Manaus'
+     where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  '42501', null, 'the name, the address on the web and the time zone are not edited directly'
+);
+select public.save_establishment_registration('ca000000-0000-4000-8000-000000000001',
+  '{"name": "  Studio Bela Flor Centro "}', null, gen_random_uuid());
 -- Spec 010 (security review B5): the listing and the point on the map go
 -- only through the functions (set_establishment_listed and Horélia's
 -- admin_set_establishment_location).
@@ -92,37 +100,38 @@ select throws_ok(
 
 select tests.act_as('c0000000-0000-4000-8000-000000000002');
 select is(
-  tests.affected($$ update public.establishments set name = 'Outro nome' where id = 'ca000000-0000-4000-8000-000000000001' $$),
+  tests.affected($$ update public.establishments set tagline = 'Outra frase' where id = 'ca000000-0000-4000-8000-000000000001' $$),
   0,
   'the manager cannot edit the establishment'
 );
 select tests.act_as('c0000000-0000-4000-8000-000000000003');
 select is(
-  tests.affected($$ update public.establishments set name = 'Outro nome' where id = 'ca000000-0000-4000-8000-000000000001' $$),
+  tests.affected($$ update public.establishments set tagline = 'Outra frase' where id = 'ca000000-0000-4000-8000-000000000001' $$),
   0,
   'the professional cannot edit the establishment'
 );
 
--- Validation codes (ADR-0019).
+-- Validation codes (ADR-0019). The name, the address on the web and the
+-- time zone through the function of the registration (note R-N2).
 select tests.act_as('c0000000-0000-4000-8000-000000000001');
 select throws_ok(
-  $$ update public.establishments set slug = 'Bela Flor' where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', 'ca000000-0000-4000-8000-000000000001', '{"slug": "Bela Flor"}'),
   'P0001', 'slug_invalid', 'a web address with spaces is refused'
 );
 select throws_ok(
-  $$ update public.establishments set slug = 'admin' where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', 'ca000000-0000-4000-8000-000000000001', '{"slug": "admin"}'),
   'P0001', 'slug_reserved', 'a reserved word is refused'
 );
 select throws_ok(
-  $$ update public.establishments set slug = 'espaco-bea' where id = 'ca000000-0000-4000-8000-000000000001' $$,
-  '23505', null, 'a web address already in use is refused'
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', 'ca000000-0000-4000-8000-000000000001', '{"slug": "espaco-bea"}'),
+  'P0001', 'slug_unavailable', 'a web address already in use is refused'
 );
 select throws_ok(
-  $$ update public.establishments set name = 'A' where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', 'ca000000-0000-4000-8000-000000000001', '{"name": "A"}'),
   'P0001', 'invalid_name', 'the name needs 2 to 80 characters'
 );
 select throws_ok(
-  $$ update public.establishments set timezone = 'America/Atlantida' where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', 'ca000000-0000-4000-8000-000000000001', '{"timezone": "America/Atlantida"}'),
   'P0001', 'invalid_timezone', 'the time zone must exist'
 );
 select throws_ok(
@@ -183,7 +192,7 @@ select lives_ok(
 select tests.set_establishment_status('ca000000-0000-4000-8000-000000000001', 'closed');
 select tests.act_as('c0000000-0000-4000-8000-000000000002');
 select throws_ok(
-  $$ update public.establishments set name = 'Reaberto' where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  $$ update public.establishments set tagline = 'Reaberto' where id = 'ca000000-0000-4000-8000-000000000001' $$,
   'P0001', 'establishment_closed', 'a closed establishment cannot be edited'
 );
 select tests.act_as_postgres();
@@ -280,9 +289,8 @@ select tests.act_as_postgres();
 update public.establishments set latitude = -23.29, longitude = -50.07
 where id = current_setting('tests.lia_salon')::uuid;
 select tests.act_as('c1000000-0000-4000-8000-000000000001');
-update public.establishments_private
-set document_type = 'cpf', document_number = '529.982.247-25', contact_email = 'lia@example.com'
-where establishment_id = current_setting('tests.lia_salon')::uuid;
+select public.save_establishment_registration(current_setting('tests.lia_salon')::uuid, null,
+  '{"document_type": "cpf", "document_number": "529.982.247-25", "contact_email": "lia@example.com"}', gen_random_uuid());
 -- Spec 004: a service done by a professional, the hours, a cover and a color.
 select tests.act_as_postgres();
 select tests.complete_catalog(current_setting('tests.lia_salon')::uuid);

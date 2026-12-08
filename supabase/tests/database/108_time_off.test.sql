@@ -75,7 +75,7 @@ select throws_ok(
   '42501', null, 'an id taken by the time off of someone else is refused, not a raw error (finding 10)'
 );
 select tests.act_as('18000000-0000-4000-8000-0000000000a1');
-update public.establishments set timezone = 'America/New_York' where id = '18000000-0000-4000-8000-0000000000e1';
+select public.save_establishment_registration('18000000-0000-4000-8000-0000000000e1', '{"timezone": "America/New_York"}', null, gen_random_uuid());
 select lives_ok(
   $$ select public.create_time_off('18000000-0000-4000-8000-00000000f002', 'day_off',
        '2026-11-01 12:00-05', '2026-11-01 12:00-05', true, null, '18000000-0000-4000-8000-00000000d003') $$,
@@ -86,7 +86,7 @@ select results_eq(
   $$ values ('2026-11-01 00:00-04'::timestamptz, interval '25 hours') $$,
   'the day the clocks go back has 25 hours, midnight to midnight'
 );
-update public.establishments set timezone = 'America/Sao_Paulo' where id = '18000000-0000-4000-8000-0000000000e1';
+select public.save_establishment_registration('18000000-0000-4000-8000-0000000000e1', '{"timezone": "America/Sao_Paulo"}', null, gen_random_uuid());
 
 -- Cancelled, the period takes a new one.
 select lives_ok($$ select public.cancel_time_off('18000000-0000-4000-8000-00000000d001') $$, 'the owner cancels a time off');
