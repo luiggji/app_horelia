@@ -157,7 +157,9 @@ No beta, o Negócios roda só na web (ADR-0013); Android e iOS vão para as loja
 
 - [ ] Onboarding guiado do estabelecimento (checklist de primeiros passos)
 - [ ] Agenda do dia e da semana em tempo real, encaixe, bloqueios (agenda e bloqueios na spec 005; marcar para a cliente, encaixe e remarcar pelo salão na spec 008)
-- [ ] Serviços, equipe e horários
+- [ ] Serviços, equipe, horários, folgas, regras da agenda, identidade e fotos pelo salão
+  (spec 009: banco na nuvem desde 07/12/2026; telas na `main` com o menu desligado; falta a
+  lista "Para decidir" e o roteiro com as donas)
 - [ ] Ficha da cliente e cadastro de cliente sem app (spec 008)
 - [ ] Comanda e caixa do dia
 - [ ] Admin: aprovação de estabelecimentos, ativação manual de planos, preços e limites, nichos

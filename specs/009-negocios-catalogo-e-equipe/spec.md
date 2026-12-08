@@ -70,7 +70,7 @@ Levantado no repositório em 02/12/2026.
 | Regras de agendamento (antecedência, horizonte, passo, prazo de cancelamento, tolerância, limite por cliente, "sem preferência") | aceita, só da dona (e do admin) | não existe |
 | Identidade (logo, capa, cor, frase, iniciais) e perfil público (descrição, Instagram, comodidades, pagamento) | aceita, só da dona, com o contraste da cor conferido | não existe |
 | Fotos (galeria, serviço, profissional, portfólio), com a declaração de autorização | aceita, com limites e moderação depois de publicar | não existe |
-| Cadastro desativado: folgas e bloqueios futuros deixam de valer; nada novo é aceito nele | pronto num ramo, esperando o "pode enviar" do dono (frente F30) | não existe |
+| Cadastro desativado: folgas e bloqueios futuros deixam de valer; nada novo é aceito nele | **existe** (frente F30, na nuvem desde 02/12/2026) | não existe |
 | Agenda marca "fora da jornada", "profissional desativada" e "serviço indisponível" | existe (spec 005) | existe na agenda |
 | Ver, antes de confirmar, o que uma mudança atinge (horários marcados, folgas que somem, jornadas fora) | **falta** | **falta** |
 | Diminuir o horário do salão e ajustar as jornadas na mesma ação | **falta** (hoje é recusado; escolha 3) | **falta** |
@@ -836,8 +836,8 @@ agenda). Esta spec acrescenta:
 
 1. **Respostas às 8 escolhas** de `checklists/escolhas-do-dono.md`: respondidas em
    02/12/2026, como recomendado.
-2. **"Pode enviar" da frente F30** (folgas e bloqueios de cadastro desativado), de que o
-   FR-020 e o FR-021 dependem.
+2. **"Pode enviar" da frente F30**: dado em 02/12/2026; as migrations `20261202130000` e
+   `20261202130100` estão na nuvem.
 3. **Aprovação das pranchas** das telas novas do Negócios (FR-054).
 4. **Três donas do beta** para o roteiro do SC-001.
 
@@ -845,8 +845,8 @@ agenda). Esta spec acrescenta:
 
 - **Spec 004** (regras do catálogo, equipe, horários, fotos e importação) e **spec 005**
   (regras da agenda, Q5, Q6), já no banco.
-- **Frente F30** na `main`: desativar apaga as folgas e os bloqueios futuros e recusa novos
-  num cadastro desativado.
+- **Frente F30** (na nuvem desde 02/12/2026): desativar apaga as folgas e os bloqueios
+  futuros e recusa novos num cadastro desativado.
 - **Spec 010**: acesso da gerência e das profissionais ao Negócios; até lá, só a dona usa
   estas telas.
 - **Spec 008**: se trouxer a remarcação pelo salão, a lista de horários atingidos ganha

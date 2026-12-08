@@ -154,6 +154,7 @@ profissional desativada, serviço fora do ar).
   desativar uma profissional ou tirar um serviço do ar é **aceito**: os horários marcados
   continuam valendo, aparecem para o salão marcados ("fora da jornada", "profissional
   desativada"), e o salão decide entre manter e cancelar com aviso à cliente.
+  > **Nota (spec 009):** a lista fica no Negócios, na tela "Para decidir" (NGW-17, spec 009, P1 = B).
 - **Custo:** recomendado: a conferência e a lista (meio dia a 1 dia, dividido com a spec
   004). **Cancelar sozinho com aviso:** mais rápido para o salão e perigoso (um erro na
   jornada cancela uma semana de clientes). **Aceitar a folga por cima e deixar "a
@@ -651,7 +652,8 @@ conferindo cada efeito.
 3. **Dado** a duração ou o preço de um serviço mudados, **Então** os horários marcados
    ficam como foram marcados (ADR-0006).
 4. **Dado** uma profissional desativada ou um serviço tirado do ar com horários à frente,
-   **Então** os horários continuam valendo, e o salão vê a lista para decidir (Q5).
+   **Então** os horários continuam valendo, e o salão vê a lista para decidir (Q5). A lista
+   fica no Negócios, na tela "Para decidir" (NGW-17, spec 009).
 5. **Dado** o salão suspenso, **Então** não aparece horário livre nem dá para marcar; os
    marcados continuam, e a cliente ainda pode cancelar (Q6).
 6. **Dado** o salão encerrado pela dona, **Então** os horários futuros são cancelados pelo

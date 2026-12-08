@@ -83,6 +83,7 @@ menos um dos serviços do agendamento (pergunta P10). "Profissional dela" = o re
   - cancelados do período aparecem com a marca (`late_cancel` quando fora do prazo).
 - `outside_schedule`, `staff_inactive` e `service_unavailable` são calculados na hora
   (Q5): o horário marcado vale, e o salão decide.
+- A spec 009 soma `staff_service_removed`: horário confirmado de uma profissional que não faz mais o serviço daquele item.
 
 ### `get_salon_appointment(p_appointment_id uuid) returns jsonb` (NEG-04)
 

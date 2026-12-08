@@ -569,7 +569,7 @@ contra os contratos; só o teste de contrato espera a frente A.
 
 **Mexe só em**: `supabase/functions/` (sem pacote novo: `deno.json` e `deno.lock` não mudam).
 
-- [ ] T052 [P] [US6] Criar `fn/dispatch-notifications/templates/appointment_booked_by_establishment.ts`,
+- [x] T052 **Na `main` em 07/12/2026 (`0904f502`, envio da 008).** [P] [US6] Criar `fn/dispatch-notifications/templates/appointment_booked_by_establishment.ts`,
   `appointment_rescheduled_by_establishment.ts` e `client_merge_request.ts` no padrão dos
   outros (`common.ts`): assunto e texto de [avisos.md](contracts/avisos.md#textos-pt-br-hora-no-fuso-do-salão-rascunho-para-o-dono-aprovar)
   (o texto final espera T006), botão "Ver no app" (os dois primeiros, para o horário) e
@@ -577,7 +577,7 @@ contra os contratos; só o teste de contrato espera a frente A.
   salão; registrar em `fn/dispatch-notifications/templates/mod.ts`. Testes em
   `fn/dispatch-notifications/templates/templates_test.ts`: hora no fuso do salão, um e vários
   serviços, link certo, **nenhum recado interno, observação, motivo ou nome de quem agiu**
-- [ ] T053 [P] [US6] Em `fn/dispatch-notifications/handler_test.ts`: um item de push de cada
+- [x] T053 **Na `main` em 07/12/2026 (`952a050e`, envio da 008).** [P] [US6] Em `fn/dispatch-notifications/handler_test.ts`: um item de push de cada
   tipo novo monta a mensagem só de dados com os campos de `push_data` (`appointment_id`,
   `starts_at`, `expires_at`; `merge_request_id`, `expires_at`) pelo `push/message.ts` da 006
 - [x] T054 **No ramo `test/008-contract-e2e` (F92, 07/12/2026; último commit `b2e47cbf`); entra na `main` junto com o Negócios da 008 (F84).** Teste de contrato: os esquemas `zod` aceitam as respostas de
@@ -913,11 +913,11 @@ banco ir para a nuvem e provar na nuvem com o dono. Tarefas do orquestrador e do
 - [ ] T109 Orquestrador: integrar a frente 0 (T011, T012) logo que pronta (o `horelia_core`
   e as respostas à mão não chamam nada da nuvem) e a frente F que só descreve (T103 a T107)
   quando o plano estiver aprovado
-- [ ] T110 Orquestrador: as frentes B, C, D e E **não** entram na `main` antes do banco da 008
+- [x] T110 **Cumprida em 07/12/2026: o banco da 008 subiu sozinho e o Negócios, as funções e o app só no envio seguinte.** Orquestrador: as frentes B, C, D e E **não** entram na `main` antes do banco da 008
   estar na nuvem: o Negócios e o app chamariam funções que ainda não existem, e a
   `dispatch-notifications` receberia tipos que o banco ainda não cria. Até lá, elas testam
   contra a branch da frente A trazida pelo orquestrador
-- [ ] T111 Orquestrador: na integração, conferir que nenhuma função recriada pela 008 perdeu o
+- [x] T111 **Conferida em 07/12/2026: as cinco funções que a 009 e a 008 recriam (`account_data_export`, `affected_appointments`, `appointment_flags`, `book_appointment_at`, `flagged_appointments_at`) só ganharam o que a 008 pede; nada da 009 se perdeu.** Orquestrador: na integração, conferir que nenhuma função recriada pela 008 perdeu o
   que a 009 pôs nela (`appointment_flags`, `account_data_export`), comparando com a última
   migration aplicada (plano, "O que é compartilhado")
 - [ ] T112 Orquestrador: depois de T110, rodar a verificação completa de cada frente na `main`
@@ -933,10 +933,10 @@ banco ir para a nuvem e provar na nuvem com o dono. Tarefas do orquestrador e do
   ligados só pelas funções; exclusão e apagamento sem sobra (SC-008); `account_deleted` na
   junção; nada pessoal em PostHog, Sentry, aviso ou sinal. Cada achado volta para a frente dona
   do arquivo e é corrigido antes de T115
-- [ ] T115 **Espera o dono, e o banco da 009 na nuvem.** O orquestrador manda ao dono o resumo
+- [x] T115 **Feito: "pode enviar o banco da 008" do dono em 07/12/2026.** **Espera o dono, e o banco da 009 na nuvem.** O orquestrador manda ao dono o resumo
   da frente A (T051) e da revisão T114 e espera o **"pode enviar o banco da 008"**: o push da
   frente A na `main` aplica as migrations na nuvem, e migration aplicada não se edita
-- [ ] T116 Depois do push na `main`: CI verde com as migrations aplicadas; o dono confere no
+- [ ] T116 **CI em 07/12/2026 (rodada 47947026617): as 12 migrations da 008 aplicadas; a `dispatch-notifications` não publicou (token do CI sem `edge_functions_write`); falta o dono conferir no painel.** Depois do push na `main`: CI verde com as migrations aplicadas; o dono confere no
   painel do Supabase que as nove entraram ([quickstart](quickstart.md#7-na-nuvem-staging))
 - [ ] T117 **Espera T006 e T116.** Integrar, uma frente por vez e com a verificação completa
   local antes de cada push (WORKFLOW 2.7): B (function publicada), C (Negócios publicado na

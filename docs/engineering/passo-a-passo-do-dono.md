@@ -48,6 +48,21 @@ Pode responder tudo numa mensagem, por exemplo: "1 a 9 como recomendado".
 
 As prévias das pranchas estão em `docs/design/previas/008/`, `009/` e `010/`.
 
+### 1a. Conferir o banco novo na nuvem (dois minutos, quando puder)
+
+O CI aplicou em 07/12/2026 o lote de ajustes e o banco da 009 (11 migrations) e, logo depois,
+o banco da 008. No painel do Supabase → **SQL Editor**, cole e rode:
+
+```sql
+select count(*) from private.salon_catalog_edits;   -- 0
+select proname from pg_proc where proname in
+  ('get_salon_services', 'preview_salon_change', 'update_business_hours', 'erase_staff_member_data');  -- 4 linhas
+select pg_get_function_arguments('public.admin_import_salon_catalog'::regproc);  -- aparece p_replace_salon_edits
+select count(*) from supabase_migrations.schema_migrations where version like '20261204%';  -- 12 (banco da 008)
+```
+
+Diga **"banco conferido"** (ou o que saiu diferente).
+
 ---
 
 ## 2. Mapa do Descobrir (vale para qualquer cidade)

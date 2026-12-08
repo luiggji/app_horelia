@@ -334,7 +334,7 @@ padrão existente, revisados pelo orquestrador sem prancha.
 | Peça | Dona da peça | Quem usa | Regra |
 |---|---|---|---|
 | A porta do salão (`require_salon_member`, `establishment_ids_for`, `has_role`) | 010 recria (migration 5) | todas as funções das 005, 007, 008 e 009 | a 008 e a 009 continuam chamando a porta como hoje; não criam porta própria nem conferem papel por fora; a 010 roda as suítes delas no commit da migration 5 |
-| `staff_members` e o limite do plano | 009 (cria, edita, desativa) | 010 liga à conta (convite, aceite, tirar acesso) | a 009 não cria convite nem liga conta; a 010 não cria nem edita cadastro, só pelo passo "convidar como profissional nova", que chama a criação da 009 |
+| `staff_members` e o limite do plano | 009 (cria, edita, desativa) | 010 liga à conta (convite, aceite, tirar acesso) | a 009 não cria convite nem liga conta; a 010 não cria nem edita cadastro, só pelo passo "convidar como profissional nova", que chama a criação da 009; o uso do plano vem de `private.plan_usage`, criada pela 009 |
 | `invitations`, `memberships` e papéis | 010 | 008 (quem vê as fichas), 009 (o que cada papel edita) | a 008 e a 009 usam os três papéis de hoje (escolha 2: recepção continua na gerência) |
 | `establishments` e `establishments_private` | 010 (dados de cadastro, US-108) | 009 (identidade, fotos, descrição, regras) | colunas separadas: a 010 escreve nome, tipo, documento, endereço, ponto, WhatsApp, e-mail de contato, fuso e endereço na web; a 009 escreve o resto; nenhuma das duas mexe nas colunas da outra |
 | `missing_requirements` | 001 e 004 (existe) | 010 mostra; 009 preenche | nenhuma das três muda as 11 chaves; se a 009 criar um requisito novo, avisa a 010 para o grupo dele na lista |

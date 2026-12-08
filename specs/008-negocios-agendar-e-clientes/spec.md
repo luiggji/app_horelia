@@ -65,12 +65,12 @@ app; a importação por planilha fica para a spec seguinte (ver [Fora do escopo]
 | Parte | No banco (spec 005) | No Horélia Negócios | Nesta spec |
 |---|---|---|---|
 | Ver a agenda do dia e da semana, ao vivo, por papel | existe | usa | mostra a origem "pelo salão" e o encaixe |
-| Detalhe do horário com histórico e ações liberadas pelo servidor | existe | usa | ganha "Remarcar" e o link para a ficha |
+| Detalhe do horário com histórico e ações liberadas pelo servidor | existe | usa | ganha "Remarcar" e o link para a ficha; as listas da 009 (prévia e "Para decidir") abrem o detalhe da NGW-04, e o "Remarcar" aparece ali sem tela nova |
 | Bloquear e liberar intervalo com recado | existe | usa | continua igual; o recado deixa de ser o jeito de registrar cliente |
 | Cancelar pelo salão, com motivo | existe | usa | vale também para o que o salão marcou |
 | Concluído, faltou e correção em 7 dias | existe | usa (corrigir: só o que o servidor libera) | vale também para o que o salão marcou |
 | Folga, férias e ausência | existe | não usa | fica com a spec 009 |
-| Regras da agenda do salão | existe (hoje só o admin muda, a pedido) | não usa | fica com a spec 009 ou 010 |
+| Regras da agenda do salão | existe (hoje só o admin muda, a pedido) | não usa | fica com a spec 009 (NGW-13) |
 | Faltas e cancelamentos do mês | existe | não usa | a ficha mostra os números **da cliente**; o painel do salão fica para depois |
 | Marcar pelo salão | **falta**: o agendamento só nasce pelo app, a origem só tem "app" | falta | US-080 a US-082 |
 | Remarcar pelo salão | **falta** | falta | US-083 |

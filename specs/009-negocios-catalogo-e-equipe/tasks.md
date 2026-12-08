@@ -15,7 +15,7 @@ description: "Tarefas da spec 009: serviços, equipe e horários pelo salão no 
 >   a T077 não muda. O texto antigo desta nota, para referência:
 > - **Prova curta da foto no Chrome dá certo** (research R11): a versão pequena sai do pacote
 >   `image`. Se falhar, a saída do R11 (redução pelo `canvas` do navegador e o `image` fora do
->   app) muda só T008, T075 e T077, marcadas **(Saída R11)**.
+>   app) muda só T072, T075 e T077, marcadas **(Saída R11)**.
 > - As 8 escolhas da spec já estão respondidas pelo dono (1A, 2A, 3B, 4A, 5A, 6B, 7A e 8A) e
 >   não mudam nada aqui.
 >
@@ -204,7 +204,7 @@ frentes.
 
 ### Dados de teste
 
-- [ ] T009 Ampliar `supabase/seed.sql` (um bloco "spec 009", só acrescentando e reusando os
+- [x] T009 Ampliar `supabase/seed.sql` (um bloco "spec 009", só acrescentando e reusando os
   salões que já existem quando servem), como no [quickstart.md](quickstart.md#1-pré-requisitos):
   **Salão A** (Studio Bela Flor, plano Flor, três profissionais ativas, horários marcados na
   semana, um serviço sem ninguém, uma profissional com folga e dois bloqueios futuros);
@@ -215,7 +215,7 @@ frentes.
 
 ### M1 `20261203120000_add_salon_catalog_reads.sql`
 
-- [ ] T010 [US1] Criar `supabase/migrations/20261203120000_add_salon_catalog_reads.sql` com
+- [x] T010 [US1] Criar `supabase/migrations/20261203120000_add_salon_catalog_reads.sql` com
   `private.plan_usage(p_establishment_id)` (plano, limite, ativas e plano seguinte; a 010
   reusa) e as leituras de [contracts/rpc.md](contracts/rpc.md#2-leituras-novas), cada uma
   com o vínculo conferido antes de ler e `can_edit` calculado pelo banco:
@@ -236,23 +236,23 @@ frentes.
   suggested}` pela mesma `private.is_valid_accent_color`; `invalid_accent_color` fora de
   `#RRGGBB`); `[US5]` `public.get_booking_rules(p_establishment_id)` (`rules`, `defaults` e
   `limits` das constantes e checagens da tabela, num lugar só)
-- [ ] T011 [P] [US7] Criar `db-tests/160_salon_catalog_reads.test.sql` ([policies.md](contracts/policies.md#4-o-que-o-pgtap-prova)):
+- [x] T011 [P] [US7] Criar `db-tests/160_salon_catalog_reads.test.sql` ([policies.md](contracts/policies.md#4-o-que-o-pgtap-prova)):
   cada leitura por papel (dona, gerência, profissional, suporte, admin, sem vínculo, outro
   salão, visitante `anon` sem `execute`); `can_edit` e `can_manage_time_off` por papel;
   motivos de folga só para quem pode; profissional vê só a própria jornada e folgas; avisos
   `no_staff` e `no_schedule`; plano "4 de 3" depois de plano menor (ninguém desativado,
   FR-019); salão encerrado e suspenso leem; `suggest_accent_color` devolve tom que passa em
   `is_valid_accent_color`; a dona do A recebe `not_found` em cada leitura do B
-- [ ] T012 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M1): `search_path = ''`,
+- [x] T012 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M1): `search_path = ''`,
   `revoke` de `public` e `anon` e `execute` só para `authenticated` nas seis funções; nenhuma
   tabela nova; nenhum `insert`/`update`/`delete` novo para os papéis da API
-- [ ] T013 Validar e fazer o commit de M1 (`feat(db): add the salon catalog reads for
+- [x] T013 Validar e fazer o commit de M1 (`feat(db): add the salon catalog reads for
   negocios`; Refs: US-090 a US-096, FR-005 a FR-009, FR-018, FR-019, FR-031, FR-033, FR-035,
   FR-040, FR-041)
 
 ### M2 `20261203120100_add_team_actions.sql`
 
-- [ ] T014 [US2] Criar `supabase/migrations/20261203120100_add_team_actions.sql`: coluna
+- [x] T014 [US2] Criar `supabase/migrations/20261203120100_add_team_actions.sql`: coluna
   `staff_members.data_erased_at timestamptz null` ([data-model.md](data-model.md#21-staff_membersdata_erased_at-coluna-nova):
   "gravada só por `erase_staff_member_data`; nunca volta a `null`; fica fora do `GRANT` e das
   leituras públicas"; sem índice; gatilhos de veto e de limite intactos);
@@ -270,25 +270,25 @@ frentes.
   em todo o portfólio, **inclusive tirado do ar**, apagando `description`, `title` e `tag`;
   grava `data_erased_at`; histórico `staff_member.data_erased` **só com o id**; devolve os
   caminhos grande e pequeno; repetir devolve `[]`; `establishment_closed`)
-- [ ] T015 [P] [US9] Criar `db-tests/164_staff_erasure.test.sql`: só desativado; só a dona
+- [x] T015 [P] [US9] Criar `db-tests/164_staff_erasure.test.sql`: só desativado; só a dona
   (gerência, profissional, suporte recusados); apaga especialidades, apresentação, foto e
   portfólio (inclusive tirado do ar) e os textos das fotos; nome e horários passados ficam;
   `photo_authorizations` ficam; histórico sem conteúdo; reativar volta sem dados e com
   `data_erased_at`; repetir não falha; **nenhum texto apagado sobra em `staff_members`,
   `catalog_photos` e `audit_log`** (busca pelos textos de antes, SC-009)
-- [ ] T016 [P] [US2] Criar `db-tests/166_team_actions.test.sql`: `set_service_staff` com
+- [x] T016 [P] [US2] Criar `db-tests/166_team_actions.test.sql`: `set_service_staff` com
   desativada, de outro salão e serviço excluído; atomicidade (uma recusa não grava metade);
   `reorder_staff_members` com lista incompleta, repetida e de outro salão; `add_me_as_staff_member`
   no limite, já ligada, no plano Botão (ocupa a única vaga); a última dona se desativando
   como profissional continua dona; limite do plano recusado em adicionar e reativar (SC-007)
-- [ ] T017 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M2): `data_erased_at`
+- [x] T017 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M2): `data_erased_at`
   sem `GRANT update` para `authenticated`; as quatro funções nas guardas
-- [ ] T018 Validar e fazer o commit de M2 (`feat(db): add team actions and staff data
+- [x] T018 Validar e fazer o commit de M2 (`feat(db): add team actions and staff data
   erasure`; Refs: US-091, US-098, FR-010, FR-016, FR-017, FR-024, FR-042, FR-043)
 
 ### M3 `20261203120200_add_change_preview.sql`
 
-- [ ] T019 [US1] Criar `supabase/migrations/20261203120200_add_change_preview.sql`:
+- [x] T019 [US1] Criar `supabase/migrations/20261203120200_add_change_preview.sql`:
   `private.affected_appointments(...)` (futuros e válidos de **um** salão, filtrados por
   profissional, serviço, opção, adicional, período ou dias da semana; `client_label` pela
   regra de nome da agenda, spec 005 Q7, "Cliente" para a profissional; nunca horário de outro
@@ -305,25 +305,25 @@ frentes.
   funções internas que a gravação usa (SC-005); `[US2]` recriar `private.appointment_flags` a
   partir da versão da 005 M7 com `staff_service_removed` (horário confirmado de profissional
   que não faz mais o serviço daquele item), sem mudar as marcas antigas
-- [ ] T020 [P] [US1] Criar `db-tests/161_change_preview.test.sql`: cada `kind`; **o número da
+- [x] T020 [P] [US1] Criar `db-tests/161_change_preview.test.sql`: cada `kind`; **o número da
   prévia igual ao efeito depois de gravar** pela função de sempre (SC-005: desativar,
   `staff_services`, `business_hours` com ajuste, `service_pause`, `time_off` recusado); só
   futuros válidos (cancelados e passados fora); nome da cliente por papel; **nada de outro
   salão, nem da mesma profissional no outro salão** (PER-03, FR-047); `blocking` e `refusal`;
   `invalid_change`; limite de 50 com total exato; gerência só pede `time_off`; profissional
   só a própria folga; meta de desempenho anotada com `explain analyze` no volume do seed
-- [ ] T021 [P] [US2] Criar `db-tests/162_staff_service_removed_flag.test.sql`: a marca nova
+- [x] T021 [P] [US2] Criar `db-tests/162_staff_service_removed_flag.test.sql`: a marca nova
   aparece só para horário confirmado da profissional que deixou o serviço; as marcas antigas
   não mudam; **nenhum horário muda de serviço, preço, duração, profissional ou regra** depois
   de mudar preço, duração, regra, jornada, desmarcar serviço, pausar, excluir e desativar
   (SC-004, FR-002)
-- [ ] T022 Validar e fazer o commit de M3 (`feat(db): preview what a salon change affects`;
+- [x] T022 Validar e fazer o commit de M3 (`feat(db): preview what a salon change affects`;
   Refs: US-090 a US-093, FR-002, FR-003, FR-012, FR-013, FR-020, FR-023, FR-027, FR-030,
   FR-049)
 
 ### M4 `20261203120300_add_business_hours_trim.sql`
 
-- [ ] T023 [US3] Criar `supabase/migrations/20261203120300_add_business_hours_trim.sql`:
+- [x] T023 [US3] Criar `supabase/migrations/20261203120300_add_business_hours_trim.sql`:
   `public.update_business_hours(p_establishment_id, p_week, p_trim_schedules boolean default
   false)` (R5): sem ajuste, o mesmo que `set_business_hours` (recusa
   `work_schedule_outside_business_hours` com a lista); com ajuste, grava o horário e corta as
@@ -331,16 +331,16 @@ frentes.
   `work_schedule.trimmed` por profissional (dias e faixas antes e depois, sem dado de
   cliente, capacidade `owner`); devolve `{schedules_trimmed: [{staff_member_id,
   display_name}]}`; `set_business_hours` não muda
-- [ ] T024 [P] [US3] Criar `db-tests/163_business_hours_trim.test.sql`: sem ajuste, a recusa de
+- [x] T024 [P] [US3] Criar `db-tests/163_business_hours_trim.test.sql`: sem ajuste, a recusa de
   sempre; com ajuste, a interseção (faixa que some, dia vazio, duas faixas); ampliar não
   amplia jornada; horário marcado fora continua e fica `outside_schedule`; histórico com o
   antes e o depois; fuso fora do Paraná; só a dona
-- [ ] T025 Validar e fazer o commit de M4 (`feat(db): trim work schedules with the salon
+- [x] T025 Validar e fazer o commit de M4 (`feat(db): trim work schedules with the salon
   hours`; Refs: US-092, FR-025 a FR-027, FR-048)
 
 ### M5 `20261203120400_add_import_lock.sql`
 
-- [ ] T026 [US10] Criar `supabase/migrations/20261203120400_add_import_lock.sql`:
+- [x] T026 [US10] Criar `supabase/migrations/20261203120400_add_import_lock.sql`:
   `private.salon_catalog_edits` ([data-model.md](data-model.md#22-privatesalon_catalog_edits-tabela-nova-privada):
   `establishment_id` `uuid` PK FK `establishments`; `last_edited_at` `timestamptz not null`;
   `last_edited_by` `uuid` FK `profiles` null `on delete set null`; `created_at`,
@@ -361,47 +361,47 @@ frentes.
   `admin_import_catalog` da 004 sem mudar uma linha dela); `revoke execute` de
   `admin_import_catalog` de `authenticated`; recriar `admin_get_import_state` com
   `salon_edited_at`
-- [ ] T027 [P] [US10] Criar `db-tests/165_import_lock.test.sql`: a marca nasce por edição da
+- [x] T027 [P] [US10] Criar `db-tests/165_import_lock.test.sql`: a marca nasce por edição da
   dona, da gerência (folga não marca) e da profissional (perfil); **não** nasce por
   importação, admin, suporte nem tarefa; importação sem confirmação recusa e **nada fica
   gravado**; com confirmação grava, registra e o resumo traz os campos novos; o resumo conta
   folgas e bloqueios liberados por desativação na planilha; `admin_get_import_state` devolve
   a data; custo do gatilho medido com a importação de um salão grande (risco do plano)
-- [ ] T028 [P] [US10] Ampliar `db-tests/116_import.test.sql` (bloco da M5): pela função nova,
+- [x] T028 [P] [US10] Ampliar `db-tests/116_import.test.sql` (bloco da M5): pela função nova,
   a importação de salão nunca editado continua igual à 004 (atualiza, não duplica, pausa o
   que saiu); `admin_import_catalog` não é mais chamável por `authenticated`
-- [ ] T029 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M5):
+- [x] T029 [P] Ampliar `db-tests/000_foundation.test.sql` (bloco da M5):
   `salon_catalog_edits` na guarda de RLS com a exceção "RLS sem política"; nenhum GRANT
-- [ ] T030 Validar e fazer o commit de M5 (`feat(db): lock the admin import after salon
+- [x] T030 Validar e fazer o commit de M5 (`feat(db): lock the admin import after salon
   edits`; Refs: US-099, FR-045, FR-046, FR-048)
 
 ### M6 `20261203120500_add_staff_account_effects.sql`
 
-- [ ] T031 [US9] Criar `supabase/migrations/20261203120500_add_staff_account_effects.sql`:
+- [x] T031 [US9] Criar `supabase/migrations/20261203120500_add_staff_account_effects.sql`:
   `private.export_staff_data(p_profile_id)` (por salão: nome do salão, nome de exibição,
   especialidades, apresentação, situação e número de fotos); recriar a partir da versão da
   007 M8 `private.account_data_export` com `staff_profiles` e
   `public.get_account_deletion_summary` com `staff_profiles` (salões em que o perfil público
   continua e que a dona pode apagá-lo); `private.erase_account` e
   `private.detach_staff_records` não mudam (regra 7.12, FR-044)
-- [ ] T032 [P] [US9] Ampliar `db-tests/131_account_and_closing.test.sql` (bloco da M6): resumo
+- [x] T032 [P] [US9] Ampliar `db-tests/131_account_and_closing.test.sql` (bloco da M6): resumo
   da exclusão e cópia dos dados com `staff_profiles`; a conta excluída solta o cadastro e ele
   fica no salão com `access = no_access`; conta sem cadastro de profissional devolve lista
   vazia
-- [ ] T033 [P] [US7] Criar `db-tests/167_salon_states_and_roles.test.sql`: matriz papel ×
+- [x] T033 [P] [US7] Criar `db-tests/167_salon_states_and_roles.test.sql`: matriz papel ×
   situação × função (as da 004 e da 005 que o Negócios passa a chamar e as novas): rascunho,
   análise e aprovado gravam; **suspenso grava e nada fica público** (`get_public_place`,
   busca); encerrado só lê (`establishment_closed`); suporte só lê (`forbidden` em toda
   escrita); gerência só folga; vínculo desativado no meio é recusado
-- [ ] T034 [P] [US7] Ampliar `db-tests/070_isolation.test.sql` (bloco da 009): todas as
+- [x] T034 [P] [US7] Ampliar `db-tests/070_isolation.test.sql` (bloco da 009): todas as
   funções novas na varredura entre Salão A e Salão B (leituras, prévia de cada `kind`, ações,
   `erase`), inclusive Paula nos dois salões (SC-003)
-- [ ] T035 Validar e fazer o commit de M6 (`feat(db): show staff profiles in the account
+- [x] T035 Validar e fazer o commit de M6 (`feat(db): show staff profiles in the account
   export and deletion summary`; Refs: US-096, US-098, FR-044, FR-047)
 
 ### M7 `20261203120600_add_flagged_appointments.sql` (Escolha P1)
 
-- [ ] T036 [US1] **(Escolha P1: só com a P1-B.)** Criar
+- [x] T036 [US1] **(Escolha P1: só com a P1-B.)** Criar
   `supabase/migrations/20261203120600_add_flagged_appointments.sql`:
   `public.appointment_flag_reviews` ([data-model.md](data-model.md#23-só-se-o-dono-escolher-p1-b-appointment_flag_reviews):
   `establishment_id` `uuid not null` com FK composta com o agendamento; `appointment_id`
@@ -412,16 +412,16 @@ frentes.
   com as mesmas marcas, com o total para o contador do menu, `client_label` pela regra da
   agenda) e `public.keep_flagged_appointment(p_appointment_id)` (dona e gerência, como o
   cancelamento pelo salão da 005)
-- [ ] T037 [P] [US1] **(Escolha P1.)** Criar `db-tests/168_flagged_appointments.test.sql`
+- [x] T037 [P] [US1] **(Escolha P1.)** Criar `db-tests/168_flagged_appointments.test.sql`
   (lista, manter, marca nova devolve à lista, passado sai, papéis, profissional recusada) e
   somar a tabela (com a exceção documentada "RLS sem política", como `favorites` da 007;
   achado A6) e as duas funções aos blocos de `000_foundation` e `070_isolation`
-- [ ] T038 **(Escolha P1.)** Validar e fazer o commit de M7 (`feat(db): list the flagged
+- [x] T038 **(Escolha P1.)** Validar e fazer o commit de M7 (`feat(db): list the flagged
   appointments to decide`; Refs: US-090, US-091, FR-013, FR-020, FR-023)
 
 ### Contrato, concorrência e README
 
-- [ ] T039 Somar a `supabase/tests/fixtures/generate.psql` (um bloco por migration) uma
+- [x] T039 Somar a `supabase/tests/fixtures/generate.psql` (um bloco por migration) uma
   resposta de exemplo por leitura nova, por `kind` da prévia
   (`preview_salon_change.<kind>.json`), por ação nova e por recusa nova (`invalid_change`,
   `staff_member_inactive`, `staff_member_active`, `salon_edited_since_import`) e, **(Escolha
@@ -429,15 +429,15 @@ frentes.
   supabase/tests/fixtures/generate.sh` e conferir os arquivos em
   `supabase/tests/fixtures/rpc/` sem dado real (`test(db): add sample responses for the
   salon catalog functions`)
-- [ ] T040 [P] Criar os cenários `supabase/tests/concurrency/scenarios/16_activate_vs_activate.sh`
+- [x] T040 [P] Criar os cenários `supabase/tests/concurrency/scenarios/16_activate_vs_activate.sh`
   (duas ativações com uma vaga: exatamente uma vence, a outra `staff_limit_reached`, SC-007),
   `17_closure_vs_booking.sh` (fechamento e folga contra agendamento novo:
   `agenda_conflict`, nada pela metade) e `18_trim_vs_booking.sh` (ajuste das jornadas contra
   agendamento: o agendamento entra e fica `outside_schedule`); somá-los ao `run.sh` se ele
   listar cenários; rodar `supabase/tests/concurrency/run.sh` com os antigos
-- [ ] T041 [P] Atualizar `supabase/README.md`: a marca de edição do salão e a trava da
+- [x] T041 [P] Atualizar `supabase/README.md`: a marca de edição do salão e a trava da
   importação; as consultas do [quickstart.md](quickstart.md#7-na-nuvem) para o SQL Editor
-- [ ] T042 Fechar a frente A: cadeia inteira verde no local (reset, pgTAP, lint, fixtures,
+- [x] T042 Fechar a frente A: cadeia inteira verde no local (reset, pgTAP, lint, fixtures,
   concorrência); timestamps conferidos contra a `main` do dia (T008); relatório ao
   orquestrador. A branch fica parada até T094 e T096
 
@@ -731,7 +731,7 @@ espera M5 no local (T030); os testes com `gateway` falso não esperam.
 
 **Mexe só em**: `tools/catalog_import/**`.
 
-- [ ] T087 [US10] Em `tools/catalog_import/lib/src/remote/gateway.dart`,
+- [x] T087 [US10] Em `tools/catalog_import/lib/src/remote/gateway.dart`,
   `tools/catalog_import/lib/src/cli/commands.dart` e
   `tools/catalog_import/lib/src/importing/importer.dart`: chamar
   `admin_import_salon_catalog` (nunca mais `admin_import_catalog`); opção
@@ -741,7 +741,7 @@ espera M5 no local (T030); os testes com `gateway` falso não esperam.
   `salon_edited_since_import` com a data; o resumo com `time_off_released`,
   `blocks_released`, `replaced_salon_edits` e `salon_edited_at`; o `check` avisa quando há
   `salon_edited_at`; testes em `tools/catalog_import/test/` com `gateway` falso
-- [ ] T088 [US10] Atualizar `tools/catalog_import/README.md` (a opção nova, o resumo, quando
+- [x] T088 [US10] Atualizar `tools/catalog_import/README.md` (a opção nova, o resumo, quando
   usar); validar (`fvm dart analyze`, `fvm dart test` na pasta) e fazer o commit
   (`feat(catalog): refuse to overwrite salon edits without confirmation`; Refs: US-099,
   FR-045, FR-046)
@@ -790,11 +790,11 @@ de T092 entregue.
 **Purpose**: levar à `main` na ordem certa, com as revisões independentes e os portões do
 dono.
 
-- [ ] T093 Orquestrador: integrar primeiro T089 e T090 (documentos, sem código fora da `main`).
+- [x] T093 Orquestrador: integrar primeiro T089 e T090 (documentos, sem código fora da `main`).
   As frentes B e C **não** entram na `main` antes do banco da 009 estar na nuvem: as telas e a
   ferramenta chamariam funções que ainda não existem. Até lá, elas testam contra a branch da
   frente A trazida pelo orquestrador
-- [ ] T094 **Revisão de segurança independente** (uma frente nova, só de leitura, sem ver as
+- [x] T094 **Revisão de segurança independente** (uma frente nova, só de leitura, sem ver as
   conclusões das frentes): `/security-review` e `anthropic-skills:supabase-security` sobre M1
   a M7, o apagar no Storage do Negócios e a ferramenta: vínculo conferido em cada leitura e
   na prévia; nada de outro salão na prévia (PER-03); permissão por `kind`; `search_path`,
@@ -807,14 +807,14 @@ dono.
   frente só de leitura) sobre as telas da frente B rodando no Chrome: teclado, leitor de
   tela, zoom de 200%, contraste AA, toque de 48, a cor sempre com o código (SC-008); os
   achados voltam para a frente B antes de T098
-- [ ] T096 **Espera o dono.** O orquestrador manda ao dono o resumo da frente A e da revisão
+- [x] T096 **Espera o dono.** O orquestrador manda ao dono o resumo da frente A e da revisão
   T094 e espera o "pode enviar o banco da 009": o push da frente A na `main` aplica as
   migrations na nuvem (ADR-0021), e migration aplicada não se edita. Sobe antes das
   migrations da 008 e da 010 (T008)
-- [ ] T097 Depois do push na `main`: CI verde com as migrations aplicadas; o dono confere no
+- [ ] T097 **CI verde em 07/12/2026 (rodada 47943250341: as 11 migrations do lote e da 009 aplicadas); falta o dono conferir no SQL Editor.** Depois do push na `main`: CI verde com as migrations aplicadas; o dono confere no
   SQL Editor ([quickstart.md](quickstart.md#7-na-nuvem): `salon_catalog_edits` vazia, as
   quatro funções, o parâmetro novo da importação)
-- [ ] T098 Integrar, uma frente por vez e com a verificação completa local antes de cada push
+- [x] T098 Integrar, uma frente por vez e com a verificação completa local antes de cada push
   (WORKFLOW 2.7): C (ferramenta), B (Negócios, com `SALON_SETTINGS_ENABLED` desligado) e o
   resto de D (T091)
 - [ ] T099 Orquestrador: rodar o `e2e.yml` (E50 a E53 e a regressão E24, E25) contra a pilha
@@ -835,7 +835,7 @@ dono.
   horário sozinha, cronometrado (meta: até 10 minutos), no computador e no celular. Com o
   roteiro aprovado, o orquestrador liga `SALON_SETTINGS_ENABLED` no config do Negócios publicado (onde
   ele é escrito é decisão da spec 010, que publica o Negócios; achado A9)
-- [ ] T103 Orquestrador: aplicar o texto de T092 nos arquivos dele, marcar as tarefas feitas
+- [x] T103 **Feito em 07/12/2026: o texto da T092 aplicado no CLAUDE.md, no ROADMAP e nas notas das specs 004, 005, 008, 009 e 010; as decisões já estavam em `decisions.md`; o arquivo do texto saiu.** Orquestrador: aplicar o texto de T092 nos arquivos dele, marcar as tarefas feitas
   neste arquivo e atualizar o `docs/engineering/ORQUESTRADOR.md`
 - [ ] T104 Trinta dias depois de a primeira dona usar o Negócios: medir o SC-002 (nenhum
   pedido de recarga ao admin, salvo salão novo) e o SC-006 (eventos do PostHog e o tempo

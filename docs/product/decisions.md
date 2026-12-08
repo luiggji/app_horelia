@@ -833,6 +833,68 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 - A CLI-47 vai mostrar o logo, o endereço e a data da resposta, como na prancha aprovada: o banco já manda os três, e o app passa a mostrá-los na T125.
 - Não rodou: o lado da cliente do E62 e do E63 (Patrol), que precisa de emulador Android, e o `run.sh E6` inteiro. Rodam pelo `e2e.yml` ou na bancada.
 
+### Correções do banco da 010 e da 008 (F93, 07/12/2026)
+
+- Ramo `fix/010-db-follow-ups` (último commit `72f7ddee`), migrations `20261205120900` a
+  `20261205121900`, pgTAP novo no 191.
+- **008 T123:** `list_my_notifications` leva o `merge_request_id` no `payload` do aviso de junção.
+- **Limite de profissionais** (resposta do dono, item 3): só vale com o plano ativado
+  (`subscriptions.activated_at`), no rascunho, no teste e depois dele. O orquestrador decidiu,
+  pela mesma regra:
+  - sem plano ativado, o `plan_usage` e o resumo devolvem limite nulo, e a Equipe mostra só
+    "7";
+  - trocar o plano sem ativar mantém o limite desligado;
+  - os convites de uma dona que exclui a conta param quando o salão fica sem nenhuma dona
+    ativa.
+- **M1 e B3:** o segundo passo vale só com a marca da sessão, gravada pela função
+  `second-step` (`private.second_step_sessions`). A marca some em "sair de todos os lugares",
+  na troca do segundo fator e na exclusão da conta, e uma tarefa diária limpa o que sobra.
+- **M2 e B2:** sessão viva exigida no painel inteiro: admin, códigos de recuperação,
+  computador do salão, aceitar convite e inscrição de aviso. O app da cliente fica com até 1
+  hora (item 7 do dono). Sair de todos os lugares apaga as inscrições de aviso.
+- **M3 e B1:** só serviços de aviso conhecidos. As recusas novas são `invalid_push_endpoint` e
+  `push_subscription_taken`. Passando de 10 inscrições, a mais antiga sai.
+- **M4:** o `audit_log` guarda do contato do salão só o domínio do e-mail e os dois últimos
+  dígitos do celular. As linhas antigas foram mascaradas.
+- **B5:** nenhum app grava latitude, longitude nem `listed` direto.
+- **B6:** foto de avaliação só pela porta do salão.
+- **P1-A:** o ponto no mapa sai dos primeiros passos e passa a ser exigido na aprovação
+  (`location_required`).
+
+### Segurança das funções, do segundo fator e da ferramenta (F95, 07/12/2026)
+
+- Ramo `fix/010-functions-security`: os 12 commits da F86 e da F87, mais 7 correções.
+- **M1:** a `second-step` lê o `session_id` do token da pessoa e grava a marca depois do código
+  certo, no `verify` e no `recover`. Se a gravação falhar, responde 500.
+- **`horelia_auth`:** o código do app é conferido pela função. O código novo é
+  `ConflictFailure(second_step_locked)`.
+- **M3:** só os serviços de aviso do Chrome, do Firefox, do Safari (`web.push.apple.com`) e do
+  Edge (`*.notify.windows.com`), na porta padrão. Redirecionamento não é seguido. O envio sai
+  em paralelo, 5 de cada vez.
+- **B7 da ferramenta:** no Windows, o Turnstile abre sem shell. A chave privada VAPID vai para
+  um arquivo 0600, que nunca sobrescreve outro. O gerador pede `--allow-write`.
+- **Pendências do orquestrador:**
+  - `--allow-write` em `chaves-e-segredos.md`, no ADR-0040, no `web-e-avisos.md` e no job do
+    CI.
+
+### Negócios da spec 010, parte 3 (F90, 07/12/2026)
+
+- Resumo, faixa do teste, instalar, avisos neste navegador, abrir o horário pelo aviso e
+  eventos (T085 a T089).
+- Respostas do orquestrador:
+  - "Agora não" na tela de avisos volta para a agenda; na agenda, o convite some neste
+    aparelho;
+  - o item "Resumo" fica escondido até a aprovação, porque o teste começa aí; aberto por link
+    antes disso, mostra um estado curto com saída;
+  - "Você recebe só os seus horários" (profissional) fica, porque bate com a spec, e vai para a
+    rodada de design.
+- **Parte 4 pedida:**
+  - P1-A e "aprovado uma vez" na tela;
+  - DTOs pelas respostas do banco da F93;
+  - B4 (sessão só nesta aba);
+  - COOP no `_headers`;
+  - o DI do `horelia_auth` com `supabase.functions`.
+
 ## 7. Perguntas abertas
 
 | # | Pergunta | Bloqueia |

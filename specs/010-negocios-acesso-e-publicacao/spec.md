@@ -482,6 +482,8 @@ mascarado no histórico.
 
 ### User Story 10 - A dona dá acesso a uma profissional e liga o cadastro à conta dela (Priority: P1) · US-109
 
+> **Nota (spec 009):** o cadastro reusa o formulário da NGW-10 da spec 009.
+
 A Rosa e a Carla já estão na equipe do Studio Bela Flor como cadastros de profissional, com
 agenda, mas sem login (spec 009). A Marta decide quem ganha acesso ao Negócios. Para a Carla,
 ela toca em "Dar acesso" no cadastro e manda o convite; quando a Carla aceita, o cadastro passa
@@ -663,6 +665,8 @@ salão é recusada; tirar o acesso desliga a conta e mantém o cadastro; devolve
   | Resumo (teste, plano, números do mês) | não | não | sim |
   | Termos do estabelecimento | não | não | aceita |
   | Histórico do salão | não | não | lê |
+
+  > **Nota (spec 009):** a tabela bate com a escolha 1A da 009: só a dona edita catálogo, equipe, horários, regras e identidade; a gerência consulta e lança folgas; a profissional edita o próprio perfil público e as próprias folgas.
 
 - **FR-017**: Toda permissão desta spec DEVE ser decidida no banco, lida a cada consulta (nunca
   guardada na tela ou na sessão), e a tela DEVE mostrar só o que o banco libera. Pedir pelo

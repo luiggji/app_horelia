@@ -177,6 +177,8 @@ grava (a publicada, ou a tirada do ar quando não há outra). Salão com o ender
 importação: `establishment_not_imported` (a importação não toma um salão que a dona criou
 pelo app).
 
+> **Nota (spec 009):** a partir da spec 009, a ferramenta chama `admin_import_salon_catalog`, com a trava de salão editado (`salon_edited_since_import`) e a opção `--replace-salon-edits`; a `admin_import_catalog` perde o `execute` de `authenticated`.
+
 ### `admin_import_catalog(p_document jsonb, p_submit boolean default false) returns jsonb`
 
 Numa transação só:
