@@ -96,7 +96,6 @@ class DemoOnboardingService implements OnboardingService {
         _item('contact_email'),
         _item('timezone'),
         _item('address', done: _registered),
-        _item('location'),
       ],
       'catalog': [_item('service')],
       'hours': [_item('business_hours')],
@@ -115,6 +114,7 @@ class DemoOnboardingService implements OnboardingService {
     'submitted_at': _submittedAt?.toIso8601String(),
     'approved_at': null,
     'listed': false,
+    'has_location': true,
   };
 
   @override
