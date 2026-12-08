@@ -416,7 +416,7 @@ void main() {
         ..name = 'mark_shared_device_session'
         ..shape = (_) => _id;
       final joined = _value(await repository.accept('i1'));
-      expect((joined as JoinedEstablishment).establishmentId, _id);
+      expect((joined as JoinedEstablishment).membershipId, _id);
     });
   });
 
