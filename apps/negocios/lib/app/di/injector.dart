@@ -5,6 +5,7 @@ import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_negocios/app/access/access_gate.dart';
+import 'package:horelia_negocios/app/access/approval_seen.dart';
 import 'package:horelia_negocios/app/access/draft_store.dart';
 import 'package:horelia_negocios/app/access/install_prompt.dart';
 import 'package:horelia_negocios/app/access/panel_watch.dart';
@@ -192,9 +193,14 @@ void configureDependencies({
 /// The gate of spec 010: when the database says the session ended, it ends
 /// here too and the sign-in says so once.
 void registerAccessGate(GetIt locator) {
+  final browser = locator.isRegistered<Browser>()
+      ? locator<Browser>()
+      : currentBrowser();
+  final approvals = ApprovalSeenStore(browser);
   final gate = AccessGate(
     locator(),
     clock: locator(),
+    approvalSeen: approvals.seen,
     onSessionEnded: () async {
       if (locator.isRegistered<EndedSessionNotice>()) {
         locator<EndedSessionNotice>().markEnded();
@@ -204,12 +210,10 @@ void registerAccessGate(GetIt locator) {
   );
   // Another person, another answer: nothing read before stays.
   locator<SessionListenable>().addListener(gate.forget);
-  final browser = locator.isRegistered<Browser>()
-      ? locator<Browser>()
-      : currentBrowser();
   final drafts = DraftStore(browser);
   if (!locator.isRegistered<Browser>()) locator.registerSingleton(browser);
   locator
+    ..registerSingleton<ApprovalSeenStore>(approvals)
     // The owner's trial for the banner (T085, FR-033).
     ..registerLazySingleton<TrialFeed>(() {
       final trials = TrialFeed(
