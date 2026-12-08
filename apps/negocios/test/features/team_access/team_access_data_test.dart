@@ -35,6 +35,39 @@ void main() {
   });
 
   group('TeamAccessMapper', () {
+    test('a link for no record is named by who accepted it', () {
+      final entries = TeamAccessMapper.listFromJson([
+        {
+          'role': 'manager',
+          'access': 'awaiting',
+          'invitation': {
+            'id': 'i3',
+            'email_masked': null,
+            'acceptor_name': 'Renata Lopes',
+            'acceptor_email': 'renata@email.com',
+          },
+        },
+        {
+          'role': 'manager',
+          'access': 'awaiting',
+          'invitation': {'id': 'i4', 'acceptor_email': 'sem.nome@email.com'},
+        },
+      ]);
+      expect(entries.map((e) => e.displayName), [
+        'Renata Lopes',
+        'sem.nome@email.com',
+      ]);
+      expect(
+        entries.first.invitation,
+        const TeamInvitation(
+          id: 'i3',
+          acceptorName: 'Renata Lopes',
+          acceptorEmail: 'renata@email.com',
+        ),
+      );
+      expect(entries.first.invitation, isNot(entries.last.invitation));
+    });
+
     test('reads the four situations and the invitation', () {
       final entries = TeamAccessMapper.listFromJson([
         {
@@ -47,6 +80,8 @@ void main() {
             'expires_at': '2026-12-10T03:00:00Z',
             'email_masked': 'bi•••@email.com',
             'email_failed': true,
+            'acceptor_name': 'Bianca Reis',
+            'acceptor_email': 'bianca.reis@email.com',
           },
         },
         {'display_name': 'Sem situação'},
@@ -74,6 +109,8 @@ void main() {
       expect(bianca.access, TeamAccessStatus.awaiting);
       expect(bianca.invitation?.emailFailed, isTrue);
       expect(bianca.invitation?.expiresAt, DateTime.utc(2026, 12, 10, 3));
+      expect(bianca.invitation?.acceptorName, 'Bianca Reis');
+      expect(bianca.invitation?.acceptorEmail, 'bianca.reis@email.com');
       expect(bianca.invitation.toString(), 'TeamInvitation(***)');
       expect(entries[1].isMe, isTrue);
       expect(TeamAccessMapper.listFromJson(null), isEmpty);
@@ -268,6 +305,38 @@ void main() {
       repository,
       InviteNewProfessional(team, repository),
       establishmentId: 's1',
+    );
+
+    const awaiting = TeamAccessEntry(
+      displayName: 'Bianca Reis',
+      access: TeamAccessStatus.awaiting,
+      staffMemberId: 's9',
+      invitation: TeamInvitation(
+        id: 'i9',
+        acceptorName: 'Bianca Reis',
+        acceptorEmail: 'bianca.reis@email.com',
+      ),
+    );
+
+    blocTest<TeamAccessViewModel, TeamAccessState>(
+      'who accepted by the link reaches the screen (US-103 scenario 5)',
+      build: () {
+        when(() => repository.list('s1'))
+            .thenAnswer((_) async => const Success([_carla, awaiting]));
+        return build();
+      },
+      act: (vm) => vm.load(),
+      expect: () => const [
+        TeamAccessState.loading(),
+        TeamAccessState.ready([_carla, awaiting]),
+      ],
+      verify: (vm) {
+        final state = vm.state as TeamAccessReady;
+        expect(
+          state.entries.last.invitation?.acceptorEmail,
+          'bianca.reis@email.com',
+        );
+      },
     );
 
     blocTest<TeamAccessViewModel, TeamAccessState>(

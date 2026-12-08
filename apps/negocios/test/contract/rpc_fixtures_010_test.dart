@@ -789,6 +789,33 @@ void main() {
       }
     });
 
+    test(
+      'list_team_access.awaiting names who accepted the link (US-103)',
+      () async {
+        final raw = JsonReader.list(_fixture('list_team_access.awaiting'));
+        expect(raw, hasLength(1));
+        final map = JsonReader.map(raw.single);
+        expect(map['access'], 'awaiting');
+        final invitation = JsonReader.map(map['invitation']);
+        _expectKeys(invitation, [
+          'id',
+          'expires_at',
+          'email_masked',
+          'email_failed',
+          'acceptor_name',
+          'acceptor_email',
+        ], 'list_team_access.awaiting.invitation');
+        answers.name = 'list_team_access.awaiting';
+        final entry = _value(await repository.list('e1')).single;
+        expect(entry.access, TeamAccessStatus.awaiting);
+        expect(entry.invitation?.id, invitation['id']);
+        expect(entry.invitation?.acceptorName, invitation['acceptor_name']);
+        expect(entry.invitation?.acceptorEmail, invitation['acceptor_email']);
+        // A link for no record (a manager) is named by who accepted it.
+        expect(entry.displayName, invitation['acceptor_name']);
+      },
+    );
+
     for (final name in ['create_invitation', 'resend_invitation']) {
       test('$name gives the invitation', () async {
         final raw = JsonReader.list(_fixture(name));
