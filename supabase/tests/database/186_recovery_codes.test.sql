@@ -6,7 +6,7 @@
 -- second-step, the history and the e-mail to the person.
 begin;
 
-select plan(30);
+select plan(40);
 
 select tests.create_user('marta@codigos.test', 'Marta Souza', '18600000-0000-4000-8000-000000000001');
 select tests.create_user('julia@codigos.test', 'Júlia Lima', '18600000-0000-4000-8000-000000000002');
@@ -113,6 +113,45 @@ select is(private.record_second_step_attempt(pg_temp.v('julia'), false), null, '
 select is(private.record_second_step_attempt(pg_temp.v('julia'), true), null, 'a success clears the count');
 select is((select count(*)::int from private.second_factor_attempts where profile_id = pg_temp.v('julia')), 0, 'with nothing left');
 
+-- The try counted before the code is checked (note R-N5): one statement
+-- takes the row, refuses while locked and counts; the fifth locks at once.
+-- A right code clears the count; a try that checked no code is given back.
+select is(
+  array(select (private.claim_second_step_attempt(pg_temp.v('julia')) ->> 'allowed')::boolean from generate_series(1, 4)),
+  array[true, true, true, true],
+  'four tries are counted, each allowed'
+);
+select is((select failures from private.second_factor_attempts where profile_id = pg_temp.v('julia')), 4, 'counted before any code is checked');
+select ok(
+  (select (c ->> 'allowed')::boolean and (c ->> 'locked_until')::timestamptz
+            between now() + interval '14 minutes 59 seconds' and now() + interval '15 minutes 1 second'
+   from (select private.claim_second_step_attempt(pg_temp.v('julia')) as c) as x),
+  'the fifth is allowed and locks for 15 minutes at once'
+);
+select is(
+  array(select private.claim_second_step_attempt(pg_temp.v('julia')) ->> 'allowed' from generate_series(1, 5)),
+  array['false', 'false', 'false', 'false', 'false'],
+  'while locked, no try is allowed'
+);
+select results_eq(
+  $$ select failures, locked_until = private.second_step_locked_until(pg_temp.v('julia'))
+     from private.second_factor_attempts where profile_id = pg_temp.v('julia') $$,
+  $$ values (5, true) $$,
+  'the refused tries neither count nor stretch the lock'
+);
+select private.release_second_step_attempt(pg_temp.v('julia'));
+select results_eq(
+  $$ select failures, locked_until from private.second_factor_attempts where profile_id = pg_temp.v('julia') $$,
+  $$ values (4, null::timestamptz) $$,
+  'a try that checked no code is given back, and the fifth with it unlocks'
+);
+select is(private.record_second_step_attempt(pg_temp.v('julia'), true), null, 'a right code clears the count of the tries');
+select is((select count(*)::int from private.second_factor_attempts where profile_id = pg_temp.v('julia')), 0, 'nothing is left of them');
+select lives_ok(
+  format('select private.release_second_step_attempt(%L)', pg_temp.v('julia')),
+  'giving back with nothing counted does nothing'
+);
+
 -- ---------------------------------------------------------------------------
 -- The reset by Horélia (FR-026) and by a recovery code
 -- ---------------------------------------------------------------------------
@@ -168,6 +207,16 @@ select ok(
     and not has_function_privilege('authenticated', 'public.reset_second_factor(uuid, text, uuid)', 'execute')
     and not has_function_privilege('anon', 'public.record_second_step_attempt(uuid, boolean)', 'execute'),
   'the function second-step calls its four functions with the service role; nobody else'
+);
+select ok(
+  has_function_privilege('service_role', 'public.claim_second_step_attempt(uuid)', 'execute')
+    and has_function_privilege('service_role', 'public.release_second_step_attempt(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'public.claim_second_step_attempt(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'public.release_second_step_attempt(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.claim_second_step_attempt(uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.release_second_step_attempt(uuid)', 'execute')
+    and not has_function_privilege('service_role', 'private.claim_second_step_attempt(uuid)', 'execute'),
+  'claiming and giving back a try: only the service role, through the public wrappers'
 );
 
 select * from finish();
