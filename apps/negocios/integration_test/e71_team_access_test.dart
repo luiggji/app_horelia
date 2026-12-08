@@ -7,8 +7,8 @@
 //      the address) and a new professional by link (the link shows once).
 //   2. The manager signs in from the invitation and joins as "Gerência".
 //   3. The professional opens the link: she waits for the owner.
-//   4. The owner sees who took the link (her e-mail), confirms her,
-//      changes her role to the management and then
+//   4. The owner sees who took the link (her name and e-mail, next to the
+//      record), confirms her, changes her role to the management and then
 //      takes her access away, each told on the screen and kept by the
 //      database.
 //   5. "With the other tab open": the manager has the agenda of Jasmim on
@@ -83,7 +83,6 @@ void main() {
       final managerEmail = 'gerente.e71.$mark@horelia.test';
       final proEmail = 'pro.e71.$mark@horelia.test';
       final proName = 'Rita E71 $mark';
-      final defects = <String>[];
 
       await bootstrap(AppFlavor.dev);
       await waitFor(tester, find.text(l10n.signInSubmit));
@@ -155,20 +154,24 @@ void main() {
         matching: button(l10n.teamAccessConfirm),
       );
       await waitFor(tester, confirm);
-      // Scenario 5 of US-103: she sees the e-mail of who took the link
-      // before confirming. Kept as a defect, so the rest still runs: the
-      // scenario fails at the end while it is missing.
-      final from = l10n.teamAccessAwaitingFrom(proEmail);
-      if (find
-          .descendant(of: row.first, matching: find.text(from))
-          .evaluate()
-          .isEmpty) {
-        defects.add(
-          'the awaiting row does not show "$from" '
-          '(list_team_access sends no accepted_email)',
-        );
-      }
+      // Scenario 5 of US-103: she sees the name and the e-mail of who took
+      // the link, next to the record, before confirming.
+      final proProfileName = await Bridge.value('''
+        select p.full_name from public.profiles p
+        join auth.users u on u.id = p.id where u.email = '$proEmail'
+      ''');
+      final who = proProfileName is String && proProfileName.isNotEmpty
+          ? l10n.teamAccessAcceptor(proProfileName, proEmail)
+          : proEmail;
+      expect(
+        find.descendant(
+          of: row.first,
+          matching: find.text(l10n.teamAccessAwaitingFrom(who)),
+        ),
+        findsOneWidget,
+      );
       await tap(tester, confirm);
+      await waitFor(tester, find.text(l10n.confirmDialogMessage(who)));
       await tap(tester, button(l10n.confirmDialogConfirm));
       await toast(tester, l10n.teamAccessConfirmed(proName));
       expect((await _membershipOf(proEmail))['role'], 'professional');
@@ -223,8 +226,6 @@ void main() {
       expect(find.text(_salonName), findsNothing);
       expect(find.byType(HAgendaEntry), findsNothing);
       expect(find.text(l10n.liveLabel), findsNothing);
-
-      expect(defects, isEmpty, reason: defects.join('\n'));
     },
   );
 }
