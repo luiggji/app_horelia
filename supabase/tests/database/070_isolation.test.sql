@@ -37,7 +37,7 @@ select is_empty(
   'establishments: the owner of A does not read B'
 );
 select is(
-  tests.affected($$ update public.establishments set name = 'Invadido' where id = 'fa000000-0000-4000-8000-00000000000b' $$),
+  tests.affected($$ update public.establishments set tagline = 'Invadido' where id = 'fa000000-0000-4000-8000-00000000000b' $$),
   0,
   'establishments: the owner of A cannot edit B'
 );
@@ -53,7 +53,7 @@ select results_eq(
   'establishments: acting in A, the professional of both gets only A (SC-005)'
 );
 select is(
-  tests.affected($$ update public.establishments set name = 'Mudado' $$),
+  tests.affected($$ update public.establishments set tagline = 'Mudado' $$),
   0,
   'establishments: her professional role edits neither A nor B'
 );
@@ -63,7 +63,7 @@ select is_empty(
   'establishments: a deactivated membership reads nothing'
 );
 select is(
-  tests.affected($$ update public.establishments set name = 'Mudado' $$),
+  tests.affected($$ update public.establishments set tagline = 'Mudado' $$),
   0,
   'establishments: a deactivated membership edits nothing'
 );
@@ -89,12 +89,12 @@ select results_eq(
   $$ values ('fa000000-0000-4000-8000-00000000000a'::uuid) $$,
   'establishments_private: the owner of A reads only A'
 );
-select is(
-  tests.affected($$
-    update public.establishments_private set contact_email = 'invadido@a.test'
-    where establishment_id = 'fa000000-0000-4000-8000-00000000000b'
-  $$),
-  0,
+-- Straight, nobody writes it (spec 010, note R-N2); through the function of
+-- the registration, B is not found for the owner of A.
+select throws_ok(
+  format('select public.save_establishment_registration(%L, null, %L, gen_random_uuid())', 'fa000000-0000-4000-8000-00000000000b',
+    '{"contact_email": "invadido@a.test"}'),
+  'P0002', 'not_found',
   'establishments_private: the owner of A cannot edit B'
 );
 select throws_ok(

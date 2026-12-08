@@ -151,14 +151,14 @@ select throws_ok(
 -- No harmonization nor injectable term in the description or the phrase
 -- of the salon (FR-001; security re-check, finding D).
 select tests.act_as('12000000-0000-4000-8000-0000000000a1');
--- Nor in the name (owner's decision of 26/11/2026): the owner's update and
--- create_establishment (the import: 116).
+-- Nor in the name (owner's decision of 26/11/2026): the owner's save of the
+-- registration (spec 010) and create_establishment (the import: 116).
 select throws_ok(
-  $$ update public.establishments set name = 'Clínica de Harmonização Facial' where id = '12000000-0000-4000-8000-0000000000e1' $$,
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', '12000000-0000-4000-8000-0000000000e1', '{"name": "Clínica de Harmonização Facial"}'),
   'P0001', 'vetoed_term', 'a vetoed term in the name of the salon is refused'
 );
 select is(
-  tests.error_detail($$ update public.establishments set name = 'Botox Express' where id = '12000000-0000-4000-8000-0000000000e1' $$),
+  tests.error_detail(format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', '12000000-0000-4000-8000-0000000000e1', '{"name": "Botox Express"}')),
   'name', 'naming the field'
 );
 select throws_ok(
@@ -170,16 +170,16 @@ select throws_ok(
   'P0001', 'vetoed_term', 'harmonization neither'
 );
 select is(
-  tests.affected($$ update public.establishments set name = 'Studio Harmonia' where id = '12000000-0000-4000-8000-0000000000e1' $$),
-  1, 'an ordinary name passes ("Harmonia" is not harmonization)'
+  public.save_establishment_registration('12000000-0000-4000-8000-0000000000e1', '{"name": "Studio Harmonia"}', null, gen_random_uuid()) ->> 'name',
+  'Studio Harmonia', 'an ordinary name passes ("Harmonia" is not harmonization)'
 );
 select lives_ok(
   $$ select public.create_establishment('Espaço Bela Flor', 'salon') $$,
   'and a new salon with an ordinary name is created'
 );
 select is(
-  tests.affected($$ update public.establishments set name = 'Studio Bela Flor' where id = '12000000-0000-4000-8000-0000000000e1' $$),
-  1, 'the name comes back'
+  public.save_establishment_registration('12000000-0000-4000-8000-0000000000e1', '{"name": "Studio Bela Flor"}', null, gen_random_uuid()) ->> 'name',
+  'Studio Bela Flor', 'the name comes back'
 );
 select throws_ok(
   $$ update public.establishments set description = 'Botox e harmonização facial' where id = '12000000-0000-4000-8000-0000000000e1' $$,

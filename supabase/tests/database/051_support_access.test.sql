@@ -64,12 +64,12 @@ select throws_ok(
 
 -- Support changes nothing.
 select is(
-  tests.affected($$ update public.establishments set name = 'Mudado pelo suporte' $$),
+  tests.affected($$ update public.establishments set tagline = 'Mudado pelo suporte' $$),
   0, 'support cannot edit the establishment'
 );
-select is(
-  tests.affected($$ update public.establishments_private set contact_email = 'sup@horelia.test' $$),
-  0, 'nor its private data'
+select throws_ok(
+  $$ update public.establishments_private set contact_email = 'sup@horelia.test' $$,
+  '42501', null, 'nor its private data'
 );
 select throws_ok(
   $$ select public.close_establishment('4a000000-0000-4000-8000-000000000001') $$,

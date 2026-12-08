@@ -41,12 +41,12 @@ select is(
   'platform roles are logged without an establishment'
 );
 
--- A direct edit by the owner: one record, with her as actor and the
+-- An edit by the owner (through the function of the registration, spec
+-- 010, note R-N2): one record of the row, with her as actor and the
 -- document masked.
 select tests.act_as('20000000-0000-4000-8000-000000000001');
-update public.establishments_private
-set document_type = 'cpf', document_number = '52998224725', contact_email = 'ana@example.com'
-where establishment_id = '2a000000-0000-4000-8000-000000000001';
+select public.save_establishment_registration('2a000000-0000-4000-8000-000000000001', null,
+  '{"document_type": "cpf", "document_number": "52998224725", "contact_email": "ana@example.com"}', gen_random_uuid());
 select tests.act_as_postgres();
 select results_eq(
   $$ select actor_id, actor_capacity, new_data ->> 'document_number', new_data ->> 'document_type'
@@ -75,7 +75,8 @@ select results_eq(
   'an edit of the public data is one record with only the columns that changed'
 );
 select is(
-  (select count(*)::int from public.audit_log where establishment_id = '2a000000-0000-4000-8000-000000000001'),
+  (select count(*)::int from public.audit_log where establishment_id = '2a000000-0000-4000-8000-000000000001'
+     and action <> 'establishment.registration_updated'),
   6,
   'and editing only the color or the tagline adds no record'
 );
