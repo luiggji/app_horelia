@@ -543,10 +543,26 @@ class _Line extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         backgroundColor: HoreliaColors.of(dialog).surface,
         title: Text(l10n.confirmDialogTitle(entry.displayName)),
-        content: Text(
-          l10n.confirmDialogMessage(
-            _acceptor(l10n, entry.invitation) ?? entry.displayName,
-          ),
+        // The role right under the title, so she knows what she confirms
+        // (a link for the management has no record to name it).
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: HoreliaSpacing.s8,
+          children: [
+            if (entry.role case final MembershipRole role)
+              Text(
+                teamRoleLabel(l10n, role),
+                style: HoreliaTextStyles.label.copyWith(
+                  color: HoreliaColors.of(dialog).ink,
+                ),
+              ),
+            Text(
+              l10n.confirmDialogMessage(
+                _acceptor(l10n, entry.invitation) ?? entry.displayName,
+              ),
+            ),
+          ],
         ),
         actions: [
           HButton.text(
