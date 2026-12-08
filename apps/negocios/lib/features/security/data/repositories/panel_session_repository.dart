@@ -3,6 +3,7 @@ import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_negocios/app/access/draft_store.dart';
+import 'package:horelia_negocios/app/web/browser.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 
 /// [SessionRepository] over the account of `horelia_auth` and the storage
@@ -14,8 +15,16 @@ class PanelSessionRepository implements SessionRepository {
     required this._drafts,
     this.forgetPreferences,
     this.beforeSignOut,
+    this.browser,
     VoidCallback? forgetImages,
   }) : _forgetImages = forgetImages ?? _clearImages;
+
+  /// The mark of a tab whose session lives only in it (`web/tab_guard.js`
+  /// reads it: the tab neither sends nor receives the sign-ins of gotrue).
+  static const String tabOnlyKey = 'horelia.tab-only';
+
+  /// The tab, for [tabOnlyKey]; null off the panel.
+  final Browser? browser;
 
   final AuthRepository _auth;
   final PanelSessionStorage _storage;
@@ -39,8 +48,16 @@ class PanelSessionRepository implements SessionRepository {
   bool get sharedDevice => _storage.sharedDevice;
 
   @override
-  Future<void> useSharedDevice({required bool shared}) =>
-      _storage.useSharedDevice(shared: shared);
+  Future<void> useSharedDevice({required bool shared}) async {
+    // Marked before the code is checked, so the sign-in never leaves the
+    // tab (FR-028).
+    if (shared) {
+      browser?.writeTab(tabOnlyKey, '1');
+    } else {
+      browser?.removeTab(tabOnlyKey);
+    }
+    await _storage.useSharedDevice(shared: shared);
+  }
 
   /// See [SessionRepository.signedOutHereOnly].
   static const String signedOutHereOnly = SessionRepository.signedOutHereOnly;

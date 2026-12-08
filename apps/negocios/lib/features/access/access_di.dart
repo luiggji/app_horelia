@@ -18,6 +18,7 @@ import 'package:horelia_negocios/features/access/ui/view_models/human_check_view
 import 'package:horelia_negocios/features/access/ui/view_models/invitation_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_view_model.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Registers the entry and the choice of the salon (NGW-01, NGW-02).
@@ -64,6 +65,7 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
         // Spec 010 (FR-028): the session of the salon computer ends in 8
         // hours, counted by the database from here.
         afterSignIn: () async {
+          await forgetCodeVerifier();
           if (!getIt.isRegistered<SessionRepository>() ||
               !getIt<SessionRepository>().sharedDevice) {
             return;
@@ -91,3 +93,14 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
       () => EstablishmentsViewModel(getIt(), analytics: getIt()),
     );
 }
+
+/// The PKCE verifier gotrue keeps in `localStorage` when the code is asked
+/// by e-mail. The panel enters with the six digits, never by the link, so
+/// once in it is useless and leaves the browser (FR-028, B4).
+Future<void> forgetCodeVerifier() async {
+  final preferences = await SharedPreferences.getInstance();
+  await preferences.remove(codeVerifierKey);
+}
+
+/// Where gotrue keeps it (`${Constants.defaultStorageKey}-code-verifier`).
+const String codeVerifierKey = 'supabase.auth.token-code-verifier';
