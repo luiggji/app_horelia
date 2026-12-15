@@ -598,13 +598,15 @@ select lives_ok(
 
 -- Spec 001 functions refuse a deleted account by themselves, without the
 -- API pre-request (security review, item 5).
-select tests.act_as('91000000-0000-4000-8000-000000000001', tests.email_code_amr(0));
+-- create_establishment is closed to accounts since the audit before the beta
+-- (A3): its rules are checked as postgres, with the token of the person.
+select tests.claims_as('91000000-0000-4000-8000-000000000001');
 select throws_ok(
   $$ select public.create_establishment('Salao Fantasma', 'salon') $$,
   'P0001', 'account_deleted',
   'a deleted account without an organization cannot create one'
 );
-select tests.act_as('91000000-0000-4000-8000-000000000005', tests.email_code_amr(0));
+select tests.claims_as('91000000-0000-4000-8000-000000000005');
 select throws_ok(
   $$ select public.create_establishment('Salao Fantasma', 'salon') $$,
   'P0001', 'account_deleted',
