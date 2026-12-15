@@ -92,20 +92,16 @@ class FirebasePushRepository implements PushRepository {
       await _store.clearDeviceId();
       return (await unregisterDevice(kept)).map((_) {});
     }
-    final token = await _guard(_messaging.token);
-    final code = token.valueOrNull;
-    if (code == null) {
-      return Failure(token.failureOrNull ?? const UnexpectedFailure());
+    var registered = await _register();
+    if (registered case Failure(
+      failure: ConflictFailure(code: pushTokenTaken),
+    )) {
+      // The code of this phone still belongs to an account whose session
+      // ended without signing out here: a new code, registered once more.
+      // A second refusal goes back as it is, with no loop (FR-019).
+      final deleted = await _guard(_messaging.deleteToken);
+      if (deleted is Success) registered = await _register();
     }
-    final registered = await guardAgenda(
-      () async => _deviceIdOf(
-        await _devices.register(
-          token: code,
-          flavor: _flavor,
-          appVersion: _appVersion,
-        ),
-      ),
-    );
     switch (registered) {
       case Success(:final value):
         await _store.saveDeviceId(value);
@@ -118,6 +114,29 @@ class FirebasePushRepository implements PushRepository {
         // The permission stays; the next opening tries again.
         return registered.map((_) {});
     }
+  }
+
+  /// The refusal of `register_push_device` when the code of the phone is
+  /// still registered to another active account.
+  static const String pushTokenTaken = 'push_token_taken';
+
+  /// Asks the push service for the code and registers it; the id of the
+  /// device.
+  Future<Result<String>> _register() async {
+    final token = await _guard(_messaging.token);
+    final code = token.valueOrNull;
+    if (code == null) {
+      return Failure(token.failureOrNull ?? const UnexpectedFailure());
+    }
+    return await guardAgenda(
+      () async => _deviceIdOf(
+        await _devices.register(
+          token: code,
+          flavor: _flavor,
+          appVersion: _appVersion,
+        ),
+      ),
+    );
   }
 
   @override
