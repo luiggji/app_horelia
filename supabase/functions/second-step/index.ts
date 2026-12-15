@@ -88,6 +88,16 @@ function store(): SecondStepStore {
         throw new Error("release_failed");
       }
     },
+    async useCode(profileId, factorId) {
+      const { data, error } = await client.rpc("use_second_step_code", {
+        p_profile_id: profileId,
+        p_factor_id: factorId,
+      });
+      if (error) {
+        throw new Error("use_code_failed");
+      }
+      return data === true;
+    },
     async clearAttempts(profileId) {
       const { error } = await client.rpc("record_second_step_attempt", {
         p_profile_id: profileId,
