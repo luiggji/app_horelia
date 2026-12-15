@@ -42,6 +42,10 @@ abstract final class NegociosConflictCodes {
   /// The code of the authenticator app already opened a session
   /// (`second-step`, finding M2 of the audit): she waits for the next one.
   static const String codeAlreadyUsed = 'code_already_used';
+
+  /// The authenticator app is not the factor of record of her account
+  /// (`second-step`): only a recovery code or Horélia changes it.
+  static const String factorNotRegistered = 'factor_not_registered';
 }
 
 /// One line for a failure under a field or in a notice.
@@ -59,6 +63,8 @@ String failureLine(AppLocalizations l10n, AppFailure failure) =>
         l10n.secondStepLockedNoTime,
       ConflictFailure(code: NegociosConflictCodes.codeAlreadyUsed) =>
         l10n.secondStepCodeAlreadyUsed,
+      ConflictFailure(code: NegociosConflictCodes.factorNotRegistered) =>
+        l10n.secondStepFactorNotRegistered,
       _ => l10n.errorGenericMessage,
     };
 
