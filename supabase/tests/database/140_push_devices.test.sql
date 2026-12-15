@@ -4,7 +4,7 @@
 -- devices of another one. Isolation is between accounts (no establishment).
 begin;
 
-select plan(39);
+select plan(40);
 
 select tests.create_client('maria@aparelhos.test', 'Maria Aparelhos', '+5543990000141', '14000000-0000-4000-8000-000000000001');
 select tests.create_client('joana@aparelhos.test', 'Joana Aparelhos', '+5543990000142', '14000000-0000-4000-8000-000000000002');
@@ -39,18 +39,25 @@ select results_eq(
 );
 
 -- ---------------------------------------------------------------------------
--- The same code by another account moves, with a new id (FR-019, R5)
+-- The same code by another active account stays with its account (audit
+-- F105; FR-019 changed): refused with push_token_taken
 -- ---------------------------------------------------------------------------
 select tests.act_as('14000000-0000-4000-8000-000000000002');
-insert into r select 'b1', (public.register_push_device('codigo-falso-000000-a1', 'stg') ->> 'device_id')::uuid;
+select throws_ok($$ select public.register_push_device('codigo-falso-000000-a1', 'stg') $$, 'P0001', 'push_token_taken',
+  'the code of another active account is refused');
 select tests.act_as_postgres();
 select results_eq(
   $$ select profile_id, id from public.push_devices where token = 'codigo-falso-000000-a1' $$,
-  format($$ values (%L::uuid, %L::uuid) $$, '14000000-0000-4000-8000-000000000002', (select device_id from r where label = 'b1')),
-  'the same code by another account is one row, of her'
+  format($$ values (%L::uuid, %L::uuid) $$, '14000000-0000-4000-8000-000000000001', (select device_id from r where label = 'a1b')),
+  'the code stays with its account, with its id'
 );
+-- Her own code: the first account signed out and the phone got a new one.
+delete from public.push_devices where token = 'codigo-falso-000000-a1';
+select tests.act_as('14000000-0000-4000-8000-000000000002');
+insert into r select 'b1', (public.register_push_device('codigo-falso-000000-a1', 'stg') ->> 'device_id')::uuid;
 select isnt((select device_id from r where label = 'b1'), (select device_id from r where label = 'a1'),
-  'with a new id, so a push of the first account no longer matches the phone');
+  'a code no longer of anyone is hers, with a new id');
+select tests.act_as_postgres();
 select is((select count(*)::int from public.push_devices where profile_id = '14000000-0000-4000-8000-000000000001'), 0,
   'the first account has no device left');
 
