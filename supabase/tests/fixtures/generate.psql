@@ -41,14 +41,20 @@ grant select on fx to authenticated, anon;
 
 create function pg_temp.v(p_k text) returns text language sql as $$ select v from fx where k = p_k $$;
 -- The first three days after the day of the seed appointment when Bela
--- Flor opens (not Sunday, no closure, no holiday): the answers no longer
--- depend on the weekday of the reset.
+-- Flor opens (not Sunday, no closure, no holiday) and nobody of the team is
+-- off (the seed has a vacation with fixed dates): the answers no longer
+-- depend on the weekday nor on the date of the reset.
 insert into fx
 select 'open' || n, d::text from (
   select d::date as d, row_number() over (order by d) as n
-  from generate_series(pg_temp.v('day')::date + 1, pg_temp.v('day')::date + 30, interval '1 day') as d
+  from generate_series(pg_temp.v('day')::date + 1, pg_temp.v('day')::date + 45, interval '1 day') as d
   where not private.is_closed_day(pg_temp.v('salon')::uuid, d::date)
     and exists (select 1 from public.business_hours h where h.establishment_id = pg_temp.v('salon')::uuid and h.weekday = extract(isodow from d))
+    and not exists (
+      select 1 from public.staff_time_off t
+      where t.establishment_id = pg_temp.v('salon')::uuid and t.deleted_at is null
+        and tstzrange(t.starts_at, t.ends_at) && tstzrange(private.local_day_start(d::date, 'America/Sao_Paulo'),
+          private.local_day_start(d::date + 1, 'America/Sao_Paulo')))
 ) as x where n <= 3;
 create function pg_temp.open_day(p_n int) returns date language sql as $$ select pg_temp.v('open' || p_n)::date $$;
 create function pg_temp.lines() returns jsonb language sql as $$
