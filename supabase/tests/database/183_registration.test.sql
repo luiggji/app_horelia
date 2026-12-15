@@ -7,7 +7,7 @@
 -- point on the map by Horélia with a reason.
 begin;
 
-select plan(37);
+select plan(40);
 
 select tests.create_user('marta@cadastro.test', 'Marta Souza', '18300000-0000-4000-8000-000000000001');
 select tests.create_user('julia@cadastro.test', 'Júlia Lima', '18300000-0000-4000-8000-000000000002');
@@ -188,6 +188,39 @@ select is(
     "contact_email": "contato@belaflor.test"}'::jsonb,
   'the function keeps writing them'
 );
+-- Nor the address, the kind and the WhatsApp (note R-N6): the screen "Dados
+-- do salão" is the only way, with its record in the history.
+select results_eq(
+  $$ select tests.error_message(format('update public.establishments set %s where id = %L', c, pg_temp.v('salon')))
+     from (values ('street = ''Rua Por Fora'''), ('street_number = ''9'''), ('district = ''Centro'''),
+                  ('city = ''Jacarezinho'''), ('state = ''SP'''), ('postal_code = ''86400-000'''),
+                  ('address_complement = ''Sala 2'''), ('kind = ''home_service'''),
+                  ('whatsapp_e164 = ''+5543999990000''')) as t (c) $$,
+  $$ select 'permission denied for table establishments' from generate_series(1, 9) $$,
+  'the owner does not write the address, the kind nor the WhatsApp straight'
+);
+select is(
+  public.save_establishment_registration(pg_temp.v('salon'),
+    '{"street": "Rua das Flores", "street_number": "120", "district": "Centro", "city": "Jacarezinho",
+      "state": "PR", "postal_code": "86400-000", "address_complement": "Sala 2", "kind": "studio",
+      "whatsapp_e164": "+5543999012233"}',
+    null, '18300000-0000-4000-8000-0000000000f6') - array(
+      select k from jsonb_object_keys(public.get_establishment_registration(pg_temp.v('salon'))) as k
+      where k not in ('street', 'street_number', 'district', 'city', 'state', 'postal_code',
+        'address_complement', 'kind', 'whatsapp_e164')),
+  '{"street": "Rua das Flores", "street_number": "120", "district": "Centro", "city": "Jacarezinho",
+    "state": "PR", "postal_code": "86400000", "address_complement": "Sala 2", "kind": "studio",
+    "whatsapp_e164": "+5543999012233"}'::jsonb,
+  'the function keeps writing them'
+);
+select tests.act_as_postgres();
+select is(
+  (select count(*)::int from public.audit_log
+   where record_id = pg_temp.v('salon') and action = 'establishment.registration_updated'
+     and new_data ->> 'request_id' = '18300000-0000-4000-8000-0000000000f6'),
+  1, 'with its record in the history'
+);
+select tests.act_as(pg_temp.v('marta'));
 select throws_ok(
   format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', pg_temp.v('salon'), '{"slug": "outro-salao"}'),
   'P0001', 'slug_unavailable', 'and keeps refusing an address on the web of another salon'

@@ -62,10 +62,12 @@ select is(
 
 -- Editing the public data is logged with only the columns that changed;
 -- the color and the tagline are not logged.
+-- The WhatsApp goes through the screen "Dados do salão" (spec 010, note
+-- R-N6), whose record is apart.
 select tests.act_as('20000000-0000-4000-8000-000000000001');
-update public.establishments
-set whatsapp_e164 = '+5543900000001', tagline = 'Nova frase'
-where id = '2a000000-0000-4000-8000-000000000001';
+select public.save_establishment_registration('2a000000-0000-4000-8000-000000000001',
+  '{"whatsapp_e164": "+5543900000001"}', null, gen_random_uuid());
+update public.establishments set tagline = 'Nova frase' where id = '2a000000-0000-4000-8000-000000000001';
 update public.establishments set accent_color = '#6B3B52' where id = '2a000000-0000-4000-8000-000000000001';
 select tests.act_as_postgres();
 select results_eq(

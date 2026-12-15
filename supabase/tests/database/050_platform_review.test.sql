@@ -200,7 +200,8 @@ select tests.complete_catalog('3a000000-0000-4000-8000-000000000004');
 select tests.set_establishment_status('3a000000-0000-4000-8000-000000000004', 'pending_review');
 select tests.act_as('30000000-0000-4000-8000-000000000002');
 select lives_ok(
-  $$ update public.establishments set whatsapp_e164 = null where id = '3a000000-0000-4000-8000-000000000004' $$,
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())',
+    '3a000000-0000-4000-8000-000000000004', '{"whatsapp_e164": null}'),
   'the owner can still edit while in review'
 );
 select tests.act_as('30000000-0000-4000-8000-000000000001');

@@ -3,7 +3,7 @@
 -- last owner; then the owner's functions of migration 7.
 begin;
 
-select plan(59);
+select plan(60);
 
 select tests.create_user('ana@example.com', 'Ana Dona', 'c0000000-0000-4000-8000-000000000001');
 select tests.create_user('mia@example.com', 'Mia Gerente', 'c0000000-0000-4000-8000-000000000002');
@@ -44,26 +44,32 @@ select is((select count(*)::int from public.establishments), 1, 'the professiona
 select tests.act_as('c0000000-0000-4000-8000-000000000004');
 select is_empty($$ select * from public.establishments $$, 'a client reads no establishment from the table');
 
--- The owner edits the common data directly; the team does not. The name,
--- the address on the web and the time zone go only through
--- save_establishment_registration (spec 010, note R-N2).
+-- The owner edits the identity directly; the team does not. The name, the
+-- address on the web, the time zone (spec 010, note R-N2), the address, the
+-- kind and the WhatsApp (note R-N6) go only through
+-- save_establishment_registration.
 select tests.act_as('c0000000-0000-4000-8000-000000000001');
 select is(
   tests.affected($$
     update public.establishments
-    set whatsapp_e164 = '+5543900000001', accent_color = '#b63b64', tagline = 'Beleza no seu tempo'
+    set accent_color = '#b63b64', tagline = 'Beleza no seu tempo'
     where id = 'ca000000-0000-4000-8000-000000000001'
   $$),
   1,
-  'the owner edits WhatsApp, color and tagline'
+  'the owner edits color and tagline'
 );
 select throws_ok(
   $$ update public.establishments set name = 'Por Fora', slug = 'por-fora', timezone = 'America/Manaus'
      where id = 'ca000000-0000-4000-8000-000000000001' $$,
   '42501', null, 'the name, the address on the web and the time zone are not edited directly'
 );
+select throws_ok(
+  $$ update public.establishments set whatsapp_e164 = '+5543900000001', city = 'Jacarezinho', kind = 'studio'
+     where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  '42501', null, 'nor the address, the kind and the WhatsApp'
+);
 select public.save_establishment_registration('ca000000-0000-4000-8000-000000000001',
-  '{"name": "  Studio Bela Flor Centro "}', null, gen_random_uuid());
+  '{"name": "  Studio Bela Flor Centro ", "whatsapp_e164": "+5543900000001"}', null, gen_random_uuid());
 -- Spec 010 (security review B5): the listing and the point on the map go
 -- only through the functions (set_establishment_listed and Horélia's
 -- admin_set_establishment_location).
@@ -139,7 +145,7 @@ select throws_ok(
   'P0001', 'invalid_accent_color', 'a color without AA contrast is refused'
 );
 select throws_ok(
-  $$ update public.establishments set whatsapp_e164 = '43900000001' where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', 'ca000000-0000-4000-8000-000000000001', '{"whatsapp_e164": "43900000001"}'),
   'P0001', 'invalid_phone', 'the WhatsApp must be in E.164'
 );
 select tests.act_as_postgres();
@@ -149,7 +155,7 @@ select throws_ok(
 );
 select tests.act_as('c0000000-0000-4000-8000-000000000001');
 select throws_ok(
-  $$ update public.establishments set state = 'XX' where id = 'ca000000-0000-4000-8000-000000000001' $$,
+  format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', 'ca000000-0000-4000-8000-000000000001', '{"state": "XX"}'),
   'P0001', 'invalid_address', 'the state must be a UF'
 );
 select throws_ok(
@@ -279,11 +285,9 @@ select is(
 );
 
 -- Scenarios 2 and 4: her CPF in place of a CNPJ, then sent for review.
-update public.establishments
-set postal_code = '86430-000', street = 'Rua Rui Barbosa', street_number = 's/n',
-  district = 'Centro', city = 'Santo Antônio da Platina', state = 'pr',
-  whatsapp_e164 = '+5543900000001'
-where id = current_setting('tests.lia_salon')::uuid;
+select public.save_establishment_registration(current_setting('tests.lia_salon')::uuid,
+  '{"postal_code": "86430-000", "street": "Rua Rui Barbosa", "street_number": "s/n", "district": "Centro",
+    "city": "Santo Antônio da Platina", "state": "pr", "whatsapp_e164": "+5543900000001"}', null, gen_random_uuid());
 -- The point on the map is Horélia's (spec 010, choice P1-A).
 select tests.act_as_postgres();
 update public.establishments set latitude = -23.29, longitude = -50.07
