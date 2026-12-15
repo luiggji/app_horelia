@@ -4329,6 +4329,8 @@
   "refusalLastOwner": "Você é a única dona. Para sair ou mudar o seu papel, convide outra pessoa e mude o papel dela para dona antes, ou peça à Horélia para encerrar o salão.",
   "refusalAlreadyInvited": "Já existe um convite valendo para este e-mail.",
   "refusalAlreadyMember": "Esta pessoa já é da equipe.",
+  "refusalInvitationSentRecently": "Você acabou de mandar este convite. Espere uns minutos para mandar de novo.",
+  "refusalInvitationDailyLimit": "Você chegou ao limite de convites de hoje. Tente de novo amanhã.",
   "refusalSuspended": "Salão suspenso: novos convites ficam fechados até ele voltar.",
   "refusalStaffLinked": "Este cadastro já está ligado a outra conta.",
   "refusalStaffRequired": "Escolha o cadastro da profissional.",

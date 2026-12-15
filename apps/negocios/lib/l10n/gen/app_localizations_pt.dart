@@ -6461,6 +6461,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get refusalAlreadyMember => 'Esta pessoa já é da equipe.';
 
   @override
+  String get refusalInvitationSentRecently =>
+      'Você acabou de mandar este convite. Espere uns minutos para mandar de novo.';
+
+  @override
+  String get refusalInvitationDailyLimit =>
+      'Você chegou ao limite de convites de hoje. Tente de novo amanhã.';
+
+  @override
   String get refusalSuspended =>
       'Salão suspenso: novos convites ficam fechados até ele voltar.';
 

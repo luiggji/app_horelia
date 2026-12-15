@@ -10281,6 +10281,18 @@ abstract class AppLocalizations {
   /// **'Esta pessoa já é da equipe.'**
   String get refusalAlreadyMember;
 
+  /// No description provided for @refusalInvitationSentRecently.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você acabou de mandar este convite. Espere uns minutos para mandar de novo.'**
+  String get refusalInvitationSentRecently;
+
+  /// No description provided for @refusalInvitationDailyLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você chegou ao limite de convites de hoje. Tente de novo amanhã.'**
+  String get refusalInvitationDailyLimit;
+
   /// No description provided for @refusalSuspended.
   ///
   /// In pt, this message translates to:
