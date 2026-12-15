@@ -145,4 +145,14 @@ void main() {
       'código de recuperação ou fale com a Horélia.',
     );
   });
+
+  test('a session ended by the reset has its sentence', () {
+    expect(
+      failureLine(
+        l10n,
+        const ConflictFailure(code: ConflictCodes.sessionEnded),
+      ),
+      'A sua sessão terminou. Entre de novo para continuar.',
+    );
+  });
 }
