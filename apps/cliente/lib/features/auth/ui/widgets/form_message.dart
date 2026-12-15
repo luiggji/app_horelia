@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:horelia_cliente/app/l10n/failure_messages.dart';
+import 'package:horelia_cliente/features/auth/domain/services/entry_check.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -55,11 +56,12 @@ class FormMessage extends StatelessWidget {
   }
 }
 
-/// The text of a failure while signing in: too many attempts and a way in
-/// this device does not have get their own wording; the rest uses the
-/// general one.
+/// The text of a failure while signing in: too many attempts, a way in
+/// this device does not have and the entry check (spec 010) get their own
+/// wording; the rest uses the general one.
 String authFailureText(AppLocalizations l10n, AppFailure failure) =>
     switch (failure) {
+      _ when EntryCheckCodes.isFailure(failure) => l10n.entryCheckFailed,
       ConflictFailure(code: ConflictCodes.rateLimited) =>
         l10n.codeTooManyAttempts,
       ConflictFailure(code: ConflictCodes.providerUnavailable) =>

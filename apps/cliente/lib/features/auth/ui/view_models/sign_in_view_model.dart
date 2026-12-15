@@ -3,20 +3,28 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
+import 'package:horelia_cliente/features/auth/domain/services/entry_check.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
 /// The entry screen (CLI-03) and its e-mail step: Google, Apple (iPhone
 /// only), the code by e-mail (ADR-0011) or going on as a guest.
 ///
+/// The code is asked for only after the entry check (Turnstile, spec 010,
+/// FR-030) hands over a token; without the check in this build, as before.
+///
 /// A second tap while one way in is on its way does nothing (rule 13). The
 /// funnel events carry only the method and the kind of failure (FR-041).
 class SignInViewModel extends Cubit<SignInState> {
-  SignInViewModel(this._auth, {this._analytics = const DisabledAnalytics()})
-    : super(const SignInState.initial());
+  SignInViewModel(
+    this._auth, {
+    this._analytics = const DisabledAnalytics(),
+    this._check = const NoEntryCheck(),
+  }) : super(const SignInState.initial());
 
   final AuthRepository _auth;
   final Analytics _analytics;
+  final EntryCheck _check;
 
   static String _methodName(SignInMethod method) => switch (method) {
     SignInMethod.google => 'google',
@@ -134,8 +142,33 @@ class SignInViewModel extends Cubit<SignInState> {
         emit(SignInState.failure(failure: failure, lastMethod: last));
       case Success(value: final email):
         _track('sign_in_started', SignInMethod.emailCode);
+        String? token;
+        if (_check.enabled) {
+          emit(
+            SignInState.loading(busy: SignInBusy.checking, lastMethod: last),
+          );
+          final checked = await _check.token();
+          if (isClosed) return;
+          switch (checked) {
+            case Success(:final value):
+              token = value;
+            // She closed the challenge: back to the e-mail, with no message.
+            case Failure(
+              failure: ConflictFailure(code: EntryCheckCodes.cancelled),
+            ):
+              emit(SignInState.initial(lastMethod: last));
+              return;
+            // No code is asked for without the check (SC-010).
+            case Failure(:final failure):
+              _track('sign_in_failed', SignInMethod.emailCode, failure);
+              emit(SignInState.failure(failure: failure, lastMethod: last));
+              return;
+          }
+        }
         emit(SignInState.loading(busy: SignInBusy.email, lastMethod: last));
-        final result = await _auth.requestEmailCode(email);
+        final result = token == null
+            ? await _auth.requestEmailCode(email)
+            : await _auth.requestEmailCode(email, captchaToken: token);
         if (isClosed) return;
         switch (result) {
           case Success():
@@ -144,6 +177,12 @@ class SignInViewModel extends Cubit<SignInState> {
           case Failure(:final failure):
             _track('sign_in_failed', SignInMethod.emailCode, failure);
             emit(switch (failure) {
+              // The Auth refused the token: the check failed, not the
+              // e-mail.
+              _ when EntryCheckCodes.isFailure(failure) => SignInState.failure(
+                failure: failure,
+                lastMethod: last,
+              ),
               ConflictFailure(code: ConflictCodes.rateLimited) ||
               ServerFailure() => SignInState.codeNotSent(lastMethod: last),
               _ => SignInState.failure(failure: failure, lastMethod: last),

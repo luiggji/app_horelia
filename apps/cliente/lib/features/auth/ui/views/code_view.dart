@@ -9,6 +9,7 @@ import 'package:horelia_cliente/app/router/entry_flow.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_view_model.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/auth_layout.dart';
+import 'package:horelia_cliente/features/auth/ui/widgets/entry_check_host.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/form_message.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/resend_code.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
@@ -25,7 +26,8 @@ class CodeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<CodeViewModel>(param1: email)..start(),
-    child: CodeContent(email: email.value),
+    // A new code also goes through the entry check (spec 010, FR-030).
+    child: EntryCheckHost(child: CodeContent(email: email.value)),
   );
 }
 

@@ -3154,4 +3154,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String pushMergeRequest(String place) {
     return '$place quer juntar o seu histórico de lá à sua conta. Toque para responder.';
   }
+
+  @override
+  String get entryCheckChecking => 'Conferindo…';
+
+  @override
+  String get entryCheckFailed =>
+      'Não conseguimos confirmar agora. Tente de novo em instantes.';
+
+  @override
+  String get entryCheckTitle => 'Só um instante';
+
+  @override
+  String get entryCheckMessage => 'Confirme que é você para receber o código.';
+
+  @override
+  String get entryCheckFrameLabel => 'Verificação de segurança';
+
+  @override
+  String get entryCheckCancel => 'Cancelar';
 }

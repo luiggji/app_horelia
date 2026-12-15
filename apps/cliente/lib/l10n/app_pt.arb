@@ -4034,5 +4034,29 @@
         "example": "Studio Bela Flor"
       }
     }
+  },
+  "entryCheckChecking": "Conferindo…",
+  "@entryCheckChecking": {
+    "description": "Spec 010 (FR-030, ADR-0039): rótulo do botão \"Receber código\" enquanto a verificação de entrada (Turnstile) confere, antes de enviar o código."
+  },
+  "entryCheckFailed": "Não conseguimos confirmar agora. Tente de novo em instantes.",
+  "@entryCheckFailed": {
+    "description": "Spec 010 (FR-030): a verificação de entrada não respondeu a tempo, deu erro ou foi recusada pelo servidor; nenhum código foi pedido."
+  },
+  "entryCheckTitle": "Só um instante",
+  "@entryCheckTitle": {
+    "description": "Spec 010 (FR-030): título da folha que mostra o desafio da verificação de entrada, quando ela pede algo à pessoa."
+  },
+  "entryCheckMessage": "Confirme que é você para receber o código.",
+  "@entryCheckMessage": {
+    "description": "Spec 010 (FR-030): texto da folha do desafio da verificação de entrada."
+  },
+  "entryCheckFrameLabel": "Verificação de segurança",
+  "@entryCheckFrameLabel": {
+    "description": "Spec 010 (FR-030): rótulo do leitor de tela para a área da página da verificação, dentro da folha do desafio."
+  },
+  "entryCheckCancel": "Cancelar",
+  "@entryCheckCancel": {
+    "description": "Spec 010 (FR-030): botão que fecha a folha do desafio e volta ao e-mail, sem pedir o código."
   }
 }
