@@ -1235,7 +1235,24 @@ select jsonb_pretty(public.list_team_access(pg_temp.v('jasmim')::uuid));
 \o :out/resend_invitation.json
 select jsonb_pretty(jsonb_agg(jsonb_build_object('invitation_id', r.invitation_id is not null, 'token', r.token)))
 from public.resend_invitation((select i.id from public.invitations i where i.email = 'vencida.local@horelia.test')) r;
+-- Audit A3 (20261205122600): the pace of 2 minutes per e-mail and the
+-- ceiling of 20 sends by the salon in 24 hours.
+\o :out/resend_invitation.refusal.invitation_sent_recently.json
+select jsonb_pretty(pg_temp.refusal(format('select * from public.resend_invitation(%L)',
+  (select i.id from public.invitations i where i.email = 'recepcao.fixture@horelia.test' and i.status = 'pending'))));
 \o
+reset role;
+savepoint daily_limit10;
+insert into public.invitations (establishment_id, role, email, invited_by, status)
+select pg_temp.v('jasmim')::uuid, 'manager', 'fila' || g || '.fixture@horelia.test', pg_temp.v('jasmim_owner')::uuid, 'cancelled'
+from generate_series(1, 20) g;
+select pg_temp.act(pg_temp.v('jasmim_owner')::uuid) \g /dev/null
+\o :out/create_invitation.refusal.invitation_daily_limit.json
+select jsonb_pretty(pg_temp.refusal(format('select * from public.create_invitation(%L, %L, %L)',
+  pg_temp.v('jasmim'), 'manager', 'outra.fixture@horelia.test')));
+\o
+reset role;
+rollback to savepoint daily_limit10;
 reset role;
 savepoint suspended10;
 update public.establishments set status = 'pending_review' where id = pg_temp.v('jasmim')::uuid and status = 'draft';
