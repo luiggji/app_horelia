@@ -3060,13 +3060,13 @@ abstract class AppLocalizations {
   /// No description provided for @servicePausedTitle.
   ///
   /// In pt, this message translates to:
-  /// **'{name} está pausado'**
+  /// **'O serviço {name} está pausado'**
   String servicePausedTitle(String name);
 
   /// No description provided for @servicePausedToast.
   ///
   /// In pt, this message translates to:
-  /// **'{name} pausado. Ele some para as clientes em até 1 minuto.'**
+  /// **'Serviço {name} pausado. Ele some para as clientes em até 1 minuto.'**
   String servicePausedToast(String name);
 
   /// No description provided for @serviceDeleteTitle.
@@ -3090,13 +3090,13 @@ abstract class AppLocalizations {
   /// No description provided for @serviceDeletedTitle.
   ///
   /// In pt, this message translates to:
-  /// **'{name} foi excluído'**
+  /// **'O serviço {name} foi excluído'**
   String serviceDeletedTitle(String name);
 
   /// No description provided for @serviceDeletedToast.
   ///
   /// In pt, this message translates to:
-  /// **'{name} excluído.'**
+  /// **'Serviço {name} excluído.'**
   String serviceDeletedToast(String name);
 
   /// No description provided for @serviceReactivatedToast.
@@ -3504,7 +3504,7 @@ abstract class AppLocalizations {
   /// No description provided for @serviceCreatedToast.
   ///
   /// In pt, this message translates to:
-  /// **'{name} criado. A cliente vê em até 1 minuto.'**
+  /// **'Serviço {name} criado. A cliente vê em até 1 minuto.'**
   String serviceCreatedToast(String name);
 
   /// No description provided for @serviceOnlyOwner.
@@ -3834,13 +3834,13 @@ abstract class AppLocalizations {
   /// No description provided for @teamDeactivatedTitle.
   ///
   /// In pt, this message translates to:
-  /// **'{name} está desativada'**
+  /// **'O cadastro de {name} está desativado'**
   String teamDeactivatedTitle(String name);
 
   /// No description provided for @teamDeactivatedToast.
   ///
   /// In pt, this message translates to:
-  /// **'{name} foi desativada. Ela não aparece mais para as clientes.'**
+  /// **'O cadastro de {name} foi desativado e não aparece mais para as clientes.'**
   String teamDeactivatedToast(String name);
 
   /// No description provided for @teamRefusalLimit.
@@ -3984,13 +3984,13 @@ abstract class AppLocalizations {
   /// No description provided for @staffInactiveLead.
   ///
   /// In pt, this message translates to:
-  /// **'{name} está desativada.'**
+  /// **'O cadastro de {name} está desativado.'**
   String staffInactiveLead(String name);
 
   /// No description provided for @staffInactiveMessage.
   ///
   /// In pt, this message translates to:
-  /// **'Não aparece para as clientes, e o cadastro fica guardado. Folgas e bloqueios que ela tinha não voltam ao reativar.'**
+  /// **'Não aparece para as clientes e fica guardado. Folgas e bloqueios que ela tinha não voltam ao reativar.'**
   String get staffInactiveMessage;
 
   /// No description provided for @staffDataErasedMessage.
@@ -4974,7 +4974,7 @@ abstract class AppLocalizations {
   /// No description provided for @timeOffStaffInactiveOption.
   ///
   /// In pt, this message translates to:
-  /// **'{name} · desativada'**
+  /// **'{name} · cadastro desativado'**
   String timeOffStaffInactiveOption(String name);
 
   /// No description provided for @timeOffKindLabel.
@@ -6840,7 +6840,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookStaffInactive.
   ///
   /// In pt, this message translates to:
-  /// **'{name} está desativada. Escolha outra profissional.'**
+  /// **'O cadastro de {name} está desativado. Escolha outra profissional.'**
   String bookStaffInactive(Object name);
 
   /// No description provided for @bookEmptyTitle.

@@ -2052,12 +2052,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String servicePausedTitle(String name) {
-    return '$name está pausado';
+    return 'O serviço $name está pausado';
   }
 
   @override
   String servicePausedToast(String name) {
-    return '$name pausado. Ele some para as clientes em até 1 minuto.';
+    return 'Serviço $name pausado. Ele some para as clientes em até 1 minuto.';
   }
 
   @override
@@ -2074,12 +2074,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String serviceDeletedTitle(String name) {
-    return '$name foi excluído';
+    return 'O serviço $name foi excluído';
   }
 
   @override
   String serviceDeletedToast(String name) {
-    return '$name excluído.';
+    return 'Serviço $name excluído.';
   }
 
   @override
@@ -2301,7 +2301,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String serviceCreatedToast(String name) {
-    return '$name criado. A cliente vê em até 1 minuto.';
+    return 'Serviço $name criado. A cliente vê em até 1 minuto.';
   }
 
   @override
@@ -2511,12 +2511,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String teamDeactivatedTitle(String name) {
-    return '$name está desativada';
+    return 'O cadastro de $name está desativado';
   }
 
   @override
   String teamDeactivatedToast(String name) {
-    return '$name foi desativada. Ela não aparece mais para as clientes.';
+    return 'O cadastro de $name foi desativado e não aparece mais para as clientes.';
   }
 
   @override
@@ -2595,12 +2595,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String staffInactiveLead(String name) {
-    return '$name está desativada.';
+    return 'O cadastro de $name está desativado.';
   }
 
   @override
   String get staffInactiveMessage =>
-      'Não aparece para as clientes, e o cadastro fica guardado. Folgas e bloqueios que ela tinha não voltam ao reativar.';
+      'Não aparece para as clientes e fica guardado. Folgas e bloqueios que ela tinha não voltam ao reativar.';
 
   @override
   String get staffDataErasedMessage =>
@@ -3252,7 +3252,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String timeOffStaffInactiveOption(String name) {
-    return '$name · desativada';
+    return '$name · cadastro desativado';
   }
 
   @override
@@ -4376,7 +4376,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String bookStaffInactive(Object name) {
-    return '$name está desativada. Escolha outra profissional.';
+    return 'O cadastro de $name está desativado. Escolha outra profissional.';
   }
 
   @override
