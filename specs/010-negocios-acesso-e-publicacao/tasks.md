@@ -447,7 +447,7 @@ serviço de push falsos); o contrato espera T046.
 - [x] T053 [P] `fn/account-cleanup/`: passo novo que apaga os fatores TOTP da conta excluída
   pelo Auth admin, idempotente; `deno test`
   Pronta no ramo `feat/010-functions` (F86, 07/12/2026); entra na `main` depois do banco da 008 e da frente A da 010.
-- [ ] T054 Contrato: os handlers de T050 a T053 leem as respostas de exemplo de T046 (**Espera
+- [x] T054 **Feita pela F106 em 15/12/2026: os testes das funções leem as respostas de exemplo da 010; as de `claim_second_step_attempt` e `release_second_step_attempt` vêm com a F109.** Contrato: os handlers de T050 a T053 leem as respostas de exemplo de T046 (**Espera
   T046**)
 - [x] T055 Verificação: `deno fmt --check`, `deno lint`, `deno check --frozen */index.ts`,
   `deno test --frozen --allow-env`
@@ -496,7 +496,7 @@ orquestrador traz T056 a T058 para as branches delas assim que ficarem prontas.
 - [ ] T062 **Escrito pela F101 (na `main` desde 15/12/2026); roda com a T112.** [US7] `apps/cliente/integration_test/e75_turnstile_test.dart`: entrar com a chave de
   teste que sempre passa; com a que sempre falha, a mensagem e nenhum pedido de código (SC-010)
   (roda de verdade em T112, com o CAPTCHA ligado na pilha local)
-- [ ] T063 Contrato e verificação: os mappers do `horelia_auth` leem as respostas de exemplo de
+- [ ] T063 **Em parte: contrato do `horelia_auth` na `main` (F101, `7f8a17fe`) e verificação verde (F106); falta o build `stg`, que o `main.yml` faz.** Contrato e verificação: os mappers do `horelia_auth` leem as respostas de exemplo de
   T046 (**Espera T046**); `melos analyze`, `format:check`, `test:coverage`; build `stg` do app
   da cliente
 
@@ -696,7 +696,7 @@ o `gateway` falso e as respostas de exemplo; **Espera T057** para o `captchaToke
 - [x] T096 [P] [US8] `tools/web_push/generate_vapid_keys.ts`: gera o par VAPID sem rede (Deno,
   WebCrypto), escreve a pública na tela e diz onde guardar a privada; teste
   Pronta no ramo `feat/010-admin-tool` (F87, 07/12/2026); entra na `main` depois do banco da 009 (com a trava da importação) e da frente A da 010.
-- [ ] T097 Contrato com as respostas de exemplo de T046 (**Espera T046**); `tool/README.md` com
+- [x] T097 **Feita pela F106 em 15/12/2026: os comandos novos leem as respostas de exemplo; quatro comandos do admin ganham respostas com a F108.** Contrato com as respostas de exemplo de T046 (**Espera T046**); `tool/README.md` com
   os comandos novos; `fvm dart analyze` e `fvm dart test`
   O `README.md` já tem os comandos novos (F87); falta o contrato.
 
