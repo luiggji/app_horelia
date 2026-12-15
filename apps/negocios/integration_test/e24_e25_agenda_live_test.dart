@@ -18,6 +18,7 @@ import 'package:horelia_ui/horelia_ui.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'support/bridge.dart';
+import 'support/salon.dart' show acceptTermsIfAsked, screenTexts;
 
 const bool _solo = String.fromEnvironment('E2E_CROSS') == 'solo';
 
@@ -84,7 +85,9 @@ Future<Duration> _waitFor(
     await tester.pump(const Duration(milliseconds: 200));
     if (finder.evaluate().isNotEmpty) return watch.elapsed;
   }
-  throw TestFailure('Not shown within $timeout: $finder');
+  throw TestFailure(
+    'Not shown within $timeout: $finder\nOn the screen: ${screenTexts()}',
+  );
 }
 
 /// Pumps frames until [finder] shows nothing, for up to [timeout].
@@ -211,6 +214,19 @@ void main() {
       GoRouter.of(tester.element(find.byType(Navigator).first))
           .go('/e/$_salonId/agenda?date=$day&view=day&staff=$_marinaId');
       // "Ao vivo": the agenda listens to the changes of the salon.
+      // The salon asks for the terms of a version newer than hers first
+      // (spec 010, the gate of the salon), then opens where she was going.
+      await _waitFor(
+        tester,
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              (widget.data == l10n.liveLabel ||
+                  widget.data == l10n.termsAccept ||
+                  widget.data == l10n.termsContinue),
+        ),
+      );
+      await acceptTermsIfAsked(tester);
       await _waitFor(tester, find.text(l10n.liveLabel));
 
       // E24: a booking made elsewhere shows here within 5 s of the database.
