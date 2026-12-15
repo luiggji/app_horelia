@@ -25,6 +25,8 @@ class _MockEstablishments extends Mock implements EstablishmentsRepository;
 // Spec 010, T082: NGW-35 with the four situations, inviting by e-mail and
 // by link, confirming, changing the role, taking away and the refusals.
 void main() {
+  setUpAll(() => registerFallbackValue(MembershipRole.manager));
+
   setUp(() async {
     await setUpApp();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -258,6 +260,68 @@ void main() {
     expect(find.textContaining('Convite enviado'), findsNothing);
   });
 
+  // Audit A3: the pace per e-mail and the ceiling of the day, in the dialog
+  // (what was typed stays, rule 13) and on sending again.
+  testWidgets('a refusal of the pace keeps the dialog and the e-mail', (
+    tester,
+  ) async {
+    final repository = _MockRepository();
+    when(() => repository.list(any()))
+        .thenAnswer((_) async => const Success([]));
+    when(
+      () => repository.invite(
+        any(),
+        role: any(named: 'role'),
+        email: any(named: 'email'),
+        staffMemberId: any(named: 'staffMemberId'),
+      ),
+    ).thenAnswer(
+      (_) async =>
+          const Failure(ConflictFailure(code: 'invitation_sent_recently')),
+    );
+    getIt
+      ..unregister<TeamAccessRepository>()
+      ..registerSingleton<TeamAccessRepository>(repository);
+    await open(tester, DemoIds.belaFlor);
+    await tester.tap(find.text(l10n.teamAccessInvite));
+    await tester.settle();
+    await tester.enterText(find.byType(EditableText).last, 'julia@email.com');
+    await tester.pump();
+    await tester.tap(find.text(l10n.inviteDialogSend));
+    await tester.settle();
+    expect(find.text(l10n.refusalInvitationSentRecently), findsWidgets);
+    expect(find.text(l10n.inviteDialogSend), findsOneWidget);
+    expect(find.text('julia@email.com'), findsOneWidget);
+  });
+
+  testWidgets('sending again past the limit of the day says so', (
+    tester,
+  ) async {
+    final repository = _MockRepository();
+    when(() => repository.list(any())).thenAnswer(
+      (_) async => const Success([
+        TeamAccessEntry(
+          displayName: 'Bianca Reis',
+          access: TeamAccessStatus.invited,
+          role: MembershipRole.manager,
+          invitation: TeamInvitation(id: 'i9', emailMasked: 'b***@email.com'),
+        ),
+      ]),
+    );
+    when(() => repository.resend('i9')).thenAnswer(
+      (_) async =>
+          const Failure(ConflictFailure(code: 'invitation_daily_limit')),
+    );
+    getIt
+      ..unregister<TeamAccessRepository>()
+      ..registerSingleton<TeamAccessRepository>(repository);
+    await open(tester, DemoIds.belaFlor);
+    await tester.tap(find.text(l10n.teamAccessResend));
+    await tester.settle();
+    expect(find.text(l10n.refusalInvitationDailyLimit), findsOneWidget);
+    verify(() => repository.resend('i9')).called(1);
+  });
+
   testWidgets("the management sees that the team is the owner's", (
     tester,
   ) async {
@@ -289,6 +353,8 @@ void main() {
       ('last_owner', l10n.refusalLastOwner),
       ('already_invited', l10n.refusalAlreadyInvited),
       ('already_member', l10n.refusalAlreadyMember),
+      ('invitation_sent_recently', l10n.refusalInvitationSentRecently),
+      ('invitation_daily_limit', l10n.refusalInvitationDailyLimit),
       ('establishment_suspended', l10n.refusalSuspended),
       ('staff_member_already_linked', l10n.refusalStaffLinked),
       ('staff_member_required', l10n.refusalStaffRequired),

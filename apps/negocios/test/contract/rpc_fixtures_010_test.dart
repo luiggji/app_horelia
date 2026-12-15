@@ -839,7 +839,11 @@ void main() {
       });
     }
 
-    for (final code in ['already_invited', 'establishment_suspended']) {
+    for (final code in [
+      'already_invited',
+      'establishment_suspended',
+      'invitation_daily_limit',
+    ]) {
       test('create_invitation.refusal.$code', () async {
         answers.name = 'create_invitation.refusal.$code';
         expect(
@@ -854,6 +858,15 @@ void main() {
         );
       });
     }
+
+    // Audit A3: the pace of 2 minutes per e-mail.
+    test('resend_invitation.refusal.invitation_sent_recently', () async {
+      answers.name = 'resend_invitation.refusal.invitation_sent_recently';
+      expect(
+        _refusal(await repository.resend('i1')).code,
+        'invitation_sent_recently',
+      );
+    });
   });
 
   group('the summary', () {
