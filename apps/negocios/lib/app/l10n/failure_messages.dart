@@ -38,6 +38,10 @@ abstract final class NegociosConflictCodes {
 
   /// Whoever sent the invitation no longer owns the salon.
   static const String invitationRevoked = 'invitation_revoked';
+
+  /// The code of the authenticator app already opened a session
+  /// (`second-step`, finding M2 of the audit): she waits for the next one.
+  static const String codeAlreadyUsed = 'code_already_used';
 }
 
 /// One line for a failure under a field or in a notice.
@@ -53,6 +57,8 @@ String failureLine(AppLocalizations l10n, AppFailure failure) =>
       // Spec 010: the second step locked with no time in the answer.
       ConflictFailure(code: ConflictCodes.secondStepLocked) =>
         l10n.secondStepLockedNoTime,
+      ConflictFailure(code: NegociosConflictCodes.codeAlreadyUsed) =>
+        l10n.secondStepCodeAlreadyUsed,
       _ => l10n.errorGenericMessage,
     };
 

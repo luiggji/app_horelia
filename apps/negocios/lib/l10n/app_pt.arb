@@ -4718,6 +4718,10 @@
   "@secondStepLockedNoTime": {
     "description": "NGW-31: the second step locked, when the answer brings no time."
   },
+  "secondStepCodeAlreadyUsed": "Este código já foi usado. Espere o próximo aparecer no aplicativo.",
+  "@secondStepCodeAlreadyUsed": {
+    "description": "NGW-31 and NGW-30: the code of the authenticator app already opened a session; she waits for the next one."
+  },
   "toDecideIntro": "Horários marcados que ficaram com uma marca depois de uma mudança no salão. Eles continuam valendo até você decidir.",
   "@toDecideIntro": {
     "description": "NGW-17: what the list is, on a wide screen."
