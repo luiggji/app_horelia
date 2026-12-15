@@ -81,7 +81,7 @@ Os que já existem e esta spec mostra na tela: `invitation_not_pending`, `invita
 | `private.use_recovery_code(p_profile_id, p_code)` | `service_role` (function) | marca o código como usado |
 | `private.record_second_step_attempt(p_profile_id, p_ok)` | `service_role` | conta, trava, zera; fica no banco para a versão da function já publicada |
 | `claim_second_step_attempt(p_profile_id)` | `service_role` (function) | reserva a tentativa e confere a trava num comando só, antes de conferir o código (migration `20261205122300`, F97); recusa com a trava |
-| `release_second_step_attempt(p_profile_id)` | `service_role` (function) | devolve a tentativa quando a recusa do Auth não é código errado; o acerto zera a contagem |
+| `release_second_step_attempt(p_profile_id)` | `service_role` (function) | a `second-step` devolve a tentativa só na falha do challenge ou numa lista fechada de erros do Auth anteriores à conferência do código; qualquer outra resposta conta, inclusive 5xx e rede (R-N7, F102, 15/12/2026; rever a lista a cada versão nova do Auth); o acerto zera a contagem |
 | `private.reset_second_factor(p_profile_id, p_reason, p_actor)` | `service_role` | histórico; aviso por e-mail quando é o admin |
 
 A function `second-step` grava a marca da sessão (`record_second_step_session`) só no `/verify`,
