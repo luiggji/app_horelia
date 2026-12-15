@@ -2461,11 +2461,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bookingProfessionalLeftNotice =>
-      'Essa profissional não faz mais esse serviço. Escolha outra pessoa ou sem preferência.';
+      'Essa profissional não faz mais esse serviço. Escolha outra profissional ou “Sem preferência”.';
 
   @override
   String get bookingNoPreferenceOffNotice =>
-      'O salão pede que você escolha quem vai atender. Escolha uma profissional.';
+      'Este salão pede que você escolha a profissional.';
 
   @override
   String get bookingChooseAgainLead => 'Escolha de novo.';
@@ -2483,7 +2483,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bookingLimitReachedNoCount =>
-      'Você já tem o máximo de horários marcados que esse salão aceita. Para marcar outro, espere um passar ou cancele um deles.';
+      'Você já tem o máximo de horários marcados que este salão aceita. Para marcar outro, espere um passar ou cancele um deles.';
 
   @override
   String get bookingLimitLead => 'Limite de horários.';
@@ -2548,10 +2548,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notificationOfferExpiredMessage =>
-      'Alguém confirmou primeiro ou o pedido da lista de espera venceu.';
+      'Outra pessoa confirmou primeiro ou o prazo do seu pedido na lista de espera acabou.';
 
   @override
-  String get notificationOfferFailedLead => 'Não foi possível abrir a vaga.';
+  String get notificationOfferFailedLead => 'Não deu para abrir a vaga.';
 
   @override
   String get channelByAppList => 'pela lista de notificações do app';
@@ -2587,7 +2587,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get calendarUnavailable =>
-      'Não deu para abrir o calendário do celular. Anote o horário por aqui mesmo.';
+      'Não deu para abrir o calendário do celular. O horário continua guardado aqui, em Agendamentos.';
 
   @override
   String get calendarAdjustAfterReschedule =>
@@ -2635,7 +2635,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get waitlistLimitNoCount =>
-      'Você já está no máximo de dias na lista de espera deste salão. Saia de um para entrar em outro.';
+      'Você já está na lista de espera do máximo de dias que este salão aceita. Saia de um para entrar em outro.';
 
   @override
   String get rescheduleProfessionalGoneTitle =>

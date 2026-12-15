@@ -3073,11 +3073,11 @@
   "@bookingGoHome": {
     "description": "Spec 005: saída do aviso de salão indisponível."
   },
-  "bookingProfessionalLeftNotice": "Essa profissional não faz mais esse serviço. Escolha outra pessoa ou sem preferência.",
+  "bookingProfessionalLeftNotice": "Essa profissional não faz mais esse serviço. Escolha outra profissional ou “Sem preferência”.",
   "@bookingProfessionalLeftNotice": {
     "description": "Spec 005 (professional_unavailable): volta ao Com quem? (regra 14)."
   },
-  "bookingNoPreferenceOffNotice": "O salão pede que você escolha quem vai atender. Escolha uma profissional.",
+  "bookingNoPreferenceOffNotice": "Este salão pede que você escolha a profissional.",
   "@bookingNoPreferenceOffNotice": {
     "description": "Spec 005 (no_preference_disabled): o salão desligou o sem preferência."
   },
@@ -3095,7 +3095,7 @@
       }
     }
   },
-  "bookingLimitReachedNoCount": "Você já tem o máximo de horários marcados que esse salão aceita. Para marcar outro, espere um passar ou cancele um deles.",
+  "bookingLimitReachedNoCount": "Você já tem o máximo de horários marcados que este salão aceita. Para marcar outro, espere um passar ou cancele um deles.",
   "@bookingLimitReachedNoCount": {
     "description": "Spec 005 (booking_limit_reached) quando o limite não veio na resposta."
   },
@@ -3167,11 +3167,11 @@
   "@notificationOfferExpiredLead": {
     "description": "Spec 005 (CLI-51, regra 15): Quero a vaga de um pedido que venceu, saiu ou já foi atendido."
   },
-  "notificationOfferExpiredMessage": "Alguém confirmou primeiro ou o pedido da lista de espera venceu.",
+  "notificationOfferExpiredMessage": "Outra pessoa confirmou primeiro ou o prazo do seu pedido na lista de espera acabou.",
   "@notificationOfferExpiredMessage": {
     "description": "Spec 005 (CLI-51)."
   },
-  "notificationOfferFailedLead": "Não foi possível abrir a vaga.",
+  "notificationOfferFailedLead": "Não deu para abrir a vaga.",
   "@notificationOfferFailedLead": {
     "description": "Spec 005 (CLI-51): Quero a vaga sem resposta."
   },
@@ -3235,7 +3235,7 @@
       }
     }
   },
-  "calendarUnavailable": "Não deu para abrir o calendário do celular. Anote o horário por aqui mesmo.",
+  "calendarUnavailable": "Não deu para abrir o calendário do celular. O horário continua guardado aqui, em Agendamentos.",
   "@calendarUnavailable": {
     "description": "Spec 005 (FR-071): o aparelho não consegue abrir a tela de novo evento sem pedir acesso ao calendário."
   },
@@ -3299,7 +3299,7 @@
       }
     }
   },
-  "waitlistLimitNoCount": "Você já está no máximo de dias na lista de espera deste salão. Saia de um para entrar em outro.",
+  "waitlistLimitNoCount": "Você já está na lista de espera do máximo de dias que este salão aceita. Saia de um para entrar em outro.",
   "@waitlistLimitNoCount": {
     "description": "Spec 005 (waitlist_limit_reached) quando o limite não veio."
   },

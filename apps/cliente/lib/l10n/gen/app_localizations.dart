@@ -3745,13 +3745,13 @@ abstract class AppLocalizations {
   /// Spec 005 (professional_unavailable): volta ao Com quem? (regra 14).
   ///
   /// In pt, this message translates to:
-  /// **'Essa profissional não faz mais esse serviço. Escolha outra pessoa ou sem preferência.'**
+  /// **'Essa profissional não faz mais esse serviço. Escolha outra profissional ou “Sem preferência”.'**
   String get bookingProfessionalLeftNotice;
 
   /// Spec 005 (no_preference_disabled): o salão desligou o sem preferência.
   ///
   /// In pt, this message translates to:
-  /// **'O salão pede que você escolha quem vai atender. Escolha uma profissional.'**
+  /// **'Este salão pede que você escolha a profissional.'**
   String get bookingNoPreferenceOffNotice;
 
   /// Spec 005: frase forte do aviso quando a escolha de profissional deixou de valer.
@@ -3769,7 +3769,7 @@ abstract class AppLocalizations {
   /// Spec 005 (booking_limit_reached) quando o limite não veio na resposta.
   ///
   /// In pt, this message translates to:
-  /// **'Você já tem o máximo de horários marcados que esse salão aceita. Para marcar outro, espere um passar ou cancele um deles.'**
+  /// **'Você já tem o máximo de horários marcados que este salão aceita. Para marcar outro, espere um passar ou cancele um deles.'**
   String get bookingLimitReachedNoCount;
 
   /// Spec 005: frase forte do aviso de limite.
@@ -3877,13 +3877,13 @@ abstract class AppLocalizations {
   /// Spec 005 (CLI-51).
   ///
   /// In pt, this message translates to:
-  /// **'Alguém confirmou primeiro ou o pedido da lista de espera venceu.'**
+  /// **'Outra pessoa confirmou primeiro ou o prazo do seu pedido na lista de espera acabou.'**
   String get notificationOfferExpiredMessage;
 
   /// Spec 005 (CLI-51): Quero a vaga sem resposta.
   ///
   /// In pt, this message translates to:
-  /// **'Não foi possível abrir a vaga.'**
+  /// **'Não deu para abrir a vaga.'**
   String get notificationOfferFailedLead;
 
   /// Spec 005 (research R18): canal sempre ligado, a lista de avisos do app (CLI-51).
@@ -3937,7 +3937,7 @@ abstract class AppLocalizations {
   /// Spec 005 (FR-071): o aparelho não consegue abrir a tela de novo evento sem pedir acesso ao calendário.
   ///
   /// In pt, this message translates to:
-  /// **'Não deu para abrir o calendário do celular. Anote o horário por aqui mesmo.'**
+  /// **'Não deu para abrir o calendário do celular. O horário continua guardado aqui, em Agendamentos.'**
   String get calendarUnavailable;
 
   /// Spec 005 (FR-071): depois de remarcar; a Horélia nunca mexe no evento do celular.
@@ -3997,7 +3997,7 @@ abstract class AppLocalizations {
   /// Spec 005 (waitlist_limit_reached) quando o limite não veio.
   ///
   /// In pt, this message translates to:
-  /// **'Você já está no máximo de dias na lista de espera deste salão. Saia de um para entrar em outro.'**
+  /// **'Você já está na lista de espera do máximo de dias que este salão aceita. Saia de um para entrar em outro.'**
   String get waitlistLimitNoCount;
 
   /// Spec 005 (professional_unavailable ao remarcar).
