@@ -765,3 +765,95 @@ a confirmação dela, e só para reconhecer a pessoa (US-103, cenário 5). Isso 
 resposta de exemplo traz só uma conta de teste da pilha local (`@horelia.test`).
 
 **Veredito: a `20261205122400` pode enviar**, junto com o banco da 010.
+
+---
+
+## Reconferência das notas R-N6 e R-N7 (F102, 15/12/2026)
+
+**Alvo**: `origin/fix/f102-010-review-notes`, sobre `integ/main-F`:
+
+- `10f867d2`: a migration `20261205122500` e os pgTAP 030, 050, 060 e 183;
+- `964fdff3`: a `second-step` com a lista fechada `BEFORE_THE_CHECK`.
+
+Para a pilha subir, apliquei `8a886133` (`fix/seed-closed-days`) só no `git worktree` local, sem
+push. Sem ele, o seed quebra com `agenda_conflict`. Só leitura, nada na nuvem. O Docker do
+container tinha sido refeito: o `containerd` precisou subir à parte, e as imagens vieram de novo
+do `mirror.gcr.io` (o `pg_prove` também).
+
+### O que rodou
+
+| Verificação | Resultado |
+|---|---|
+| `db reset` (até `20261205122500`, com o seed corrigido) | ok |
+| `test db` | 98 arquivos, **3500 testes, PASS** |
+| `db lint --schema public,private --fail-on error` | sem erro |
+| Disputa inteira | 180 checagens, 0 falhas, um vencedor em cada cenário; o cenário 35 com as 4 checagens verdes |
+| `deno fmt --check`, `deno lint`, `deno check --frozen` | ok |
+| `deno test --frozen --allow-env` | **211 passed, 0 failed** |
+
+### R-N6: fechada
+
+A `20261205122500` só faz `revoke update` de nove colunas de `public.establishments` para
+`authenticated`: `street`, `street_number`, `district`, `city`, `state`, `postal_code`,
+`address_complement`, `kind` e `whatsapp_e164`. Não cria tabela nem função, então as regras de
+RLS, `search_path` e GRANT de função não se aplicam. A revogação está numa migration própria.
+
+Ataques V1, como a dona do Jasmim pela Data API:
+
+- as nove colunas dão `permission denied`;
+- as colunas da identidade (spec 009) continuam graváveis: `tagline`, `initials`,
+  `description`, `instagram_handle`, `amenities`, `payment_methods` e `goes_to_client`. O
+  `accent_color` passa da permissão e para na regra de contraste (`invalid_accent_color`);
+- o GRANT de `UPDATE` que sobra é exatamente esse: `accent_color`, `amenities`, `description`,
+  `goes_to_client`, `initials`, `instagram_handle`, `payment_methods` e `tagline`.
+
+**Nenhum caminho legítimo deixou de gravar.**
+
+- O único `update` direto em `establishments` nos apps é o do Negócios
+  (`salon_identity_service.dart`). O `IdentityMapper.draft` manda só as colunas da identidade
+  acima.
+- O endereço, o tipo e o WhatsApp entram por `save_establishment_registration`, que é
+  `SECURITY DEFINER`. Ataque V2: a dona salva `street`, `kind` e `whatsapp_e164` pela função e
+  passa.
+- A importação do admin e o seed não usam o papel `authenticated`.
+
+### R-N7: fechada
+
+O que a `second-step` faz agora:
+
+- **Antes de chamar o Auth**, a tentativa é contada.
+- **Falha no `challenge`**, qualquer que seja: a tentativa é devolvida. O `challenge` não
+  confere código.
+- **Falha no `verify`**: a tentativa só é devolvida se o `error_code` estiver em
+  `BEFORE_THE_CHECK`. A lista é `bad_json`, `validation_failed`, `no_authorization`, `bad_jwt`,
+  `session_not_found`, `mfa_factor_not_found`, `mfa_challenge_expired`,
+  `mfa_ip_address_mismatch`, `mfa_totp_verify_not_enabled` e `over_request_rate_limit`.
+- **Qualquer outra resposta conta**: `mfa_verification_failed`, um código novo ou renomeado,
+  4xx sem nome, 5xx e falha de rede. Sem a trava, a 5xx e a rede respondem 503; o resto, como
+  código errado. O Sentry recebe só o código interno.
+
+**A lista não deixa devolver uma tentativa depois da conferência.**
+
+- Todos os erros da lista são de etapas que o Auth roda antes de comparar o TOTP: o corpo do
+  pedido, o token e a sessão, o fator, o prazo do desafio, o IP do desafio, a chave do TOTP e o
+  limite por IP.
+- Depois da comparação, o Auth só responde `mfa_verification_failed` (código errado), sucesso
+  ou erro interno. Os dois que não são sucesso agora contam.
+- Quem ataca também não escolhe o erro do `verify`: o `challenge` e o `verify` saem da própria
+  function, com o mesmo IP, um logo depois do outro. Então ninguém força `challenge_expired` nem
+  `ip_address_mismatch`.
+
+A ordem das etapas do Auth foi conferida pela leitura do comportamento do GoTrue, **não** pelo
+código-fonte da `v2.198.0`, que não estava disponível aqui. Se uma versão nova do Auth passar a
+responder um desses erros depois da comparação, o teste "a known pre-check refusal gives the try
+back" não pega isso, porque usa o Auth falso. Vale lembrar dessa lista a cada troca de versão do
+Auth.
+
+Nos testes da function, cinco respostas desconhecidas seguidas travam como cinco códigos
+errados.
+
+### Veredito
+
+**Os dois commits da F102 podem enviar.** O `8a886133` (seed) não faz parte desta revisão: ele
+só tira as marcações do seed dos dias fechados e das folgas, e precisa estar na `main` antes do
+próximo `db reset` no CI.
