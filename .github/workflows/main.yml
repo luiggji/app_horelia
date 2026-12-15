@@ -8,6 +8,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# The jobs that use the staging Environment run only from main, also on a manual
+# run: a run started on another branch checks the code and touches nothing in the
+# cloud (security audit before the beta, M5).
 permissions:
   contents: read
   pull-requests: read
@@ -56,7 +59,7 @@ jobs:
 
   android:
     needs: checks
-    if: needs.checks.outputs.android == 'true'
+    if: github.ref == 'refs/heads/main' && needs.checks.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: staging
@@ -145,7 +148,7 @@ jobs:
   # run with nothing pending is a no-op.
   migrations:
     needs: checks
-    if: needs.checks.outputs.migrations == 'true'
+    if: github.ref == 'refs/heads/main' && needs.checks.outputs.migrations == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
@@ -199,7 +202,7 @@ jobs:
   # live in the project (Edge Functions, Secrets), never here.
   functions-deploy:
     needs: [checks, migrations]
-    if: ${{ !cancelled() && needs.checks.result == 'success' && needs.checks.outputs.deploy == 'true' && needs.migrations.result != 'failure' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.checks.result == 'success' && needs.checks.outputs.deploy == 'true' && needs.migrations.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
@@ -247,7 +250,7 @@ jobs:
   # values, and the Supabase and Sentry hosts fill the markers of _headers.
   negocios-web:
     needs: checks
-    if: needs.checks.outputs.negocios_web == 'true'
+    if: github.ref == 'refs/heads/main' && needs.checks.outputs.negocios_web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: staging
