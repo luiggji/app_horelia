@@ -65,6 +65,9 @@ String failureLine(AppLocalizations l10n, AppFailure failure) =>
         l10n.secondStepCodeAlreadyUsed,
       ConflictFailure(code: NegociosConflictCodes.factorNotRegistered) =>
         l10n.secondStepFactorNotRegistered,
+      // The second step on a session born before the reset of the factor.
+      ConflictFailure(code: ConflictCodes.sessionEnded) =>
+        l10n.sessionEndedNotice,
       _ => l10n.errorGenericMessage,
     };
 
