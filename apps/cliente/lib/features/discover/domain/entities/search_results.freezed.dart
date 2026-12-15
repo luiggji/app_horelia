@@ -224,8 +224,8 @@ return $default(_that.places,_that.total,_that.cityName,_that.latitude,_that.lon
 /// @nodoc
 
 
-class _SearchResults implements SearchResults {
-  const _SearchResults({required  List<PlaceSummary> places, required this.total, required this.cityName, required this.latitude, required this.longitude,  List<String> alternatives = const <String>[], this.locationKnown = true}): _places = places,_alternatives = alternatives;
+class _SearchResults extends SearchResults {
+  const _SearchResults({required  List<PlaceSummary> places, required this.total, required this.cityName, required this.latitude, required this.longitude,  List<String> alternatives = const <String>[], this.locationKnown = true}): _places = places,_alternatives = alternatives,super._();
   
 
  final  List<PlaceSummary> _places;

@@ -567,7 +567,8 @@ as String,
 /// @nodoc
 mixin _$PlaceAddress {
 
- String get neighborhood; double get latitude; double get longitude;/// Street and number: "Rua das Flores, 120". Null for a professional who
+ String get neighborhood;/// Null while the salon has no point on the map: no "Como chegar".
+ double? get latitude; double? get longitude;/// Street and number: "Rua das Flores, 120". Null for a professional who
 /// only goes to the client (`home_service`, FR-047): her point is
 /// rounded and her street is never shown.
  String? get street;/// The city, with its state: "Santo Antônio da Platina".
@@ -607,7 +608,7 @@ abstract mixin class $PlaceAddressCopyWith<$Res>  {
   factory $PlaceAddressCopyWith(PlaceAddress value, $Res Function(PlaceAddress) _then) = _$PlaceAddressCopyWithImpl;
 @useResult
 $Res call({
- String neighborhood, double latitude, double longitude, String? street, String? city
+ String neighborhood, double? latitude, double? longitude, String? street, String? city
 });
 
 
@@ -624,12 +625,12 @@ class _$PlaceAddressCopyWithImpl<$Res>
 
 /// Create a copy of PlaceAddress
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? neighborhood = null,Object? latitude = null,Object? longitude = null,Object? street = freezed,Object? city = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? neighborhood = null,Object? latitude = freezed,Object? longitude = freezed,Object? street = freezed,Object? city = freezed,}) {
   return _then(PlaceAddress(
 neighborhood: null == neighborhood ? _self.neighborhood : neighborhood // ignore: cast_nullable_to_non_nullable
-as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
-as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
-as double,street: freezed == street ? _self.street : street // ignore: cast_nullable_to_non_nullable
+as String,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double?,street: freezed == street ? _self.street : street // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -716,7 +717,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String neighborhood,  double latitude,  double longitude,  String? street,  String? city)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String neighborhood,  double? latitude,  double? longitude,  String? street,  String? city)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PlaceAddress() when $default != null:
 return $default(_that.neighborhood,_that.latitude,_that.longitude,_that.street,_that.city);case _:
@@ -737,7 +738,7 @@ return $default(_that.neighborhood,_that.latitude,_that.longitude,_that.street,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String neighborhood,  double latitude,  double longitude,  String? street,  String? city)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String neighborhood,  double? latitude,  double? longitude,  String? street,  String? city)  $default,) {final _that = this;
 switch (_that) {
 case _PlaceAddress():
 return $default(_that.neighborhood,_that.latitude,_that.longitude,_that.street,_that.city);case _:
@@ -757,7 +758,7 @@ return $default(_that.neighborhood,_that.latitude,_that.longitude,_that.street,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String neighborhood,  double latitude,  double longitude,  String? street,  String? city)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String neighborhood,  double? latitude,  double? longitude,  String? street,  String? city)?  $default,) {final _that = this;
 switch (_that) {
 case _PlaceAddress() when $default != null:
 return $default(_that.neighborhood,_that.latitude,_that.longitude,_that.street,_that.city);case _:
@@ -772,12 +773,13 @@ return $default(_that.neighborhood,_that.latitude,_that.longitude,_that.street,_
 
 
 class _PlaceAddress implements PlaceAddress {
-  const _PlaceAddress({required this.neighborhood, required this.latitude, required this.longitude, this.street, this.city});
+  const _PlaceAddress({required this.neighborhood, this.latitude, this.longitude, this.street, this.city});
   
 
 @override final  String neighborhood;
-@override final  double latitude;
-@override final  double longitude;
+/// Null while the salon has no point on the map: no "Como chegar".
+@override final  double? latitude;
+@override final  double? longitude;
 /// Street and number: "Rua das Flores, 120". Null for a professional who
 /// only goes to the client (`home_service`, FR-047): her point is
 /// rounded and her street is never shown.
@@ -817,7 +819,7 @@ abstract mixin class _$PlaceAddressCopyWith<$Res> implements $PlaceAddressCopyWi
   factory _$PlaceAddressCopyWith(_PlaceAddress value, $Res Function(_PlaceAddress) _then) = __$PlaceAddressCopyWithImpl;
 @override @useResult
 $Res call({
- String neighborhood, double latitude, double longitude, String? street, String? city
+ String neighborhood, double? latitude, double? longitude, String? street, String? city
 });
 
 
@@ -834,12 +836,12 @@ class __$PlaceAddressCopyWithImpl<$Res>
 
 /// Create a copy of PlaceAddress
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? neighborhood = null,Object? latitude = null,Object? longitude = null,Object? street = freezed,Object? city = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? neighborhood = null,Object? latitude = freezed,Object? longitude = freezed,Object? street = freezed,Object? city = freezed,}) {
   return _then(_PlaceAddress(
 neighborhood: null == neighborhood ? _self.neighborhood : neighborhood // ignore: cast_nullable_to_non_nullable
-as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
-as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
-as double,street: freezed == street ? _self.street : street // ignore: cast_nullable_to_non_nullable
+as String,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double?,street: freezed == street ? _self.street : street // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

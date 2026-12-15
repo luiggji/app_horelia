@@ -411,6 +411,33 @@ void main() {
       expect(find.text(twoPlaces.cityName), findsNothing);
     });
 
+    testWidgets('a place without a point is only on the list', (tester) async {
+      final noPoint = twoPlaces.copyWith(
+        places: [studio, dalia.copyWith(latitude: null, longitude: null)],
+      );
+      when(() => viewModel.state).thenReturn(
+        DiscoverState.success(
+          query: 'manicure',
+          filters: none,
+          layout: DiscoverLayout.map,
+          results: noPoint,
+          selectedPlaceId: 'dalia',
+        ),
+      );
+      await tester.pumpRouted(const DiscoverView());
+
+      expect(find.byType(HMapPin), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(l10n.mapLabel(twoPlaces.cityName, 1)),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(l10n.mapSelected(studio.name)),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('another pin chooses that place', (tester) async {
       await tester.pumpRouted(const DiscoverView());
 

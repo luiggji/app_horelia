@@ -810,6 +810,22 @@ void main() {
         expect(find.text('Como chegar'), findsNothing);
       });
 
+      testWidgets('without a point on the map, the profile opens with the '
+          'street and without the way there', (tester) async {
+        place(
+          belaFlor.copyWith(
+            distanceMeters: null,
+            address: belaFlor.address.copyWith(latitude: null, longitude: null),
+          ),
+        );
+        await pump(tester, tab: PlaceTab.about);
+
+        expect(find.text('Rua das Flores, 120'), findsOneWidget);
+        expect(find.textContaining('de você'), findsNothing);
+        expect(find.text('Como chegar'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('without a phrase, the text of the salon stands alone', (
         tester,
       ) async {

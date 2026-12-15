@@ -17,12 +17,14 @@ abstract class PlaceSummary with _$PlaceSummary {
     /// The types of service it offers, in the order shown on the card.
     required List<String> nicheNames,
 
-    required double latitude,
-    required double longitude,
-
     /// Where its cover photo is: an asset path or a URL.
     required String coverRef,
     required int reviewCount,
+
+    /// Null while the salon has no point on the map: it stays in the lists
+    /// and out of the map.
+    double? latitude,
+    double? longitude,
 
     /// How far it is from the client, in meters; null when her location is
     /// not known (Q10a).
@@ -38,4 +40,9 @@ abstract class PlaceSummary with _$PlaceSummary {
     /// Saved by this client.
     @Default(false) bool isFavorite,
   }) = _PlaceSummary;
+
+  const PlaceSummary._();
+
+  /// Whether it has a point on the map.
+  bool get onMap => latitude != null && longitude != null;
 }

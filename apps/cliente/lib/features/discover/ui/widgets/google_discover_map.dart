@@ -111,12 +111,13 @@ class _GoogleDiscoverMapState extends State<GoogleDiscoverMap> {
   }
 
   bool _samePoints(SearchResults old) {
-    final places = widget.results.places;
-    if (old.places.length != places.length) return false;
+    final places = widget.results.mapPlaces;
+    final before = old.mapPlaces;
+    if (before.length != places.length) return false;
     for (var i = 0; i < places.length; i++) {
-      if (old.places[i].id != places[i].id ||
-          old.places[i].latitude != places[i].latitude ||
-          old.places[i].longitude != places[i].longitude) {
+      if (before[i].id != places[i].id ||
+          before[i].latitude != places[i].latitude ||
+          before[i].longitude != places[i].longitude) {
         return false;
       }
     }
@@ -125,8 +126,9 @@ class _GoogleDiscoverMapState extends State<GoogleDiscoverMap> {
 
   /// The places and, when known, the client.
   List<LatLng> get _points => [
-    for (final place in widget.results.places)
-      LatLng(place.latitude, place.longitude),
+    // A place without a point stays in the list, out of the map.
+    for (final place in widget.results.mapPlaces)
+      LatLng(place.latitude!, place.longitude!),
     if (widget.results.locationKnown)
       LatLng(widget.results.latitude, widget.results.longitude),
   ];
@@ -209,10 +211,10 @@ class _GoogleDiscoverMapState extends State<GoogleDiscoverMap> {
           anchor: HMapMarkerImage.anchor,
           consumeTapEvents: true,
         ),
-      for (final place in results.places)
+      for (final place in results.mapPlaces)
         Marker(
           markerId: MarkerId(place.id),
-          position: LatLng(place.latitude, place.longitude),
+          position: LatLng(place.latitude!, place.longitude!),
           icon: place.id == selected?.id
               ? icons[HMapMarkerKind.selectedPlace]!
               : icons[HMapMarkerKind.place]!,
@@ -230,7 +232,7 @@ class _GoogleDiscoverMapState extends State<GoogleDiscoverMap> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final results = widget.results;
-    final places = results.places;
+    final places = results.mapPlaces;
     final selected = places.isEmpty
         ? null
         : places.firstWhere(

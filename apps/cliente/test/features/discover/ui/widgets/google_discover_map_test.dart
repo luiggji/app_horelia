@@ -80,8 +80,38 @@ void main() {
     expect(maps.markers[const MarkerId('dalia')]!.zIndexInt, 1);
     expect(
       maps.markers[const MarkerId('dalia')]!.position,
-      LatLng(dalia.latitude, dalia.longitude),
+      LatLng(dalia.latitude!, dalia.longitude!),
     );
+  });
+
+  testWidgets('a place without a point stays out of the map', (tester) async {
+    final results = twoPlaces.copyWith(
+      locationKnown: true,
+      places: [
+        twoPlaces.places.first,
+        dalia.copyWith(latitude: null, longitude: null),
+      ],
+    );
+    await pumpMap(tester, map(results: results));
+
+    expect(maps.markers.keys.map((id) => id.value), {'client', 'studio'});
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('no place with a point: the map opens without a card', (
+    tester,
+  ) async {
+    final results = twoPlaces.copyWith(
+      locationKnown: true,
+      places: [
+        for (final place in twoPlaces.places)
+          place.copyWith(latitude: null, longitude: null),
+      ],
+    );
+    await pumpMap(tester, map(results: results));
+
+    expect(maps.markers.keys.map((id) => id.value), {'client'});
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('without the location, no "você está aqui" nor "centralizar"', (
