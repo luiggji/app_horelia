@@ -1467,8 +1467,21 @@ set local role service_role;
 select jsonb_pretty(pg_temp.refusal(format('select public.use_second_step_code(%L, %L)',
   pg_temp.v('julia'), '5eed0010-0000-4000-8000-0000000000f2')));
 \o :out/record_second_step_session.refusal.factor_not_registered.json
-select jsonb_pretty(pg_temp.refusal(format('select public.record_second_step_session(%L, %L)',
-  pg_temp.v('julia'), '5eed0010-0000-4000-8000-0000000000e2')));
+select jsonb_pretty(pg_temp.refusal(format('select public.record_second_step_session(%L, %L, %L)',
+  pg_temp.v('julia'), '5eed0010-0000-4000-8000-0000000000e2', '5eed0010-0000-4000-8000-0000000000f2')));
+\o
+reset role;
+
+-- 20261205123000: after the reset of her second factor, a session born
+-- before it registers nothing.
+select private.reset_second_factor(pg_temp.v('julia')::uuid, 'recovery_code', pg_temp.v('julia')::uuid) \g /dev/null
+-- As if Auth still had a session of hers born before the reset.
+insert into auth.sessions (id, user_id, created_at, updated_at, aal, factor_id)
+values ('5eed0010-0000-4000-8000-0000000000e2', pg_temp.v('julia')::uuid, now(), now(), 'aal2', '5eed0010-0000-4000-8000-0000000000f1');
+set local role service_role;
+\o :out/record_second_step_session.refusal.session_ended.json
+select jsonb_pretty(pg_temp.refusal(format('select public.record_second_step_session(%L, %L, %L)',
+  pg_temp.v('julia'), '5eed0010-0000-4000-8000-0000000000e2', '5eed0010-0000-4000-8000-0000000000f1')));
 \o
 reset role;
 
