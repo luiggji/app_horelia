@@ -6,7 +6,7 @@
 -- e-mail in the history.
 begin;
 
-select plan(28);
+select plan(31);
 
 select tests.create_user('marta@a3.test', 'Marta Souza', '19200000-0000-4000-8000-000000000001');
 select tests.create_user('adm@horelia.test', 'Admin Horélia', '19200000-0000-4000-8000-0000000000a1');
@@ -243,6 +243,48 @@ select tests.act_as_postgres();
 select is(
   (select profile_id from public.push_devices where token = 'codigo-falso-000000-192'),
   pg_temp.v('marta'), 'and moves to the account that sent it'
+);
+
+-- ---------------------------------------------------------------------------
+-- 7. The copy of the data brings the rest of what is hers
+-- (20261205122720). The rows are written straight, with the checks of the
+-- foreign keys off for these inserts only: the export reads the rows, not
+-- the flows that make them.
+-- ---------------------------------------------------------------------------
+
+select tests.act_as_postgres();
+set local session_replication_role = replica;
+insert into public.client_merge_requests (establishment_id, unlinked_client_id, linked_client_id, profile_id, requested_by, requested_at, expires_at)
+values (pg_temp.v('salon'), gen_random_uuid(), gen_random_uuid(), pg_temp.v('marta'), pg_temp.v('admin'), now(), now() + interval '7 days');
+insert into public.review_reports (establishment_id, review_id, reason, note, requested_by)
+values (pg_temp.v('salon'), null, 'offensive', 'Palavras ofensivas', pg_temp.v('marta')),
+  (pg_temp.v('salon'), null, 'offensive', 'De outra pessoa', pg_temp.v('admin'));
+insert into public.review_photo_authorizations (establishment_id, review_id, declared_by, statement_version, photo_count)
+values (pg_temp.v('salon'), gen_random_uuid(), pg_temp.v('marta'), 'review-photos-1', 2);
+insert into public.store_review_prompts (profile_id, last_prompted_at) values (pg_temp.v('marta'), now());
+insert into public.onboarding_skips (establishment_id, profile_id, item) values (pg_temp.v('salon'), pg_temp.v('marta'), 'install');
+set local session_replication_role = origin;
+create temp table copy192 on commit drop as select private.account_data_export(pg_temp.v('marta')) as j;
+select results_eq(
+  $$ select jsonb_array_length(j -> 'client_merge_requests'), jsonb_array_length(j -> 'review_reports'),
+       jsonb_array_length(j -> 'review_photo_authorizations'), j -> 'store_review_prompt' ? 'last_prompted_at',
+       jsonb_array_length(j -> 'onboarding_skips')
+     from copy192 $$,
+  $$ values (1, 1, 1, true, 1) $$,
+  'the copy has one row of each of the five, and none of another person'
+);
+select results_eq(
+  $$ select (select array_agg(k order by k) from jsonb_object_keys(j -> 'client_merge_requests' -> 0) k),
+       (select array_agg(k order by k) from jsonb_object_keys(j -> 'review_reports' -> 0) k)
+     from copy192 $$,
+  $$ values (array['establishment', 'expires_at', 'requested_at', 'responded_at', 'status'],
+             array['created_at', 'decided_at', 'establishment', 'note', 'reason', 'status']) $$,
+  'only her own fields, and of the salon only its name'
+);
+select is(
+  (select j -> 'onboarding_skips' -> 0 ->> 'establishment' from copy192),
+  (select name from public.establishments where id = pg_temp.v('salon')),
+  'the salon comes by its name'
 );
 
 select * from finish();
