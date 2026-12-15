@@ -2799,6 +2799,12 @@ abstract class AppLocalizations {
   /// **'Cancelar com aviso o horário de {client}'**
   String previewCancelSemantic(String client);
 
+  /// No description provided for @previewRescheduleSemantic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remarcar o horário de {client}'**
+  String previewRescheduleSemantic(String client);
+
   /// No description provided for @previewNothingReached.
   ///
   /// In pt, this message translates to:

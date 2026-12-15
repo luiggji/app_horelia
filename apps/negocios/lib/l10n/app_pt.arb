@@ -1380,6 +1380,14 @@
       }
     }
   },
+  "previewRescheduleSemantic": "Remarcar o horário de {client}",
+  "@previewRescheduleSemantic": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
   "previewNothingReached": "Nenhum horário marcado foi atingido.",
   "servicesTitle": "Serviços",
   "servicesLoading": "Carregando os serviços",
