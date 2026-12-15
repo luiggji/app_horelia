@@ -10,6 +10,7 @@ import 'package:horelia_negocios/app/l10n/failure_messages.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/widgets/negocios_top_bar.dart';
+import 'package:horelia_negocios/app/widgets/skip_to_content.dart';
 import 'package:horelia_negocios/features/security/domain/entities/second_step.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/account_security_state.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/account_security_view_model.dart';
@@ -71,51 +72,57 @@ class _AccountSecurity extends StatelessWidget {
           child: Scaffold(
             backgroundColor: colors.offWhite,
             body: SafeArea(
-              child: Column(
-                children: [
-                  NegociosTopBar(compact: !wide),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(HoreliaSpacing.s20),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 720),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: HoreliaSpacing.s16,
-                            children: [
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: HButton.text(
-                                  label: l10n.inviteChooseSalon,
-                                  leadingIcon: HoreliaIcons.back,
-                                  size: HButtonSize.compact,
-                                  onPressed: busy
-                                      ? null
-                                      : () => context.canPop()
-                                            ? context.pop()
-                                            : const EstablishmentsRoute(
-                                                list: true,
-                                              ).go(context),
-                                ),
-                              ),
-                              Semantics(
-                                header: true,
-                                child: Text(
-                                  l10n.accountSecurityTitle,
-                                  style: HoreliaTextStyles.titleLg.copyWith(
-                                    color: colors.plum,
+              // The top bar has the menus: "Pular para o conteúdo" takes the
+              // keyboard past them, as on the screens of a salon (T114).
+              child: SkipToContent(
+                child: Column(
+                  children: [
+                    NegociosTopBar(compact: !wide),
+                    Expanded(
+                      child: SkipToContent.target(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(HoreliaSpacing.s20),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 720),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                spacing: HoreliaSpacing.s16,
+                                children: [
+                                  Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: HButton.text(
+                                      label: l10n.inviteChooseSalon,
+                                      leadingIcon: HoreliaIcons.back,
+                                      size: HButtonSize.compact,
+                                      onPressed: busy
+                                          ? null
+                                          : () => context.canPop()
+                                                ? context.pop()
+                                                : const EstablishmentsRoute(
+                                                    list: true,
+                                                  ).go(context),
+                                    ),
                                   ),
-                                ),
+                                  Semantics(
+                                    header: true,
+                                    child: Text(
+                                      l10n.accountSecurityTitle,
+                                      style: HoreliaTextStyles.titleLg.copyWith(
+                                        color: colors.plum,
+                                      ),
+                                    ),
+                                  ),
+                                  ..._sections(context, state),
+                                ],
                               ),
-                              ..._sections(context, state),
-                            ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -415,18 +422,20 @@ class _CodesDialog extends StatelessWidget {
             Semantics(
               label: l10n.secondStepCodesLabel,
               container: true,
-              child: Wrap(
-                spacing: HoreliaSpacing.s16,
-                runSpacing: HoreliaSpacing.s8,
-                children: [
-                  for (final code in codes.codes)
-                    SelectableText(
-                      code,
-                      style: HoreliaTextStyles.label.copyWith(
-                        color: colors.ink,
+              child: SelectionArea(
+                child: Wrap(
+                  spacing: HoreliaSpacing.s16,
+                  runSpacing: HoreliaSpacing.s8,
+                  children: [
+                    for (final code in codes.codes)
+                      Text(
+                        code,
+                        style: HoreliaTextStyles.label.copyWith(
+                          color: colors.ink,
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
             HAlert(

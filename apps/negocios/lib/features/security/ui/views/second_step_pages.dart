@@ -253,13 +253,18 @@ class _Scan extends StatelessWidget {
       spacing: HoreliaSpacing.s8,
       children: [
         Flexible(
+          // Text she can select, not a field: "Copiar" is the control, and
+          // a read-only field would be a target of 22 px (T114).
           child: Semantics(
             label: l10n.secondStepKeyLabel,
-            child: SelectableText(
-              _grouped(enrollment.secret),
-              style: HoreliaTextStyles.label.copyWith(
-                color: colors.ink,
-                letterSpacing: 1,
+            container: true,
+            child: SelectionArea(
+              child: Text(
+                _grouped(enrollment.secret),
+                style: HoreliaTextStyles.label.copyWith(
+                  color: colors.ink,
+                  letterSpacing: 1,
+                ),
               ),
             ),
           ),
@@ -458,22 +463,24 @@ class _Codes extends StatelessWidget {
               Semantics(
                 label: l10n.secondStepCodesLabel,
                 container: true,
-                child: Wrap(
-                  spacing: HoreliaSpacing.s24,
-                  runSpacing: HoreliaSpacing.s8,
-                  children: [
-                    for (final code in codes.codes)
-                      SizedBox(
-                        width: 120,
-                        child: SelectableText(
-                          code,
-                          style: HoreliaTextStyles.label.copyWith(
-                            color: colors.ink,
-                            letterSpacing: 1,
+                child: SelectionArea(
+                  child: Wrap(
+                    spacing: HoreliaSpacing.s24,
+                    runSpacing: HoreliaSpacing.s8,
+                    children: [
+                      for (final code in codes.codes)
+                        SizedBox(
+                          width: 120,
+                          child: Text(
+                            code,
+                            style: HoreliaTextStyles.label.copyWith(
+                              color: colors.ink,
+                              letterSpacing: 1,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               Wrap(
