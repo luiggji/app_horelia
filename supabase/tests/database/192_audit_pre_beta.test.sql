@@ -6,11 +6,12 @@
 -- e-mail in the history.
 begin;
 
-select plan(24);
+select plan(26);
 
 select tests.create_user('marta@a3.test', 'Marta Souza', '19200000-0000-4000-8000-000000000001');
 select tests.create_user('adm@horelia.test', 'Admin Horélia', '19200000-0000-4000-8000-0000000000a1');
 select tests.add_platform_role('19200000-0000-4000-8000-0000000000a1', 'admin');
+select tests.create_user('lia@a3.test', 'Lia Link', '19200000-0000-4000-8000-000000000002');
 select tests.create_agenda_salon('19200000-0000-4000-8000-000000000001', '192e0000-0000-4000-8000-000000000001');
 
 create temp table v (k text primary key, id uuid) on commit drop;
@@ -201,6 +202,26 @@ select ok(
 select ok(
   not has_function_privilege('authenticated', 'private.check_invitation_send_limits(uuid, text, boolean)', 'execute'),
   'the check is private'
+);
+
+-- ---------------------------------------------------------------------------
+-- 5. Accepting a link asks a live session (20261205122700)
+-- ---------------------------------------------------------------------------
+
+select tests.act_as(pg_temp.v('marta'));
+create temp table links (token text) on commit drop;
+grant all on links to public;
+insert into links select c.token from public.create_invitation(pg_temp.v('salon'), 'manager') c;
+select tests.act_as_session('19200000-0000-4000-8000-000000000002', '192f0000-0000-4000-8000-000000000001');
+select tests.end_session('192f0000-0000-4000-8000-000000000001');
+select is(
+  tests.error_message(format('select public.accept_invitation_link(%L)', (select token from links))),
+  'session_ended', 'a session ended does not take a link'
+);
+select tests.act_as_session('19200000-0000-4000-8000-000000000002', '192f0000-0000-4000-8000-000000000002');
+select lives_ok(
+  format('select public.accept_invitation_link(%L)', (select token from links)),
+  'a live session takes it'
 );
 
 select * from finish();
