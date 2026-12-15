@@ -7845,6 +7845,12 @@ abstract class AppLocalizations {
   /// **'Remarcar horário'**
   String get rescheduleTitle;
 
+  /// No description provided for @rescheduleServiceUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém da equipe faz este serviço agora. Escolha outro serviço ou ative uma profissional em Equipe.'**
+  String get rescheduleServiceUnavailable;
+
   /// No description provided for @rescheduleServicesFixed.
   ///
   /// In pt, this message translates to:

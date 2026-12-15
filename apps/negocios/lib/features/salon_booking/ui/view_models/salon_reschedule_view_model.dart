@@ -96,6 +96,15 @@ abstract class RescheduleFlow with _$RescheduleFlow {
 
   bool get canSubmit => timeReady && !submitting;
 
+  /// The database answered that nobody active does a service of the
+  /// appointment (`service_unavailable`): there is no free day to show,
+  /// and trying again does not change it.
+  bool get serviceUnavailable => [monthFailure, slotsFailure].any(
+    (failure) =>
+        failure is ConflictFailure &&
+        failure.code == ConflictCodes.serviceUnavailable,
+  );
+
   /// Who can do the service [service]: the active professionals of the
   /// service in the catalog (by its id, or its name when the answer has no
   /// id), and always the one who does it now; a professional only herself.

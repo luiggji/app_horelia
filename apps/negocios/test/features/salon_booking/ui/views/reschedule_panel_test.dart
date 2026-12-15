@@ -12,10 +12,13 @@ import 'package:horelia_negocios/features/agenda/data/mappers/salon_appointment_
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_agenda.dart';
 import 'package:horelia_negocios/features/agenda/domain/entities/salon_date.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
+import 'package:horelia_negocios/features/salon_booking/domain/repositories/salon_booking_repository.dart';
+import 'package:horelia_negocios/features/salon_booking/ui/widgets/time_step.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/rpc_fixture.dart';
+import '../../booking_fixtures.dart';
 import '../../../../helpers/test_app.dart';
 
 class _Agenda extends Mock implements SalonAgendaRepository;
@@ -56,12 +59,14 @@ Future<GoRouter> _toPanel(
   WidgetTester tester, {
   Size size = wideScreen,
   double textScale = 1,
+  Future<void> Function()? override,
 }) async {
   final router = await _open(
     tester,
     '$_salon/agenda',
     size: size,
     textScale: textScale,
+    override: override,
   );
   final sonia = find.text('Sônia Mendes');
   if (size == phoneScreen) {
@@ -95,6 +100,31 @@ void main() {
     expect(find.text('Esmaltação'), findsWidgets);
     expect(find.textContaining(l10n.rescheduleBefore), findsOneWidget);
     expect(find.text(l10n.rescheduleNotice('Sônia Mendes')), findsOneWidget);
+  });
+
+  testWidgets('nobody does the service: the reason, and no free day', (
+    tester,
+  ) async {
+    const refused = ConflictFailure(code: ConflictCodes.serviceUnavailable);
+    await _toPanel(
+      tester,
+      override: () async {
+        final booking = FakeSalonBookingRepository()
+          ..monthResult = const Failure(refused)
+          ..slotsResult = const Failure(refused);
+        await getIt.unregister<SalonBookingRepository>();
+        getIt.registerSingleton<SalonBookingRepository>(booking);
+      },
+    );
+
+    expect(find.text(l10n.rescheduleServiceUnavailable), findsOneWidget);
+    expect(find.byType(BookingCalendar), findsNothing);
+    expect(find.text(l10n.retry), findsNothing);
+    expect(find.text(l10n.errorGenericTitle), findsNothing);
+    // A fit-in still shows the days to choose.
+    await _tap(tester, find.widgetWithText(HChip, l10n.bookFitIn));
+    expect(find.byType(BookingCalendar), findsOneWidget);
+    expect(find.text(l10n.rescheduleServiceUnavailable), findsNothing);
   });
 
   testWidgets('reschedules to another professional and day', (tester) async {
