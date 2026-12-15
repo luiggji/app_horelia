@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/features/salon_changes/domain/entities/change_preview.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/entities/schedule_change.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/repositories/change_preview_repository.dart';
 import 'package:horelia_negocios/features/salon_changes/ui/view_models/change_preview_state.dart';
@@ -27,9 +31,11 @@ class ChangePreviewViewModel extends Cubit<ChangePreviewState> {
     required this.establishmentId,
     required this.change,
     required this._commit,
+    this._analytics = const DisabledAnalytics(),
   }) : super(const ChangePreviewState.loading());
 
   final ChangePreviewRepository _repository;
+  final Analytics _analytics;
   final String establishmentId;
   final ScheduleChange change;
   final CommitChange _commit;
@@ -57,9 +63,29 @@ class ChangePreviewViewModel extends Cubit<ChangePreviewState> {
           ),
         });
       case Success(:final value):
+        _shown(value);
         emit(ChangePreviewState.ready(value));
     }
   }
+
+  /// `kind` as the function writes it (`service_pause`).
+  String get _kindCode => change.kind.name.replaceAllMapped(
+    RegExp('[A-Z]'),
+    (match) => '_${match[0]!.toLowerCase()}',
+  );
+
+  /// The sheet opened (ADR-0023): only the kind and the numbers, never a
+  /// name, a price or an id (FR-049).
+  void _shown(ChangePreview preview) => unawaited(
+    _analytics.track(
+      'change_preview_shown',
+      properties: {
+        'kind': _kindCode,
+        'appointments_count': preview.appointmentsCount,
+        'blocking': preview.blocking,
+      },
+    ),
+  );
 
   /// Reads the preview again after a failure.
   Future<void> retry() => open();
@@ -74,18 +100,24 @@ class ChangePreviewViewModel extends Cubit<ChangePreviewState> {
     if (isClosed) return;
     switch (made) {
       case Success():
+        unawaited(
+          _analytics.track(
+            'change_preview_confirmed',
+            properties: {'kind': _kindCode},
+          ),
+        );
         emit(ChangePreviewState.done(preview));
       case Failure(:final ConflictFailure failure)
           when failure.code == ConflictCodes.agendaConflict:
         final again = await _repository.preview(establishmentId, change);
         if (isClosed) return;
-        emit(switch (again) {
-          Success(:final value) => ChangePreviewState.ready(
-            value,
-            changedMeanwhile: true,
-          ),
-          Failure() => ChangePreviewState.ready(preview, failure: failure),
-        });
+        switch (again) {
+          case Success(:final value):
+            _shown(value);
+            emit(ChangePreviewState.ready(value, changedMeanwhile: true));
+          case Failure():
+            emit(ChangePreviewState.ready(preview, failure: failure));
+        }
       case Failure(:final failure):
         emit(ChangePreviewState.ready(preview, failure: failure));
     }

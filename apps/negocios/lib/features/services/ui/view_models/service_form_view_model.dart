@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/salon_changes/domain/entities/schedule_change.dart';
 import 'package:horelia_negocios/features/services/domain/entities/salon_service.dart';
 import 'package:horelia_negocios/features/services/domain/entities/service_draft.dart';
@@ -20,9 +23,11 @@ class ServiceFormViewModel extends Cubit<ServiceFormState> {
     this._save, {
     required this.establishmentId,
     this.serviceId,
+    this._analytics = const DisabledAnalytics(),
   }) : super(const ServiceFormState.loading());
 
   final SalonServicesRepository _repository;
+  final Analytics _analytics;
   final SaveServiceWithStaff _save;
   final String establishmentId;
 
@@ -323,6 +328,13 @@ class ServiceFormViewModel extends Cubit<ServiceFormState> {
         );
         return Failure(value.staffFailure!);
       case Success(:final value):
+        // Only whether it is new (ADR-0023): never the name or the price.
+        unawaited(
+          _analytics.track(
+            'catalog_service_saved',
+            properties: {'action': form.isNew ? 'created' : 'updated'},
+          ),
+        );
         emit(ServiceFormState.saved(serviceId: value.id, created: form.isNew));
         return const Success(null);
       case Failure(:final failure):
@@ -361,6 +373,14 @@ class ServiceFormViewModel extends Cubit<ServiceFormState> {
     emit(ServiceFormState.saving(current.form));
     final result = await act(saved.id);
     if (isClosed) return result;
+    if (result.isSuccess) {
+      unawaited(
+        _analytics.track(
+          'catalog_service_status_changed',
+          properties: {'status': after?.name ?? 'deleted'},
+        ),
+      );
+    }
     switch (result) {
       case Success() when after == null:
         emit(const ServiceFormState.deleted());

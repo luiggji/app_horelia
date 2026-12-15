@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_core/horelia_core.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/services/domain/entities/salon_service.dart';
 import 'package:horelia_negocios/features/services/domain/repositories/salon_services_repository.dart';
 import 'package:horelia_negocios/features/services/ui/view_models/services_state.dart';
@@ -9,10 +12,14 @@ import 'package:horelia_negocios/features/services/ui/view_models/services_state
 /// reactivating and moving up or down, one action at a time. After each
 /// action the list is read again: the database decides (rule 17).
 class ServicesViewModel extends Cubit<ServicesState> {
-  ServicesViewModel(this._repository, {required this.establishmentId})
-    : super(const ServicesState.loading());
+  ServicesViewModel(
+    this._repository, {
+    required this.establishmentId,
+    this._analytics = const DisabledAnalytics(),
+  }) : super(const ServicesState.loading());
 
   final SalonServicesRepository _repository;
+  final Analytics _analytics;
   final String establishmentId;
 
   /// An action is being sent: the others wait.
@@ -70,13 +77,23 @@ class ServicesViewModel extends Cubit<ServicesState> {
 
   Future<Result<void>> _act(
     String id,
-    Future<Result<void>> Function() act,
-  ) async {
+    Future<Result<void>> Function() act, {
+    String? status,
+  }) async {
     final services = _services;
     if (services == null || busy) return const Failure(UnexpectedFailure());
     emit(ServicesState.success(services, busyId: id));
     final result = await act();
     if (isClosed) return result;
+    if (result.isSuccess && status != null) {
+      // Only the new status (ADR-0023): never the name of the service.
+      unawaited(
+        _analytics.track(
+          'catalog_service_status_changed',
+          properties: {'status': status},
+        ),
+      );
+    }
     await _reload(failure: result.failureOrNull);
     return result;
   }
@@ -85,17 +102,19 @@ class ServicesViewModel extends Cubit<ServicesState> {
   Future<Result<void>> pause(String serviceId) => _act(
     serviceId,
     () => _repository.setStatus(serviceId, ServiceStatus.paused),
+    status: ServiceStatus.paused.name,
   );
 
   /// Deletes [serviceId], for good: the commit of the preview sheet.
   Future<Result<void>> delete(String serviceId) =>
-      _act(serviceId, () => _repository.delete(serviceId));
+      _act(serviceId, () => _repository.delete(serviceId), status: 'deleted');
 
   /// Puts a paused service back, in the same place of the order. A service
   /// taken down by Horélia is refused (`taken_down`, FR-015).
   Future<void> reactivate(String serviceId) => _act(
     serviceId,
     () => _repository.setStatus(serviceId, ServiceStatus.active),
+    status: ServiceStatus.active.name,
   );
 
   /// Moves [serviceId] one place up ([delta] -1) or down (1) inside its
