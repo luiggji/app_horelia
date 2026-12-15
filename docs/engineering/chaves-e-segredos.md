@@ -177,6 +177,7 @@ que a chave do site conhece, e a página `turnstile.html` sai com o Negócios.
 | Nome | Onde | É segredo? |
 |---|---|---|
 | `ESTABLISHMENT_TERMS_URL` | `config/<flavor>.json` do Negócios; variável do Environment `staging`. A página dos termos do estabelecimento, ao lado de `TERMS_URL` e `PRIVACY_URL` | não |
+| `HORELIA_CONTACT_WHATSAPP` e `HORELIA_CONTACT_EMAIL` | `config/<flavor>.json` do Negócios; variáveis do Environment `staging`. O "Falar com a Horélia": o WhatsApp com o código do país (só números, ex.: `55` + DDD + número) e o e-mail. Vazios, o link fica escondido | não |
 | `HORELIA_OPS_EMAIL` | segredos das Edge Functions: a caixa da Horélia que recebe os avisos da audiência `platform` (salão enviado para análise, fim do teste) | não, mas fica junto |
 
 - Sem `ESTABLISHMENT_TERMS_URL`, o link fica escondido; sem versão publicada dos termos, nada

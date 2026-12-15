@@ -13,12 +13,13 @@ configuração do seu computador ou no painel (Supabase, GitHub, Google).
 
 1. **"pode enviar o banco da 010"**: o banco da 010 (63 commits, 25 migrations) está pronto e
    revisado; o app da 010 vai logo depois, sem mudar o banco.
-2. **3.1 Token do CI** (dois minutos): destrava a publicação das funções.
-3. **3.2 Painel do Supabase**: login por código de verdade e limpeza de contas.
-4. **3.4 Firebase e Sentry**: o push no Android precisa dele para a prova no celular.
-5. **3.3 Google**: login com Google e a chave fixa do `stg`.
-6. **3.5 Domínio, Resend, Cloudflare e advogado**: o Negócios na web e os e-mails da agenda.
-7. **4. Celular no USB**: o orquestrador avisa quando ligar.
+2. **1b. "Falar com a Horélia"** (dois minutos): o seu WhatsApp e e-mail na configuração.
+3. **3.1 Token do CI** (dois minutos): destrava a publicação das funções.
+4. **3.2 Painel do Supabase**: login por código de verdade e limpeza de contas.
+5. **3.4 Firebase e Sentry**: o push no Android precisa dele para a prova no celular.
+6. **3.3 Google**: login com Google e a chave fixa do `stg`.
+7. **3.5 Domínio, Resend, Cloudflare e advogado**: o Negócios na web e os e-mails da agenda.
+8. **4. Celular no USB**: o orquestrador avisa quando ligar.
 
 ## 0. CI do GitHub: liberado em 07/12/2026 (repositório público por um tempo)
 
@@ -42,8 +43,8 @@ vai para a nuvem.
 ## 1. Só responder (um minuto cada)
 
 **Respondido em 07/12/2026: todos como recomendado.** Item 5 respondido em 15/12/2026: a
-Horélia ainda não tem WhatsApp nem e-mail; quando tiver, os dois servem para o suporte, e o
-dono passa ao orquestrador (até lá o "Falar com a Horélia" fica escondido).
+Horélia ainda não tem WhatsApp nem e-mail; até ter, o "Falar com a Horélia" leva ao WhatsApp e
+ao e-mail pessoais do dono (item 1b).
 
 Pode responder tudo numa mensagem, por exemplo: "1 a 9 como recomendado".
 
@@ -60,6 +61,19 @@ Pode responder tudo numa mensagem, por exemplo: "1 a 9 como recomendado".
 | 9 | Encaixe em cima da hora: às 14h a Lívia pede para vir às 15h e o salão encaixa; às 14h20 ela cancela pelo app. É "no prazo"? | sim, como no exemplo que você aprovou: o que o salão marca já dentro do prazo pode ser cancelado sem a marca de "fora do prazo" até a hora do horário (já está feito assim) | "encaixe como no exemplo" |
 
 As prévias das pranchas estão em `docs/design/previas/008/`, `009/` e `010/`.
+
+### 1b. "Falar com a Horélia" com o seu WhatsApp e e-mail (dois minutos)
+
+Os dois ficam fora do git, porque o repositório está público.
+
+1. GitHub → repositório → Settings → **Environments → staging** → Environment variables → Add
+   variable:
+   - `HORELIA_CONTACT_WHATSAPP`: o número com 55 na frente, só números (`55` + DDD + número);
+   - `HORELIA_CONTACT_EMAIL`: o e-mail.
+2. Supabase → Edge Functions → **Secrets** → `HORELIA_OPS_EMAIL` com o mesmo e-mail (é para onde
+   vão os avisos de salão enviado para análise).
+3. No seu computador, se quiser ver no Chrome: os mesmos dois em `apps\negocios\config\dev.json`.
+4. Diga **"contato configurado"**. Aparece no Negócios na próxima publicação.
 
 ### 1a. Conferir o banco novo na nuvem: feito em 15/12/2026
 

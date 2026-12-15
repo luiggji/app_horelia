@@ -743,7 +743,9 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
    15/12/2026:** a Horélia ainda não tem número nem e-mail. Quando tiver, os dois servem para o
    suporte (WhatsApp e e-mail, como é padrão no mercado) e entram só na configuração
    (`HORELIA_CONTACT_WHATSAPP` e `HORELIA_CONTACT_EMAIL` no Negócios, `HORELIA_OPS_EMAIL` nas
-   funções), sem mudar código. Até lá, o "Falar com a Horélia" fica escondido.
+   funções), sem mudar código. **Ajustado pelo dono no mesmo dia:** o "Falar com a Horélia" não
+   fica escondido; até a Horélia ter os dela, leva ao WhatsApp e ao e-mail pessoais do dono, que
+   ficam só na configuração (variáveis do GitHub e segredos do Supabase), nunca no git.
 6. O aviso da folga lançada pela dona diz só que a profissional está ocupada, sem dizer onde nem
    com quem.
 7. No app da cliente, "Sair de todos os lugares" vale em até 1 hora; no Negócios, na hora
