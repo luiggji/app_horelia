@@ -377,6 +377,12 @@ select public.register_push_device('falso-falso-falso-02', 'dev', '0.1.0+1') \g 
 select jsonb_pretty(public.get_account_deletion_summary());
 \o
 reset role;
+-- Audit F105 (20261205122710): the code of another active account stays hers.
+select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
+\o :out/register_push_device.refusal.push_token_taken.json
+select jsonb_pretty(pg_temp.refusal($$ select public.register_push_device('falso-falso-falso-01', 'dev') $$));
+\o
+reset role;
 -- A reminder of a time of hers still to come, delivered now with the push
 -- channel on; every other queued delivery is parked so the claim hands over
 -- only this one.
