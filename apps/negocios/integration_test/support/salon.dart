@@ -147,6 +147,26 @@ Future<void> signIn(WidgetTester tester, String email) async {
   // shows, so a link opened at once could be undone.
   await waitFor(tester, _accountButton());
   await idle(tester, const Duration(seconds: 3));
+  await acceptTermsIfAsked(tester);
+}
+
+/// The terms the panel asks for after signing in (NGW-32, spec 010): the
+/// seed has a version newer than the one each person accepted, and E70 to
+/// E72 prove that screen. The other scenarios accept them, as she does, and
+/// the gate goes on to where she was going: the owner ticks the box with
+/// the name of her salon, the team the one of the account.
+Future<void> acceptTermsIfAsked(WidgetTester tester) async {
+  final asked = find.byWidgetPredicate(
+    (widget) =>
+        widget is HButton &&
+        (widget.label == l10n.termsAccept ||
+            widget.label == l10n.termsContinue),
+  );
+  if (!_found(asked)) return;
+  await tap(tester, find.byType(HCheckbox));
+  await tap(tester, asked);
+  await waitGone(tester, asked);
+  await idle(tester, const Duration(seconds: 2));
 }
 
 /// The menu of the account, on top of every screen once signed in.
