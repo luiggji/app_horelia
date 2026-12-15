@@ -125,7 +125,8 @@ da spec 010 abre.
 ## 6. Medição (ADR-0023)
 
 Eventos no PostHog, sem nome, preço, texto nem id de cliente: `catalog_service_saved`
-(`created` ou `updated`), `catalog_service_status_changed` (`status`), `team_member_saved`,
+(`action`: `created` ou `updated`), `catalog_service_status_changed` (`status`: `active`,
+`paused` ou `deleted`), `team_member_saved`,
 `team_member_active_changed`, `team_member_data_erased`, `schedule_hours_saved`
 (`trimmed: bool`, número de jornadas), `time_off_saved`, `booking_rules_saved` (nomes das
 regras mudadas), `identity_saved`, `photo_added` (`kind`), `change_preview_shown` (`kind`,

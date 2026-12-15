@@ -844,7 +844,7 @@ no banco local e T087 a T095** para rodar; o código pode ser escrito antes.
 > **Em 07/12/2026 (F92):** contrato e ponta a ponta da 008 no ramo `test/008-contract-e2e`. Ficaram
 > quatro tarefas pequenas para depois:
 
-- [ ] T123 **Em andamento: F93, ramo `fix/010-db-follow-ups`, migration `20261205120900` (vai para a `main` junto com o banco da 010).** `list_my_notifications` devolve `merge_request_id`
+- [x] T123 **Feito pela F93 (migration `20261205120900`); na nuvem desde 15/12/2026 com o banco da 010.** **Em andamento: F93, ramo `fix/010-db-follow-ups`, migration `20261205120900` (vai para a `main` junto com o banco da 010).** `list_my_notifications` devolve `merge_request_id`
   no `payload` de `client_merge_request`, como diz o contrato (`rpc-cliente.md`, "Avisos novos
   na lista do app"); hoje não devolve, e o aviso na lista não abre a CLI-47. Migration nova
   (`20261204121200`), com pgTAP. No `generate.psql`, a captura de `claim_notification_deliveries`
@@ -862,7 +862,7 @@ no banco local e T087 a T095** para rodar; o código pode ser escrito antes.
   ou iniciais, "bairro · cidade" e "Você aceitou/não aceitou este pedido em {dia}" no fuso do
   salão. A rua e o número, as iniciais e a cor do salão da prancha entram com a frente F97
   (`address_line`, `initials` e `accent_color` em `get_merge_request`)
-- [ ] T126 Negócios: a agenda aberta por link logo depois do detalhe de um horário fica no dia
+- [x] T126 **Feito pela F103 em 15/12/2026 (`agenda_link_after_detail_test.dart`); na `main`.** Negócios: a agenda aberta por link logo depois do detalhe de um horário fica no dia
   anterior (achado da F92 no E62). Reproduzir; se for defeito, corrigir com teste (regra 15)
 
 **Checkpoint (frente E pronta)**: E60 a E63 verdes na pilha local.
@@ -939,7 +939,7 @@ banco ir para a nuvem e provar na nuvem com o dono. Tarefas do orquestrador e do
 - [x] T115 **Feito: "pode enviar o banco da 008" do dono em 07/12/2026.** **Espera o dono, e o banco da 009 na nuvem.** O orquestrador manda ao dono o resumo
   da frente A (T051) e da revisão T114 e espera o **"pode enviar o banco da 008"**: o push da
   frente A na `main` aplica as migrations na nuvem, e migration aplicada não se edita
-- [ ] T116 **CI em 07/12/2026 (rodada 47947026617): as 12 migrations da 008 aplicadas; a `dispatch-notifications` não publicou (token do CI sem `edge_functions_write`); falta o dono conferir no painel.** Depois do push na `main`: CI verde com as migrations aplicadas; o dono confere no
+- [x] T116 **O dono conferiu no SQL Editor em 15/12/2026 (12 migrations); a `dispatch-notifications` espera o token do CI.** **CI em 07/12/2026 (rodada 47947026617): as 12 migrations da 008 aplicadas; a `dispatch-notifications` não publicou (token do CI sem `edge_functions_write`); falta o dono conferir no painel.** Depois do push na `main`: CI verde com as migrations aplicadas; o dono confere no
   painel do Supabase que as nove entraram ([quickstart](quickstart.md#7-na-nuvem-staging))
 - [ ] T117 **Espera T006 e T116.** Integrar, uma frente por vez e com a verificação completa
   local antes de cada push (WORKFLOW 2.7): B (function publicada), C (Negócios publicado na

@@ -483,7 +483,7 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 - [x] T045 **Feito em 03/12/2026: F69, na `main` (`d67e373c`); menu desligado por padrão (`SALON_SETTINGS_ENABLED`).** Em `negocios/app/config.dart` e `apps/negocios/config/*.example.json`:
   `SALON_SETTINGS_ENABLED` (padrão `false`), que liga o grupo "Salão" do menu e as rotas novas
   (princípio VIII); teste do config
-- [ ] T046 **Em parte (03/12/2026): o bloco base dos textos e recusas está na `main` (`8ebe8641`, F69); cada história soma os seus.** Somar a `negocios/l10n/app_pt.arb` (um bloco só) os textos de
+- [x] T046 **Feito pela F100 em 15/12/2026 (bloco `toDecide*`).** **Em parte (03/12/2026): o bloco base dos textos e recusas está na `main` (`8ebe8641`, F69); cada história soma os seus.** Somar a `negocios/l10n/app_pt.arb` (um bloco só) os textos de
   [contracts/app.md](contracts/app.md#5-textos-principais-arb-pt-br-tom-da-marca), as recusas
   traduzidas das funções da 004, da 005 e das novas (texto do
   [data-model.md](data-model.md#31-códigos-de-recusa-novos)), os nomes das marcas da agenda
@@ -681,12 +681,12 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 
 ### Para decidir e agenda
 
-- [ ] T078 [US1] **(Escolha P1: só com a P1-B.)** Em `negocios/features/salon_changes/`:
+- [x] T078 **Feito pela F100 em 15/12/2026; na `main`.** [US1] **(Escolha P1: só com a P1-B.)** Em `negocios/features/salon_changes/`:
   `ToDecideViewModel` e os métodos `listFlagged` e `keep` no repositório
   (`list_flagged_appointments`, `keep_flagged_appointment`, cancelar pelo
   `AgendaRepository`), com `bloc_test` (carregando, vazio "Nada para decidir", erro,
   cancelando, manter tira da lista)
-- [ ] T079 [US1] **(Escolha P1.) Espera T005 e T078.** Criar a NGW-17 em
+- [x] T079 **Feito pela F100 em 15/12/2026; na `main`.** [US1] **(Escolha P1.) Espera T005 e T078.** Criar a NGW-17 em
   `negocios/features/salon_changes/ui/views/to_decide_page.dart`: os horários futuros com
   "fora da jornada", "profissional desativada", "serviço indisponível" ou "não faz mais este
   serviço", com "Cancelar com aviso" e "Manter"; widget tests
@@ -696,17 +696,17 @@ T001**; domínio, dados e ViewModels começam já, com falsos montados das respo
 
 ### Transversais da frente B
 
-- [ ] T081 [US7] Testes transversais em `negocios-test/app/`: gerência e suporte só consultam
+- [x] T081 **Feito pela F100 em 15/12/2026, com a correção do vínculo desativado no meio da ação; na `main`.** [US7] Testes transversais em `negocios-test/app/`: gerência e suporte só consultam
   (ações escondidas, FR-008), salão suspenso edita com o aviso, encerrado só lê, trocar de
   salão com formulário aberto pergunta e recarrega tudo, vínculo desativado no meio da
   edição recusa e leva para fora do salão mantendo a mensagem (US-096, cenário 4)
-- [ ] T082 [P] Eventos do PostHog de [contracts/app.md](contracts/app.md#6-medição-adr-0023)
+- [x] T082 **Feito pela F100 em 15/12/2026; na `main`.** [P] Eventos do PostHog de [contracts/app.md](contracts/app.md#6-medição-adr-0023)
   (`catalog_service_saved`, ..., `change_preview_confirmed`) pela observabilidade que o
   Negócios já tem; teste de que nenhum evento leva nome, preço, texto ou id de cliente
 - [x] T083 **Pronta no ramo `test/009-contract-e2e` (F88, 07/12/2026); entra na `main` depois do banco da 009.** **Espera T039.** Somar a `negocios-test/contract/rpc_fixtures_test.dart` as
   respostas de exemplo novas, lidas pelos mappers de T051, T055, T060, T065, T069, T074 e
   T078
-- [ ] T084 Revisão própria de acessibilidade das telas prontas (teclado, foco visível, leitor,
+- [x] T084 **Feito pela F100 em 15/12/2026; na `main`.** Revisão própria de acessibilidade das telas prontas (teclado, foco visível, leitor,
   640 px, toque de 48, contraste AA, cor com código) e listar no relatório os casos do 4.5
   que não se aplicam (FR-053); validar (`melos run gen`, `melos analyze`,
   `format:check`, `test:coverage`, `flutter build web`)
@@ -811,7 +811,7 @@ dono.
   T094 e espera o "pode enviar o banco da 009": o push da frente A na `main` aplica as
   migrations na nuvem (ADR-0021), e migration aplicada não se edita. Sobe antes das
   migrations da 008 e da 010 (T008)
-- [ ] T097 **CI verde em 07/12/2026 (rodada 47943250341: as 11 migrations do lote e da 009 aplicadas); falta o dono conferir no SQL Editor.** Depois do push na `main`: CI verde com as migrations aplicadas; o dono confere no
+- [x] T097 **O dono rodou a conferência no SQL Editor em 15/12/2026 (a tela mostrou só a última resposta, 12; as outras o CI já tinha conferido).** **CI verde em 07/12/2026 (rodada 47943250341: as 11 migrations do lote e da 009 aplicadas); falta o dono conferir no SQL Editor.** Depois do push na `main`: CI verde com as migrations aplicadas; o dono confere no
   SQL Editor ([quickstart.md](quickstart.md#7-na-nuvem): `salon_catalog_edits` vazia, as
   quatro funções, o parâmetro novo da importação)
 - [x] T098 Integrar, uma frente por vez e com a verificação completa local antes de cada push

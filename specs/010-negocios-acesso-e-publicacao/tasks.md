@@ -628,7 +628,7 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
 
 ### US6 · resumo
 
-- [ ] T085 [US6] `negocios/summary/` e NGW-36 (`/e/:id/summary?month=YYYY-MM`; a tela **Espera
+- [x] T085 **Feito pela F90; conferido item a item pela F103 em 15/12/2026.** [US6] `negocios/summary/` e NGW-36 (`/e/:id/summary?month=YYYY-MM`; a tela **Espera
   T003**): `SummaryRepository.get(month)`; teste com dias, acabando, acabado, plano ativado,
   acima do limite, mês sem atendimento ("ainda sem atendimentos"), trocando o mês (recarrega,
   regra 14); mês inválido vira o mês atual no fuso do salão; nenhum botão de pagamento ou preço
@@ -636,38 +636,38 @@ orquestrador traz para a branch). As telas esperam as pranchas (T002, T003, T004
 
 ### US7 · instalar e versão nova
 
-- [ ] T086 [US7] `InstallPrompt` em `negocios-app/`: guarda o `beforeinstallprompt` por
+- [x] T086 **Feito pela F90; conferido pela F103 em 15/12/2026.** [US7] `InstallPrompt` em `negocios-app/`: guarda o `beforeinstallprompt` por
   `dart:js_interop`, mostra a sugestão uma vez com "Agora não" (lembrado no `localStorage`, que
   não é dado do salão); no iPhone, o passo a passo de "Compartilhar" e "Adicionar à Tela de
   Início"; marca o item `install`; testes com o evento falso
 
 ### US8 · avisos no navegador
 
-- [ ] T087 [US8] `negocios/web_notifications/` e NGW-37 (`/e/:id/notifications`; a tela
+- [x] T087 **Feito pela F90; conferido pela F103 em 15/12/2026.** [US8] `negocios/web_notifications/` e NGW-37 (`/e/:id/notifications`; a tela
   **Espera T003**): `WebPushService` (`dart:js_interop`: registra `push-sw.js`, permissão,
   `subscribe` com a chave VAPID pública); `WebPushRepository` (`state`, `enable`, `disable`);
   convite com "Ligar" e "Agora não" antes do pedido do navegador; ligado; negado (como reativar,
   nunca pede sozinho); iPhone no Safari (instalar primeiro); sem suporte; chave vazia esconde a
   tela; `unregister` antes de sair da conta (FR-046); `bloc_test` e widget (**Espera T006 (e)**)
-- [ ] T088 [US8] Toque no aviso: a rota `/e/:id/appointments/:appointmentId` abre o detalhe com a
+- [x] T088 **Feito pela F90; conferido pela F103 em 15/12/2026.** [US8] Toque no aviso: a rota `/e/:id/appointments/:appointmentId` abre o detalhe com a
   situação de agora (cancelado, remarcado); horário de outro salão ou inexistente: "não
   encontrado"; aberta sozinha tem saída para a escolha do salão (regra 15); teste de rota
 
 ### Medição, contrato e ponta a ponta
 
-- [ ] T089 [P] Eventos `invitation_accepted` (`role`), `onboarding_submitted`,
+- [x] T089 **Feito pela F90 (os seis eventos com teste das propriedades); conferido pela F103 em 15/12/2026.** [P] Eventos `invitation_accepted` (`role`), `onboarding_submitted`,
   `second_factor_enrolled`, `web_push_enabled` (`platform`), `pwa_installed`,
   `new_version_reloaded`, sem dado pessoal, preparados para quando o PostHog for ligado na web;
   teste que confere as propriedades
-- [ ] T090 Contrato: os mappers da frente leem cada resposta de exemplo e cada recusa de T046
+- [x] T090 **Feito pela F98 e pela F99 (teste de contrato da 010 com `acceptor_name` e `acceptor_email`); na `main` desde 15/12/2026.** Contrato: os mappers da frente leem cada resposta de exemplo e cada recusa de T046
   (**Espera T046**)
-- [ ] T091 E2E no Chrome em `apps/negocios/integration_test/` (faixa E70 a E79 da 010):
+- [x] T091 **Feito pela F98 e pela F99: E70 a E74 verdes no Chrome com a pilha local (08/12/2026); na `main` desde 15/12/2026.** E2E no Chrome em `apps/negocios/integration_test/` (faixa E70 a E79 da 010):
   E70 convite de dona até o envio para análise (Mailpit); E71 convite da equipe por e-mail e por
   link, papel e tirar acesso com a outra aba aberta; E72 **(P2)** segundo passo, código de
   recuperação e computador do salão (outra aba pede entrada; fechar e abrir pede entrada); E73
   versão nova com texto digitado; E74 aviso no navegador no Chromium com o serviço de push falso
   (**Espera a frente A no banco local**)
-- [ ] T092 Verificação: `melos run gen`, `analyze`, `format:check`, `test:coverage` (80%);
+- [x] T092 **Feito pela F99 em 08/12/2026 e no gancho de push do orquestrador em 15/12/2026.** Verificação: `melos run gen`, `analyze`, `format:check`, `test:coverage` (80%);
   `flutter build web -t lib/main_dev.dart`
 
 ---
@@ -720,7 +720,7 @@ T098 primeiro.
   `tools/quality/check_negocios_csp.sh` (nenhum `'unsafe-inline'` em `script-src`, nenhum `*`,
   só as origens da lista) com teste de exemplos. **(P1)** O Google Maps só entra em T125
   - Feito no ramo da F83 (07/12/2026).
-- [ ] T100 [US7] [US8] `apps/negocios/web/`: `manifest.json` (`id: "/"`, `start_url:
+- [x] T100 **Feito pela F90 (o teste dos textos do `push-sw.js` contra o ARB está em `web_push_data_test`); conferido pela F103 em 15/12/2026.** [US7] [US8] `apps/negocios/web/`: `manifest.json` (`id: "/"`, `start_url:
   "/#/establishments"`, `scope: "/"`); `push-sw.js` (push com os dois textos montados por
   `Intl.DateTimeFormat('pt-BR', {timeZone})`, `tag = appointment_id`, `notificationclick` abre ou
   foca o detalhe, `offline.html` quando a navegação falha, nada mais guardado); `offline.html`
@@ -740,7 +740,7 @@ T098 primeiro.
   sem `CLOUDFLARE_ACCOUNT_ID`**; ações fixadas pelo hash (ADR-0022); a área em
   `tools/ci/changes.py` (ADR-0036)
   - Feito no ramo da F83 (07/12/2026).
-- [ ] T102 `tools/e2e/run.sh` e `.github/workflows/e2e.yml`: os cenários de T091 e T062
+- [x] T102 **Feito pela F98 e pela F99 (`run.sh E7` e o `e2e.yml` com as Edge Functions); a primeira rodada no GitHub ainda não aconteceu.** `tools/e2e/run.sh` e `.github/workflows/e2e.yml`: os cenários de T091 e T062
   (E70 a E75), o Chromium com a permissão de notificação e o serviço de push falso, o
   Mailpit
 - [x] T103 [P] `docs/architecture/ARCHITECTURE.md` (3.1 segundo fator, 5 porta do salão e Web
@@ -772,7 +772,7 @@ banco ir para a nuvem. Tarefas do orquestrador e do dono.
   que ainda não existe (achado A9)
 - [ ] T106 Orquestrador: decidir se a M5 sobe antes (com `salon_second_step = false`, dando à
   008 a porta final para testar, como o plano sugere) ou junto do resto da frente A
-- [ ] T107 **F94, 07/12/2026 (`16850fbe`): "não pode enviar", com quatro achados médios (M1 a M4) e sete baixos (B1 a B7). As correções estão com a F93 (banco), a F95 (funções, `horelia_auth` e ferramenta) e a F90 (B4 e B7 no Negócios); depois, a F94 confere de novo.** **Revisão de segurança independente** (frente nova, só leitura, sem ver as conclusões
+- [x] T107 **Fechado em 15/12/2026: "pode enviar" da F94 para o banco e as funções da 010, para as correções F93, F95 e F97, para a migration da F99 (`1c716f31`) e para as notas R-N6 e R-N7 da F102 (`d4e76d35`).** **F94, 07/12/2026 (`16850fbe`): "não pode enviar", com quatro achados médios (M1 a M4) e sete baixos (B1 a B7). As correções estão com a F93 (banco), a F95 (funções, `horelia_auth` e ferramenta) e a F90 (B4 e B7 no Negócios); depois, a F94 confere de novo.** **Revisão de segurança independente** (frente nova, só leitura, sem ver as conclusões
   das frentes): `/security-review` e `anthropic-skills:supabase-security` sobre M1 a M9, as três
   functions, o `_headers`, o `push-sw.js`, a `turnstile.html`, a ferramenta e o
   `BrowserSessionStorage`: tabelas sem política e sem GRANT; `search_path` e `revoke` em cada

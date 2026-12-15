@@ -225,6 +225,21 @@ Resposta (campos ausentes quando não se aplicam ao `kind`):
 
 Resposta de exemplo por `kind` em `fixtures/rpc/preview_salon_change.<kind>.json`.
 
+### `list_flagged_appointments(p_establishment_id uuid) → jsonb` e `keep_flagged_appointment(p_appointment_id uuid) → void`
+
+A lista "Para decidir" (NGW-17, dona e gerência; registrado em 15/12/2026 a partir do banco, F100).
+
+- `list_flagged_appointments` devolve `{total, appointments: [{appointment_id, starts_at, ends_at,
+  client_label, services, staff, flags}]}`: os horários futuros com alguma marca ("fora da
+  jornada", "profissional desativada", "serviço indisponível", "não faz mais este serviço").
+  Resposta de exemplo em `fixtures/rpc/list_flagged_appointments.json`. A resposta não traz o fuso
+  do salão: o app usa o `timezone` do salão aberto (São Paulo no beta). Devolver o fuso fica para
+  a próxima mudança de banco desta função.
+- `keep_flagged_appointment` tira o horário da lista sem mudar o atendimento. Recusas:
+  `establishment_closed`, `invalid_appointment_status` e as da porta de ação da equipe (só dona e
+  gerência).
+- "Cancelar com aviso" usa `cancel_appointment_by_establishment` (tabela da seção 1).
+
 ## 4. Ações novas
 
 ### `update_business_hours(p_establishment_id uuid, p_week jsonb, p_trim_schedules boolean default false) → jsonb`
