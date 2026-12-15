@@ -1395,6 +1395,37 @@ select jsonb_pretty(pg_temp.refusal(format('select public.get_salon_summary(%L, 
 \o
 reset role;
 
+-- The tool of the admin (F106): the location, the plan, the trial and a
+-- new legal version, each with its main refusal. The functions return
+-- nothing (the API answers null). In a savepoint, so the later answers do
+-- not see a new plan or a new version of the terms.
+savepoint admin_tool10;
+select pg_temp.act(pg_temp.v('admin')::uuid) \g /dev/null
+\o :out/admin_set_establishment_location.json
+select jsonb_pretty('null'::jsonb) from (select public.admin_set_establishment_location(pg_temp.v('salon')::uuid,
+  (select e.latitude from public.establishments e where e.id = pg_temp.v('salon')::uuid),
+  (select e.longitude from public.establishments e where e.id = pg_temp.v('salon')::uuid),
+  'Ponto conferido no mapa')) as ran;
+\o :out/admin_set_establishment_location.refusal.reason_required.json
+select jsonb_pretty(pg_temp.refusal(format('select public.admin_set_establishment_location(%L, -23.29, -50.07, %L)',
+  pg_temp.v('salon'), ' ')));
+\o :out/admin_extend_trial.json
+select jsonb_pretty('null'::jsonb) from (select public.admin_extend_trial(pg_temp.v('salon')::uuid, 7, 'Pedido da dona')) as ran;
+\o :out/admin_activate_plan.json
+select jsonb_pretty('null'::jsonb) from (select public.admin_activate_plan(pg_temp.v('salon')::uuid, 'flor')) as ran;
+\o :out/admin_activate_plan.refusal.plan_not_found.json
+select jsonb_pretty(pg_temp.refusal(format('select public.admin_activate_plan(%L, %L)', pg_temp.v('salon'), 'girassol')));
+\o :out/admin_extend_trial.refusal.invalid_status_transition.json
+select jsonb_pretty(pg_temp.refusal(format('select public.admin_extend_trial(%L, 7, %L)', pg_temp.v('salon'), 'Pedido da dona')));
+\o :out/admin_publish_legal_version.json
+select jsonb_pretty('null'::jsonb) from (select public.admin_publish_legal_version('terms', 'fixture-2', 'Texto mais claro sobre cancelamento.')) as ran;
+\o :out/admin_publish_legal_version.refusal.invalid_request.json
+select jsonb_pretty(pg_temp.refusal($$ select public.admin_publish_legal_version('terms', 'fixture-2', 'De novo') $$));
+\o
+reset role;
+rollback to savepoint admin_tool10;
+reset role;
+
 -- M8: the browser of the owner, and the item of the claim for the function.
 select pg_temp.act(pg_temp.v('owner')::uuid) \g /dev/null
 \o :out/register_web_push_subscription.json
