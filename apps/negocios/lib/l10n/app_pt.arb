@@ -3586,6 +3586,7 @@
     }
   },
   "rescheduleTitle": "Remarcar horário",
+  "rescheduleServiceUnavailable": "Ninguém da equipe faz este serviço agora. Escolha outro serviço ou ative uma profissional em Equipe.",
   "rescheduleServicesFixed": "Para trocar o serviço, cancele e marque de novo.",
   "rescheduleDayAndTime": "Dia e hora",
   "rescheduleBefore": "Antes",

@@ -245,18 +245,28 @@ class _Body extends StatelessWidget {
           ],
         ),
         const SizedBox(height: HoreliaSpacing.s12),
-        BookingCalendar(
-          year: flow.year,
-          month: flow.month,
-          today: flow.today,
-          days: flow.monthDays,
-          selected: date,
-          anyDay: fitIn,
-          onSelected: viewModel.chooseDate,
-          onMonth: viewModel.showMonth,
-        ),
-        const SizedBox(height: HoreliaSpacing.s12),
-        if (date != null) ...[
+        // Nobody active does the service: no free day to mark, and "Tentar
+        // de novo" would not help.
+        if (!fitIn && flow.serviceUnavailable)
+          HAlert(
+            tone: HAlertTone.warning,
+            message: l10n.rescheduleServiceUnavailable,
+            announce: true,
+          )
+        else ...[
+          BookingCalendar(
+            year: flow.year,
+            month: flow.month,
+            today: flow.today,
+            days: flow.monthDays,
+            selected: date,
+            anyDay: fitIn,
+            onSelected: viewModel.chooseDate,
+            onMonth: viewModel.showMonth,
+          ),
+          const SizedBox(height: HoreliaSpacing.s12),
+        ],
+        if (date != null && (fitIn || !flow.serviceUnavailable)) ...[
           Text(
             formatLongDay(l10n, date),
             style: HoreliaTextStyles.label.copyWith(color: colors.plum),

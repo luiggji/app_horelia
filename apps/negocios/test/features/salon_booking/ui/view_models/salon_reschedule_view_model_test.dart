@@ -271,6 +271,31 @@ void main() {
     expect(flowOf(viewModel).month, after.month);
   });
 
+  test('nobody does the service: service_unavailable, not a failure to '
+      'retry', () async {
+    const refused = ConflictFailure(code: ConflictCodes.serviceUnavailable);
+    repository
+      ..monthResult = const Failure(refused)
+      ..slotsResult = const Failure(refused);
+    final viewModel = build();
+    await viewModel.open();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(flowOf(viewModel).monthFailure, refused);
+    expect(flowOf(viewModel).monthDays, isNull);
+    expect(flowOf(viewModel).serviceUnavailable, isTrue);
+  });
+
+  test('another refusal is not "nobody does the service"', () async {
+    repository.monthResult = const Failure(NetworkFailure());
+    final viewModel = build();
+    await viewModel.open();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(flowOf(viewModel).monthFailure, const NetworkFailure());
+    expect(flowOf(viewModel).serviceUnavailable, isFalse);
+  });
+
   group('submit', () {
     final moved = BookingDone(_detail());
 

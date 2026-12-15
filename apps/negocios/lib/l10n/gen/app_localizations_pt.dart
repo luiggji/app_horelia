@@ -5041,6 +5041,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rescheduleTitle => 'Remarcar horário';
 
   @override
+  String get rescheduleServiceUnavailable =>
+      'Ninguém da equipe faz este serviço agora. Escolha outro serviço ou ative uma profissional em Equipe.';
+
+  @override
   String get rescheduleServicesFixed =>
       'Para trocar o serviço, cancele e marque de novo.';
 
