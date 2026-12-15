@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/config.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/app/l10n/formatters.dart';
@@ -182,10 +183,50 @@ class SalonShell extends StatelessWidget {
       unawaited(viewModel.load());
       return viewModel;
     },
-    child: BlocBuilder<SalonShellViewModel, MyEstablishment?>(
-      builder: (context, salon) => _SalonFrame(shell: this, salon: salon),
+    child: _RecheckAccessAfterAction(
+      establishmentId: establishmentId,
+      locked: locked,
+      child: BlocBuilder<SalonShellViewModel, MyEstablishment?>(
+        builder: (context, salon) => _SalonFrame(shell: this, salon: salon),
+      ),
     ),
   );
+}
+
+/// After each action sent from a screen of the salon ([locked] goes back
+/// to false), her access is read again: a link taken away while the screen
+/// was open refuses the action and takes her out of the salon with the
+/// notice (US-096, scenario 4), without waiting for the check of every
+/// five minutes. The database decides; the gate only reads it.
+class _RecheckAccessAfterAction extends StatefulWidget {
+  const _RecheckAccessAfterAction({
+    required this.establishmentId,
+    required this.locked,
+    required this.child,
+  });
+
+  final String establishmentId;
+  final bool locked;
+  final Widget child;
+
+  @override
+  State<_RecheckAccessAfterAction> createState() =>
+      _RecheckAccessAfterActionState();
+}
+
+class _RecheckAccessAfterActionState extends State<_RecheckAccessAfterAction> {
+  @override
+  void didUpdateWidget(_RecheckAccessAfterAction oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.locked &&
+        !widget.locked &&
+        getIt.isRegistered<AccessGate>()) {
+      unawaited(getIt<AccessGate>().refresh(widget.establishmentId));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _SalonFrame extends StatelessWidget {
