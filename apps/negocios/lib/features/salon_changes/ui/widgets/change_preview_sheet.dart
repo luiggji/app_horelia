@@ -755,6 +755,7 @@ class _Done extends StatelessWidget {
                       AgendaRoute(establishmentId: establishmentId).go(context),
                   trailing: (appointment) => _CancelWithNotice(
                     key: ValueKey('cancel-${appointment.appointmentId}'),
+                    establishmentId: establishmentId,
                     appointment: appointment,
                   ),
                 ),
@@ -782,11 +783,17 @@ class _Done extends StatelessWidget {
   }
 }
 
-/// "Cancelar com aviso" of one appointment, with the reason the agenda asks
-/// for (spec 005, FR-025), by the cancellation of the agenda.
+/// "Remarcar" (spec 008, T086), which goes to the reschedule by the salon
+/// (NGW-26), and "Cancelar com aviso" of one appointment, with the reason
+/// the agenda asks for (spec 005, FR-025), by the cancellation of the agenda.
 class _CancelWithNotice extends StatefulWidget {
-  const _CancelWithNotice({required this.appointment, super.key});
+  const _CancelWithNotice({
+    required this.establishmentId,
+    required this.appointment,
+    super.key,
+  });
 
+  final String establishmentId;
   final AffectedAppointment appointment;
 
   @override
@@ -815,19 +822,40 @@ class _CancelWithNoticeState extends State<_CancelWithNotice> {
     final l10n = AppLocalizations.of(context);
     final viewModel = _viewModel;
     if (viewModel == null) {
-      return Align(
-        alignment: Alignment.centerRight,
-        child: Semantics(
-          label: l10n.previewCancelSemantic(widget.appointment.clientLabel),
-          button: true,
-          excludeSemantics: true,
-          onTap: _open,
-          child: HButton.outline(
-            label: l10n.previewCancelWithNotice,
-            size: HButtonSize.compact,
-            onPressed: _open,
+      void reschedule() => RescheduleRoute(
+        establishmentId: widget.establishmentId,
+        appointmentId: widget.appointment.appointmentId,
+      ).go(context);
+      return Wrap(
+        alignment: WrapAlignment.end,
+        spacing: HoreliaSpacing.s8,
+        runSpacing: HoreliaSpacing.s8,
+        children: [
+          Semantics(
+            label: l10n.previewRescheduleSemantic(
+              widget.appointment.clientLabel,
+            ),
+            button: true,
+            excludeSemantics: true,
+            onTap: reschedule,
+            child: HButton.outline(
+              label: l10n.detailReschedule,
+              size: HButtonSize.compact,
+              onPressed: reschedule,
+            ),
           ),
-        ),
+          Semantics(
+            label: l10n.previewCancelSemantic(widget.appointment.clientLabel),
+            button: true,
+            excludeSemantics: true,
+            onTap: _open,
+            child: HButton.outline(
+              label: l10n.previewCancelWithNotice,
+              size: HButtonSize.compact,
+              onPressed: _open,
+            ),
+          ),
+        ],
       );
     }
     return BlocBuilder<CancelBySalonViewModel, CancelBySalonState>(

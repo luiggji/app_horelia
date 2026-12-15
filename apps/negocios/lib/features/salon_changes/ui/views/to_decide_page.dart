@@ -348,6 +348,7 @@ class _ToDecideList extends StatelessWidget {
                 const SizedBox(height: HoreliaSpacing.s8),
                 _DayCard(
                   key: ValueKey('day-$day'),
+                  establishmentId: establishmentId,
                   rows: rows,
                   zone: zone,
                   wide: wide,
@@ -414,6 +415,7 @@ class _Filters extends StatelessWidget {
 /// The times of one day, in a card.
 class _DayCard extends StatelessWidget {
   const _DayCard({
+    required this.establishmentId,
     required this.rows,
     required this.zone,
     required this.wide,
@@ -423,6 +425,7 @@ class _DayCard extends StatelessWidget {
     super.key,
   });
 
+  final String establishmentId;
   final List<FlaggedAppointment> rows;
   final EstablishmentTimeZone zone;
   final bool wide;
@@ -447,6 +450,7 @@ class _DayCard extends StatelessWidget {
             if (index > 0) Divider(height: 1, color: colors.line),
             _Row(
               key: ValueKey('to-decide-${row.appointmentId}'),
+              establishmentId: establishmentId,
               appointment: row,
               zone: zone,
               wide: wide,
@@ -464,6 +468,7 @@ class _DayCard extends StatelessWidget {
 
 class _Row extends StatelessWidget {
   const _Row({
+    required this.establishmentId,
     required this.appointment,
     required this.zone,
     required this.wide,
@@ -474,6 +479,7 @@ class _Row extends StatelessWidget {
     super.key,
   });
 
+  final String establishmentId;
   final FlaggedAppointment appointment;
   final EstablishmentTimeZone zone;
   final bool wide;
@@ -555,6 +561,7 @@ class _Row extends StatelessWidget {
     );
     final buttons = actions
         ? _Actions(
+            establishmentId: establishmentId,
             appointment: appointment,
             zone: zone,
             busy: busy,
@@ -637,6 +644,7 @@ class _Marks extends StatelessWidget {
 /// "Manter" and "Cancelar com aviso" of one time.
 class _Actions extends StatelessWidget {
   const _Actions({
+    required this.establishmentId,
     required this.appointment,
     required this.zone,
     required this.busy,
@@ -645,6 +653,7 @@ class _Actions extends StatelessWidget {
     required this.wide,
   });
 
+  final String establishmentId;
   final FlaggedAppointment appointment;
   final EstablishmentTimeZone zone;
   final bool busy;
@@ -688,6 +697,24 @@ class _Actions extends StatelessWidget {
             : () => unawaited(viewModel.keep(appointment.appointmentId)),
       ),
     );
+    // "Remarcar" (spec 008, T086): the reschedule by the salon (NGW-26),
+    // which checks the time again and has its own way back.
+    void reschedule() => RescheduleRoute(
+      establishmentId: establishmentId,
+      appointmentId: appointment.appointmentId,
+    ).go(context);
+    final move = Semantics(
+      label: l10n.previewRescheduleSemantic(appointment.clientLabel),
+      button: true,
+      enabled: !locked,
+      excludeSemantics: true,
+      onTap: locked ? null : reschedule,
+      child: HButton.outline(
+        label: l10n.detailReschedule,
+        size: HButtonSize.compact,
+        onPressed: locked ? null : reschedule,
+      ),
+    );
     final cancel = Semantics(
       label: l10n.previewCancelSemantic(appointment.clientLabel),
       button: true,
@@ -704,13 +731,20 @@ class _Actions extends StatelessWidget {
         ? Row(
             mainAxisSize: MainAxisSize.min,
             spacing: HoreliaSpacing.s8,
-            children: [keep, cancel],
+            children: [keep, move, cancel],
           )
-        : Row(
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: HoreliaSpacing.s8,
             children: [
-              Expanded(child: keep),
-              Expanded(flex: 2, child: cancel),
+              Row(
+                spacing: HoreliaSpacing.s8,
+                children: [
+                  Expanded(child: keep),
+                  Expanded(child: move),
+                ],
+              ),
+              cancel,
             ],
           );
   }

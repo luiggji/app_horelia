@@ -1869,6 +1869,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String previewRescheduleSemantic(String client) {
+    return 'Remarcar o horário de $client';
+  }
+
+  @override
   String get previewNothingReached => 'Nenhum horário marcado foi atingido.';
 
   @override

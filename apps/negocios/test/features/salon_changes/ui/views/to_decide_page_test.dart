@@ -188,6 +188,13 @@ void main() {
       ),
     );
     expect(others.onPressed, isNull);
+    final move = tester.widget<HButton>(
+      find.descendant(
+        of: _row('a2'),
+        matching: find.widgetWithText(HButton, l10n.detailReschedule),
+      ),
+    );
+    expect(move.onPressed, isNull);
     await tester.tap(
       find.descendant(of: _row('a1'), matching: find.byType(HButton)).first,
       warnIfMissed: false,
@@ -337,7 +344,23 @@ void main() {
     await _open(tester, salon: DemoIds.primavera);
     expect(_row('a1'), findsOneWidget);
     expect(find.text(l10n.toDecideKeep), findsNothing);
+    expect(find.text(l10n.detailReschedule), findsNothing);
     expect(find.text(l10n.previewCancelWithNotice), findsNothing);
+  });
+
+  testWidgets('"Remarcar" goes to the reschedule by the salon (NGW-26)', (
+    tester,
+  ) async {
+    final router = await _open(tester);
+    expect(find.text(l10n.detailReschedule), findsNWidgets(4));
+    await _tap(
+      tester,
+      find.bySemanticsLabel(l10n.previewRescheduleSemantic('Fernanda Lima')),
+    );
+    expect(
+      router.routeInformationProvider.value.uri.path,
+      '/e/${DemoIds.belaFlor}/appointments/a1/reschedule',
+    );
   });
 
   testWidgets('on a phone, at 640 px and with the font at 200%', (

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/salon_agenda_repository.dart';
@@ -164,6 +165,52 @@ void main() {
     await tester.settle();
     expect(find.text(l10n.previewCancelled), findsOneWidget);
     verify(() => agenda.cancelBySalon('a1', 'cliente pediu')).called(1);
+  });
+
+  testWidgets('"Remarcar" closes the sheet and goes to NGW-26', (tester) async {
+    _preview(Success(_reached()));
+    useScreen(tester, wideScreen);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => showChangePreview(
+                  context,
+                  establishmentId: 'e',
+                  change: const ServicePauseChange('s'),
+                  commit: () async => const Success(null),
+                  texts: _texts,
+                  zone: EstablishmentTimeZone.saoPaulo,
+                ),
+                child: const Text('pausar'),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/e/:e/appointments/:a/reschedule',
+          builder: (_, state) => Text('ngw26 ${state.pathParameters['a']}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpRouter(router);
+    await tester.tap(find.text('pausar'));
+    await tester.settle();
+    // Before the change, only the list: nothing to move yet.
+    expect(find.text(l10n.detailReschedule), findsNothing);
+    await tester.tap(find.text(_texts.confirmLabel));
+    await tester.settle();
+    expect(find.text(l10n.detailReschedule), findsNWidgets(2));
+    await tester.tap(
+      find.bySemanticsLabel(l10n.previewRescheduleSemantic('Cliente 2')),
+    );
+    await tester.settle();
+    expect(find.text('ngw26 a2'), findsOneWidget);
+    expect(find.text(_texts.doneTitle), findsNothing);
   });
 
   testWidgets('a long list says "e mais 12" with the way to the agenda', (
