@@ -161,6 +161,9 @@ select is(
   tests.error_detail(format('select public.save_establishment_registration(%L, %L, null, gen_random_uuid())', '12000000-0000-4000-8000-0000000000e1', '{"name": "Botox Express"}')),
   'name', 'naming the field'
 );
+-- create_establishment is closed to accounts since the audit before the beta
+-- (A3): its rules are checked as postgres, with the token of the person.
+select tests.claims_as('12000000-0000-4000-8000-0000000000a1');
 select throws_ok(
   $$ select public.create_establishment('Botox Express', 'studio') $$,
   'P0001', 'vetoed_term', 'nor does a new salon get a vetoed name'
@@ -169,14 +172,17 @@ select throws_ok(
   $$ select public.create_establishment('Clínica de Harmonização Facial', 'clinic') $$,
   'P0001', 'vetoed_term', 'harmonization neither'
 );
+select tests.act_as('12000000-0000-4000-8000-0000000000a1');
 select is(
   public.save_establishment_registration('12000000-0000-4000-8000-0000000000e1', '{"name": "Studio Harmonia"}', null, gen_random_uuid()) ->> 'name',
   'Studio Harmonia', 'an ordinary name passes ("Harmonia" is not harmonization)'
 );
+select tests.claims_as('12000000-0000-4000-8000-0000000000a1');
 select lives_ok(
   $$ select public.create_establishment('Espaço Bela Flor', 'salon') $$,
   'and a new salon with an ordinary name is created'
 );
+select tests.act_as('12000000-0000-4000-8000-0000000000a1');
 select is(
   public.save_establishment_registration('12000000-0000-4000-8000-0000000000e1', '{"name": "Studio Bela Flor"}', null, gen_random_uuid()) ->> 'name',
   'Studio Bela Flor', 'the name comes back'
