@@ -49,6 +49,13 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- No route from the data of an outside intent (spec 010,
+                 T114): the app has no link of its own yet, and a tap on a
+                 notice opens its screen from the payload. A real link comes
+                 with its own intent-filter and a review of the router. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
