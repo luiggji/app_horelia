@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fails when the merged Android manifest of the client app asks for a
-# permission outside the allowed list (spec 006, FR-012 and SC-008; research
+# permission outside the allowed list, or when its main activity lets Flutter
+# open a route from an outside intent (spec 010, T114) (spec 006, FR-012 and SC-008; research
 # R16; ADR-0033). Google libraries can add permissions to the final manifest
 # without notice in an update; the main.yml stg build runs this check right
 # after `flutter build apk --flavor stg`.
@@ -102,8 +103,20 @@ for permission in "${permissions[@]}"; do
   fi
 done
 
+# The main activity is exported: Flutter must not turn the data of an outside
+# intent into a route (spec 010, T114). A real link comes with its own
+# intent-filter and a review of the router.
+activity="$(grep -oP '<activity\b[^>]*android:name="[^"]*\.MainActivity"[^>]*>.*?</activity>' <<<"$flat" | head -n 1 || true)"
+deeplinking="$(grep -oP '<meta-data\b[^>]*android:name="flutter_deeplinking_enabled"[^>]*>' <<<"$activity" |
+  grep -oP 'android:value="[^"]*"' | cut -d'"' -f2 | head -n 1 || true)"
+if [[ "$deeplinking" != "false" ]]; then
+  echo "A MainActivity precisa de flutter_deeplinking_enabled = false (spec 010, T114); achado: \"${deeplinking:-nada}\"." >&2
+  failed=1
+fi
+
 if [[ $failed -ne 0 ]]; then
   echo "Manifesto lido: $manifest" >&2
   exit 1
 fi
 echo "Permissões do Android em ordem (${#permissions[@]}): ${permissions[*]}"
+echo "Deep link do Flutter desligado na MainActivity."

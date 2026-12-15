@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests for check_android_permissions.sh with the example manifests in
-# fixtures/ (spec 006, T067; spec 007, T107). Runs in a second, with no
+# fixtures/ (spec 006, T067; spec 007, T107; spec 010, T114). Runs in a second, with no
 # Android SDK:
 #   tools/quality/check_android_permissions_test.sh
 set -uo pipefail
@@ -67,6 +67,20 @@ sed 's#br.com.horelia.cliente.stg.DYNAMIC#com.example.other.DYNAMIC#g' \
   "$fixtures/android_manifest_ok.xml" > "$tmp/foreign_receiver.xml"
 expect "permissão de receptor de outro app falha" 1 "$tmp/foreign_receiver.xml" \
   "com.example.other.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+
+expect "deep link do Flutter desligado passa" 0 "$fixtures/android_manifest_ok.xml" \
+  "Deep link do Flutter desligado na MainActivity."
+
+sed '/flutter_deeplinking_enabled/,+1d' \
+  "$fixtures/android_manifest_ok.xml" > "$tmp/deeplink_missing.xml"
+expect "MainActivity sem a meta-data do deep link falha" 1 \
+  "$tmp/deeplink_missing.xml" \
+  "A MainActivity precisa de flutter_deeplinking_enabled = false" "achado: \"nada\""
+
+sed '/flutter_deeplinking_enabled/{n;s#"false"#"true"#}' \
+  "$fixtures/android_manifest_ok.xml" > "$tmp/deeplink_on.xml"
+expect "deep link do Flutter ligado falha" 1 "$tmp/deeplink_on.xml" \
+  "achado: \"true\""
 
 expect "manifesto que não existe falha" 2 "$tmp/missing.xml" \
   "Manifesto final do Android não encontrado"
