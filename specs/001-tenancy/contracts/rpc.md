@@ -94,6 +94,10 @@ e a ordenação da API (`?city=eq...`, `?order=name`).
 
 ### `create_establishment(p_name text, p_kind establishment_kind) returns uuid`
 
+> **Fechada desde a migration `20261205122600`** (spec 010 FR-001, auditoria antes do beta):
+> nenhum papel da API executa mais; o salão novo nasce só pelo rascunho do admin
+> (`admin_create_establishment_draft`). O texto abaixo fica como histórico.
+
 - **Quem**: qualquer pessoa com conta (FR-003).
 - **Faz**: cria a organização da pessoa, se ela ainda não tem; cria o estabelecimento em
   `draft`, com o endereço na web sugerido; cria a linha de dados privados, vazia; cria o
