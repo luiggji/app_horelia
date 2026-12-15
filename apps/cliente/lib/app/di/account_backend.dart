@@ -26,10 +26,13 @@ DeviceEntryStore clientDeviceStore({
 typedef AccountRegistrar = void Function(GetIt getIt);
 
 /// The account on Supabase, in every build (spec 003, Q1 and research R17):
-/// the services, the device marks and the three repositories.
+/// the services, the device marks and the three repositories. [google] is
+/// the Google window; null in a build without its client, where "Continuar
+/// com Google" says it is not available (contracts/auth-config.md).
 AccountRegistrar supabaseAccount({
   required SupabaseClient supabase,
   required DeviceEntryStore device,
+  ProviderSignIn? google,
 }) => (getIt) {
   getIt
     ..registerSingleton<DeviceEntryStore>(device)
@@ -44,6 +47,7 @@ AccountRegistrar supabaseAccount({
         auth: getIt(),
         profiles: getIt(),
         device: getIt(),
+        google: google,
       )..handleAccountRefusals(),
       dispose: (repository) => repository.dispose(),
     )

@@ -6,8 +6,10 @@ import 'package:flutter/foundation.dart';
 ///
 /// They are public values: the Google client ids ship inside every app that
 /// signs in with Google, and the legal pages are public. An empty value
-/// becomes `null`, so a build without them still runs: Google stays hidden
-/// and the legal links open the "Em breve" notice.
+/// becomes `null`, so a build without them still runs: "Continuar com
+/// Google" says it is not available and suggests the code
+/// (contracts/auth-config.md), and the legal links open the "Em breve"
+/// notice.
 @immutable
 class AccountConfig {
   const AccountConfig({

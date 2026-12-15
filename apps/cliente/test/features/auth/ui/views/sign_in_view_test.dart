@@ -57,6 +57,15 @@ void main() {
     expect(find.byType(HPhotoButton), findsNothing);
   });
 
+  testWidgets('the web preview has no Google window: no Google button', (
+    tester,
+  ) async {
+    await tester.pumpRouted(const SignInView(showGoogle: false));
+
+    expect(find.text(l10n.signInGoogle), findsNothing);
+    expect(find.text(l10n.signInEmail), findsOneWidget);
+  });
+
   group('"continuar como convidada"', () {
     testWidgets('is offered on a first opening, with no back button', (
       tester,
