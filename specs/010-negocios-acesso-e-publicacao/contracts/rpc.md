@@ -48,7 +48,7 @@ Os que já existem e esta spec mostra na tela: `invitation_not_pending`, `invita
 | `create_invitation(p_establishment_id, p_role, p_email, p_staff_member_id)` | dona | recriada: `already_invited`, `establishment_suspended`, e-mail na fila |
 | `resend_invitation(p_invitation_id)` | dona; admin para o convite de dona | novo convite, antigo cancelado; devolve `{invitation_id, token}` |
 | `cancel_invitation`, `confirm_invitation`, `decline_invitation`, `list_awaiting_confirmations` | dona | como hoje |
-| `list_team_access(p_establishment_id)` | dona | por pessoa e por cadastro: `{staff_member_id, display_name, membership_id, role, access: none\|invited\|awaiting\|active\|inactive, invitation: {id, expires_at, email_masked, email_failed}}` (FR-062) |
+| `list_team_access(p_establishment_id)` | dona | por pessoa e por cadastro: `{staff_member_id, display_name, membership_id, role, access: none\|invited\|awaiting\|active\|inactive, invitation: {id, expires_at, email_masked, email_failed}}` (FR-062). Só com o convite em `awaiting_confirmation`, `invitation` traz também `acceptor_name` e `acceptor_email` (e-mail inteiro), os mesmos nomes de `list_awaiting_confirmations`, para a dona reconhecer quem aceitou o link (US-103, cenário 5; migration `20261205122400`, F99) |
 | `get_invitation(p_invitation_id)` | conta logada | `{state: pending\|expired\|cancelled\|used\|other_email\|establishment_closed, establishment_name, role, expires_at, expires_on_local, invited_by_name, email_masked}` |
 | `get_invitation_by_token(p_token)` | conta logada | o mesmo para o link |
 | `accept_invitation(p_invitation_id)` | quem tem o e-mail | recriada: aceita o convite de dona |

@@ -739,8 +739,11 @@ O dono respondeu "manter como recomendado, todos aprovados" aos nove itens da se
 3. Salão no teste grátis não tem limite de profissionais ativas; o limite do plano vale quando o
    plano for ativado.
 4. A taxa de cancelamento em cima da hora do painel do salão é calculada sobre os agendados do mês.
-5. "Falar com a Horélia" vai para o WhatsApp da Horélia e um e-mail. **Falta o dono dizer o
-   número e o e-mail.**
+5. "Falar com a Horélia" vai para o WhatsApp da Horélia e um e-mail. **Respondido em
+   15/12/2026:** a Horélia ainda não tem número nem e-mail. Quando tiver, os dois servem para o
+   suporte (WhatsApp e e-mail, como é padrão no mercado) e entram só na configuração
+   (`HORELIA_CONTACT_WHATSAPP` e `HORELIA_CONTACT_EMAIL` no Negócios, `HORELIA_OPS_EMAIL` nas
+   funções), sem mudar código. Até lá, o "Falar com a Horélia" fica escondido.
 6. O aviso da folga lançada pela dona diz só que a profissional está ocupada, sem dizer onde nem
    com quem.
 7. No app da cliente, "Sair de todos os lugares" vale em até 1 hora; no Negócios, na hora

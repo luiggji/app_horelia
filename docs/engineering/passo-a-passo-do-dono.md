@@ -1,6 +1,6 @@
 # Passo a passo do dono
 
-Atualizado em 07/12/2026. É a lista do que só o dono faz, na ordem que mais destrava.
+Atualizado em 15/12/2026. É a lista do que só o dono faz, na ordem que mais destrava.
 Quando terminar um item, diga ao orquestrador a frase entre aspas. O orquestrador mantém
 este arquivo em dia; o estado completo fica em `ORQUESTRADOR.md`, seção 4.
 
@@ -9,9 +9,21 @@ configuração do seu computador ou no painel (Supabase, GitHub, Google).
 
 ---
 
+## Agora, na ordem
+
+1. **"pode enviar o banco da 010"**: o banco da 010 (63 commits, 25 migrations) está pronto e
+   revisado; o app da 010 vai logo depois, sem mudar o banco.
+2. **3.1 Token do CI** (dois minutos): destrava a publicação das funções.
+3. **3.2 Painel do Supabase**: login por código de verdade e limpeza de contas.
+4. **3.4 Firebase e Sentry**: o push no Android precisa dele para a prova no celular.
+5. **3.3 Google**: login com Google e a chave fixa do `stg`.
+6. **3.5 Domínio, Resend, Cloudflare e advogado**: o Negócios na web e os e-mails da agenda.
+7. **4. Celular no USB**: o orquestrador avisa quando ligar.
+
 ## 0. CI do GitHub: liberado em 07/12/2026 (repositório público por um tempo)
 
-**Feito.** O dono deixou o repositório público para o Actions voltar a rodar. Recomendação: voltar
+**Feito.** Conferido em 15/12/2026: o CI roda a cada envio na `main`, e só a publicação das
+funções falha (item 3.1). O dono deixou o repositório público para o Actions voltar a rodar. Recomendação: voltar
 para privado depois desta rodada de envios e pôr o limite de gasto abaixo (US$ 10 a 15 por mês).
 Antes de entrar salão de verdade, o repositório tem de estar privado.
 
@@ -29,8 +41,9 @@ vai para a nuvem.
 
 ## 1. Só responder (um minuto cada)
 
-**Respondido em 07/12/2026: todos como recomendado.** Falta só o item 5: o número do WhatsApp
-e o e-mail da Horélia para o "Falar com a Horélia".
+**Respondido em 07/12/2026: todos como recomendado.** Item 5 respondido em 15/12/2026: a
+Horélia ainda não tem WhatsApp nem e-mail; quando tiver, os dois servem para o suporte, e o
+dono passa ao orquestrador (até lá o "Falar com a Horélia" fica escondido).
 
 Pode responder tudo numa mensagem, por exemplo: "1 a 9 como recomendado".
 
@@ -48,7 +61,10 @@ Pode responder tudo numa mensagem, por exemplo: "1 a 9 como recomendado".
 
 As prévias das pranchas estão em `docs/design/previas/008/`, `009/` e `010/`.
 
-### 1a. Conferir o banco novo na nuvem (dois minutos, quando puder)
+### 1a. Conferir o banco novo na nuvem: feito em 15/12/2026
+
+A última linha deu 12 (banco da 008), como esperado. O SQL Editor mostra só a resposta da
+última linha; as outras três o CI já tinha conferido ao aplicar as migrations.
 
 O CI aplicou em 07/12/2026 o lote de ajustes e o banco da 009 (11 migrations) e, logo depois,
 o banco da 008. No painel do Supabase → **SQL Editor**, cole e rode:
@@ -66,6 +82,9 @@ Diga **"banco conferido"** (ou o que saiu diferente).
 ---
 
 ## 2. Mapa do Descobrir (vale para qualquer cidade)
+
+**Feito em 07/12/2026** (chave criada, restrita e salva no `dev.json`). Falta só a prova no
+celular (passo 4).
 
 ### Como o mapa funciona
 
