@@ -134,4 +134,15 @@ void main() {
       'Este código já foi usado. Espere o próximo aparecer no aplicativo.',
     );
   });
+
+  test('a factor that is not the one of record has its sentence', () {
+    expect(
+      failureLine(
+        l10n,
+        const ConflictFailure(code: NegociosConflictCodes.factorNotRegistered),
+      ),
+      'Este aplicativo autenticador não é o cadastrado na sua conta. Use um '
+      'código de recuperação ou fale com a Horélia.',
+    );
+  });
 }

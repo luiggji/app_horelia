@@ -4722,6 +4722,10 @@
   "@secondStepCodeAlreadyUsed": {
     "description": "NGW-31 and NGW-30: the code of the authenticator app already opened a session; she waits for the next one."
   },
+  "secondStepFactorNotRegistered": "Este aplicativo autenticador não é o cadastrado na sua conta. Use um código de recuperação ou fale com a Horélia.",
+  "@secondStepFactorNotRegistered": {
+    "description": "NGW-31: the authenticator app used is not the one of record of the account; a recovery code or Horélia resets it."
+  },
   "toDecideIntro": "Horários marcados que ficaram com uma marca depois de uma mudança no salão. Eles continuam valendo até você decidir.",
   "@toDecideIntro": {
     "description": "NGW-17: what the list is, on a wide screen."
