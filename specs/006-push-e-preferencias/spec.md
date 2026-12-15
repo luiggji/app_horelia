@@ -449,7 +449,9 @@ exceção de teste, e conferir o que chega ao Sentry e o que não chega.
 
 - **FR-019**: Um aparelho DEVE ser registrado para receber só com uma conta logada e com as
   notificações permitidas no celular. Cada aparelho DEVE pertencer a uma conta por vez:
-  entrar com outra conta no mesmo celular DEVE tirá-lo da conta anterior.
+  entrar com outra conta no mesmo celular DEVE tirá-lo da conta anterior. (Desde a auditoria
+  antes do beta, 15/12/2026: o servidor recusa o código de outra conta ativa e o app troca
+  o código do celular por um novo; o efeito para a cliente é o mesmo.)
 - **FR-020**: "Sair da conta" DEVE parar na hora, mesmo sem internet, as notificações da
   conta naquele celular e tirar da bandeja do sistema as notificações dela. Com internet,
   o servidor DEVE esquecer o aparelho na mesma hora. Sem internet, o celular já não mostra
