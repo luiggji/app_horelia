@@ -20,6 +20,10 @@ entrar (FR-019, FR-022).
     não muda;
   - mesmo código, outra conta: troca `profile_id` e gera `id` novo (o celular da conta
     anterior deixa de casar com o push dela, research R5).
+  - **Desde a migration `20261205122710`** (auditoria antes do beta): mesmo código de outra
+    conta **ativa** é recusado com `push_token_taken`; o app apaga o código no Firebase, pede
+    um novo e registra de novo uma vez, e assim o celular sai da conta anterior (FR-019). Se a
+    conta anterior foi excluída, o código passa para a nova conta como antes.
 - Limite de 10 aparelhos por conta: passou, apaga o de `last_seen_at` mais antigo.
 - Devolve `{ "device_id": "<uuid>" }`. Nunca devolve o código.
 
