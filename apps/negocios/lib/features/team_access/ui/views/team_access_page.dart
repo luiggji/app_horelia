@@ -270,9 +270,12 @@ class InvitationLinkCard extends StatelessWidget {
             l10n.inviteLinkMessage,
             style: HoreliaTextStyles.body.copyWith(color: colors.ink),
           ),
-          SelectableText(
-            link,
-            style: HoreliaTextStyles.caption.copyWith(color: colors.ink),
+          // Text she can select; "Copiar o link" is the control (T114).
+          SelectionArea(
+            child: Text(
+              link,
+              style: HoreliaTextStyles.caption.copyWith(color: colors.ink),
+            ),
           ),
           HButton.outline(
             label: l10n.inviteLinkCopy,

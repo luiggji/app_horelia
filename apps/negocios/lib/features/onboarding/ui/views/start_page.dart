@@ -501,7 +501,10 @@ class _Recommended extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: colors.line)),
       ),
+      // The actions go under the text: on a phone or at a zoom of 200%
+      // a row with both pushed them out of the screen (T114).
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         spacing: HoreliaSpacing.s12,
         children: [
           Icon(
@@ -522,24 +525,32 @@ class _Recommended extends StatelessWidget {
                     color: colors.muted,
                   ),
                 ),
+                if (!item.done) ...[
+                  const SizedBox(height: HoreliaSpacing.s8),
+                  Wrap(
+                    spacing: HoreliaSpacing.s8,
+                    runSpacing: HoreliaSpacing.s8,
+                    children: [
+                      if (location != null && !item.skipped)
+                        HButton.outline(
+                          label: title,
+                          size: HButtonSize.compact,
+                          onPressed: enabled
+                              ? () => context.go(location)
+                              : null,
+                        ),
+                      HButton.text(
+                        label: item.skipped ? l10n.startUnskip : l10n.startSkip,
+                        size: HButtonSize.compact,
+                        onPressed: enabled ? () => onSkip(!item.skipped) : null,
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
-          if (item.done)
-            HTag(label: l10n.startDone, tone: HTagTone.success)
-          else ...[
-            if (location != null && !item.skipped)
-              HButton.outline(
-                label: title,
-                size: HButtonSize.compact,
-                onPressed: enabled ? () => context.go(location) : null,
-              ),
-            HButton.text(
-              label: item.skipped ? l10n.startUnskip : l10n.startSkip,
-              size: HButtonSize.compact,
-              onPressed: enabled ? () => onSkip(!item.skipped) : null,
-            ),
-          ],
+          if (item.done) HTag(label: l10n.startDone, tone: HTagTone.success),
         ],
       ),
     );
