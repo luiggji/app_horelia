@@ -13,6 +13,12 @@
 //   (BEFORE_THE_CHECK, note R-N7), gives its try back; any other answer
 //   counts. The factor may be one she has just created
 //   (its first check), or one already verified.
+// - Auth takes a code more than once inside its window (finding M2 of the
+//   audit F105): after Auth accepts a code, the time step of 30 s is
+//   recorded for the person and the factor (public.use_second_step_code, one
+//   statement), and the same step or the one before it is refused with
+//   code_already_used. That try stays counted, the session is not marked,
+//   and so it does not open the salon.
 // - POST /recover {code}: a recovery code. Same claim and count; a code that
 //   matches is spent, and the factors of the person leave Auth (she creates
 //   one again).
@@ -52,6 +58,12 @@ export interface SecondStepStore {
    * code (a refused challenge, or BEFORE_THE_CHECK).
    */
   releaseAttempt(profileId: string): Promise<void>;
+  /**
+   * public.use_second_step_code (service role only): records the time step
+   * of a code Auth accepted, for the person and the factor. False when the
+   * same step or the one before it was already used (finding M2).
+   */
+  useCode(profileId: string, factorId: string): Promise<boolean>;
   /** public.record_second_step_attempt with p_ok true: a right code clears the count. */
   clearAttempts(profileId: string): Promise<void>;
   /**
@@ -129,6 +141,8 @@ const adminResetSchema = z.object({ request_id: z.string().uuid() }).strict();
 /** Codes the app shows (horelia_core, ConflictCodes). */
 export const INVALID = "second_step_invalid";
 export const LOCKED = "second_step_locked";
+/** The code was already used to open a session (finding M2). */
+export const ALREADY_USED = "code_already_used";
 
 export async function handleSecondStep(req: Request, deps: SecondStepDeps): Promise<Response> {
   const reporter = deps.reporter ?? noopReporter;
@@ -301,6 +315,15 @@ async function verify(
     // Already counted by the claim (note R-N7): a wrong code, or any answer
     // that may have come after Auth checked it.
     return countedRefusal(verified, claimed.lockIfWrong, reporter);
+  }
+  // Auth took the code; it opens one session only (finding M2). A code used
+  // in this step or the one before stays counted and marks nothing.
+  if (!(await deps.store.useCode(profileId, factorId))) {
+    logEvent("second_step_verify", { code: claimed.lockIfWrong ? LOCKED : ALREADY_USED });
+    return jsonResponse(409, {
+      code: claimed.lockIfWrong ? LOCKED : ALREADY_USED,
+      locked_until: claimed.lockIfWrong,
+    });
   }
   await deps.store.clearAttempts(profileId);
   // Auth keeps the session of the token on verify (same session_id, now at
