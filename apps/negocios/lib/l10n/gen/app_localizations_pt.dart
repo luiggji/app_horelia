@@ -6854,4 +6854,102 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get secondStepLockedNoTime =>
       'Muitas tentativas. Por segurança, espere alguns minutos e tente de novo.';
+
+  @override
+  String get toDecideIntro =>
+      'Horários marcados que ficaram com uma marca depois de uma mudança no salão. Eles continuam valendo até você decidir.';
+
+  @override
+  String get toDecideIntroShort => 'Continuam valendo até você decidir.';
+
+  @override
+  String get toDecideLoading => 'Carregando os horários para decidir';
+
+  @override
+  String get toDecideEmptyTitle => 'Nada para decidir';
+
+  @override
+  String get toDecideEmptyMessage =>
+      'Quando uma mudança deixar horários marcados com uma marca, eles aparecem aqui.';
+
+  @override
+  String get toDecideOfflineMessage =>
+      'A lista aparece assim que a internet voltar.';
+
+  @override
+  String get toDecideFilterLabel => 'Filtrar por motivo';
+
+  @override
+  String get toDecideFilterAll => 'Todos';
+
+  @override
+  String toDecideFilterChip(String label, int count) {
+    return '$label $count';
+  }
+
+  @override
+  String toDecideFilterSemantic(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horários',
+      one: '1 horário',
+    );
+    return '$label, $_temp0';
+  }
+
+  @override
+  String get toDecideFlagStaffInactive => 'Profissional desativada';
+
+  @override
+  String get toDecideFlagOutsideSchedule => 'Fora da jornada';
+
+  @override
+  String get toDecideFlagServiceUnavailable => 'Serviço indisponível';
+
+  @override
+  String get toDecideFlagStaffServiceRemoved => 'Não faz mais este serviço';
+
+  @override
+  String get toDecideFilterStaffServiceRemoved => 'Não faz mais';
+
+  @override
+  String get toDecideKeep => 'Manter';
+
+  @override
+  String toDecideKeepSemantic(String client) {
+    return 'Manter o horário de $client';
+  }
+
+  @override
+  String get toDecideKeeping => 'Mantendo…';
+
+  @override
+  String get toDecideCancelling => 'Cancelando…';
+
+  @override
+  String get toDecideKept =>
+      'Horário mantido. Ele sai desta lista, e a marca continua na agenda.';
+
+  @override
+  String get toDecideCancelled =>
+      'Horário cancelado. A cliente recebe o aviso e o horário fica livre.';
+
+  @override
+  String get toDecideResolvedLead => 'Este horário já foi resolvido.';
+
+  @override
+  String get toDecideResolvedMessage =>
+      'Outra pessoa do salão cancelou ou manteve. A lista foi atualizada.';
+
+  @override
+  String toDecideRowSemantic(
+    String day,
+    String time,
+    String client,
+    String services,
+    String marks,
+  ) {
+    return '$day, $time, $client, $services. $marks';
+  }
 }

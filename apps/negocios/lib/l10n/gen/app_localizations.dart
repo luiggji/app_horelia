@@ -10934,6 +10934,156 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Muitas tentativas. Por segurança, espere alguns minutos e tente de novo.'**
   String get secondStepLockedNoTime;
+
+  /// NGW-17: what the list is, on a wide screen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horários marcados que ficaram com uma marca depois de uma mudança no salão. Eles continuam valendo até você decidir.'**
+  String get toDecideIntro;
+
+  /// NGW-17: what the list is, on a phone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuam valendo até você decidir.'**
+  String get toDecideIntroShort;
+
+  /// NGW-17: loading, for the screen reader.
+  ///
+  /// In pt, this message translates to:
+  /// **'Carregando os horários para decidir'**
+  String get toDecideLoading;
+
+  /// NGW-17: empty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada para decidir'**
+  String get toDecideEmptyTitle;
+
+  /// NGW-17: empty, what shows here.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando uma mudança deixar horários marcados com uma marca, eles aparecem aqui.'**
+  String get toDecideEmptyMessage;
+
+  /// NGW-17: offline.
+  ///
+  /// In pt, this message translates to:
+  /// **'A lista aparece assim que a internet voltar.'**
+  String get toDecideOfflineMessage;
+
+  /// NGW-17: the group of filters, for the screen reader.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar por motivo'**
+  String get toDecideFilterLabel;
+
+  /// NGW-17: the filter with every time.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos'**
+  String get toDecideFilterAll;
+
+  /// NGW-17: a filter with its number ("Fora da jornada 2").
+  ///
+  /// In pt, this message translates to:
+  /// **'{label} {count}'**
+  String toDecideFilterChip(String label, int count);
+
+  /// NGW-17: a filter, for the screen reader.
+  ///
+  /// In pt, this message translates to:
+  /// **'{label}, {count, plural, =1{1 horário} other{{count} horários}}'**
+  String toDecideFilterSemantic(String label, int count);
+
+  /// NGW-17: the mark of a time whose professional was deactivated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Profissional desativada'**
+  String get toDecideFlagStaffInactive;
+
+  /// NGW-17: the mark of a time outside the professional's schedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fora da jornada'**
+  String get toDecideFlagOutsideSchedule;
+
+  /// NGW-17: the mark of a time whose service was paused or deleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serviço indisponível'**
+  String get toDecideFlagServiceUnavailable;
+
+  /// NGW-17: the mark of a time whose professional stopped doing the service.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não faz mais este serviço'**
+  String get toDecideFlagStaffServiceRemoved;
+
+  /// NGW-17: the short name of that mark in the filter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não faz mais'**
+  String get toDecideFilterStaffServiceRemoved;
+
+  /// NGW-17: keeps the time; it leaves the list.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter'**
+  String get toDecideKeep;
+
+  /// NGW-17: "Manter", for the screen reader.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter o horário de {client}'**
+  String toDecideKeepSemantic(String client);
+
+  /// NGW-17: keeping, on the button.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mantendo…'**
+  String get toDecideKeeping;
+
+  /// NGW-17: cancelling, on the button.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelando…'**
+  String get toDecideCancelling;
+
+  /// NGW-17: quick notice after "Manter".
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário mantido. Ele sai desta lista, e a marca continua na agenda.'**
+  String get toDecideKept;
+
+  /// NGW-17: quick notice after cancelling.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário cancelado. A cliente recebe o aviso e o horário fica livre.'**
+  String get toDecideCancelled;
+
+  /// NGW-17: someone else of the salon acted first (bold part).
+  ///
+  /// In pt, this message translates to:
+  /// **'Este horário já foi resolvido.'**
+  String get toDecideResolvedLead;
+
+  /// NGW-17: someone else of the salon acted first.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outra pessoa do salão cancelou ou manteve. A lista foi atualizada.'**
+  String get toDecideResolvedMessage;
+
+  /// NGW-17: a time of the list, for the screen reader.
+  ///
+  /// In pt, this message translates to:
+  /// **'{day}, {time}, {client}, {services}. {marks}'**
+  String toDecideRowSemantic(
+    String day,
+    String time,
+    String client,
+    String services,
+    String marks,
+  );
 }
 
 class _AppLocalizationsDelegate

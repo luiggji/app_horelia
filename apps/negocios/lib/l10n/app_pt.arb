@@ -4717,5 +4717,139 @@
   "secondStepLockedNoTime": "Muitas tentativas. Por segurança, espere alguns minutos e tente de novo.",
   "@secondStepLockedNoTime": {
     "description": "NGW-31: the second step locked, when the answer brings no time."
+  },
+  "toDecideIntro": "Horários marcados que ficaram com uma marca depois de uma mudança no salão. Eles continuam valendo até você decidir.",
+  "@toDecideIntro": {
+    "description": "NGW-17: what the list is, on a wide screen."
+  },
+  "toDecideIntroShort": "Continuam valendo até você decidir.",
+  "@toDecideIntroShort": {
+    "description": "NGW-17: what the list is, on a phone."
+  },
+  "toDecideLoading": "Carregando os horários para decidir",
+  "@toDecideLoading": {
+    "description": "NGW-17: loading, for the screen reader."
+  },
+  "toDecideEmptyTitle": "Nada para decidir",
+  "@toDecideEmptyTitle": {
+    "description": "NGW-17: empty."
+  },
+  "toDecideEmptyMessage": "Quando uma mudança deixar horários marcados com uma marca, eles aparecem aqui.",
+  "@toDecideEmptyMessage": {
+    "description": "NGW-17: empty, what shows here."
+  },
+  "toDecideOfflineMessage": "A lista aparece assim que a internet voltar.",
+  "@toDecideOfflineMessage": {
+    "description": "NGW-17: offline."
+  },
+  "toDecideFilterLabel": "Filtrar por motivo",
+  "@toDecideFilterLabel": {
+    "description": "NGW-17: the group of filters, for the screen reader."
+  },
+  "toDecideFilterAll": "Todos",
+  "@toDecideFilterAll": {
+    "description": "NGW-17: the filter with every time."
+  },
+  "toDecideFilterChip": "{label} {count}",
+  "@toDecideFilterChip": {
+    "description": "NGW-17: a filter with its number (\"Fora da jornada 2\").",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toDecideFilterSemantic": "{label}, {count, plural, =1{1 horário} other{{count} horários}}",
+  "@toDecideFilterSemantic": {
+    "description": "NGW-17: a filter, for the screen reader.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toDecideFlagStaffInactive": "Profissional desativada",
+  "@toDecideFlagStaffInactive": {
+    "description": "NGW-17: the mark of a time whose professional was deactivated."
+  },
+  "toDecideFlagOutsideSchedule": "Fora da jornada",
+  "@toDecideFlagOutsideSchedule": {
+    "description": "NGW-17: the mark of a time outside the professional's schedule."
+  },
+  "toDecideFlagServiceUnavailable": "Serviço indisponível",
+  "@toDecideFlagServiceUnavailable": {
+    "description": "NGW-17: the mark of a time whose service was paused or deleted."
+  },
+  "toDecideFlagStaffServiceRemoved": "Não faz mais este serviço",
+  "@toDecideFlagStaffServiceRemoved": {
+    "description": "NGW-17: the mark of a time whose professional stopped doing the service."
+  },
+  "toDecideFilterStaffServiceRemoved": "Não faz mais",
+  "@toDecideFilterStaffServiceRemoved": {
+    "description": "NGW-17: the short name of that mark in the filter."
+  },
+  "toDecideKeep": "Manter",
+  "@toDecideKeep": {
+    "description": "NGW-17: keeps the time; it leaves the list."
+  },
+  "toDecideKeepSemantic": "Manter o horário de {client}",
+  "@toDecideKeepSemantic": {
+    "description": "NGW-17: \"Manter\", for the screen reader.",
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "toDecideKeeping": "Mantendo…",
+  "@toDecideKeeping": {
+    "description": "NGW-17: keeping, on the button."
+  },
+  "toDecideCancelling": "Cancelando…",
+  "@toDecideCancelling": {
+    "description": "NGW-17: cancelling, on the button."
+  },
+  "toDecideKept": "Horário mantido. Ele sai desta lista, e a marca continua na agenda.",
+  "@toDecideKept": {
+    "description": "NGW-17: quick notice after \"Manter\"."
+  },
+  "toDecideCancelled": "Horário cancelado. A cliente recebe o aviso e o horário fica livre.",
+  "@toDecideCancelled": {
+    "description": "NGW-17: quick notice after cancelling."
+  },
+  "toDecideResolvedLead": "Este horário já foi resolvido.",
+  "@toDecideResolvedLead": {
+    "description": "NGW-17: someone else of the salon acted first (bold part)."
+  },
+  "toDecideResolvedMessage": "Outra pessoa do salão cancelou ou manteve. A lista foi atualizada.",
+  "@toDecideResolvedMessage": {
+    "description": "NGW-17: someone else of the salon acted first."
+  },
+  "toDecideRowSemantic": "{day}, {time}, {client}, {services}. {marks}",
+  "@toDecideRowSemantic": {
+    "description": "NGW-17: a time of the list, for the screen reader.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "client": {
+        "type": "String"
+      },
+      "services": {
+        "type": "String"
+      },
+      "marks": {
+        "type": "String"
+      }
+    }
   }
 }
