@@ -6,7 +6,7 @@
 -- it; the rows live for minutes and go with the factor and the account.
 begin;
 
-select plan(22);
+select plan(36);
 
 select tests.create_user('marta@passo.test', 'Marta Souza', '19300000-0000-4000-8000-000000000001');
 select tests.create_user('julia@passo.test', 'Júlia Lima', '19300000-0000-4000-8000-000000000002');
@@ -79,8 +79,10 @@ select is(private.use_second_step_code(pg_temp.v('marta'), pg_temp.v('f_marta'),
 -- Per person and per factor
 -- ---------------------------------------------------------------------------
 
-select is(private.use_second_step_code(pg_temp.v('marta'), pg_temp.v('f_marta2'), pg_temp.t(60)), true,
-  'another factor of hers has its own steps');
+select throws_ok(
+  format('select private.use_second_step_code(%L, %L, %L)', pg_temp.v('marta'), pg_temp.v('f_marta2'), pg_temp.t(60)),
+  'P0001', 'factor_not_registered', 'another factor of hers, not the one of record, is refused'
+);
 select is(private.use_second_step_code(pg_temp.v('julia'), pg_temp.v('f_julia'), pg_temp.t(60)), true,
   'another person in the same step passes');
 select throws_ok(
@@ -142,6 +144,105 @@ select ok(
   not has_function_privilege('service_role', 'private.purge_second_step_used_codes(timestamptz)', 'execute')
     and not has_function_privilege('authenticated', 'private.purge_second_step_used_codes(timestamptz)', 'execute'),
   'no role of the API runs the cleaning'
+);
+
+-- ===========================================================================
+-- The factor of record (review F94 of F109): only it opens the second step;
+-- changing the factors straight in Auth changes nothing; the reset frees it.
+-- ===========================================================================
+
+insert into v values
+  ('f_new', '193f0000-0000-4000-8000-000000000004'),
+  ('f_lia1', '193f0000-0000-4000-8000-000000000005'),
+  ('f_lia2', '193f0000-0000-4000-8000-000000000006'),
+  ('lia', '19300000-0000-4000-8000-000000000003'),
+  ('s_old', '193e0000-0000-4000-8000-000000000001'),
+  ('s_new', '193e0000-0000-4000-8000-000000000002'),
+  ('s_none', '193e0000-0000-4000-8000-000000000003');
+select tests.create_user('lia@passo.test', 'Lia Prado', pg_temp.v('lia'));
+
+select is(
+  (select factor_id from private.second_factor_registrations where profile_id = pg_temp.v('marta')),
+  pg_temp.v('f_marta'), 'her first factor checked by the function, her only verified one, is the factor of record'
+);
+select ok(
+  not has_table_privilege('service_role', 'private.second_factor_registrations', 'select')
+    and not has_table_privilege('authenticated', 'private.second_factor_registrations', 'select')
+    and not has_table_privilege('service_role', 'private.second_factor_registrations', 'insert')
+    and not has_function_privilege('service_role', 'private.second_factor_of_record(uuid, uuid)', 'execute')
+    and (select relrowsecurity from pg_class where oid = 'private.second_factor_registrations'::regclass),
+  'no role of the API reads or writes the factor of record'
+);
+
+-- A session at aal2 in Auth creates a factor and deletes the first one.
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values (pg_temp.v('f_new'), pg_temp.v('marta'), 'outro', 'totp', 'verified', now(), now(), 'segredo');
+delete from private.second_step_used_codes;
+select throws_ok(
+  format('select private.use_second_step_code(%L, %L)', pg_temp.v('marta'), pg_temp.v('f_new')),
+  'P0001', 'factor_not_registered', 'a factor created afterwards is refused'
+);
+insert into auth.sessions (id, user_id, created_at, updated_at, aal, factor_id) values
+  (pg_temp.v('s_old'), pg_temp.v('marta'), now(), now(), 'aal2', pg_temp.v('f_marta')),
+  (pg_temp.v('s_new'), pg_temp.v('marta'), now(), now(), 'aal2', pg_temp.v('f_new')),
+  (pg_temp.v('s_none'), pg_temp.v('marta'), now(), now(), 'aal1', null);
+set local role service_role;
+select throws_ok(
+  format('select public.record_second_step_session(%L, %L)', pg_temp.v('marta'), pg_temp.v('s_new')),
+  'P0001', 'factor_not_registered', 'and its session gets no mark'
+);
+select lives_ok(
+  format('select public.record_second_step_session(%L, %L)', pg_temp.v('marta'), pg_temp.v('s_old')),
+  'a session of the factor of record gets the mark'
+);
+select throws_ok(
+  format('select public.record_second_step_session(%L, %L)', pg_temp.v('marta'), pg_temp.v('s_none')),
+  'P0001', 'factor_not_registered', 'a session with no factor, while she has two, gets no mark'
+);
+reset role;
+delete from auth.mfa_factors where id = pg_temp.v('f_marta');
+select throws_ok(
+  format('select private.use_second_step_code(%L, %L)', pg_temp.v('marta'), pg_temp.v('f_new')),
+  'P0001', 'factor_not_registered', 'the first factor deleted, the new one, now her only, is still refused'
+);
+select is(
+  (select factor_id from private.second_factor_registrations where profile_id = pg_temp.v('marta')),
+  pg_temp.v('f_marta'), 'and the factor of record did not change'
+);
+
+-- The reset (a recovery code or Horélia) frees it, with her marks.
+select private.reset_second_factor(pg_temp.v('marta'), 'recovery_code', pg_temp.v('marta'));
+select ok(
+  not exists (select 1 from private.second_factor_registrations where profile_id = pg_temp.v('marta'))
+    and not exists (select 1 from private.second_step_sessions where profile_id = pg_temp.v('marta')),
+  'the reset removes the factor of record and the marks'
+);
+select is(private.use_second_step_code(pg_temp.v('marta'), pg_temp.v('f_new')), true,
+  'after it, her factor checked by the function becomes the factor of record');
+select is(
+  (select factor_id from private.second_factor_registrations where profile_id = pg_temp.v('marta')),
+  pg_temp.v('f_new'), 'the new one'
+);
+
+-- Two verified factors and no factor of record: nothing passes, nothing is chosen.
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values
+  (pg_temp.v('f_lia1'), pg_temp.v('lia'), 'app', 'totp', 'verified', now(), now(), 'segredo'),
+  (pg_temp.v('f_lia2'), pg_temp.v('lia'), 'app 2', 'totp', 'verified', now(), now(), 'segredo');
+select throws_ok(
+  format('select private.use_second_step_code(%L, %L)', pg_temp.v('lia'), pg_temp.v('f_lia1')),
+  'P0001', 'factor_not_registered', 'with two verified factors and none of record, the code is refused'
+);
+select ok(
+  not exists (select 1 from private.second_factor_registrations where profile_id = pg_temp.v('lia')),
+  'and none is chosen'
+);
+-- The rule of the migration for those who had factors: a row with no factor.
+insert into private.second_factor_registrations (profile_id, factor_id) values (pg_temp.v('lia'), null);
+delete from auth.mfa_factors where id = pg_temp.v('f_lia2');
+select throws_ok(
+  format('select private.use_second_step_code(%L, %L)', pg_temp.v('lia'), pg_temp.v('f_lia1')),
+  'P0001', 'factor_not_registered', 'a row with no factor refuses until the reset, even with one factor left'
 );
 
 select * from finish();
