@@ -10,16 +10,38 @@ import {
   INVALID,
   LOCKED,
   parseAllowedOrigins,
+  readAttemptClaim,
+  readResetRequest,
+  readYes,
   type ResetRequest,
   type SecondStepDeps,
   sessionIdOf,
 } from "./handler.ts";
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter } from "../_shared/sentry.ts";
-import resetRequestFixture from "../../tests/fixtures/rpc/get_second_factor_reset_request.json" with {
+// The example answers of the database (supabase/tests/fixtures/generate.sh).
+import claimAnswer from "../../tests/fixtures/rpc/claim_second_step_attempt.json" with {
   type: "json",
 };
-import useRecoveryCodeFixture from "../../tests/fixtures/rpc/use_recovery_code.json" with {
+import claimLockingAnswer from "../../tests/fixtures/rpc/claim_second_step_attempt.locked.json" with {
+  type: "json",
+};
+import claimRefusedAnswer from "../../tests/fixtures/rpc/claim_second_step_attempt.not_allowed.json" with {
+  type: "json",
+};
+import releaseAnswer from "../../tests/fixtures/rpc/release_second_step_attempt.json" with {
+  type: "json",
+};
+import useCodeAnswer from "../../tests/fixtures/rpc/use_second_step_code.json" with {
+  type: "json",
+};
+import useCodeAgainAnswer from "../../tests/fixtures/rpc/use_second_step_code.already_used.json" with {
+  type: "json",
+};
+import recoveryCodeAnswer from "../../tests/fixtures/rpc/use_recovery_code.json" with {
+  type: "json",
+};
+import resetRequestAnswer from "../../tests/fixtures/rpc/get_second_factor_reset_request.json" with {
   type: "json",
 };
 
@@ -682,21 +704,20 @@ Deno.test("the log never carries a code, an id or a token", async () => {
 });
 
 // Spec 010, T054: the example answers of the database functions the
-// function reads (supabase/tests/fixtures/generate.sh). The reading of the
-// rows lives in index.ts, next to the Supabase client, so the test checks
-// the fields index.ts reads and drives the handler with what they become.
+// function reads (supabase/tests/fixtures/generate.sh), driven through the
+// handler as the store hands them over.
 
 Deno.test("contract: get_second_factor_reset_request answers state, profile_id and reason", async () => {
-  deepStrictEqual(Object.keys(resetRequestFixture).sort(), ["profile_id", "reason", "state"]);
-  strictEqual(resetRequestFixture.state, "pending");
-  strictEqual(typeof resetRequestFixture.profile_id, "string");
-  strictEqual(typeof resetRequestFixture.reason, "string");
-  // As index.ts reads a pending row.
+  deepStrictEqual(Object.keys(resetRequestAnswer).sort(), ["profile_id", "reason", "state"]);
+  strictEqual(resetRequestAnswer.state, "pending");
+  strictEqual(typeof resetRequestAnswer.profile_id, "string");
+  strictEqual(typeof resetRequestAnswer.reason, "string");
+  // A pending row, as the store reads it.
   const world = fakeWorld({
     resetRequest: {
       state: "pending",
-      profileId: resetRequestFixture.profile_id,
-      reason: resetRequestFixture.reason,
+      profileId: resetRequestAnswer.profile_id,
+      reason: resetRequestAnswer.reason,
     },
   });
   const res = await answer(
@@ -707,21 +728,21 @@ Deno.test("contract: get_second_factor_reset_request answers state, profile_id a
   );
   deepStrictEqual(res, { status: 200, body: {} });
   deepStrictEqual(world.resets, [[
-    resetRequestFixture.profile_id,
-    resetRequestFixture.reason,
+    resetRequestAnswer.profile_id,
+    resetRequestAnswer.reason,
     ADMIN,
   ]]);
   ok(
-    world.adminCalls.includes(`GET /auth/v1/admin/users/${resetRequestFixture.profile_id}/factors`),
+    world.adminCalls.includes(`GET /auth/v1/admin/users/${resetRequestAnswer.profile_id}/factors`),
   );
 });
 
 Deno.test("contract: use_recovery_code answers a plain boolean; false is a wrong code", async () => {
-  strictEqual(typeof useRecoveryCodeFixture, "boolean");
-  strictEqual(useRecoveryCodeFixture, false);
+  strictEqual(typeof recoveryCodeAnswer, "boolean");
+  strictEqual(recoveryCodeAnswer, false);
   const world = fakeWorld();
-  // As index.ts reads it: only `true` spends the code.
-  world.deps.store.useRecoveryCode = () => Promise.resolve(useRecoveryCodeFixture === true);
+  // As the store reads it: only `true` spends the code.
+  world.deps.store.useRecoveryCode = () => Promise.resolve(recoveryCodeAnswer === true);
   const res = await answer(await handleSecondStep(post("recover", { code: RECOVERY }), world.deps));
   deepStrictEqual(res, { status: 409, body: { code: INVALID, locked_until: null } });
   strictEqual(world.resets.length, 0);
@@ -845,4 +866,66 @@ Deno.test("CORS: the list takes exact origins only, never * nor a pattern", () =
   );
   deepStrictEqual(parseAllowedOrigins(undefined), []);
   deepStrictEqual(parseAllowedOrigins(""), []);
+});
+
+// ---------------------------------------------------------------------------
+// The example answers of the database, read as index.ts reads them
+// (contracts/rpc.md; supabase/tests/fixtures/rpc).
+// ---------------------------------------------------------------------------
+
+Deno.test("answers: claim_second_step_attempt, allowed, putting the lock and refused", () => {
+  deepStrictEqual(readAttemptClaim(claimAnswer), { allowed: true, lockedUntil: null });
+  const locking = readAttemptClaim(claimLockingAnswer);
+  strictEqual(locking.allowed, true);
+  ok(locking.lockedUntil && !Number.isNaN(Date.parse(locking.lockedUntil)));
+  const refused = readAttemptClaim(claimRefusedAnswer);
+  strictEqual(refused.allowed, false);
+  strictEqual(refused.lockedUntil, locking.lockedUntil);
+  deepStrictEqual(readAttemptClaim(null), { allowed: false, lockedUntil: null });
+});
+
+Deno.test("answers: a claim refused by the database answers the lock, and Auth is not called", async () => {
+  const world = fakeWorld();
+  world.deps.store.claimAttempt = () => Promise.resolve(readAttemptClaim(claimRefusedAnswer));
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(res, {
+    status: 409,
+    body: { code: LOCKED, locked_until: claimRefusedAnswer.locked_until },
+  });
+  deepStrictEqual(world.authCalls, ["user"]);
+});
+
+Deno.test("answers: release_second_step_attempt answers nothing", () => {
+  strictEqual(releaseAnswer, null);
+});
+
+Deno.test("answers: use_second_step_code and use_recovery_code are plain booleans", async () => {
+  strictEqual(readYes(useCodeAnswer), true);
+  strictEqual(readYes(useCodeAgainAnswer), false);
+  strictEqual(readYes(recoveryCodeAnswer), false);
+  strictEqual(readYes("true"), false);
+  const world = fakeWorld();
+  world.deps.store.useCode = () => Promise.resolve(readYes(useCodeAgainAnswer));
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(res, { status: 409, body: { code: ALREADY_USED, locked_until: null } });
+  deepStrictEqual(world.sessions, []);
+});
+
+Deno.test("answers: get_second_factor_reset_request, the row and the refusals", () => {
+  deepStrictEqual(readResetRequest(resetRequestAnswer, null), {
+    state: "pending",
+    profileId: resetRequestAnswer.profile_id,
+    reason: resetRequestAnswer.reason,
+  });
+  deepStrictEqual(readResetRequest({ state: "done" }, null), { state: "done" });
+  deepStrictEqual(readResetRequest(null, { code: "42501" }), { state: "forbidden" });
+  deepStrictEqual(readResetRequest(null, { code: "P0002" }), { state: "not_found" });
+  deepStrictEqual(readResetRequest({ state: "other" }, null), { state: "not_found" });
+  let thrown = false;
+  try {
+    readResetRequest(null, { code: "XX000" });
+  } catch {
+    thrown = true;
+  }
+  ok(thrown);
 });
