@@ -9,6 +9,7 @@ import {
   handleSecondStep,
   INVALID,
   LOCKED,
+  parseAllowedOrigins,
   type ResetRequest,
   type SecondStepDeps,
   sessionIdOf,
@@ -778,4 +779,70 @@ Deno.test("verify (M2): a used code that is the fifth try in a row answers the l
   strictEqual(res.status, 409);
   strictEqual(res.body.code, LOCKED);
   strictEqual(res.body.locked_until, new Date(T0 + 15 * MINUTE).toISOString());
+});
+
+// ---------------------------------------------------------------------------
+// CORS: only the origins of the panel (NEGOCIOS_ALLOWED_ORIGINS).
+// ---------------------------------------------------------------------------
+
+const PANEL = "https://horelia-negocios.pages.dev";
+
+function preflight(origin: string): Request {
+  return new Request("http://localhost/functions/v1/second-step/verify", {
+    method: "OPTIONS",
+    headers: {
+      Origin: origin,
+      "Access-Control-Request-Method": "POST",
+      "Access-Control-Request-Headers": "authorization, content-type",
+    },
+  });
+}
+
+Deno.test("CORS: OPTIONS from the panel answers 204 with its origin, never *", async () => {
+  const world = fakeWorld();
+  world.deps.allowedOrigins = [PANEL];
+  const res = await handleSecondStep(preflight(PANEL), world.deps);
+  strictEqual(res.status, 204);
+  strictEqual(res.headers.get("Access-Control-Allow-Origin"), PANEL);
+  ok(res.headers.get("Access-Control-Allow-Methods")?.includes("POST"));
+  ok(res.headers.get("Access-Control-Allow-Headers")?.includes("authorization"));
+  ok(res.headers.get("Vary")?.includes("Origin"));
+  deepStrictEqual(world.authCalls, []);
+});
+
+Deno.test("CORS: OPTIONS from another origin, or with no list, gets no CORS header", async () => {
+  const world = fakeWorld();
+  world.deps.allowedOrigins = [PANEL];
+  const other = await handleSecondStep(preflight("https://outro.example"), world.deps);
+  strictEqual(other.status, 204);
+  strictEqual(other.headers.get("Access-Control-Allow-Origin"), null);
+  strictEqual(other.headers.get("Access-Control-Allow-Methods"), null);
+  world.deps.allowedOrigins = [];
+  const empty = await handleSecondStep(preflight(PANEL), world.deps);
+  strictEqual(empty.headers.get("Access-Control-Allow-Origin"), null);
+});
+
+Deno.test("CORS: a POST from the panel carries its origin; from another, none", async () => {
+  const world = fakeWorld();
+  world.deps.allowedOrigins = [PANEL];
+  const request = post("verify", verifyBody(RIGHT));
+  request.headers.set("Origin", PANEL);
+  const res = await handleSecondStep(request, world.deps);
+  strictEqual(res.status, 200);
+  strictEqual(res.headers.get("Access-Control-Allow-Origin"), PANEL);
+  strictEqual(res.headers.get("Content-Type"), "application/json");
+  const other = post("verify", verifyBody("000000"));
+  other.headers.set("Origin", "https://outro.example");
+  const refused = await handleSecondStep(other, world.deps);
+  strictEqual(refused.status, 409);
+  strictEqual(refused.headers.get("Access-Control-Allow-Origin"), null);
+});
+
+Deno.test("CORS: the list takes exact origins only, never * nor a pattern", () => {
+  deepStrictEqual(
+    parseAllowedOrigins(` ${PANEL}/ ,*, https://*.pages.dev,,https://negocios.horelia.com.br `),
+    [PANEL, "https://negocios.horelia.com.br"],
+  );
+  deepStrictEqual(parseAllowedOrigins(undefined), []);
+  deepStrictEqual(parseAllowedOrigins(""), []);
 });
