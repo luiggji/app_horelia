@@ -36,6 +36,11 @@
 //   is, resets her second factor. The database decides, with the token of
 //   the caller, whether she is an admin with the second step done.
 //
+// - CORS: the panel on the web calls the function from the browser. Only the
+//   origins of NEGOCIOS_ALLOWED_ORIGINS (a list split by commas, exact
+//   origins, never "*") get Access-Control-Allow-Origin; with the list empty,
+//   no browser origin is taken. OPTIONS answers 204.
+//
 // Nothing of the person goes to the log or to Sentry: no code, e-mail,
 // account id, factor id nor token; only the route and a short code.
 import { z } from "zod";
@@ -118,6 +123,8 @@ export interface SecondStepDeps {
   /** SUPABASE_URL and the service role, for deleting factors; undefined when missing. */
   project?: ProjectConfig;
   fetch: typeof fetch;
+  /** The browser origins of the panel (NEGOCIOS_ALLOWED_ORIGINS); none when empty. */
+  allowedOrigins?: readonly string[];
   /** Milliseconds since the epoch; a fake clock in the tests. */
   now?: () => number;
   reporter?: Reporter;
@@ -144,7 +151,44 @@ export const LOCKED = "second_step_locked";
 /** The code was already used to open a session (finding M2). */
 export const ALREADY_USED = "code_already_used";
 
+/** The origins of NEGOCIOS_ALLOWED_ORIGINS: exact, with no "*" and no trailing slash. */
+export function parseAllowedOrigins(raw: string | undefined): string[] {
+  return (raw ?? "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter((origin) => /^https?:\/\/[^\s/*]+$/.test(origin));
+}
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-region",
+  "Access-Control-Max-Age": "600",
+};
+
+/** The origin of the request when it is one of the panel, or undefined. */
+function allowedOrigin(req: Request, deps: SecondStepDeps): string | undefined {
+  const origin = req.headers.get("Origin");
+  return origin && (deps.allowedOrigins ?? []).includes(origin) ? origin : undefined;
+}
+
+/** The answer, with the CORS headers when the origin is one of the panel. */
+function withCors(response: Response, origin: string | undefined): Response {
+  const headers = new Headers(response.headers);
+  headers.append("Vary", "Origin");
+  if (origin) {
+    headers.set("Access-Control-Allow-Origin", origin);
+    for (const [name, value] of Object.entries(CORS_HEADERS)) {
+      headers.set(name, value);
+    }
+  }
+  return new Response(response.body, { status: response.status, headers });
+}
+
 export async function handleSecondStep(req: Request, deps: SecondStepDeps): Promise<Response> {
+  const origin = allowedOrigin(req, deps);
+  if (req.method === "OPTIONS") {
+    return withCors(new Response(null, { status: 204 }), origin);
+  }
   const reporter = deps.reporter ?? noopReporter;
   let response: Response;
   try {
@@ -155,7 +199,7 @@ export async function handleSecondStep(req: Request, deps: SecondStepDeps): Prom
     response = errorResponse(500, "unexpected");
   }
   await reporter.flush();
-  return response;
+  return withCors(response, origin);
 }
 
 async function route(req: Request, deps: SecondStepDeps, reporter: Reporter): Promise<Response> {

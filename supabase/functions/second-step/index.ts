@@ -6,6 +6,7 @@ import { createReporter } from "../_shared/sentry.ts";
 import {
   type AuthAnswer,
   handleSecondStep,
+  parseAllowedOrigins,
   type ResetRequest,
   type SecondStepStore,
   type UserAuth,
@@ -14,6 +15,7 @@ import {
 const url = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const allowedOrigins = parseAllowedOrigins(Deno.env.get("NEGOCIOS_ALLOWED_ORIGINS"));
 
 /** One call of the Auth API with the token of the person (never the service role). */
 async function authCall<T>(token: string, path: string, body?: unknown): Promise<AuthAnswer<T>> {
@@ -176,6 +178,7 @@ Deno.serve((req) =>
     store: store(),
     auth,
     project: url && serviceRoleKey ? { url, serviceRoleKey } : undefined,
+    allowedOrigins,
     fetch,
     reporter: createReporter({
       dsn: Deno.env.get("SENTRY_DSN"),
