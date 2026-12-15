@@ -3,6 +3,7 @@
 // e-mail, account id, factor id nor token ever leaves.
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import {
+  ALREADY_USED,
   type AuthAnswer,
   BEFORE_THE_CHECK,
   handleSecondStep,
@@ -63,6 +64,7 @@ function fakeWorld(options: {
   const sessions: Array<[string, string]> = [];
   const authCalls: string[] = [];
   const adminCalls: string[] = [];
+  const usedSteps = new Map<string, number>();
   let factors = [FACTOR];
   let request = options.resetRequest ??
     { state: "pending", profileId: USER, reason: "Identidade conferida pelo WhatsApp" };
@@ -97,6 +99,16 @@ function fakeWorld(options: {
           if (attempts.failures < 5) attempts.lockedUntil = null;
         }
         return Promise.resolve();
+      },
+      // As private.use_second_step_code: the step of 30 s per person and
+      // factor; the same step or the one before it is refused.
+      useCode(profileId, factorId) {
+        const key = `${profileId}/${factorId}`;
+        const step = Math.floor(now / 30_000);
+        const last = usedSteps.get(key);
+        if (last !== undefined && last >= step - 1) return Promise.resolve(false);
+        usedSteps.set(key, step);
+        return Promise.resolve(true);
       },
       clearAttempts() {
         attempts.failures = 0;
@@ -660,4 +672,57 @@ Deno.test("the log never carries a code, an id or a token", async () => {
     ok(!logged.includes(secret), `the log must not carry ${secret}`);
   }
   ok(logged.includes("second_step_verify") && logged.includes(INVALID));
+});
+
+// ---------------------------------------------------------------------------
+// Finding M2 of the audit F105: a code opens one session only.
+// ---------------------------------------------------------------------------
+
+const OTHER_SESSION_TOKEN = jwt({
+  sub: "user",
+  session_id: "5e550000-0000-4000-8000-000000000002",
+  aal: "aal1",
+});
+
+Deno.test("verify (M2): the same code a second time is refused, counted, and marks nothing", async () => {
+  const world = fakeWorld();
+  const auth = world.deps.auth;
+  // Auth takes the second session too, as it does inside its window.
+  world.deps.auth = {
+    ...auth,
+    user: (token) => auth.user(token === OTHER_SESSION_TOKEN ? TOKEN : token),
+    challenge: (_token, factorId) => auth.challenge(TOKEN, factorId),
+  };
+  const first = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  strictEqual(first.status, 200);
+  world.advance(10_000);
+  const second = await answer(
+    await handleSecondStep(post("verify", verifyBody(RIGHT), OTHER_SESSION_TOKEN), world.deps),
+  );
+  deepStrictEqual(second, { status: 409, body: { code: ALREADY_USED, locked_until: null } });
+  deepStrictEqual(world.sessions, [[USER, SESSION_ID]]);
+  strictEqual(world.attempts.failures, 1);
+});
+
+Deno.test("verify (M2): in the next step the step before is still refused; two later, it passes", async () => {
+  const world = fakeWorld();
+  world.advance(30_000 - (T0 % 30_000) + 1_000);
+  strictEqual((await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps)).status, 200);
+  world.advance(30_000);
+  const next = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(next, { status: 409, body: { code: ALREADY_USED, locked_until: null } });
+  world.advance(30_000);
+  strictEqual((await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps)).status, 200);
+  strictEqual(world.sessions.length, 2);
+  strictEqual(world.attempts.failures, 0);
+});
+
+Deno.test("verify (M2): a used code that is the fifth try in a row answers the lock", async () => {
+  const world = fakeWorld();
+  strictEqual((await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps)).status, 200);
+  world.attempts.failures = 4;
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  strictEqual(res.status, 409);
+  strictEqual(res.body.code, LOCKED);
+  strictEqual(res.body.locked_until, new Date(T0 + 15 * MINUTE).toISOString());
 });
