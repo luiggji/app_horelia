@@ -504,7 +504,7 @@ class _Bridge {
     }
   }
 
-  /// `catalog.dart import --submit` of the example sheet, as the admin: its
+  /// `catalog.dart import` of the example sheet, as the admin: its
   /// question for the code is answered with the one Mailpit gets.
   Future<void> _runImport() async {
     final (url, key) = _sampleProject();
@@ -523,7 +523,6 @@ class _Bridge {
         'test/fixtures/demonstracao.xlsx',
         '--photos',
         '../../apps/cliente/assets/demo',
-        '--submit',
       ],
       workingDirectory: 'tools/catalog_import',
       environment: {
@@ -611,6 +610,12 @@ where u.email = '$_sampleAdmin' and r.role = 'admin' and r.revoked_at is null;
 /// three salons of the sheet.
 final String _samplePublishSql =
     '''
+-- Since spec 010 the tool imports drafts, and only the owner sends a salon
+-- to the review and puts it in the search, from Horélia Negócios. The
+-- example salons have no owner, so on the local stack the bridge does both
+-- as postgres; the approval stays with the admin.
+update public.establishments set status = 'pending_review'
+where slug in ($_sampleSlugList) and status = 'draft';
 select set_config(
   'request.jwt.claims',
   json_build_object('sub', u.id, 'role', 'authenticated')::text,
@@ -619,9 +624,10 @@ select set_config(
 set local role authenticated;
 select public.approve_establishment(e.id) from public.establishments e
 where e.slug in ($_sampleSlugList) and e.status = 'pending_review';
-select public.admin_set_listed(e.id, true, 'Confirmado pela dona (E2E)')
-from public.establishments e
-where e.slug in ($_sampleSlugList) and not e.listed;
+-- And only the owner puts it in the search (spec 010): here as postgres.
+reset role;
+update public.establishments set listed = true
+where slug in ($_sampleSlugList) and status = 'approved' and not listed;
 ''';
 
 // The seed (supabase/seed.sql): Studio Bela Flor, Marina, "Corte feminino".
