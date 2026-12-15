@@ -37,6 +37,18 @@ emulador (`bash tools/e2e/run.sh E7`; `E72` roda um só):
 | `e73_new_version_test.dart` | E73 (US-107) | com o build 7 (`--dart-define=NEGOCIOS_BUILD=7`, só neste cenário), o `version.json` responde o build 8: a faixa da versão nova aparece, nada recarrega sozinho, e "Atualizar" volta para a mesma tela com o que ela digitou |
 | `e74_browser_notices_test.dart` | E74 (US-107) | a dona liga os avisos do navegador; a cliente do seed marca pelo app; o aviso não aparece com a agenda aberta e aparece com "Avisos" na tela, com o dia, a hora e o serviço, sem nome |
 
+E mais um no emulador, o E75 (US7, SC-010), em `e75_turnstile_test.dart`: com a chave de
+teste do Turnstile que sempre falha, a tela diz que não deu para confirmar e nenhum código é
+pedido (nada chega ao Mailpit); com a que sempre passa, ela entra como antes. Roda por último
+e sozinho (`bash tools/e2e/run.sh E75`, ou dentro do `E7`), porque os outros cenários pedem o
+código sem token. O `run.sh` reinicia a pilha com `SUPABASE_AUTH_CAPTCHA_ENABLED=true` (a
+chave secreta de teste do `config.toml`, que sempre passa; nunca uma chave real), serve a
+pasta `apps/negocios/web` em `127.0.0.1:54398` (o emulador chega em
+`10.0.2.2:54398/turnstile.html`, o `TURNSTILE_PAGE_URL` do `config/e2e.json` do app da
+cliente) e, no fim, reinicia a pilha sem o CAPTCHA. Os dados ficam. Precisa alcançar
+`challenges.cloudflare.com`: o widget vem de lá, e o Auth pergunta ao Cloudflare se o token
+vale.
+
 O que eles precisam, além da pilha e da ponte:
 
 - **Chrome e `chromedriver`** da mesma versão principal (`CHROMEWEBDRIVER` aponta a pasta),
@@ -166,14 +178,16 @@ Precisa de Docker, de um emulador Android ligado e do `patrol_cli` 4.10.0
 2. `dart run tools/e2e/bridge.dart` num terminal à parte;
 3. `config/e2e.json` nos dois apps, como o passo "Write config/e2e.json" do `e2e.yml`:
    o `SUPABASE_URL` e o `E2E_BRIDGE_URL` com `10.0.2.2` no app da cliente e
-   `127.0.0.1` no Negócios, a chave publicável do `npx supabase status` e
-   `HORELIA_REAL_DATA: true`;
+   `127.0.0.1` no Negócios, a chave publicável do `npx supabase status`,
+   `HORELIA_REAL_DATA: true` e, no app da cliente, o
+   `TURNSTILE_PAGE_URL: http://10.0.2.2:54398/turnstile.html` do E75;
 4. um cenário, direto no Patrol: `cd apps/cliente && patrol test --flavor dev --dart-define-from-file=config/e2e.json --target integration_test/e1_guest_test.dart`;
 5. um cenário com o vigia de tempo e o resumo: `bash tools/e2e/run.sh e4_saved_session`
    (roda os arquivos cujo nome contém o filtro; `e24_e25`, `e44`, `e62` e `e63` rodam os pares
    com o Chrome). Um número de cenário em maiúscula escolhe cenários, não texto: `E62` roda só
    o E62, e `E6` roda do E60 ao E69 (nunca o E6 do Patrol). `bash tools/e2e/run.sh E6` roda os
-   quatro da spec 008, e `bash tools/e2e/run.sh E7` os cinco da spec 010 (E70 a E74);
+   quatro da spec 008, e `bash tools/e2e/run.sh E7` os seis da spec 010 (E70 a E74 no Chrome
+   e o E75 no emulador, com o CAPTCHA);
 6. tudo, como o CI: `bash tools/e2e/run.sh`.
 
 O Chrome do E24, do E25, do E44, do E50 ao E63 e do E70 ao E74 precisa de um `chromedriver` da mesma versão principal dele
