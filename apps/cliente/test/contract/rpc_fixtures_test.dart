@@ -732,6 +732,34 @@ void main() {
       expect(some.upcomingAppointments, raw['upcoming_appointments']);
     });
 
+    test('the summary of the deletion of an account with salon access '
+        '(spec 010) reads as the client app knows it', () {
+      final raw =
+          _fixture('get_account_deletion_summary.access')!
+              as Map<String, dynamic>;
+      final summary = AccountMapper.deletionSummaryOf(
+        raw,
+        email: 'cliente@email.com',
+      );
+      expect(summary.firstName, raw['first_name']);
+      expect(summary.upcomingAppointments, raw['upcoming_appointments']);
+      expect(summary.pushDevices, raw['push_devices']);
+      expect(summary.blockingEstablishments, raw['blocking_establishments']);
+      expect(summary.draftsToClose, raw['drafts_to_close']);
+      // The keys of spec 010 the client app does not show yet (the second
+      // factor, the salon profiles, the browser notices and the kept
+      // invitations) are there, and left alone by the mapper.
+      expect(
+        raw.keys,
+        containsAll(<String>[
+          'second_factor',
+          'staff_profiles',
+          'web_push_devices',
+          'kept_invitations',
+        ]),
+      );
+    });
+
     test('claim_store_review_prompt answers yes or no', () {
       expect(_fixture('claim_store_review_prompt'), isTrue);
       expect(_fixture('claim_store_review_prompt.false'), isFalse);
