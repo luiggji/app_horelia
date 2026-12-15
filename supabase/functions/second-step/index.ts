@@ -7,9 +7,6 @@ import {
   type AuthAnswer,
   handleSecondStep,
   parseAllowedOrigins,
-  readAttemptClaim,
-  readResetRequest,
-  readYes,
   type ResetRequest,
   type SecondStepStore,
   type UserAuth,
@@ -79,7 +76,11 @@ function store(): SecondStepStore {
       if (error) {
         throw new Error("claim_failed");
       }
-      return readAttemptClaim(data);
+      const row = data as { allowed?: unknown; locked_until?: unknown } | null;
+      return {
+        allowed: row?.allowed === true,
+        lockedUntil: typeof row?.locked_until === "string" ? row.locked_until : null,
+      };
     },
     async releaseAttempt(profileId) {
       const { error } = await client.rpc("release_second_step_attempt", {
@@ -97,7 +98,7 @@ function store(): SecondStepStore {
       if (error) {
         throw new Error("use_code_failed");
       }
-      return readYes(data);
+      return data === true;
     },
     async clearAttempts(profileId) {
       const { error } = await client.rpc("record_second_step_attempt", {
@@ -125,7 +126,7 @@ function store(): SecondStepStore {
       if (error) {
         throw new Error("recovery_failed");
       }
-      return readYes(data);
+      return data === true;
     },
     async resetSecondFactor(profileId, reason, actor) {
       const { error } = await client.rpc("reset_second_factor", {
@@ -147,7 +148,27 @@ function store(): SecondStepStore {
       const { data, error } = await caller.rpc("get_second_factor_reset_request", {
         p_request_id: requestId,
       });
-      return readResetRequest(data, error);
+      if (error) {
+        if (error.code === "42501") {
+          return { state: "forbidden" };
+        }
+        if (error.code === "P0002") {
+          return { state: "not_found" };
+        }
+        throw new Error("reset_request_failed");
+      }
+      const row = data as { state?: unknown; profile_id?: unknown; reason?: unknown } | null;
+      if (row?.state === "done") {
+        return { state: "done" };
+      }
+      if (row?.state === "pending" && typeof row.profile_id === "string") {
+        return {
+          state: "pending",
+          profileId: row.profile_id,
+          reason: typeof row.reason === "string" ? row.reason : "admin",
+        };
+      }
+      return { state: "not_found" };
     },
   };
 }

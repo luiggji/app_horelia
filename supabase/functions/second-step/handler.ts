@@ -184,57 +184,6 @@ function withCors(response: Response, origin: string | undefined): Response {
   return new Response(response.body, { status: response.status, headers });
 }
 
-// ---------------------------------------------------------------------------
-// The reading of the answers of the database (contracts/rpc.md), apart from
-// the Supabase client of index.ts so the example answers of
-// supabase/tests/fixtures/rpc test it.
-// ---------------------------------------------------------------------------
-
-/** claim_second_step_attempt: `{allowed, locked_until}`; anything else is no try. */
-export function readAttemptClaim(data: unknown): AttemptClaim {
-  const row = data as { allowed?: unknown; locked_until?: unknown } | null;
-  return {
-    allowed: row?.allowed === true,
-    lockedUntil: typeof row?.locked_until === "string" ? row.locked_until : null,
-  };
-}
-
-/** use_recovery_code and use_second_step_code: only `true` is yes. */
-export function readYes(data: unknown): boolean {
-  return data === true;
-}
-
-/**
- * get_second_factor_reset_request, read with the token of the caller: the
- * row, or the refusal by its SQLSTATE. Any other error throws.
- */
-export function readResetRequest(
-  data: unknown,
-  error: { code?: string } | null,
-): ResetRequest {
-  if (error) {
-    if (error.code === "42501") {
-      return { state: "forbidden" };
-    }
-    if (error.code === "P0002") {
-      return { state: "not_found" };
-    }
-    throw new Error("reset_request_failed");
-  }
-  const row = data as { state?: unknown; profile_id?: unknown; reason?: unknown } | null;
-  if (row?.state === "done") {
-    return { state: "done" };
-  }
-  if (row?.state === "pending" && typeof row.profile_id === "string") {
-    return {
-      state: "pending",
-      profileId: row.profile_id,
-      reason: typeof row.reason === "string" ? row.reason : "admin",
-    };
-  }
-  return { state: "not_found" };
-}
-
 export async function handleSecondStep(req: Request, deps: SecondStepDeps): Promise<Response> {
   const origin = allowedOrigin(req, deps);
   if (req.method === "OPTIONS") {
