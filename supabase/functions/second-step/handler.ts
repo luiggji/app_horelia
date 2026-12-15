@@ -8,8 +8,10 @@
 //   R-N5: calls at the same time cannot all pass a lock not yet written);
 //   then `challenge` and `verify` of Auth go with the token of the person
 //   (never the service role), so the session that comes back is hers, at
-//   aal2. A right code clears the count; a call Auth refuses for another
-//   reason gives its try back. The factor may be one she has just created
+//   aal2. A right code clears the count; a refusal of `challenge`, or of
+//   `verify` with an error Auth answers before it checks the code
+//   (BEFORE_THE_CHECK, note R-N7), gives its try back; any other answer
+//   counts. The factor may be one she has just created
 //   (its first check), or one already verified.
 // - POST /recover {code}: a recovery code. Same claim and count; a code that
 //   matches is spent, and the factors of the person leave Auth (she creates
@@ -45,7 +47,10 @@ export interface SecondStepStore {
    * (UTC ISO), or null.
    */
   claimAttempt(profileId: string): Promise<AttemptClaim>;
-  /** public.release_second_step_attempt: gives back a try that checked no code. */
+  /**
+   * public.release_second_step_attempt: gives back a try that checked no
+   * code (a refused challenge, or BEFORE_THE_CHECK).
+   */
   releaseAttempt(profileId: string): Promise<void>;
   /** public.record_second_step_attempt with p_ok true: a right code clears the count. */
   clearAttempts(profileId: string): Promise<void>;
@@ -289,13 +294,13 @@ async function verify(
   }
   const verified = await deps.auth.verify(token, factorId, challenge.body.id, code);
   if (!verified.ok) {
-    if (verified.errorCode === "mfa_verification_failed") {
-      // Already counted by the claim.
-      logEvent("second_step_verify", { code: INVALID });
-      return refused(claimed.lockIfWrong);
+    if (isBeforeTheCheck(verified)) {
+      await deps.store.releaseAttempt(profileId);
+      return authRefusal("verify", "verify", verified, reporter);
     }
-    await deps.store.releaseAttempt(profileId);
-    return authRefusal("verify", "verify", verified, reporter);
+    // Already counted by the claim (note R-N7): a wrong code, or any answer
+    // that may have come after Auth checked it.
+    return countedRefusal(verified, claimed.lockIfWrong, reporter);
   }
   await deps.store.clearAttempts(profileId);
   // Auth keeps the session of the token on verify (same session_id, now at
@@ -387,9 +392,64 @@ async function adminReset(
 }
 
 /**
- * A refusal of Auth that is not a wrong code: a factor that is not the
- * person's (400), too many calls (429) or Auth down (503). None counts as
- * an attempt: the caller gives the claimed try back first.
+ * The `error_code`s of `POST /factors/{id}/verify` that Auth answers before
+ * it checks the code (note R-N7): the request, the token, the factor, the
+ * challenge and its age, the IP and the rate limit are all checked first.
+ * Only these give the claimed try back. Any other answer, a new or renamed
+ * code of a later version of Auth among them, counts as a try: a lock that
+ * counts one try too many is safer than one that stops counting.
+ */
+export const BEFORE_THE_CHECK: ReadonlySet<string> = new Set([
+  "bad_json",
+  "validation_failed",
+  "no_authorization",
+  "bad_jwt",
+  "session_not_found",
+  "mfa_factor_not_found",
+  "mfa_challenge_expired",
+  "mfa_ip_address_mismatch",
+  "mfa_totp_verify_not_enabled",
+  "over_request_rate_limit",
+]);
+
+function isBeforeTheCheck(answer: { errorCode?: string }): boolean {
+  return answer.errorCode !== undefined && BEFORE_THE_CHECK.has(answer.errorCode);
+}
+
+/**
+ * A refusal of `verify` that counted as a try. A wrong code (or a 4xx Auth
+ * did not name before the check) answers 409 like a wrong code. Auth down
+ * or an answer that never came answers 503, unless this try put the lock:
+ * then the lock, so the person knows to wait. Anything but the known wrong
+ * code goes to Sentry, with no data of the person.
+ */
+function countedRefusal(
+  answer: { status: number; errorCode?: string },
+  lockIfWrong: string | null,
+  reporter: Reporter,
+): Response {
+  const wrongCode = answer.errorCode === "mfa_verification_failed";
+  if (!wrongCode) {
+    const code = answer.status === 0
+      ? "auth_network_counted"
+      : answer.status >= 500
+      ? "auth_5xx_counted"
+      : "auth_unknown_counted";
+    logEvent("second_step_verify", { code });
+    reporter.reportFailure({ fn: FN, step: "verify_verify", code });
+    if (!lockIfWrong && (answer.status === 0 || answer.status >= 500)) {
+      return errorResponse(503, "auth_unavailable");
+    }
+  }
+  logEvent("second_step_verify", { code: lockIfWrong ? LOCKED : INVALID });
+  return refused(lockIfWrong);
+}
+
+/**
+ * A refusal of Auth that checked no code: a refused challenge, or a
+ * refusal of verify in BEFORE_THE_CHECK (a factor that is not the person's,
+ * too many calls, a challenge expired). None counts as an attempt: the
+ * caller gives the claimed try back first.
  */
 function authRefusal(
   step: string,
