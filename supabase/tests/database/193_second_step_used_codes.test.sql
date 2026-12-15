@@ -6,7 +6,7 @@
 -- it; the rows live for minutes and go with the factor and the account.
 begin;
 
-select plan(36);
+select plan(45);
 
 select tests.create_user('marta@passo.test', 'Marta Souza', '19300000-0000-4000-8000-000000000001');
 select tests.create_user('julia@passo.test', 'Júlia Lima', '19300000-0000-4000-8000-000000000002');
@@ -161,15 +161,30 @@ insert into v values
   ('s_none', '193e0000-0000-4000-8000-000000000003');
 select tests.create_user('lia@passo.test', 'Lia Prado', pg_temp.v('lia'));
 
+select ok(
+  not exists (select 1 from private.second_factor_registrations where profile_id = pg_temp.v('marta')),
+  'checking a code registers no factor (F94: only the mark of a live session does)'
+);
+insert into auth.sessions (id, user_id, created_at, updated_at, aal, factor_id) values
+  (pg_temp.v('s_old'), pg_temp.v('marta'), now(), now(), 'aal2', pg_temp.v('f_marta'));
+set local role service_role;
+select lives_ok(
+  format('select public.record_second_step_session(%L, %L, %L)', pg_temp.v('marta'), pg_temp.v('s_old'), pg_temp.v('f_marta')),
+  'the mark of a live session with her only verified factor'
+);
+reset role;
 select is(
   (select factor_id from private.second_factor_registrations where profile_id = pg_temp.v('marta')),
-  pg_temp.v('f_marta'), 'her first factor checked by the function, her only verified one, is the factor of record'
+  pg_temp.v('f_marta'), 'registers it as the factor of record'
 );
 select ok(
   not has_table_privilege('service_role', 'private.second_factor_registrations', 'select')
     and not has_table_privilege('authenticated', 'private.second_factor_registrations', 'select')
     and not has_table_privilege('service_role', 'private.second_factor_registrations', 'insert')
-    and not has_function_privilege('service_role', 'private.second_factor_of_record(uuid, uuid)', 'execute')
+    and not has_function_privilege('service_role', 'private.second_factor_of_record(uuid, uuid, boolean)', 'execute')
+    and has_function_privilege('service_role', 'public.record_second_step_session(uuid, uuid, uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'public.record_second_step_session(uuid, uuid, uuid)', 'execute')
+    and not has_function_privilege('anon', 'public.record_second_step_session(uuid, uuid, uuid)', 'execute')
     and (select relrowsecurity from pg_class where oid = 'private.second_factor_registrations'::regclass),
   'no role of the API reads or writes the factor of record'
 );
@@ -183,16 +198,19 @@ select throws_ok(
   'P0001', 'factor_not_registered', 'a factor created afterwards is refused'
 );
 insert into auth.sessions (id, user_id, created_at, updated_at, aal, factor_id) values
-  (pg_temp.v('s_old'), pg_temp.v('marta'), now(), now(), 'aal2', pg_temp.v('f_marta')),
   (pg_temp.v('s_new'), pg_temp.v('marta'), now(), now(), 'aal2', pg_temp.v('f_new')),
   (pg_temp.v('s_none'), pg_temp.v('marta'), now(), now(), 'aal1', null);
 set local role service_role;
 select throws_ok(
-  format('select public.record_second_step_session(%L, %L)', pg_temp.v('marta'), pg_temp.v('s_new')),
+  format('select public.record_second_step_session(%L, %L, %L)', pg_temp.v('marta'), pg_temp.v('s_new'), pg_temp.v('f_new')),
   'P0001', 'factor_not_registered', 'and its session gets no mark'
 );
+select throws_ok(
+  format('select public.record_second_step_session(%L, %L, %L)', pg_temp.v('marta'), pg_temp.v('s_old'), pg_temp.v('f_new')),
+  'P0001', 'factor_not_registered', 'nor a session Auth keeps on the factor of record, when the code was of the other'
+);
 select lives_ok(
-  format('select public.record_second_step_session(%L, %L)', pg_temp.v('marta'), pg_temp.v('s_old')),
+  format('select public.record_second_step_session(%L, %L, %L)', pg_temp.v('marta'), pg_temp.v('s_old'), pg_temp.v('f_marta')),
   'a session of the factor of record gets the mark'
 );
 select throws_ok(
@@ -217,11 +235,45 @@ select ok(
     and not exists (select 1 from private.second_step_sessions where profile_id = pg_temp.v('marta')),
   'the reset removes the factor of record and the marks'
 );
+select ok(
+  (select signed_out_at from private.account_sign_outs where profile_id = pg_temp.v('marta')) is not null
+    and not exists (select 1 from auth.sessions where user_id = pg_temp.v('marta')),
+  'and signs her out everywhere, in the panel and in Auth'
+);
 select is(private.use_second_step_code(pg_temp.v('marta'), pg_temp.v('f_new')), true,
-  'after it, her factor checked by the function becomes the factor of record');
+  'after it, a code of her only factor is taken');
+set local role service_role;
+select throws_ok(
+  format('select public.record_second_step_session(%L, %L, %L)', pg_temp.v('marta'), pg_temp.v('s_new'), pg_temp.v('f_new')),
+  'P0002', 'not_found', 'her sessions born before the reset are gone from Auth'
+);
+reset role;
+-- One that Auth still had (born before the reset) is ended all the same.
+insert into auth.sessions (id, user_id, created_at, updated_at, aal, factor_id)
+values (pg_temp.v('s_new'), pg_temp.v('marta'), now(), now(), 'aal2', pg_temp.v('f_new'));
+set local role service_role;
+select throws_ok(
+  format('select public.record_second_step_session(%L, %L, %L)', pg_temp.v('marta'), pg_temp.v('s_new'), pg_temp.v('f_new')),
+  'P0001', 'session_ended', 'a session born before the reset cannot register it'
+);
+reset role;
+select ok(
+  not exists (select 1 from private.second_factor_registrations where profile_id = pg_temp.v('marta'))
+    and not exists (select 1 from private.second_step_sessions where profile_id = pg_temp.v('marta')),
+  'nothing registered, nothing marked'
+);
+insert into v values ('s_after', '193e0000-0000-4000-8000-000000000004');
+insert into auth.sessions (id, user_id, created_at, updated_at, aal, factor_id)
+values (pg_temp.v('s_after'), pg_temp.v('marta'), clock_timestamp(), clock_timestamp(), 'aal2', pg_temp.v('f_new'));
+set local role service_role;
+select lives_ok(
+  format('select public.record_second_step_session(%L, %L, %L)', pg_temp.v('marta'), pg_temp.v('s_after'), pg_temp.v('f_new')),
+  'a session born after the reset gets the mark'
+);
+reset role;
 select is(
   (select factor_id from private.second_factor_registrations where profile_id = pg_temp.v('marta')),
-  pg_temp.v('f_new'), 'the new one'
+  pg_temp.v('f_new'), 'and her factor becomes the factor of record'
 );
 
 -- Two verified factors and no factor of record: nothing passes, nothing is chosen.
@@ -237,6 +289,15 @@ select ok(
   not exists (select 1 from private.second_factor_registrations where profile_id = pg_temp.v('lia')),
   'and none is chosen'
 );
+insert into v values ('s_lia', '193e0000-0000-4000-8000-000000000005');
+insert into auth.sessions (id, user_id, created_at, updated_at, aal, factor_id)
+values (pg_temp.v('s_lia'), pg_temp.v('lia'), now(), now(), 'aal2', pg_temp.v('f_lia1'));
+set local role service_role;
+select throws_ok(
+  format('select public.record_second_step_session(%L, %L)', pg_temp.v('lia'), pg_temp.v('s_lia')),
+  'P0001', 'factor_not_registered', 'the old signature never takes the factor Auth keeps on the session'
+);
+reset role;
 -- The rule of the migration for those who had factors: a row with no factor.
 insert into private.second_factor_registrations (profile_id, factor_id) values (pg_temp.v('lia'), null);
 delete from auth.mfa_factors where id = pg_temp.v('f_lia2');
