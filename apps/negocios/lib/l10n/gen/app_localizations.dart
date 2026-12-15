@@ -10935,6 +10935,12 @@ abstract class AppLocalizations {
   /// **'Muitas tentativas. Por segurança, espere alguns minutos e tente de novo.'**
   String get secondStepLockedNoTime;
 
+  /// NGW-31 and NGW-30: the code of the authenticator app already opened a session; she waits for the next one.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este código já foi usado. Espere o próximo aparecer no aplicativo.'**
+  String get secondStepCodeAlreadyUsed;
+
   /// NGW-17: what the list is, on a wide screen.
   ///
   /// In pt, this message translates to:

@@ -6856,6 +6856,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Muitas tentativas. Por segurança, espere alguns minutos e tente de novo.';
 
   @override
+  String get secondStepCodeAlreadyUsed =>
+      'Este código já foi usado. Espere o próximo aparecer no aplicativo.';
+
+  @override
   String get toDecideIntro =>
       'Horários marcados que ficaram com uma marca depois de uma mudança no salão. Eles continuam valendo até você decidir.';
 

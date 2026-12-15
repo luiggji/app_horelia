@@ -25,6 +25,10 @@ const ValidationFailure _wrongFromAuth = ValidationFailure(
   reason: ValidationReason.invalidCode,
 );
 
+const ConflictFailure _alreadyUsed = ConflictFailure(
+  code: NegociosConflictCodes.codeAlreadyUsed,
+);
+
 const ConflictFailure _lockedNoTime = ConflictFailure(
   code: ConflictCodes.secondStepLocked,
 );
@@ -86,6 +90,48 @@ void main() {
       failureLine(l10n, _lockedNoTime),
       'Muitas tentativas. Por segurança, espere alguns minutos e tente de '
       'novo.',
+    );
+  });
+
+  // Finding M2 of the audit: a code that already opened a session.
+  blocTest<VerifyViewModel, VerifyState>(
+    'asking: a code already used keeps the screen ready, with its sentence',
+    build: () {
+      when(() => repository.verify(any()))
+          .thenAnswer((_) async => const Failure(_alreadyUsed));
+      return VerifyViewModel(repository);
+    },
+    act: (viewModel) => viewModel.verify('123456'),
+    expect: () => const [
+      VerifyState.checking(VerifyMode.app),
+      VerifyState.ready(failure: _alreadyUsed),
+    ],
+  );
+
+  blocTest<EnrollViewModel, EnrollState>(
+    'creating: a code already used asks for the next one',
+    build: () {
+      when(repository.enroll)
+          .thenAnswer((_) async => const Success(_enrollment));
+      when(() => repository.confirm(any(), any()))
+          .thenAnswer((_) async => const Failure(_alreadyUsed));
+      return EnrollViewModel(repository);
+    },
+    act: (viewModel) async {
+      await viewModel.start();
+      await viewModel.confirm('123456');
+    },
+    skip: 2,
+    expect: () => const [
+      EnrollState.confirming(_enrollment),
+      EnrollState.scanning(_enrollment, failure: _alreadyUsed),
+    ],
+  );
+
+  test('a code already used has its sentence', () {
+    expect(
+      failureLine(l10n, _alreadyUsed),
+      'Este código já foi usado. Espere o próximo aparecer no aplicativo.',
     );
   });
 }
