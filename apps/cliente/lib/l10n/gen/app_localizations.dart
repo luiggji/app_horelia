@@ -4743,6 +4743,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{place} quer juntar o seu histórico de lá à sua conta. Toque para responder.'**
   String pushMergeRequest(String place);
+
+  /// Spec 010 (FR-030, ADR-0039): rótulo do botão "Receber código" enquanto a verificação de entrada (Turnstile) confere, antes de enviar o código.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conferindo…'**
+  String get entryCheckChecking;
+
+  /// Spec 010 (FR-030): a verificação de entrada não respondeu a tempo, deu erro ou foi recusada pelo servidor; nenhum código foi pedido.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não conseguimos confirmar agora. Tente de novo em instantes.'**
+  String get entryCheckFailed;
+
+  /// Spec 010 (FR-030): título da folha que mostra o desafio da verificação de entrada, quando ela pede algo à pessoa.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só um instante'**
+  String get entryCheckTitle;
+
+  /// Spec 010 (FR-030): texto da folha do desafio da verificação de entrada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirme que é você para receber o código.'**
+  String get entryCheckMessage;
+
+  /// Spec 010 (FR-030): rótulo do leitor de tela para a área da página da verificação, dentro da folha do desafio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificação de segurança'**
+  String get entryCheckFrameLabel;
+
+  /// Spec 010 (FR-030): botão que fecha a folha do desafio e volta ao e-mail, sem pedir o código.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get entryCheckCancel;
 }
 
 class _AppLocalizationsDelegate

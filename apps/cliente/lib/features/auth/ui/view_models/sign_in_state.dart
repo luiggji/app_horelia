@@ -5,7 +5,10 @@ import 'package:horelia_core/horelia_core.dart';
 part 'sign_in_state.freezed.dart';
 
 /// What the entry screen or its e-mail step is doing right now.
-enum SignInBusy { google, apple, email, guest }
+///
+/// [checking] is the entry check before the code is asked for ("Conferindo…",
+/// spec 010, FR-030); [email] is the request of the code itself.
+enum SignInBusy { google, apple, checking, email, guest }
 
 @freezed
 sealed class SignInState with _$SignInState {

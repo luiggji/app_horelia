@@ -8,6 +8,7 @@ import 'package:horelia_cliente/app/router/app_router.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_state.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/sign_in_view_model.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/auth_layout.dart';
+import 'package:horelia_cliente/features/auth/ui/widgets/entry_check_host.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/form_message.dart';
 import 'package:horelia_cliente/features/auth/ui/widgets/legal_text.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
@@ -16,14 +17,15 @@ import 'package:horelia_ui/horelia_ui.dart';
 
 /// "Continuar com e-mail" (CLI-03): the e-mail and "Receber código", which
 /// leads to the code screen (CLI-04). The other ways in stay on the entry
-/// screen under it.
+/// screen under it. The code is asked for after the entry check (spec 010,
+/// FR-030), hosted here.
 class EmailSignInView extends StatelessWidget {
   const EmailSignInView({super.key});
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<SignInViewModel>(),
-    child: const EmailSignInContent(),
+    child: const EntryCheckHost(child: EmailSignInContent()),
   );
 }
 
@@ -101,7 +103,10 @@ class _EmailSignInContentState extends State<EmailSignInContent> {
               ),
               const SizedBox(height: HoreliaSpacing.s16),
               HButton.primary(
-                label: l10n.signInSendCode,
+                label:
+                    state is SignInLoading && state.busy == SignInBusy.checking
+                    ? l10n.entryCheckChecking
+                    : l10n.signInSendCode,
                 loading: sending,
                 onPressed: sending
                     ? null

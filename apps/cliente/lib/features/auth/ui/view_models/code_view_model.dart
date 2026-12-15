@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
+import 'package:horelia_cliente/features/auth/domain/services/entry_check.dart';
 import 'package:horelia_cliente/features/auth/ui/view_models/code_state.dart';
 import 'package:horelia_core/horelia_core.dart';
 
@@ -14,11 +15,13 @@ class CodeViewModel extends Cubit<CodeState> {
     this._auth, {
     required this.email,
     this._analytics = const DisabledAnalytics(),
+    this._check = const NoEntryCheck(),
     this.resendAfter = EmailCodePolicy.resendInterval,
   }) : super(CodeState.initial(secondsToResend: resendAfter.inSeconds));
 
   final AuthRepository _auth;
   final Analytics _analytics;
+  final EntryCheck _check;
 
   static final RegExp _sixDigits = RegExp(r'^\d{6}$');
 
@@ -120,11 +123,24 @@ class CodeViewModel extends Cubit<CodeState> {
 
   /// Sends a new code and restarts the countdown. A second tap while it is
   /// on its way does nothing; a failure keeps the countdown where it was.
+  /// The new code also goes through the entry check (spec 010, FR-030).
   Future<void> resend() async {
     // Once the code went through the screen is leaving: no new code.
     if (_resending || state is CodeLoading || state is CodeSuccess) return;
     _resending = true;
-    final result = await _auth.requestEmailCode(email);
+    final Result<void> result;
+    switch (await _check.token()) {
+      case Success(value: final token?):
+        result = await _auth.requestEmailCode(email, captchaToken: token);
+      case Success():
+        result = await _auth.requestEmailCode(email);
+      // She closed the challenge: nothing changes.
+      case Failure(failure: ConflictFailure(code: EntryCheckCodes.cancelled)):
+        _resending = false;
+        return;
+      case Failure(:final failure):
+        result = Failure(failure);
+    }
     _resending = false;
     if (isClosed) return;
     switch (result) {
