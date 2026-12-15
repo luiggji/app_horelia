@@ -125,6 +125,14 @@ class _SignInBodyState extends State<_SignInBody> {
                   HAlert(message: l10n.sessionEndedNotice, announce: true),
                   const SizedBox(height: HoreliaSpacing.s24),
                 ],
+                if (state case SignInInitial(deviceNotReady: true)) ...[
+                  HAlert(
+                    tone: HAlertTone.warning,
+                    message: l10n.signInSharedDeviceFailed,
+                    announce: true,
+                  ),
+                  const SizedBox(height: HoreliaSpacing.s24),
+                ],
                 Semantics(
                   header: true,
                   child: Text(

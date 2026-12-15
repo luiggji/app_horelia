@@ -16,6 +16,7 @@ import 'package:horelia_negocios/features/access/ui/view_models/code_view_model.
 import 'package:horelia_negocios/features/access/ui/view_models/establishments_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/human_check_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/invitation_view_model.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/shared_device_notice.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_view_model.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,10 +46,12 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
     ..registerLazySingleton<InvitationsRepository>(
       () => InvitationsRepositoryImpl(getIt()),
     )
+    ..registerLazySingleton<SharedDeviceNotice>(SharedDeviceNotice.new)
     ..registerFactory<SignInViewModel>(
       () => SignInViewModel(
         getIt<AuthRepository>(),
         analytics: getIt(),
+        deviceNotice: getIt<SharedDeviceNotice>(),
         notice: getIt.isRegistered<EndedSessionNotice>()
             ? getIt<EndedSessionNotice>()
             : null,
@@ -62,16 +65,14 @@ void registerAccessFeature(GetIt getIt, {SupabaseClient? supabase}) {
         getIt<AuthRepository>(),
         email: email,
         analytics: getIt(),
+        afterSignIn: forgetCodeVerifier,
         // Spec 010 (FR-028): the session of the salon computer ends in 8
         // hours, counted by the database from here.
-        afterSignIn: () async {
-          await forgetCodeVerifier();
-          if (!getIt.isRegistered<SessionRepository>() ||
-              !getIt<SessionRepository>().sharedDevice) {
-            return;
-          }
-          await getIt<EstablishmentsRepository>().markSharedDevice();
-        },
+        session: getIt.isRegistered<SessionRepository>()
+            ? getIt<SessionRepository>()
+            : null,
+        salons: getIt<EstablishmentsRepository>(),
+        deviceNotice: getIt<SharedDeviceNotice>(),
       ),
     )
     ..registerFactoryParam<InvitationViewModel, String?, String?>(

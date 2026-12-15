@@ -4,7 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/features/access/domain/repositories/establishments_repository.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/code_state.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/shared_device_notice.dart';
+import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 
 /// The code step: checks the six digits as soon as the last one is typed and
 /// allows a new code after [resendAfter], the wait of the server (FR-010).
@@ -15,10 +18,22 @@ class CodeViewModel extends Cubit<CodeState> {
     this._analytics = const DisabledAnalytics(),
     this.resendAfter = EmailCodePolicy.resendInterval,
     this.afterSignIn,
+    this._session,
+    this._salons,
+    this._deviceNotice,
   }) : super(CodeState.initial(secondsToResend: resendAfter.inSeconds));
 
   final AuthRepository _auth;
   final Analytics _analytics;
+
+  /// Whether this sign-in is on the salon computer (spec 010, FR-028).
+  final SessionRepository? _session;
+
+  /// Marks the salon computer, so its session ends in 8 hours.
+  final EstablishmentsRepository? _salons;
+
+  /// Tells the sign-in why she was signed out.
+  final SharedDeviceNotice? _deviceNotice;
 
   /// Where the code went.
   final EmailAddress email;
@@ -26,8 +41,8 @@ class CodeViewModel extends Cubit<CodeState> {
   /// Wait before a new code can be asked.
   final Duration resendAfter;
 
-  /// What follows a right code before the screen moves on, such as marking
-  /// the salon computer (spec 010, FR-028). Its failure does not stop her.
+  /// What follows a right code before the screen moves on, such as
+  /// forgetting the PKCE verifier. Its failure does not stop her.
   final Future<void> Function()? afterSignIn;
 
   static final RegExp _sixDigits = RegExp(r'^\d{6}$');
@@ -69,8 +84,19 @@ class CodeViewModel extends Cubit<CodeState> {
     if (state is CodeLoading || state is CodeSuccess) return;
     if (!_sixDigits.hasMatch(code)) return;
     emit(CodeState.loading(secondsToResend: state.secondsToResend));
-    final result = await _auth.verifyEmailCode(email, code);
-    if (result is Success) await afterSignIn?.call();
+    final verified = await _auth.verifyEmailCode(email, code);
+    var result = verified;
+    if (verified is Success) {
+      await afterSignIn?.call();
+      final marked = await _markSharedDevice();
+      if (marked case Failure(:final failure)) {
+        // Without the mark the session of the salon computer would not end
+        // in 8 hours (FR-028): she enters again, told why.
+        _deviceNotice?.markFailed();
+        await _auth.signOut();
+        result = Failure(failure);
+      }
+    }
     if (isClosed) return;
     final left = state.secondsToResend;
     unawaited(switch (result) {
@@ -96,6 +122,21 @@ class CodeViewModel extends Cubit<CodeState> {
         secondsToResend: left,
       ),
     });
+  }
+
+  /// Marks the salon computer when this sign-in is on it, trying once
+  /// more when the first try fails.
+  Future<Result<void>> _markSharedDevice() async {
+    final salons = _salons;
+    if (salons == null || !(_session?.sharedDevice ?? false)) {
+      return const Success(null);
+    }
+    final first = await salons.markSharedDevice();
+    if (first is Success) return const Success(null);
+    return switch (await salons.markSharedDevice()) {
+      Success() => const Success(null),
+      Failure(:final failure) => Failure(failure),
+    };
   }
 
   /// Sends a new code and restarts the countdown. A failure keeps the

@@ -8,9 +8,12 @@ part 'sign_in_state.freezed.dart';
 sealed class SignInState with _$SignInState {
   /// Typing the e-mail. [sessionEnded]: the server ended her session (her
   /// account was refused), told once until she starts signing in
-  /// (spec 003, FR-024).
-  const factory SignInState.initial({@Default(false) bool sessionEnded}) =
-      SignInInitial;
+  /// (spec 003, FR-024). [deviceNotReady]: the salon computer could not be
+  /// marked after her code, so she was signed out (spec 010, FR-028).
+  const factory SignInState.initial({
+    @Default(false) bool sessionEnded,
+    @Default(false) bool deviceNotReady,
+  }) = SignInInitial;
 
   /// The e-mail is not valid (stays in the field).
   const factory SignInState.invalidEmail() = SignInInvalidEmail;
