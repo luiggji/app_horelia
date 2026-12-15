@@ -14,6 +14,12 @@ import {
 } from "./handler.ts";
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter } from "../_shared/sentry.ts";
+import resetRequestFixture from "../../tests/fixtures/rpc/get_second_factor_reset_request.json" with {
+  type: "json",
+};
+import useRecoveryCodeFixture from "../../tests/fixtures/rpc/use_recovery_code.json" with {
+  type: "json",
+};
 
 const SESSION_ID = "5e550000-0000-4000-8000-000000000001";
 const ADMIN_SESSION_ID = "5e550000-0000-4000-8000-00000000000d";
@@ -660,4 +666,51 @@ Deno.test("the log never carries a code, an id or a token", async () => {
     ok(!logged.includes(secret), `the log must not carry ${secret}`);
   }
   ok(logged.includes("second_step_verify") && logged.includes(INVALID));
+});
+
+// Spec 010, T054: the example answers of the database functions the
+// function reads (supabase/tests/fixtures/generate.sh). The reading of the
+// rows lives in index.ts, next to the Supabase client, so the test checks
+// the fields index.ts reads and drives the handler with what they become.
+
+Deno.test("contract: get_second_factor_reset_request answers state, profile_id and reason", async () => {
+  deepStrictEqual(Object.keys(resetRequestFixture).sort(), ["profile_id", "reason", "state"]);
+  strictEqual(resetRequestFixture.state, "pending");
+  strictEqual(typeof resetRequestFixture.profile_id, "string");
+  strictEqual(typeof resetRequestFixture.reason, "string");
+  // As index.ts reads a pending row.
+  const world = fakeWorld({
+    resetRequest: {
+      state: "pending",
+      profileId: resetRequestFixture.profile_id,
+      reason: resetRequestFixture.reason,
+    },
+  });
+  const res = await answer(
+    await handleSecondStep(
+      post("admin-reset", { request_id: REQUEST_ID }, ADMIN_TOKEN),
+      world.deps,
+    ),
+  );
+  deepStrictEqual(res, { status: 200, body: {} });
+  deepStrictEqual(world.resets, [[
+    resetRequestFixture.profile_id,
+    resetRequestFixture.reason,
+    ADMIN,
+  ]]);
+  ok(
+    world.adminCalls.includes(`GET /auth/v1/admin/users/${resetRequestFixture.profile_id}/factors`),
+  );
+});
+
+Deno.test("contract: use_recovery_code answers a plain boolean; false is a wrong code", async () => {
+  strictEqual(typeof useRecoveryCodeFixture, "boolean");
+  strictEqual(useRecoveryCodeFixture, false);
+  const world = fakeWorld();
+  // As index.ts reads it: only `true` spends the code.
+  world.deps.store.useRecoveryCode = () => Promise.resolve(useRecoveryCodeFixture === true);
+  const res = await answer(await handleSecondStep(post("recover", { code: RECOVERY }), world.deps));
+  deepStrictEqual(res, { status: 409, body: { code: INVALID, locked_until: null } });
+  strictEqual(world.resets.length, 0);
+  strictEqual(world.attempts.failures, 1, "the wrong code counts toward the lock");
 });

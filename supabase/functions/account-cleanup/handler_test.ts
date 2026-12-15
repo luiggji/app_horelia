@@ -17,6 +17,9 @@ import {
 import purgeFixture from "../../tests/fixtures/rpc/claim_review_media_purges.json" with {
   type: "json",
 };
+import secondFactorFixture from "../../tests/fixtures/rpc/claim_account_cleanups.second_factor.json" with {
+  type: "json",
+};
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter, type Reporter } from "../_shared/sentry.ts";
 
@@ -818,4 +821,51 @@ Deno.test("second factor: a failure of Auth fails the step, goes to Sentry, neve
     ok(!sent.includes(secret), `Sentry must not get ${secret}`);
   }
   ok(sent.includes("auth_5xx"));
+});
+
+// Spec 010, T054: the example answer of claim_account_cleanups with the
+// second factor pending (supabase/tests/fixtures/generate.sh). The generator
+// drops deletion_id and profile_id, which change on every run; the test puts
+// them back and the rest goes to the handler as the database wrote it.
+const CLEANUP_ROW_KEYS = [
+  "analytics_pending",
+  "apple_key_version",
+  "apple_pending",
+  "apple_refresh_token_ciphertext",
+  "deletion_id",
+  "profile_id",
+  "second_factor_pending",
+];
+
+Deno.test("contract: the example row of claim_account_cleanups has the fields of CleanupRow", () => {
+  strictEqual(secondFactorFixture.length, 1);
+  const fixture = secondFactorFixture[0];
+  deepStrictEqual(
+    [...Object.keys(fixture), "deletion_id", "profile_id"].sort(),
+    CLEANUP_ROW_KEYS,
+  );
+  strictEqual(fixture.second_factor_pending, true);
+  strictEqual(typeof fixture.analytics_pending, "boolean");
+  strictEqual(typeof fixture.apple_pending, "boolean");
+});
+
+Deno.test("contract: the example row runs the analytics and second factor steps to done", async () => {
+  const fixture: CleanupRow = {
+    ...(secondFactorFixture[0] as Omit<CleanupRow, "deletion_id" | "profile_id">),
+    deletion_id: "del-fixture",
+    profile_id: PROFILE_A,
+  };
+  const { deps, finished, calls } = fakeDeps([fixture], {
+    config: factorConfig(),
+    route: authRoute((method) =>
+      method === "GET" ? Response.json([{ id: FACTOR }]) : new Response(null, { status: 200 })
+    ),
+  });
+  const response = await handleCleanup(request(), deps);
+  deepStrictEqual(await response.json(), { processed: 1, failed: 0, purged: 0, purge_failed: 0 });
+  deepStrictEqual(finished.map((f) => [f.deletionId, f.step, f.outcome]), [
+    ["del-fixture", "analytics", "done"],
+    ["del-fixture", "second_factor", "done"],
+  ]);
+  ok(calls.some((c) => c.url.endsWith(`/auth/v1/admin/users/${PROFILE_A}/factors/${FACTOR}`)));
 });
