@@ -38,8 +38,10 @@ abstract class PlacePhoto with _$PlacePhoto {
 abstract class PlaceAddress with _$PlaceAddress {
   const factory PlaceAddress({
     required String neighborhood,
-    required double latitude,
-    required double longitude,
+
+    /// Null while the salon has no point on the map: no "Como chegar".
+    double? latitude,
+    double? longitude,
 
     /// Street and number: "Rua das Flores, 120". Null for a professional who
     /// only goes to the client (`home_service`, FR-047): her point is

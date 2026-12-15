@@ -435,21 +435,20 @@ class _PlaceContentState extends State<PlaceContent> {
     unawaited(openPlaceLink(context, slug: place.slug, url: url(value)));
   }
 
-  /// "Como chegar", or null without a street: a professional who only goes
-  /// to the client has no place to get to (FR-047).
-  VoidCallback? _directions(BuildContext context, Place place) =>
-      place.address.street == null
-      ? null
-      : () => unawaited(
-          openPlaceLink(
-            context,
-            slug: place.slug,
-            url: ExternalLinks.directions(
-              latitude: place.address.latitude,
-              longitude: place.address.longitude,
-            ),
-          ),
-        );
+  /// "Como chegar", or null without a street (a professional who only goes
+  /// to the client has no place to get to, FR-047) or without a point on
+  /// the map.
+  VoidCallback? _directions(BuildContext context, Place place) {
+    final PlaceAddress(:street, :latitude, :longitude) = place.address;
+    if (street == null || latitude == null || longitude == null) return null;
+    return () => unawaited(
+      openPlaceLink(
+        context,
+        slug: place.slug,
+        url: ExternalLinks.directions(latitude: latitude, longitude: longitude),
+      ),
+    );
+  }
 
   /// With services chosen, their summary and "Continuar" (CLI-20 seleção).
   /// Without, "Agendar" under Avaliações and Sobre; Serviços and Equipe

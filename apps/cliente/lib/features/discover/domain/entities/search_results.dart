@@ -27,6 +27,14 @@ abstract class SearchResults with _$SearchResults {
     /// are off (Q10a).
     @Default(true) bool locationKnown,
   }) = _SearchResults;
+
+  const SearchResults._();
+
+  /// The places with a point, the ones the map shows.
+  List<PlaceSummary> get mapPlaces => [
+    for (final place in places)
+      if (place.onMap) place,
+  ];
 }
 
 /// A service suggested while the client types (CLI-14).

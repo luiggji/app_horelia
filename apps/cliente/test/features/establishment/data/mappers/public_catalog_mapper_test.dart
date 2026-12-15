@@ -190,6 +190,23 @@ void main() {
       expect(place.hasServices, isFalse);
     });
 
+    test('a salon without a point on the map still reads (no way there)', () {
+      final json = placeJson()
+        ..['latitude'] = null
+        ..['longitude'] = null;
+      final place = mapper.place(PublicPlaceDto.fromJson(json));
+      final card = mapper.summary(PublicPlaceDto.fromJson(json));
+
+      expect(place.address.latitude, isNull);
+      expect(place.address.longitude, isNull);
+      expect(place.address.street, isNotNull);
+      expect(card.onMap, isFalse);
+      expect(
+        mapper.summary(PublicPlaceDto.fromJson(summaryJson())).onMap,
+        isTrue,
+      );
+    });
+
     test('a color that does not read falls back to the plum of Horélia', () {
       expect(PublicCatalogMapper.parseAccentColor(null), 0xFF6B3B52);
       expect(PublicCatalogMapper.parseAccentColor('#12'), 0xFF6B3B52);

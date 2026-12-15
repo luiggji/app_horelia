@@ -384,6 +384,23 @@ void main() {
       );
     });
 
+    test('get_public_place and a card without a point on the map', () {
+      // The database accepts a salon without latitude and longitude (spec
+      // 010, P1-A): the same answer with both null still reads.
+      final json = {
+        ...(_fixture('get_public_place')! as Map<String, dynamic>),
+        'latitude': null,
+        'longitude': null,
+        'distance_meters': null,
+      };
+      final place = mapper.place(PublicPlaceDto.fromJson(json));
+      expect(place.address.latitude, isNull);
+      expect(place.address.longitude, isNull);
+      final card = mapper.summary(PublicPlaceDto.fromJson(json));
+      expect(card.onMap, isFalse);
+      expect(card.distanceMeters, isNull);
+    });
+
     test('list_public_team', () {
       final json = _fixture('list_public_team')! as List<dynamic>;
       expect(json, isNotEmpty);

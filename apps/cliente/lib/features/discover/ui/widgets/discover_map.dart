@@ -40,11 +40,14 @@ class DiscoverMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final places = results.places;
-    final selected = places.firstWhere(
-      (place) => place.id == selectedPlaceId,
-      orElse: () => places.first,
-    );
+    // A place without a point stays in the list, out of the map.
+    final places = results.mapPlaces;
+    final selected = places.isEmpty
+        ? null
+        : places.firstWhere(
+            (place) => place.id == selectedPlaceId,
+            orElse: () => places.first,
+          );
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(
         top: Radius.circular(HoreliaSpacing.s24),
@@ -74,22 +77,23 @@ class DiscoverMap extends StatelessWidget {
                 HMapUserDot(semanticLabel: l10n.mapYouAreHere),
               ),
               for (final place in places)
-                if (place.id != selected.id)
+                if (place.id != selected?.id)
                   at(
-                    project(place.latitude, place.longitude),
+                    project(place.latitude!, place.longitude!),
                     HMapPin(
                       label: place.name,
                       onPressed: () => onSelect(place.id),
                     ),
                   ),
-              at(
-                project(selected.latitude, selected.longitude),
-                HMapPin(
-                  label: l10n.mapSelected(selected.name),
-                  selected: true,
-                  onPressed: () => onOpen(selected),
+              if (selected != null)
+                at(
+                  project(selected.latitude!, selected.longitude!),
+                  HMapPin(
+                    label: l10n.mapSelected(selected.name),
+                    selected: true,
+                    onPressed: () => onOpen(selected),
+                  ),
                 ),
-              ),
               Align(
                 alignment: Alignment.topCenter,
                 child: Padding(
@@ -110,19 +114,21 @@ class DiscoverMap extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     spacing: HoreliaSpacing.s8,
                     children: [
-                      HRoundButton(
-                        icon: HoreliaIcons.locate,
-                        label: l10n.mapLocate,
-                        variant: HRoundButtonVariant.floating,
-                        onPressed: () => onSelect(places.first.id),
-                      ),
-                      PlaceSummaryCard(
-                        place: selected,
-                        nowUtc: nowUtc,
-                        compact: true,
-                        onOpen: () => onOpen(selected),
-                        onToggleFavorite: () => onToggleFavorite(selected),
-                      ),
+                      if (selected != null) ...[
+                        HRoundButton(
+                          icon: HoreliaIcons.locate,
+                          label: l10n.mapLocate,
+                          variant: HRoundButtonVariant.floating,
+                          onPressed: () => onSelect(places.first.id),
+                        ),
+                        PlaceSummaryCard(
+                          place: selected,
+                          nowUtc: nowUtc,
+                          compact: true,
+                          onOpen: () => onOpen(selected),
+                          onToggleFavorite: () => onToggleFavorite(selected),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -139,11 +145,11 @@ class DiscoverMap extends StatelessWidget {
   Offset Function(double latitude, double longitude) _projection(Size size) {
     final latitudes = [
       results.latitude,
-      for (final place in results.places) place.latitude,
+      for (final place in results.mapPlaces) place.latitude!,
     ];
     final longitudes = [
       results.longitude,
-      for (final place in results.places) place.longitude,
+      for (final place in results.mapPlaces) place.longitude!,
     ];
     final north = latitudes.reduce(math.max);
     final south = latitudes.reduce(math.min);

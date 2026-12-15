@@ -56,8 +56,11 @@ abstract class PublicPlaceDto with _$PublicPlaceDto {
     required String slug,
     required String name,
     required String kind,
-    required double latitude,
-    required double longitude,
+
+    /// Null while the salon has no point on the map yet: the database
+    /// accepts it (spec 010, P1-A), and the profile opens without it.
+    double? latitude,
+    double? longitude,
     String? district,
     String? city,
     String? state,
