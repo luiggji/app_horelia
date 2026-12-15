@@ -994,3 +994,12 @@ Deno.test("factor of record: the refusals of the database, and other errors thro
     ok(thrown);
   }
 });
+
+Deno.test("CORS: plain http only for the local stack", () => {
+  deepStrictEqual(
+    parseAllowedOrigins(
+      "http://negocios.example,http://localhost:3000,http://127.0.0.1:8080,http://localhost,http://localhost.evil.test",
+    ),
+    ["http://localhost:3000", "http://127.0.0.1:8080", "http://localhost"],
+  );
+});
