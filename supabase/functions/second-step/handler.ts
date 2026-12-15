@@ -36,6 +36,10 @@
 //   is, resets her second factor. The database decides, with the token of
 //   the caller, whether she is an admin with the second step done.
 //
+// - Only the factor of record of the person opens the second step (review
+//   F94 of F109): a factor created or kept straight in Auth is refused with
+//   factor_not_registered, counted like a wrong code, and marks nothing.
+//   The database keeps the factor of record; the reset frees it.
 // - CORS: the panel on the web calls the function from the browser. Only the
 //   origins of NEGOCIOS_ALLOWED_ORIGINS (a list split by commas, exact
 //   origins, never "*") get Access-Control-Allow-Origin; with the list empty,
@@ -66,16 +70,18 @@ export interface SecondStepStore {
   /**
    * public.use_second_step_code (service role only): records the time step
    * of a code Auth accepted, for the person and the factor. False when the
-   * same step or the one before it was already used (finding M2).
+   * same step or the one before it was already used (finding M2);
+   * "not_registered" when the factor is not her factor of record.
    */
-  useCode(profileId: string, factorId: string): Promise<boolean>;
+  useCode(profileId: string, factorId: string): Promise<CodeUse>;
   /** public.record_second_step_attempt with p_ok true: a right code clears the count. */
   clearAttempts(profileId: string): Promise<void>;
   /**
    * public.record_second_step_session (service role only): marks the
-   * session of the token as having passed the second step here.
+   * session of the token as having passed the second step here. False when
+   * the factor of the session is not her factor of record.
    */
-  recordSession(profileId: string, sessionId: string): Promise<void>;
+  recordSession(profileId: string, sessionId: string): Promise<boolean>;
   /** private.use_recovery_code: true when the code matched and is now spent. */
   useRecoveryCode(profileId: string, code: string): Promise<boolean>;
   /** private.reset_second_factor: the history and, when Horélia did it, the e-mail. */
@@ -87,6 +93,9 @@ export interface SecondStepStore {
    */
   resetRequest(callerToken: string, requestId: string): Promise<ResetRequest>;
 }
+
+/** The answer of use_second_step_code, as the handler reads it. */
+export type CodeUse = "ok" | "used" | "not_registered";
 
 export interface AttemptClaim {
   allowed: boolean;
@@ -150,6 +159,8 @@ export const INVALID = "second_step_invalid";
 export const LOCKED = "second_step_locked";
 /** The code was already used to open a session (finding M2). */
 export const ALREADY_USED = "code_already_used";
+/** The factor is not the factor of record of the person (review F94 of F109). */
+export const NOT_REGISTERED = "factor_not_registered";
 
 /** The origins of NEGOCIOS_ALLOWED_ORIGINS: exact, with no "*" and no trailing slash. */
 export function parseAllowedOrigins(raw: string | undefined): string[] {
@@ -199,7 +210,35 @@ export function readAttemptClaim(data: unknown): AttemptClaim {
   };
 }
 
-/** use_recovery_code and use_second_step_code: only `true` is yes. */
+/**
+ * use_second_step_code: `true` (used now) or `false` (already used); the
+ * refusal factor_not_registered. Any other error throws.
+ */
+export function readCodeUse(data: unknown, error: { message?: string } | null): CodeUse {
+  if (error) {
+    if (error.message === NOT_REGISTERED) {
+      return "not_registered";
+    }
+    throw new Error("use_code_failed");
+  }
+  return data === true ? "ok" : "used";
+}
+
+/**
+ * record_second_step_session: no error is the mark; the refusal
+ * factor_not_registered is false. Any other error throws.
+ */
+export function readSessionMark(error: { message?: string } | null): boolean {
+  if (!error) {
+    return true;
+  }
+  if (error.message === NOT_REGISTERED) {
+    return false;
+  }
+  throw new Error("session_record_failed");
+}
+
+/** use_recovery_code: only `true` is yes. */
 export function readYes(data: unknown): boolean {
   return data === true;
 }
@@ -411,22 +450,28 @@ async function verify(
     // that may have come after Auth checked it.
     return countedRefusal(verified, claimed.lockIfWrong, reporter);
   }
-  // Auth took the code; it opens one session only (finding M2). A code used
-  // in this step or the one before stays counted and marks nothing.
-  if (!(await deps.store.useCode(profileId, factorId))) {
-    logEvent("second_step_verify", { code: claimed.lockIfWrong ? LOCKED : ALREADY_USED });
-    return jsonResponse(409, {
-      code: claimed.lockIfWrong ? LOCKED : ALREADY_USED,
-      locked_until: claimed.lockIfWrong,
-    });
+  // Auth took the code; it opens one session only (finding M2), and only
+  // with her factor of record (review F94). Either refusal stays counted and
+  // marks nothing.
+  const use = await deps.store.useCode(profileId, factorId);
+  if (use !== "ok") {
+    return countedAfterAuth(use === "used" ? ALREADY_USED : NOT_REGISTERED, claimed.lockIfWrong);
+  }
+  // Auth keeps the session of the token on verify (same session_id, now at
+  // aal2): the mark goes to it, before the count is cleared.
+  if (!(await deps.store.recordSession(profileId, caller.sessionId))) {
+    return countedAfterAuth(NOT_REGISTERED, claimed.lockIfWrong);
   }
   await deps.store.clearAttempts(profileId);
-  // Auth keeps the session of the token on verify (same session_id, now at
-  // aal2): the mark goes to it.
-  await deps.store.recordSession(profileId, caller.sessionId);
   logEvent("second_step_verify", { code: "ok" });
   // The session at aal2, the person's own: the app takes it in place of hers.
   return jsonResponse(200, { session: verified.body });
+}
+
+/** A code Auth took but that opens nothing here: 409, or the lock this try put. */
+function countedAfterAuth(code: string, lockIfWrong: string | null): Response {
+  logEvent("second_step_verify", { code: lockIfWrong ? LOCKED : code });
+  return jsonResponse(409, { code: lockIfWrong ? LOCKED : code, locked_until: lockIfWrong });
 }
 
 async function recover(
