@@ -209,6 +209,10 @@ celular.
 - **Cloudflare:** conta e token para publicar o Negócios na web, e as chaves do Turnstile
   (o "não sou robô" do login). Crie uma vez o projeto do Cloudflare Pages `horelia-negocios`
   ("Direct Upload", branch de produção `main`); o CI publica nele e não cria outro.
+  Depois da primeira publicação, ponha o endereço dele (por exemplo
+  `https://horelia-negocios.pages.dev`) em Supabase → Edge Functions → **Secrets** →
+  `NEGOCIOS_ALLOWED_ORIGINS`. Sem isso, o segundo passo do painel não funciona no navegador.
+  Quando tiver o domínio, acrescente-o, separado por vírgula.
 - **Páginas de Termos e de Privacidade** (`TERMS_URL`, `PRIVACY_URL`).
 - **Advogado:** LGPD, menores de idade, análise de uso ligada ou desligada por padrão,
   termo de autorização de fotos e o perfil da profissional que exclui a conta.
