@@ -803,7 +803,7 @@ dono.
   `admin_import_catalog` sem `execute` para `authenticated`; o gatilho da marca não deixa o
   admin ou o suporte marcar; o que vai para PostHog e Sentry. Cada achado volta para a frente
   dona do arquivo e é corrigido antes de T096
-- [ ] T095 **Revisão de acessibilidade independente** (`design:accessibility-review`, uma
+- [x] T095 **Feito pela F103 em 15/12/2026 (revisão independente; nada a corrigir nas telas da 009). Para o horelia_ui, na rodada de design: a borda dos campos em taupe tem contraste ~2:1 (WCAG 1.4.11 pede 3:1).** **Revisão de acessibilidade independente** (`design:accessibility-review`, uma
   frente só de leitura) sobre as telas da frente B rodando no Chrome: teclado, leitor de
   tela, zoom de 200%, contraste AA, toque de 48, a cor sempre com o código (SC-008); os
   achados voltam para a frente B antes de T098
