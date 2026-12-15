@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_cliente/features/push/data/repositories/disabled_push_repository.dart';
@@ -23,6 +25,23 @@ class _Notifications extends Mock implements LocalNotificationsService;
 class _Settings extends Mock implements SystemSettingsService;
 
 const String account = '1a2b3c4d-0000-4000-8000-000000000001';
+
+/// The refusal of `register_push_device` when the code of the phone belongs
+/// to another active account, as the database answers it
+/// (supabase/tests/fixtures/rpc).
+PostgrestException _tokenTaken() {
+  final answer = jsonDecode(
+    File(
+      '../../supabase/tests/fixtures/rpc/'
+      'register_push_device.refusal.push_token_taken.json',
+    ).readAsStringSync(),
+  ) as Map<String, Object?>;
+  return PostgrestException(
+    message: answer['message']! as String,
+    code: answer['code'] as String?,
+    details: answer['detail'],
+  );
+}
 
 void main() {
   late _Messaging messaging;
@@ -228,6 +247,61 @@ void main() {
         expect(await store.deviceId(), 'device-3');
       },
     );
+
+    group('the code still belongs to another account (FR-019)', () {
+      test('a new code is registered once', () async {
+        var tries = 0;
+        answers['register_push_device'] = () =>
+            ++tries == 1 ? _tokenTaken() : {'device_id': 'device-4'};
+        when(() => messaging.token())
+            .thenAnswer((_) async => tries == 0 ? 'code-old' : 'code-new');
+
+        expect(await repository.syncDevice(), isA<Success<void>>());
+
+        verify(() => messaging.deleteToken()).called(1);
+        expect(called(), ['register_push_device', 'register_push_device']);
+        expect(calls.last.$2['p_token'], 'code-new');
+        expect(await store.deviceId(), 'device-4');
+      });
+
+      test('refused again: the failure, with no loop', () async {
+        await store.saveDeviceId('device-1');
+        answers['register_push_device'] = _tokenTaken;
+
+        final result = await repository.syncDevice();
+
+        expect(
+          result.failureOrNull,
+          isA<ConflictFailure>().having(
+            (f) => f.code,
+            'code',
+            FirebasePushRepository.pushTokenTaken,
+          ),
+        );
+        verify(() => messaging.deleteToken()).called(1);
+        expect(called(), ['register_push_device', 'register_push_device']);
+        expect(await store.deviceId(), 'device-1');
+      });
+
+      test('the code cannot be deleted: the refusal, nothing more', () async {
+        answers['register_push_device'] = _tokenTaken;
+        when(() => messaging.deleteToken()).thenThrow(Exception('offline'));
+
+        expect(await repository.syncDevice(), isA<Failure<void>>());
+        expect(called(), ['register_push_device']);
+      });
+
+      test('another refusal keeps the code', () async {
+        answers['register_push_device'] = () => const PostgrestException(
+          message: 'invalid_push_token',
+          code: 'P0001',
+        );
+
+        expect(await repository.syncDevice(), isA<Failure<void>>());
+        verifyNever(() => messaging.deleteToken());
+        expect(called(), ['register_push_device']);
+      });
+    });
 
     test('no code from the service is a failure, nothing registered', () async {
       when(() => messaging.token()).thenAnswer((_) async => null);
