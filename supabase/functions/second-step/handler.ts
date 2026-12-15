@@ -167,7 +167,10 @@ export function parseAllowedOrigins(raw: string | undefined): string[] {
   return (raw ?? "")
     .split(",")
     .map((origin) => origin.trim().replace(/\/+$/, ""))
-    .filter((origin) => /^https?:\/\/[^\s/*]+$/.test(origin));
+    .filter((origin) =>
+      /^https:\/\/[^\s/*]+$/.test(origin) ||
+      /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+    );
 }
 
 const CORS_HEADERS = {
