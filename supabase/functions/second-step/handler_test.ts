@@ -9,9 +9,12 @@ import {
   handleSecondStep,
   INVALID,
   LOCKED,
+  NOT_REGISTERED,
   parseAllowedOrigins,
   readAttemptClaim,
+  readCodeUse,
   readResetRequest,
+  readSessionMark,
   readYes,
   type ResetRequest,
   type SecondStepDeps,
@@ -36,6 +39,12 @@ import useCodeAnswer from "../../tests/fixtures/rpc/use_second_step_code.json" w
   type: "json",
 };
 import useCodeAgainAnswer from "../../tests/fixtures/rpc/use_second_step_code.already_used.json" with {
+  type: "json",
+};
+import codeNotRegisteredAnswer from "../../tests/fixtures/rpc/use_second_step_code.refusal.factor_not_registered.json" with {
+  type: "json",
+};
+import sessionNotRegisteredAnswer from "../../tests/fixtures/rpc/record_second_step_session.refusal.factor_not_registered.json" with {
   type: "json",
 };
 import recoveryCodeAnswer from "../../tests/fixtures/rpc/use_recovery_code.json" with {
@@ -135,9 +144,9 @@ function fakeWorld(options: {
         const key = `${profileId}/${factorId}`;
         const step = Math.floor(now / 30_000);
         const last = usedSteps.get(key);
-        if (last !== undefined && last >= step - 1) return Promise.resolve(false);
+        if (last !== undefined && last >= step - 1) return Promise.resolve("used" as const);
         usedSteps.set(key, step);
-        return Promise.resolve(true);
+        return Promise.resolve("ok" as const);
       },
       clearAttempts() {
         attempts.failures = 0;
@@ -146,7 +155,7 @@ function fakeWorld(options: {
       },
       recordSession(profileId, sessionId) {
         sessions.push([profileId, sessionId]);
-        return Promise.resolve();
+        return Promise.resolve(true);
       },
       useRecoveryCode(_profileId, code) {
         return Promise.resolve(recoveryCodes.delete(code));
@@ -900,12 +909,12 @@ Deno.test("answers: release_second_step_attempt answers nothing", () => {
 });
 
 Deno.test("answers: use_second_step_code and use_recovery_code are plain booleans", async () => {
-  strictEqual(readYes(useCodeAnswer), true);
-  strictEqual(readYes(useCodeAgainAnswer), false);
+  strictEqual(readCodeUse(useCodeAnswer, null), "ok");
+  strictEqual(readCodeUse(useCodeAgainAnswer, null), "used");
   strictEqual(readYes(recoveryCodeAnswer), false);
   strictEqual(readYes("true"), false);
   const world = fakeWorld();
-  world.deps.store.useCode = () => Promise.resolve(readYes(useCodeAgainAnswer));
+  world.deps.store.useCode = () => Promise.resolve(readCodeUse(useCodeAgainAnswer, null));
   const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
   deepStrictEqual(res, { status: 409, body: { code: ALREADY_USED, locked_until: null } });
   deepStrictEqual(world.sessions, []);
@@ -928,4 +937,60 @@ Deno.test("answers: get_second_factor_reset_request, the row and the refusals", 
     thrown = true;
   }
   ok(thrown);
+});
+
+// ---------------------------------------------------------------------------
+// Review F94 of F109: only the factor of record opens the second step.
+// ---------------------------------------------------------------------------
+
+Deno.test("factor of record: a factor that is not hers of record is refused, counted, unmarked", async () => {
+  const world = fakeWorld();
+  world.deps.store.useCode = () =>
+    Promise.resolve(readCodeUse(null, { message: codeNotRegisteredAnswer.message }));
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(res, { status: 409, body: { code: NOT_REGISTERED, locked_until: null } });
+  deepStrictEqual(world.sessions, []);
+  strictEqual(world.attempts.failures, 1);
+});
+
+Deno.test("factor of record: a session of another factor gets no mark and the try stays", async () => {
+  const world = fakeWorld();
+  world.attempts.failures = 2;
+  world.deps.store.recordSession = () =>
+    Promise.resolve(readSessionMark({ message: sessionNotRegisteredAnswer.message }));
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(res, { status: 409, body: { code: NOT_REGISTERED, locked_until: null } });
+  strictEqual(world.attempts.failures, 3);
+});
+
+Deno.test("factor of record: the fifth try refused this way answers the lock", async () => {
+  const world = fakeWorld();
+  world.attempts.failures = 4;
+  world.deps.store.useCode = () => Promise.resolve("not_registered" as const);
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  strictEqual(res.status, 409);
+  strictEqual(res.body.code, LOCKED);
+  strictEqual(res.body.locked_until, new Date(T0 + 15 * MINUTE).toISOString());
+});
+
+Deno.test("factor of record: the refusals of the database, and other errors throw", () => {
+  strictEqual(codeNotRegisteredAnswer.message, NOT_REGISTERED);
+  strictEqual(sessionNotRegisteredAnswer.message, NOT_REGISTERED);
+  strictEqual(readCodeUse(null, { message: codeNotRegisteredAnswer.message }), "not_registered");
+  strictEqual(readSessionMark(null), true);
+  strictEqual(readSessionMark({ message: sessionNotRegisteredAnswer.message }), false);
+  for (
+    const read of [
+      () => readCodeUse(null, { message: "x" }),
+      () => readSessionMark({ message: "x" }),
+    ]
+  ) {
+    let thrown = false;
+    try {
+      read();
+    } catch {
+      thrown = true;
+    }
+    ok(thrown);
+  }
 });
