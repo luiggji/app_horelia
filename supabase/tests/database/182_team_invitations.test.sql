@@ -92,6 +92,9 @@ select throws_ok(
   format('select * from public.resend_invitation(%L)', pg_temp.v('inv_julia')),
   'P0002', 'not_found', 'whoever is not of the team does not find the invitation (Júlia is not yet)'
 );
+-- Past the pace of 2 minutes per e-mail (audit A3, 20261205122600).
+select tests.act_as_postgres();
+update public.invitations set created_at = created_at - interval '3 minutes' where establishment_id = pg_temp.v('salon');
 select tests.act_as(pg_temp.v('marta'));
 insert into v select 'inv_julia2', r.invitation_id from public.resend_invitation(pg_temp.v('inv_julia')) r;
 select tests.act_as_postgres();

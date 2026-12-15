@@ -154,7 +154,9 @@ select is_empty($$ select * from public.audit_log $$, 'support does not read the
 -- ---------------------------------------------------------------------------
 select tests.act_as_postgres();
 select tests.create_user('lia@example.com', 'Lia Dona', '21000000-0000-4000-8000-000000000001');
-select tests.act_as('21000000-0000-4000-8000-000000000001');
+-- create_establishment is closed to accounts since the audit before the beta
+-- (A3): its rules are checked as postgres, with the token of the person.
+select tests.claims_as('21000000-0000-4000-8000-000000000001');
 select set_config('tests.lia', public.create_establishment('Lia Studio', 'studio')::text, true);
 select is(
   current_setting('horelia.actor_capacity', true),
