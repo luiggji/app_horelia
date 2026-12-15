@@ -176,6 +176,13 @@ Future<bool> _gone(
 Future<void> skipPermissions(PatrolIntegrationTester $) async {
   await $(l10n.locationTitle).waitUntilVisible();
   await $(l10n.notNow).tap();
+  await skipNotificationsOffer($);
+}
+
+/// The offer of notifications, when it shows, answered "Agora não", up to
+/// Início. Signing in to an account that already exists asks only this,
+/// never the location (spec 006, P1).
+Future<void> skipNotificationsOffer(PatrolIntegrationTester $) async {
   final offer = find.text(l10n.notificationsTitle);
   final home = find.byType(HBottomNavBar);
   final deadline = DateTime.now().add(const Duration(seconds: 30));

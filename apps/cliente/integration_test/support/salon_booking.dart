@@ -25,7 +25,9 @@ const int e63Window = 50;
 /// Signs Lívia in with the code of her e-mail and waits for Início.
 Future<void> signInLivia(PatrolIntegrationTester $) async {
   await signInExisting($, liviaEmail);
-  await skipPermissions($);
+  // Her account already exists: only the offer of notifications, never the
+  // location (spec 006, P1).
+  await skipNotificationsOffer($);
 }
 
 /// Her record (her account) at Bela Flor.
