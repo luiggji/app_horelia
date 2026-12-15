@@ -4779,6 +4779,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cancelar'**
   String get entryCheckCancel;
+
+  /// Spec 010 (FR-029): rótulo do grupo de "Sair de todos os lugares" em Meus dados.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segurança'**
+  String get accountSecurity;
+
+  /// Spec 010 (FR-029): item de Meus dados e título curto da ação que encerra a conta em todos os aparelhos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair de todos os lugares'**
+  String get signOutEverywhereAction;
+
+  /// Spec 010 (FR-029): texto de apoio do item "Sair de todos os lugares" em Meus dados.
+  ///
+  /// In pt, this message translates to:
+  /// **'Encerra a sua conta em todos os aparelhos, inclusive neste.'**
+  String get signOutEverywhereSubtitle;
+
+  /// Spec 010 (FR-029): título da folha de confirmação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair de todos os lugares?'**
+  String get signOutEverywhereTitle;
+
+  /// Spec 010 (FR-029, T008: o dono aceitou até 1 hora no app da cliente): texto da folha de confirmação.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você sai da sua conta neste celular agora. Nos outros aparelhos em que você entrou no app, a saída vale em até 1 hora.'**
+  String get signOutEverywhereMessage;
+
+  /// Spec 010 (FR-029): botão principal da confirmação, que fecha a folha sem sair.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar conectada'**
+  String get signOutEverywhereKeep;
+
+  /// Spec 010 (FR-029): botão de perigo da confirmação, que encerra todas as sessões.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair de todos'**
+  String get signOutEverywhereConfirm;
+
+  /// Spec 010 (FR-029): rótulo do botão de perigo enquanto as sessões são encerradas; a folha fica travada (regra 13).
+  ///
+  /// In pt, this message translates to:
+  /// **'Saindo…'**
+  String get signOutEverywhereLeaving;
+
+  /// Spec 010 (FR-029): a saída de todos falhou (sem conexão ou erro); nada mudou e a folha continua aberta.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para sair de todos os lugares agora. Tente de novo.'**
+  String get signOutEverywhereFailed;
+
+  /// Spec 010 (FR-029): a sessão deste celular terminou, mas o servidor não encerrou as outras; aparece na entrada.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você saiu deste celular, mas não deu para encerrar os outros aparelhos. Entre de novo e tente outra vez.'**
+  String get signOutEverywhereOnlyHere;
 }
 
 class _AppLocalizationsDelegate

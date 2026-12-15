@@ -97,4 +97,49 @@ void main() {
     expect(await build()(), isA<Failure<void>>());
     verifyNever(() => push.releaseToken());
   });
+
+  group('"Sair de todos os lugares" (spec 010, FR-029)', () {
+    setUp(() {
+      when(() => auth.signOut(everywhere: true)).thenAnswer((_) async {
+        steps.add('signOutEverywhere');
+        return const Success(null);
+      });
+      when(() => auth.currentSession())
+          .thenAnswer((_) async => const Success(AuthSession.signedIn));
+    });
+
+    test('ends every session, with the notifications of this phone', () async {
+      expect(await build()(everywhere: true), isA<Success<void>>());
+      expect(steps, ['forget', 'unregister', 'signOutEverywhere', 'release']);
+      verifyNever(() => auth.signOut());
+    });
+
+    test('nothing ended: the token stays for the next opening', () async {
+      when(() => auth.signOut(everywhere: true))
+          .thenAnswer((_) async => const Failure(NetworkFailure()));
+
+      expect(await build()(everywhere: true), isA<Failure<void>>());
+      verifyNever(() => push.releaseToken());
+    });
+
+    test('this phone out but not the others: the token goes', () async {
+      when(() => auth.signOut(everywhere: true))
+          .thenAnswer((_) async => const Failure(ServerFailure()));
+      when(() => auth.currentSession())
+          .thenAnswer((_) async => const Success(AuthSession.none));
+
+      expect(await build()(everywhere: true), isA<Failure<void>>());
+      verify(() => push.releaseToken()).called(1);
+    });
+
+    test('a session that cannot be read keeps the token', () async {
+      when(() => auth.signOut(everywhere: true))
+          .thenAnswer((_) async => const Failure(ServerFailure()));
+      when(() => auth.currentSession())
+          .thenAnswer((_) async => const Failure(UnexpectedFailure()));
+
+      expect(await build()(everywhere: true), isA<Failure<void>>());
+      verifyNever(() => push.releaseToken());
+    });
+  });
 }

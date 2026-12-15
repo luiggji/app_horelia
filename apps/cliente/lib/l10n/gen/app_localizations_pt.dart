@@ -3173,4 +3173,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get entryCheckCancel => 'Cancelar';
+
+  @override
+  String get accountSecurity => 'Segurança';
+
+  @override
+  String get signOutEverywhereAction => 'Sair de todos os lugares';
+
+  @override
+  String get signOutEverywhereSubtitle =>
+      'Encerra a sua conta em todos os aparelhos, inclusive neste.';
+
+  @override
+  String get signOutEverywhereTitle => 'Sair de todos os lugares?';
+
+  @override
+  String get signOutEverywhereMessage =>
+      'Você sai da sua conta neste celular agora. Nos outros aparelhos em que você entrou no app, a saída vale em até 1 hora.';
+
+  @override
+  String get signOutEverywhereKeep => 'Continuar conectada';
+
+  @override
+  String get signOutEverywhereConfirm => 'Sair de todos';
+
+  @override
+  String get signOutEverywhereLeaving => 'Saindo…';
+
+  @override
+  String get signOutEverywhereFailed =>
+      'Não deu para sair de todos os lugares agora. Tente de novo.';
+
+  @override
+  String get signOutEverywhereOnlyHere =>
+      'Você saiu deste celular, mas não deu para encerrar os outros aparelhos. Entre de novo e tente outra vez.';
 }
