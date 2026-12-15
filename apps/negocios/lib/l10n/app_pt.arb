@@ -1513,7 +1513,7 @@
   },
   "servicePauseIntro": "O serviço some do perfil do salão para as clientes e volta no mesmo lugar quando você reativar.",
   "servicePauseConfirm": "Pausar serviço",
-  "servicePausedTitle": "{name} está pausado",
+  "servicePausedTitle": "O serviço {name} está pausado",
   "@servicePausedTitle": {
     "placeholders": {
       "name": {
@@ -1521,7 +1521,7 @@
       }
     }
   },
-  "servicePausedToast": "{name} pausado. Ele some para as clientes em até 1 minuto.",
+  "servicePausedToast": "Serviço {name} pausado. Ele some para as clientes em até 1 minuto.",
   "@servicePausedToast": {
     "placeholders": {
       "name": {
@@ -1539,7 +1539,7 @@
   },
   "serviceDeleteIntro": "Excluído não volta. Os horários já marcados continuam valendo.",
   "serviceDeleteConfirm": "Excluir serviço",
-  "serviceDeletedTitle": "{name} foi excluído",
+  "serviceDeletedTitle": "O serviço {name} foi excluído",
   "@serviceDeletedTitle": {
     "placeholders": {
       "name": {
@@ -1547,7 +1547,7 @@
       }
     }
   },
-  "serviceDeletedToast": "{name} excluído.",
+  "serviceDeletedToast": "Serviço {name} excluído.",
   "@serviceDeletedToast": {
     "placeholders": {
       "name": {
@@ -1639,7 +1639,7 @@
   "serviceDiscard": "Descartar mudanças",
   "serviceSave": "Salvar",
   "serviceSavedToast": "Serviço salvo. A cliente vê em até 1 minuto.",
-  "serviceCreatedToast": "{name} criado. A cliente vê em até 1 minuto.",
+  "serviceCreatedToast": "Serviço {name} criado. A cliente vê em até 1 minuto.",
   "@serviceCreatedToast": {
     "placeholders": {
       "name": {
@@ -1810,7 +1810,7 @@
     }
   },
   "staffDeactivatePreview": "Os horários marcados continuam valendo e ficam marcados na agenda para você decidir. As folgas e os bloqueios futuros deixam de valer e não voltam se ela for reativada.",
-  "teamDeactivatedTitle": "{name} está desativada",
+  "teamDeactivatedTitle": "O cadastro de {name} está desativado",
   "@teamDeactivatedTitle": {
     "placeholders": {
       "name": {
@@ -1818,7 +1818,7 @@
       }
     }
   },
-  "teamDeactivatedToast": "{name} foi desativada. Ela não aparece mais para as clientes.",
+  "teamDeactivatedToast": "O cadastro de {name} foi desativado e não aparece mais para as clientes.",
   "@teamDeactivatedToast": {
     "placeholders": {
       "name": {
@@ -1849,7 +1849,7 @@
   "staffSeeTimeOff": "Ver folgas",
   "staffMyTimeOff": "Minhas folgas",
   "staffErase": "Apagar dados pessoais",
-  "staffInactiveLead": "{name} está desativada.",
+  "staffInactiveLead": "O cadastro de {name} está desativado.",
   "@staffInactiveLead": {
     "placeholders": {
       "name": {
@@ -1857,7 +1857,7 @@
       }
     }
   },
-  "staffInactiveMessage": "Não aparece para as clientes, e o cadastro fica guardado. Folgas e bloqueios que ela tinha não voltam ao reativar.",
+  "staffInactiveMessage": "Não aparece para as clientes e fica guardado. Folgas e bloqueios que ela tinha não voltam ao reativar.",
   "staffDataErasedMessage": "Sem foto, especialidades, apresentação e portfólio. Pode ser reativada, e volta assim.",
   "staffProfileSection": "Perfil público",
   "staffPhoto": "Foto",
@@ -2409,7 +2409,7 @@
   "timeOffSeeAll": "Ver todas",
   "timeOffStaff": "Profissional",
   "timeOffStaffHint": "Escolha a profissional",
-  "timeOffStaffInactiveOption": "{name} · desativada",
+  "timeOffStaffInactiveOption": "{name} · cadastro desativado",
   "@timeOffStaffInactiveOption": {
     "placeholders": {
       "name": {
@@ -3099,7 +3099,7 @@
   "bookNoPreference": "Sem preferência",
   "bookOptionRequired": "Escolha uma opção.",
   "bookOnlyYou": "Você marca na sua própria agenda.",
-  "bookStaffInactive": "{name} está desativada. Escolha outra profissional.",
+  "bookStaffInactive": "O cadastro de {name} está desativado. Escolha outra profissional.",
   "bookEmptyTitle": "Nenhum serviço no ar",
   "bookEmptyMessage": "Coloque um serviço no ar, com quem atende, para marcar horários.",
   "bookInvalidClientTitle": "Não encontramos esta cliente",
