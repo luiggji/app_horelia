@@ -314,10 +314,17 @@ begin
     private.local_instant(private.local_date(now(), 'America/Sao_Paulo') + 5, '10:00', 'America/Sao_Paulo'),
     private.local_instant(private.local_date(now(), 'America/Sao_Paulo') + 1, '10:00', 'America/Sao_Paulo')
   ] loop
-    -- Skip a Sunday (closed).
-    if extract(isodow from v_starts at time zone 'America/Sao_Paulo') = 7 then
+    -- Skip a Sunday and the closed days (the Christmas closure below
+    -- the hours, holidays): the seed runs on any date.
+    while extract(isodow from v_starts at time zone 'America/Sao_Paulo') = 7
+      or private.is_closed_day(v_salon, (v_starts at time zone 'America/Sao_Paulo')::date)
+      or exists (
+        select 1 from public.agenda_blocks b
+        where b.agenda_owner_id = private.agenda_owner_of(v_staff)
+          and b.period && tstzrange(v_starts, v_starts + make_interval(mins => coalesce(v_service.duration_minutes, 60)))
+      ) loop
       v_starts := v_starts + interval '1 day';
-    end if;
+    end loop;
     v_appointment := gen_random_uuid();
     v_item := gen_random_uuid();
     insert into public.appointments (id, establishment_id, client_id, client_profile_id, starts_at, ends_at,
@@ -334,9 +341,9 @@ begin
   end loop;
 
   v_day := private.local_date(now(), 'America/Sao_Paulo') + 3;
-  if extract(isodow from v_day) = 7 then
+  while extract(isodow from v_day) = 7 or private.is_closed_day(v_salon, v_day) loop
     v_day := v_day + 1;
-  end if;
+  end loop;
   insert into public.waitlist_entries (establishment_id, client_profile_id, local_date, periods, lines)
   values (v_salon, '5eed0005-0000-4000-8000-000000000001', v_day, '{afternoon}',
     jsonb_build_array(jsonb_build_object('service_id', v_service.id, 'staff_member_id', v_staff)));
@@ -670,9 +677,9 @@ begin
   loop
     select * into v_service from public.services where id = v_line.service;
     v_day := private.local_date(now(), v_tz) + v_line.plus;
-    if extract(isodow from v_day) = 7 then
+    while extract(isodow from v_day) = 7 or private.is_closed_day(v_salon, v_day) loop
       v_day := v_day + 1;
-    end if;
+    end loop;
     v_starts := private.local_instant(v_day, v_line.at, v_tz);
     v_appointment := gen_random_uuid();
     insert into public.appointments (id, establishment_id, client_id, client_profile_id, starts_at, ends_at,
@@ -776,8 +783,16 @@ begin
   loop
     select * into v_service from public.services where id = v_line.service;
     v_day := v_today + v_line.plus;
-    -- Weekdays only (Saturday closes at 14h, Sunday is closed).
-    while extract(isodow from v_day) in (6, 7) loop
+    -- Weekdays only (Saturday closes at 14h, Sunday is closed), and never on
+    -- a closed day (the Christmas closure, holidays): the seed runs on any date.
+    -- The staff's own time off (the fixed vacation above) counts too.
+    while extract(isodow from v_day) in (6, 7) or private.is_closed_day(v_salon, v_day) or exists (
+      select 1 from public.agenda_blocks b
+      where b.agenda_owner_id = private.agenda_owner_of(v_line.staff)
+        and b.period && tstzrange(private.local_instant(v_day, v_line.at, v_tz),
+          private.local_instant(v_day, v_line.at, v_tz)
+            + make_interval(mins => v_service.duration_minutes + coalesce(v_service.buffer_after_minutes, 0)))
+    ) loop
       v_day := v_day + 1;
     end loop;
     v_starts := private.local_instant(v_day, v_line.at, v_tz);
