@@ -155,6 +155,9 @@ class _HCodeFieldState extends State<HCodeField>
             label: widget.semanticLabel,
             child: Opacity(
               opacity: 0,
+              // Invisible, but still the text field of a screen reader:
+              // without it the code cannot be typed with one on.
+              alwaysIncludeSemantics: true,
               child: Material(
                 type: MaterialType.transparency,
                 child: TextField(

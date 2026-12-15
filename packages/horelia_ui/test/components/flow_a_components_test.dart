@@ -335,6 +335,34 @@ void main() {
       expect(find.bySemanticsLabel('Código'), findsOneWidget);
     });
 
+    testWidgets('a screen reader finds the code field and types in it', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        app(HCodeField(semanticLabel: 'Código', controller: controller)),
+      );
+
+      final field = find.bySemanticsLabel('Código');
+      expect(
+        tester.getSemantics(field),
+        containsSemantics(
+          label: 'Código',
+          isTextField: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      tester.semantics.tap(find.semantics.byLabel('Código'));
+      await tester.pump();
+      tester.testTextInput.enterText('123456');
+      await tester.pump();
+      expect(controller.text, '123456');
+      semantics.dispose();
+    });
+
     testWidgets('the check box toggles and reads as checked', (tester) async {
       var value = false;
       await tester.pumpWidget(
