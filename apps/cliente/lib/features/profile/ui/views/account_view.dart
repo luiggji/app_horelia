@@ -13,12 +13,14 @@ import 'package:horelia_cliente/features/auth/ui/widgets/phone_input_formatter.d
 import 'package:horelia_cliente/features/profile/ui/view_models/account_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/account_view_model.dart';
 import 'package:horelia_cliente/features/profile/ui/views/profile_topic_view.dart';
+import 'package:horelia_cliente/features/profile/ui/widgets/sign_out_everywhere_sheet.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_ui/horelia_ui.dart';
 
 /// Meus dados (CLI-61): the name and the mobile number can be changed; the
-/// e-mail and the ways of signing in are shown.
+/// e-mail and the ways of signing in are shown. At the end, "Sair de todos
+/// os lugares" (spec 010, FR-029), confirmed in a sheet.
 class AccountView extends StatelessWidget {
   const AccountView({super.key});
 
@@ -72,6 +74,20 @@ class _AccountContentState extends State<AccountContent> {
 
   void _close() =>
       context.canPop() ? context.pop() : const ProfileRoute().go(context);
+
+  /// After "Sair de todos os lugares", the entry screen, with nothing left
+  /// on the stack under it.
+  Future<void> _signOutEverywhere() async {
+    final outcome = await showSignOutEverywhere(context);
+    if (outcome == null || !mounted) return;
+    if (outcome == SignOutEverywhereOutcome.onlyHere) {
+      HToast.show(
+        context,
+        message: AppLocalizations.of(context).signOutEverywhereOnlyHere,
+      );
+    }
+    const SignInRoute().go(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -229,6 +245,22 @@ class _AccountContentState extends State<AccountContent> {
                     tone: HTagTone.success,
                   ),
                 ),
+          ],
+        ),
+        const SizedBox(height: HoreliaSpacing.s20),
+        HGroupLabel(label: l10n.accountSecurity),
+        const SizedBox(height: HoreliaSpacing.s8),
+        HListGroup(
+          children: [
+            HSettingsRow(
+              icon: HoreliaIcons.signOut,
+              title: l10n.signOutEverywhereAction,
+              subtitle: l10n.signOutEverywhereSubtitle,
+              danger: true,
+              onPressed: editable
+                  ? () => unawaited(_signOutEverywhere())
+                  : null,
+            ),
           ],
         ),
       ],

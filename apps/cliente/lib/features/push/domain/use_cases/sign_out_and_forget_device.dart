@@ -22,7 +22,12 @@ class SignOutAndForgetDevice {
   final Duration unregisterTimeout;
 
   /// The answer of the sign-out itself: the steps of the push never hold it.
-  Future<Result<void>> call() async {
+  ///
+  /// With [everywhere] ("Sair de todos os lugares", spec 010, FR-029) every
+  /// session of the account ends. Its failure may come with this phone
+  /// already signed out (the server ended this session but not the others):
+  /// then the token goes too.
+  Future<Result<void>> call({bool everywhere = false}) async {
     final forgotten = (await _push.forgetDevice()).valueOrNull;
     if (forgotten != null) {
       // Typed here, so a fallback failure fits whatever the future holds.
@@ -34,9 +39,23 @@ class SignOutAndForgetDevice {
             onTimeout: () => const Failure(NetworkFailure()),
           );
     }
-    final signedOut = await _auth.signOut();
+    final signedOut = everywhere
+        ? await _auth.signOut(everywhere: true)
+        : await _auth.signOut();
     // Still signed in, the next opening registers this phone again.
-    if (signedOut is Success) await _push.releaseToken();
+    final endedHere = switch (signedOut) {
+      Success() => true,
+      Failure() when everywhere => !await _stillSignedIn(),
+      Failure() => false,
+    };
+    if (endedHere) await _push.releaseToken();
     return signedOut;
   }
+
+  Future<bool> _stillSignedIn() async => switch (await _auth.currentSession()) {
+    Success(value: AuthSession.signedIn || AuthSession.needsProfile) => true,
+    Success() => false,
+    // Unknown: as if still signed in, so the phone is not forgotten.
+    Failure() => true,
+  };
 }
