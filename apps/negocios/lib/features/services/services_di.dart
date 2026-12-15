@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/features/services/data/repositories/supabase_salon_services_repository.dart';
 import 'package:horelia_negocios/features/services/data/services/demo_salon_services_service.dart';
 import 'package:horelia_negocios/features/services/data/services/salon_services_service.dart';
@@ -14,6 +15,9 @@ typedef ServiceFormArgs = ({String establishmentId, String? serviceId});
 /// Registers the services of the salon (NGW-07, NGW-08). [supabase] is
 /// null for the demonstration, which answers as the same functions.
 void registerServicesFeature(GetIt getIt, {SupabaseClient? supabase}) {
+  Analytics analytics() => getIt.isRegistered<Analytics>()
+      ? getIt<Analytics>()
+      : const DisabledAnalytics();
   getIt
     ..registerLazySingleton<SalonServicesService>(
       () => supabase == null
@@ -25,8 +29,11 @@ void registerServicesFeature(GetIt getIt, {SupabaseClient? supabase}) {
     )
     ..registerFactory<SaveServiceWithStaff>(() => SaveServiceWithStaff(getIt()))
     ..registerFactoryParam<ServicesViewModel, String, void>(
-      (establishmentId, _) =>
-          ServicesViewModel(getIt(), establishmentId: establishmentId),
+      (establishmentId, _) => ServicesViewModel(
+        getIt(),
+        establishmentId: establishmentId,
+        analytics: analytics(),
+      ),
     )
     ..registerFactoryParam<ServiceFormViewModel, ServiceFormArgs, void>(
       (args, _) => ServiceFormViewModel(
@@ -34,6 +41,7 @@ void registerServicesFeature(GetIt getIt, {SupabaseClient? supabase}) {
         getIt(),
         establishmentId: args.establishmentId,
         serviceId: args.serviceId,
+        analytics: analytics(),
       ),
     );
 }
