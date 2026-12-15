@@ -224,9 +224,10 @@ select is(
 select tests.act_as_postgres();
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005')) as k),
-  array['account', 'agenda', 'data_copy_requests', 'favorites', 'generated_at', 'memberships', 'negocios_access', 'platform_roles', 'profile',
-        'reviews', 'salon_records', 'staff_profiles'],
-  'the copy keeps its parts and gains favorites and reviews (007), staff_profiles (009), salon_records (008) and negocios_access (010)'
+  array['account', 'agenda', 'client_merge_requests', 'data_copy_requests', 'favorites', 'generated_at', 'memberships', 'negocios_access',
+        'onboarding_skips', 'platform_roles', 'profile', 'review_photo_authorizations', 'review_reports', 'reviews', 'salon_records',
+        'staff_profiles', 'store_review_prompt'],
+  'the copy keeps its parts and gains favorites and reviews (007), staff_profiles (009), salon_records (008), negocios_access (010) and the five records of the audit F105'
 );
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(private.account_data_export('13100000-0000-4000-8000-000000000005') -> 'agenda') as k),
