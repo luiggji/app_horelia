@@ -132,7 +132,7 @@ Nenhuma destas tem `EXECUTE` para `anon` nem `authenticated`. O pgTAP prova.
 | `private.cleanup_backoff(p_attempts int)` | a espera de cada tentativa: 10 min, 30 min, 2 h, 6 h, depois 24 h |
 | `private.handle_deleted_user()` | trigger `before delete on auth.users`: lê a origem da transação (`app` ou, sem marca, `admin`) e chama `erase_account` |
 | `private.current_legal_versions()` | as versões vigentes de cada documento |
-| `private.account_data_export(p_profile_id uuid)` | JSON com o que a Horélia guarda da conta, para o dono responder ao pedido de cópia no SQL Editor (research R21) |
+| `private.account_data_export(p_profile_id uuid)` | JSON com o que a Horélia guarda da conta, para o dono responder ao pedido de cópia no SQL Editor (research R21). Desde a migration `20261205122720` (auditoria antes do beta) traz também `client_merge_requests`, `review_reports`, `review_photo_authorizations`, `store_review_prompt` e `onboarding_skips`, só com campos da própria pessoa e, do salão, só o nome |
 | `private.kick_account_cleanup()` | o trabalho de 10 em 10 minutos: confere se há pendência e chama a function por `pg_net`, com endereço e segredo do Vault |
 | `private.purge_expired_access_logs()` | o trabalho diário (data-model, "Trabalhos agendados") |
 

@@ -45,14 +45,14 @@ Os que já existem e esta spec mostra na tela: `invitation_not_pending`, `invita
 
 | Função | Quem | Notas |
 |---|---|---|
-| `create_invitation(p_establishment_id, p_role, p_email, p_staff_member_id)` | dona | recriada: `already_invited`, `establishment_suspended`, e-mail na fila |
-| `resend_invitation(p_invitation_id)` | dona; admin para o convite de dona | novo convite, antigo cancelado; devolve `{invitation_id, token}` |
+| `create_invitation(p_establishment_id, p_role, p_email, p_staff_member_id)` | dona | recriada: `already_invited`, `establishment_suspended`, e-mail na fila. Desde a migration `20261205122600` (auditoria antes do beta): `invitation_sent_recently` (mesmo e-mail no mesmo salão há menos de 2 min) e `invitation_daily_limit` (20 convites por e-mail por salão em 24 h; o convite por link não conta) |
+| `resend_invitation(p_invitation_id)` | dona; admin para o convite de dona | novo convite, antigo cancelado; devolve `{invitation_id, token}`. Desde a `20261205122600`: as mesmas `invitation_sent_recently` e `invitation_daily_limit` (o reenvio conta, porque manda e-mail; os do admin ficam fora do teto diário) |
 | `cancel_invitation`, `confirm_invitation`, `decline_invitation`, `list_awaiting_confirmations` | dona | como hoje |
 | `list_team_access(p_establishment_id)` | dona | por pessoa e por cadastro: `{staff_member_id, display_name, membership_id, role, access: none\|invited\|awaiting\|active\|inactive, invitation: {id, expires_at, email_masked, email_failed}}` (FR-062). Só com o convite em `awaiting_confirmation`, `invitation` traz também `acceptor_name` e `acceptor_email` (e-mail inteiro), os mesmos nomes de `list_awaiting_confirmations`, para a dona reconhecer quem aceitou o link (US-103, cenário 5; migration `20261205122400`, F99) |
 | `get_invitation(p_invitation_id)` | conta logada | `{state: pending\|expired\|cancelled\|used\|other_email\|establishment_closed, establishment_name, role, expires_at, expires_on_local, invited_by_name, email_masked}` |
 | `get_invitation_by_token(p_token)` | conta logada | o mesmo para o link |
 | `accept_invitation(p_invitation_id)` | quem tem o e-mail | recriada: aceita o convite de dona |
-| `accept_invitation_link(p_token)` | conta logada | como hoje |
+| `accept_invitation_link(p_token)` | conta logada | como hoje; desde a `20261205122700`, sessão encerrada recebe `session_ended` (conta excluída continua recebendo `account_deleted` antes) |
 | `change_membership_role`, `deactivate_membership`, `reactivate_membership`, `leave_establishment` | como hoje | passam a ir pela porta do salão |
 
 ## Dados do salão e primeiros passos
@@ -103,14 +103,14 @@ R-N4 da revisão).
 
 | Função | Notas |
 |---|---|
-| `admin_create_establishment_draft(p_name, p_kind, p_owner_email)` | rascunho sem dona + convite de dona |
-| `admin_invite_owner(p_establishment_id, p_email)` | para o rascunho da importação |
+| `admin_create_establishment_draft(p_name, p_kind, p_owner_email)` | rascunho sem dona + convite de dona; `invitation_sent_recently` desde a `20261205122600` |
+| `admin_invite_owner(p_establishment_id, p_email)` | para o rascunho da importação; `invitation_sent_recently` desde a `20261205122600` |
 | `admin_import_catalog(p_document, p_submit)` | recriada: aceita e-mail sem conta (convida); `p_submit = true` recusa `submit_is_owner_only` |
 | `admin_set_listed(p_establishment_id, p_listed, p_reason)` | só moderação, motivo obrigatório |
-| `admin_set_establishment_location(p_establishment_id, p_lat, p_lng, p_reason)` | escolha P1 |
-| `admin_activate_plan(p_establishment_id, p_plan_code)`, `admin_extend_trial(p_establishment_id, p_days, p_reason)` | teste e plano |
+| `admin_set_establishment_location(p_establishment_id, p_lat, p_lng, p_reason)` | escolha P1; devolve nada; recusa principal `reason_required` (respostas de exemplo desde a F108) |
+| `admin_activate_plan(p_establishment_id, p_plan_code)`, `admin_extend_trial(p_establishment_id, p_days, p_reason)` | teste e plano; devolvem nada; recusas `plan_not_found` e `invalid_status_transition` |
 | `admin_reset_second_factor(p_email, p_reason)` | marca o pedido; a function apaga os fatores |
-| `admin_publish_legal_version(p_kind, p_version, p_change_summary)` | termos da conta, privacidade e termos do estabelecimento |
+| `admin_publish_legal_version(p_kind, p_version, p_change_summary)` | termos da conta, privacidade e termos do estabelecimento; devolve nada; recusa `invalid_request` (`detail: version`) |
 
 ## Function `second-step` (nova, Deno)
 
