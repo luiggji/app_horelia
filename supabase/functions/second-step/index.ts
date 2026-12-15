@@ -8,7 +8,9 @@ import {
   handleSecondStep,
   parseAllowedOrigins,
   readAttemptClaim,
+  readCodeUse,
   readResetRequest,
+  readSessionMark,
   readYes,
   type ResetRequest,
   type SecondStepStore,
@@ -94,10 +96,7 @@ function store(): SecondStepStore {
         p_profile_id: profileId,
         p_factor_id: factorId,
       });
-      if (error) {
-        throw new Error("use_code_failed");
-      }
-      return readYes(data);
+      return readCodeUse(data, error);
     },
     async clearAttempts(profileId) {
       const { error } = await client.rpc("record_second_step_attempt", {
@@ -113,9 +112,7 @@ function store(): SecondStepStore {
         p_profile_id: profileId,
         p_session_id: sessionId,
       });
-      if (error) {
-        throw new Error("session_record_failed");
-      }
+      return readSessionMark(error);
     },
     async useRecoveryCode(profileId, code) {
       const { data, error } = await client.rpc("use_recovery_code", {
