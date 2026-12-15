@@ -6,12 +6,13 @@
 -- e-mail in the history.
 begin;
 
-select plan(26);
+select plan(28);
 
 select tests.create_user('marta@a3.test', 'Marta Souza', '19200000-0000-4000-8000-000000000001');
 select tests.create_user('adm@horelia.test', 'Admin Horélia', '19200000-0000-4000-8000-0000000000a1');
 select tests.add_platform_role('19200000-0000-4000-8000-0000000000a1', 'admin');
 select tests.create_user('lia@a3.test', 'Lia Link', '19200000-0000-4000-8000-000000000002');
+select tests.create_client('tina@a3.test', 'Tina Antiga', '+5543990001921', '19200000-0000-4000-8000-000000000003');
 select tests.create_agenda_salon('19200000-0000-4000-8000-000000000001', '192e0000-0000-4000-8000-000000000001');
 
 create temp table v (k text primary key, id uuid) on commit drop;
@@ -222,6 +223,26 @@ select tests.act_as_session('19200000-0000-4000-8000-000000000002', '192f0000-00
 select lives_ok(
   format('select public.accept_invitation_link(%L)', (select token from links)),
   'a live session takes it'
+);
+
+-- ---------------------------------------------------------------------------
+-- 6. The code of a phone stays with its account (20261205122710); the
+-- refusal of another active account is in 140
+-- ---------------------------------------------------------------------------
+
+select tests.act_as('19200000-0000-4000-8000-000000000003');
+select public.register_push_device('codigo-falso-000000-192', 'stg');
+select tests.act_as_postgres();
+select private.erase_account('19200000-0000-4000-8000-000000000003', 'admin');
+select tests.act_as(pg_temp.v('marta'));
+select lives_ok(
+  $$ select public.register_push_device('codigo-falso-000000-192', 'stg') $$,
+  'the code of a deleted account may be taken'
+);
+select tests.act_as_postgres();
+select is(
+  (select profile_id from public.push_devices where token = 'codigo-falso-000000-192'),
+  pg_temp.v('marta'), 'and moves to the account that sent it'
 );
 
 select * from finish();
