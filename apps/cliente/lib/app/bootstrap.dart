@@ -11,6 +11,7 @@ import 'package:horelia_cliente/app/flavor.dart';
 import 'package:horelia_cliente/app/observability/analytics.dart';
 import 'package:horelia_cliente/app/observability/observability_config.dart';
 import 'package:horelia_cliente/app/observability/sentry_setup.dart';
+import 'package:horelia_cliente/features/auth/data/services/google_sign_in_service.dart';
 import 'package:horelia_cliente/features/establishment/data/services/public_catalog_service.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -51,11 +52,16 @@ Future<void> bootstrap(AppFlavor flavor) async {
       SupabaseConfig.fromEnvironment(),
     );
     final analytics = await startAnalytics(observability);
+    final account = AccountConfig.fromEnvironment();
     configureDependencies(
       flavor: flavor,
-      registerAccount: supabaseAccount(supabase: supabase, device: device),
+      registerAccount: supabaseAccount(
+        supabase: supabase,
+        device: device,
+        google: googleSignIn(account, platform: defaultTargetPlatform),
+      ),
       analytics: analytics,
-      accountConfig: AccountConfig.fromEnvironment(),
+      accountConfig: account,
       features: AppFeatures.fromEnvironment(flavor),
       maps: MapsConfig.fromEnvironment(),
       turnstile: TurnstileConfig.fromEnvironment(),

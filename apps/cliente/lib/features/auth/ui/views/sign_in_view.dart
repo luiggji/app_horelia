@@ -19,18 +19,23 @@ import 'package:horelia_ui/horelia_ui.dart';
 const AssetImage entryPhoto = AssetImage('assets/entry/entrada.jpg');
 
 /// Entrar (CLI-03, board `V2-CLI-03-Entrar-final-F3`): the photo with "Seu
-/// tempo também é beleza." and the sheet with Google, Apple (only on the
-/// iPhone, ADR-0011), the code by e-mail and "Continuar como convidada".
+/// tempo também é beleza." and the sheet with Google (not on the web
+/// preview), Apple (only on the iPhone, ADR-0011), the code by e-mail and
+/// "Continuar como convidada".
 ///
 /// It is the first screen after the splash on a first opening, and the one a
 /// guest sees when something asks for an account; then it has a back button
 /// over the photo in place of "Continuar como convidada" and ends back on
 /// that screen (`entry_flow.dart`).
 class SignInView extends StatelessWidget {
-  const SignInView({this.showApple, super.key});
+  const SignInView({this.showApple, this.showGoogle, super.key});
 
   /// Shows "Continuar com Apple". Defaults to the iPhone only.
   final bool? showApple;
+
+  /// Shows "Continuar com Google". Defaults to the phones: the web preview
+  /// has no Google window (spec 003, T080).
+  final bool? showGoogle;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
@@ -41,14 +46,20 @@ class SignInView extends StatelessWidget {
     },
     child: SignInContent(
       showApple: showApple ?? defaultTargetPlatform == TargetPlatform.iOS,
+      showGoogle: showGoogle ?? !kIsWeb,
     ),
   );
 }
 
 class SignInContent extends StatelessWidget {
-  const SignInContent({required this.showApple, super.key});
+  const SignInContent({
+    required this.showApple,
+    this.showGoogle = true,
+    super.key,
+  });
 
   final bool showApple;
+  final bool showGoogle;
 
   void _listen(BuildContext context, SignInState state) {
     switch (state) {
@@ -115,15 +126,17 @@ class SignInContent extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: HoreliaSpacing.s16),
-                HSocialButton(
-                  provider: HSocialProvider.google,
-                  label: l10n.signInGoogle,
-                  badge: badge(SignInMethod.google),
-                  loading: busy == SignInBusy.google,
-                  onPressed: idle ? viewModel.signInWithGoogle : null,
-                ),
-                if (showApple) ...[
+                if (showGoogle) ...[
+                  HSocialButton(
+                    provider: HSocialProvider.google,
+                    label: l10n.signInGoogle,
+                    badge: badge(SignInMethod.google),
+                    loading: busy == SignInBusy.google,
+                    onPressed: idle ? viewModel.signInWithGoogle : null,
+                  ),
                   const SizedBox(height: HoreliaSpacing.s12),
+                ],
+                if (showApple) ...[
                   HSocialButton(
                     provider: HSocialProvider.apple,
                     label: l10n.signInApple,
@@ -131,8 +144,8 @@ class SignInContent extends StatelessWidget {
                     loading: busy == SignInBusy.apple,
                     onPressed: idle ? viewModel.signInWithApple : null,
                   ),
+                  const SizedBox(height: HoreliaSpacing.s12),
                 ],
-                const SizedBox(height: HoreliaSpacing.s12),
                 HSocialButton(
                   provider: HSocialProvider.email,
                   label: l10n.signInEmail,
