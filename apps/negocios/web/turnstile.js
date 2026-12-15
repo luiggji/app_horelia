@@ -45,6 +45,11 @@
         status().textContent = 'Pronto.';
         if (!send({ token })) showToken(token);
       },
+      // The widget is about to ask something of the person: the client app
+      // moves its invisible web view into a sheet she can answer.
+      'before-interactive-callback'() {
+        send({ interactive: true });
+      },
       'error-callback'(code) {
         status().textContent = 'Não deu para conferir. Tente de novo.';
         send({ error: String(code || 'turnstile_error') });
