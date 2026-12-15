@@ -59,6 +59,17 @@ class UnsavedChangesGuard extends StatefulWidget {
   /// Whether any guard on screen has changes not saved.
   static bool get hasUnsavedChanges => _guards.any((guard) => guard._dirty);
 
+  /// Lets go of every guard on screen, so the app leaves without asking:
+  /// her access to the salon went, and nothing of it can be saved any more
+  /// (US-096, scenario 4).
+  static void releaseAll() {
+    for (final guard in _guards) {
+      guard._stopAsking?.call();
+      guard._stopAsking = null;
+    }
+    _guards.clear();
+  }
+
   static final Set<_UnsavedChangesGuardState> _guards = {};
 
   /// Asks before leaving when a form on screen has changes not saved; true

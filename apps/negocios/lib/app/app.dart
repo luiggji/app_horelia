@@ -11,6 +11,7 @@ import 'package:horelia_negocios/app/flavor.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
 import 'package:horelia_negocios/app/session/session_listenable.dart';
+import 'package:horelia_negocios/app/widgets/unsaved_changes_guard.dart';
 import 'package:horelia_negocios/features/web_notifications/domain/repositories/web_push_repository.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -68,6 +69,9 @@ class _HoreliaNegociosAppState extends State<HoreliaNegociosApp> {
   /// Her access went while the salon was open (FR-019): nothing of it stays
   /// on screen, and she picks another salon.
   void _leaveLostSalon() {
+    // A form open on the salon cannot be saved any more: leave without
+    // asking "Sair sem salvar?" (spec 009, US-096, scenario 4).
+    UnsavedChangesGuard.releaseAll();
     _router.go(const EstablishmentsRoute(list: true).location);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final context = _router.routerDelegate.navigatorKey.currentContext;
