@@ -221,8 +221,11 @@ select tests.create_user('adm@horelia.test', 'Admin', 'c1000000-0000-4000-8000-0
 select tests.add_platform_role('c1000000-0000-4000-8000-000000000003', 'admin');
 
 -- Scenario 1: born a draft, with its own web address, the creator as owner.
-select tests.act_as('c1000000-0000-4000-8000-000000000001');
+-- create_establishment is closed to accounts since the audit before the beta
+-- (A3): its rules are checked as postgres, with the token of the person.
+select tests.claims_as('c1000000-0000-4000-8000-000000000001');
 select set_config('tests.lia_salon', public.create_establishment('Ateliê Lia Cílios', 'studio')::text, true);
+select tests.act_as('c1000000-0000-4000-8000-000000000001');
 select results_eq(
   $$ select slug, status::text, kind::text from public.establishments
      where id = current_setting('tests.lia_salon')::uuid $$,
@@ -240,7 +243,9 @@ select results_eq(
   $$ values ('Ateliê Lia Cílios') $$,
   'an organization is created for her (FR-002)'
 );
+select tests.claims_as('c1000000-0000-4000-8000-000000000001');
 select set_config('tests.lia_second', public.create_establishment('Lia Unidade Dois', 'salon')::text, true);
+select tests.act_as('c1000000-0000-4000-8000-000000000001');
 select is(
   (select count(distinct organization_id)::int from public.establishments),
   1,
@@ -248,7 +253,7 @@ select is(
 );
 
 -- The web address is unique and never a reserved word.
-select tests.act_as('c1000000-0000-4000-8000-000000000002');
+select tests.claims_as('c1000000-0000-4000-8000-000000000002');
 select set_config('tests.rui_same', public.create_establishment('Ateliê Lia Cílios', 'salon')::text, true);
 select set_config('tests.rui_admin', public.create_establishment('Admin', 'salon')::text, true);
 select is(
@@ -324,6 +329,7 @@ select is_empty(
 );
 
 -- Scenario 5: a visitor cannot create an establishment.
+select tests.act_as_anon();
 select throws_ok(
   $$ select public.create_establishment('Salão Visitante', 'salon') $$,
   '42501', null, 'a visitor cannot create an establishment'
@@ -365,7 +371,7 @@ select throws_ok(
 -- Limits of create_establishment: at most 3 drafts per account, and a
 -- bounded search for a free web address.
 -- ---------------------------------------------------------------------------
-select tests.act_as('c1000000-0000-4000-8000-000000000002');
+select tests.claims_as('c1000000-0000-4000-8000-000000000002');
 select lives_ok(
   $$ select public.create_establishment('Terceiro Rascunho', 'salon') $$,
   'an account can keep up to 3 establishments in draft'
@@ -388,7 +394,7 @@ begin
   end loop;
 end;
 $$;
-select tests.act_as('c1000000-0000-4000-8000-000000000005');
+select tests.claims_as('c1000000-0000-4000-8000-000000000005');
 select throws_ok(
   $$ select public.create_establishment('Cheio', 'salon') $$,
   'P0001', 'slug_unavailable', 'after 50 taken addresses the search stops'

@@ -156,6 +156,9 @@ select throws_ok(
   format('select * from public.resend_invitation(%L)', pg_temp.v('invitation')),
   'P0002', 'not_found', 'the owner-to-be does not send her own invitation again'
 );
+-- Past the pace of 2 minutes per e-mail (audit A3, 20261205122600).
+select tests.act_as_postgres();
+update public.invitations set created_at = created_at - interval '3 minutes' where establishment_id = pg_temp.v('salon');
 select tests.act_as(pg_temp.v('admin'));
 insert into v select 'invitation2', r.invitation_id from public.resend_invitation(pg_temp.v('invitation')) r;
 select tests.act_as_postgres();
