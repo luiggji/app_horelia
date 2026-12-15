@@ -149,7 +149,19 @@ class _AgendaScreenState extends State<_AgendaScreen>
         if (mounted) _open(AppointmentPanelRequest(appointment));
       });
     }
-    if (linkChanged && oldWidget.openAppointmentId == null) {
+    // Spec 008, T126: a link to the agenda right after the link of a detail
+    // shows the day it names, not the one on screen. The detail the old
+    // address named closes, without leaving for its own day.
+    final fromDetailLink =
+        oldWidget.openAppointmentId != null ||
+        oldWidget.openRescheduleId != null;
+    if (fromDetailLink &&
+        widget.openAppointmentId == null &&
+        widget.openRescheduleId == null &&
+        _openedFromLink) {
+      _dismissLinkedPanel();
+    }
+    if (linkChanged && !(fromDetailLink && _shows(widget))) {
       unawaited(
         context.read<AgendaViewModel>().open(
           date: widget.date,
@@ -158,6 +170,34 @@ class _AgendaScreenState extends State<_AgendaScreen>
         ),
       );
     }
+  }
+
+  /// Whether the agenda already shows what [link] names: closing a detail
+  /// opened by its link goes to the day on screen, with nothing to read.
+  bool _shows(_AgendaScreen link) {
+    final query = switch (context.read<AgendaViewModel>().state) {
+      AgendaSuccess(:final query) || AgendaEmpty(:final query) => query,
+      _ => null,
+    };
+    return query != null &&
+        link.date == query.date &&
+        link.view == query.view &&
+        link.staffMemberId == query.staffMemberId;
+  }
+
+  /// Closes the panel a link opened, staying on the agenda the new link
+  /// names.
+  void _dismissLinkedPanel() {
+    _openedFromLink = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_sheetOpen) {
+        // The sheet's own close clears the panel.
+        Navigator.of(context).maybePop();
+      } else if (_panel != null) {
+        _close();
+      }
+    });
   }
 
   @override
