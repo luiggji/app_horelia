@@ -17,6 +17,7 @@ import 'package:horelia_ui/horelia_ui.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'support/bridge.dart';
+import 'support/salon.dart' show acceptTermsIfAsked, screenTexts;
 
 const bool _solo = String.fromEnvironment('E2E_CROSS') == 'solo';
 
@@ -52,7 +53,9 @@ Future<void> _waitFor(
     await tester.pump(const Duration(milliseconds: 200));
     if (finder.evaluate().isNotEmpty) return;
   }
-  throw TestFailure('Not shown within $timeout: $finder');
+  throw TestFailure(
+    'Not shown within $timeout: $finder\nOn the screen: ${screenTexts()}',
+  );
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -136,6 +139,19 @@ void main() {
       // The agenda of Bela Flor, then "Avaliações" in its menu.
       GoRouter.of(tester.element(find.byType(Navigator).first))
           .go('/e/$_salonId/agenda');
+      // The salon asks for the terms of a version newer than hers first
+      // (spec 010, the gate of the salon), then opens where she was going.
+      await _waitFor(
+        tester,
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              (widget.data == l10n.liveLabel ||
+                  widget.data == l10n.termsAccept ||
+                  widget.data == l10n.termsContinue),
+        ),
+      );
+      await acceptTermsIfAsked(tester);
       await _waitFor(tester, find.text(l10n.liveLabel));
       await _tap(tester, find.text(l10n.navReviews));
 
