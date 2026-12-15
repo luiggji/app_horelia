@@ -20,7 +20,14 @@ import 'package:webview_flutter/webview_flutter.dart';
 /// made the first time an entry screen asks for it. An [EntryCheck]
 /// registered before (tests) is kept.
 void registerAuthFeature(GetIt getIt) {
-  if (!getIt.isRegistered<EntryCheck>()) _registerEntryCheck(getIt);
+  if (!getIt.isRegistered<EntryCheck>()) {
+    _registerEntryCheck(
+      getIt,
+      getIt.isRegistered<TurnstileConfig>()
+          ? getIt<TurnstileConfig>()
+          : const TurnstileConfig(),
+    );
+  }
   getIt
     ..registerFactory<SignInViewModel>(
       () => SignInViewModel(getIt(), analytics: getIt(), check: getIt()),
@@ -38,10 +45,22 @@ void registerAuthFeature(GetIt getIt) {
     );
 }
 
-void _registerEntryCheck(GetIt getIt) {
-  final page = getIt.isRegistered<TurnstileConfig>()
-      ? getIt<TurnstileConfig>().page
-      : null;
+/// Registers the entry check of [config] in place of the one there, if
+/// any: the end-to-end test of the check (E75) switches between the test
+/// keys of Turnstile this way. Screens opened after it use the new one.
+Future<void> registerEntryCheck(GetIt getIt, TurnstileConfig config) async {
+  if (getIt.isRegistered<EntryCheck>()) await getIt.unregister<EntryCheck>();
+  if (getIt.isRegistered<EntryCheckFrameBuilder>()) {
+    await getIt.unregister<EntryCheckFrameBuilder>();
+  }
+  if (getIt.isRegistered<WebViewTurnstilePage>()) {
+    await getIt.unregister<WebViewTurnstilePage>();
+  }
+  _registerEntryCheck(getIt, config);
+}
+
+void _registerEntryCheck(GetIt getIt, TurnstileConfig config) {
+  final page = config.page;
   if (page == null) {
     getIt.registerSingleton<EntryCheck>(const NoEntryCheck());
     return;
