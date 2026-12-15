@@ -4,6 +4,7 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import {
   type AuthAnswer,
+  BEFORE_THE_CHECK,
   handleSecondStep,
   INVALID,
   LOCKED,
@@ -49,6 +50,8 @@ const SESSION = {
 function fakeWorld(options: {
   resetRequest?: ResetRequest;
   authDown?: boolean;
+  /** What `verify` alone answers, whatever the code (the challenge goes through). */
+  verifyAnswer?: { status: number; errorCode?: string };
   adminStatus?: number;
 } = {}) {
   let now = T0;
@@ -135,6 +138,7 @@ function fakeWorld(options: {
       verify(_token, _factorId, _challengeId, code) {
         authCalls.push("verify");
         if (options.authDown) return Promise.resolve({ ok: false, status: 503 });
+        if (options.verifyAnswer) return Promise.resolve({ ok: false, ...options.verifyAnswer });
         return Promise.resolve(
           code === RIGHT
             ? { ok: true, body: SESSION }
@@ -348,6 +352,94 @@ Deno.test("verify: a call Auth refuses for another reason gives its try back", a
   await handleSecondStep(post("verify", verifyBody(RIGHT)), down.deps);
   strictEqual(down.attempts.failures, 0);
   strictEqual(down.releases(), 1);
+});
+
+Deno.test("verify (R-N7): an answer of Auth not known to come before the check counts", async () => {
+  // A later Auth that renames mfa_verification_failed, or answers without a code.
+  for (const errorCode of ["mfa_code_mismatch", undefined]) {
+    const sentry = fakeSentryFetch();
+    const world = fakeWorld({ verifyAnswer: { status: 422, errorCode } });
+    world.deps.reporter = createReporter({
+      dsn: "https://k@o0.ingest.sentry.io/1",
+      fetch: sentry.fetch,
+    });
+    const res = await answer(
+      await handleSecondStep(post("verify", verifyBody("000000")), world.deps),
+    );
+    deepStrictEqual(res, { status: 409, body: { code: INVALID, locked_until: null } });
+    strictEqual(world.attempts.failures, 1, `${errorCode}: counted`);
+    strictEqual(world.releases(), 0, `${errorCode}: not given back`);
+    strictEqual(sentry.events.length, 1, `${errorCode}: Sentry knows Auth changed`);
+  }
+});
+
+Deno.test("verify (R-N7): five unknown answers in a row lock, like five wrong codes", async () => {
+  const world = fakeWorld({ verifyAnswer: { status: 400, errorCode: "something_new" } });
+  for (let i = 1; i <= 4; i++) {
+    const res = await handleSecondStep(post("verify", verifyBody("000000")), world.deps);
+    strictEqual((await res.json()).code, INVALID, `answer ${i}`);
+  }
+  const fifth = await answer(
+    await handleSecondStep(post("verify", verifyBody("000000")), world.deps),
+  );
+  const until = new Date(T0 + 15 * MINUTE).toISOString();
+  deepStrictEqual(fifth, { status: 409, body: { code: LOCKED, locked_until: until } });
+  deepStrictEqual(world.attempts, { failures: 5, lockedUntil: until });
+});
+
+Deno.test("verify (R-N7): Auth down or silent after the challenge counts, and answers 503", async () => {
+  for (const status of [500, 503, 0]) {
+    const world = fakeWorld({ verifyAnswer: { status } });
+    const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+    deepStrictEqual(res, { status: 503, body: { code: "auth_unavailable" } }, `${status}`);
+    strictEqual(world.attempts.failures, 1, `${status}: the code may have been checked`);
+    strictEqual(world.releases(), 0);
+  }
+  // The fifth: the lock it put is what the person sees.
+  const world = fakeWorld({ verifyAnswer: { status: 503 } });
+  world.attempts.failures = 4;
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  const until = new Date(T0 + 15 * MINUTE).toISOString();
+  deepStrictEqual(res, { status: 409, body: { code: LOCKED, locked_until: until } });
+});
+
+Deno.test("verify (R-N7): the known errors of before the check give the try back", async () => {
+  const statusOf: Record<string, number> = {
+    bad_json: 400,
+    validation_failed: 400,
+    no_authorization: 401,
+    bad_jwt: 401,
+    session_not_found: 403,
+    mfa_factor_not_found: 404,
+    mfa_challenge_expired: 422,
+    mfa_ip_address_mismatch: 422,
+    mfa_totp_verify_not_enabled: 422,
+    over_request_rate_limit: 429,
+  };
+  deepStrictEqual([...BEFORE_THE_CHECK].sort(), Object.keys(statusOf).sort());
+  for (const [errorCode, status] of Object.entries(statusOf)) {
+    const world = fakeWorld({ verifyAnswer: { status, errorCode } });
+    world.attempts.failures = 4;
+    const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+    ok(res.status !== 409, `${errorCode}: no second_step_invalid nor lock`);
+    deepStrictEqual(world.attempts, { failures: 4, lockedUntil: null }, `${errorCode}: given back`);
+    strictEqual(world.releases(), 1, errorCode);
+  }
+});
+
+Deno.test("verify (R-N7): the wrong code is not reported to Sentry; the right one clears", async () => {
+  const sentry = fakeSentryFetch();
+  const world = fakeWorld();
+  world.deps.reporter = createReporter({
+    dsn: "https://k@o0.ingest.sentry.io/1",
+    fetch: sentry.fetch,
+  });
+  await handleSecondStep(post("verify", verifyBody("000000")), world.deps);
+  strictEqual(sentry.events.length, 0);
+  strictEqual(world.attempts.failures, 1);
+  const right = await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps);
+  strictEqual(right.status, 200);
+  deepStrictEqual(world.attempts, { failures: 0, lockedUntil: null });
 });
 
 Deno.test("the input is checked by zod; no token or a token Auth refuses is 401", async () => {
