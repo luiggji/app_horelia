@@ -78,10 +78,12 @@ export interface SecondStepStore {
   clearAttempts(profileId: string): Promise<void>;
   /**
    * public.record_second_step_session (service role only): marks the
-   * session of the token as having passed the second step here. False when
-   * the factor of the session is not her factor of record.
+   * session of the token as having passed the second step here, with the
+   * factor the code was checked with (never the one Auth keeps on the
+   * session). The first time, it registers her factor of record, only for a
+   * session born after her last sign-out (review F94 of F109).
    */
-  recordSession(profileId: string, sessionId: string): Promise<boolean>;
+  recordSession(profileId: string, sessionId: string, factorId: string): Promise<SessionMark>;
   /** private.use_recovery_code: true when the code matched and is now spent. */
   useRecoveryCode(profileId: string, code: string): Promise<boolean>;
   /** private.reset_second_factor: the history and, when Horélia did it, the e-mail. */
@@ -96,6 +98,9 @@ export interface SecondStepStore {
 
 /** The answer of use_second_step_code, as the handler reads it. */
 export type CodeUse = "ok" | "used" | "not_registered";
+
+/** The answer of record_second_step_session, as the handler reads it. */
+export type SessionMark = "ok" | "not_registered" | "session_ended";
 
 export interface AttemptClaim {
   allowed: boolean;
@@ -161,6 +166,8 @@ export const LOCKED = "second_step_locked";
 export const ALREADY_USED = "code_already_used";
 /** The factor is not the factor of record of the person (review F94 of F109). */
 export const NOT_REGISTERED = "factor_not_registered";
+/** The session was born before her last sign-out (the reset signs her out everywhere). */
+export const SESSION_ENDED = "session_ended";
 
 /** The origins of NEGOCIOS_ALLOWED_ORIGINS: exact, with no "*" and no trailing slash. */
 export function parseAllowedOrigins(raw: string | undefined): string[] {
@@ -228,15 +235,18 @@ export function readCodeUse(data: unknown, error: { message?: string } | null): 
 }
 
 /**
- * record_second_step_session: no error is the mark; the refusal
- * factor_not_registered is false. Any other error throws.
+ * record_second_step_session: no error is the mark; the refusals
+ * factor_not_registered and session_ended. Any other error throws.
  */
-export function readSessionMark(error: { message?: string } | null): boolean {
+export function readSessionMark(error: { message?: string } | null): SessionMark {
   if (!error) {
-    return true;
+    return "ok";
   }
   if (error.message === NOT_REGISTERED) {
-    return false;
+    return "not_registered";
+  }
+  if (error.message === SESSION_ENDED) {
+    return "session_ended";
   }
   throw new Error("session_record_failed");
 }
@@ -462,8 +472,12 @@ async function verify(
   }
   // Auth keeps the session of the token on verify (same session_id, now at
   // aal2): the mark goes to it, before the count is cleared.
-  if (!(await deps.store.recordSession(profileId, caller.sessionId))) {
-    return countedAfterAuth(NOT_REGISTERED, claimed.lockIfWrong);
+  const mark = await deps.store.recordSession(profileId, caller.sessionId, factorId);
+  if (mark !== "ok") {
+    return countedAfterAuth(
+      mark === "session_ended" ? SESSION_ENDED : NOT_REGISTERED,
+      claimed.lockIfWrong,
+    );
   }
   await deps.store.clearAttempts(profileId);
   logEvent("second_step_verify", { code: "ok" });

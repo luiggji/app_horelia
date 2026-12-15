@@ -107,10 +107,11 @@ function store(): SecondStepStore {
         throw new Error("record_failed");
       }
     },
-    async recordSession(profileId, sessionId) {
+    async recordSession(profileId, sessionId, factorId) {
       const { error } = await client.rpc("record_second_step_session", {
         p_profile_id: profileId,
         p_session_id: sessionId,
+        p_factor_id: factorId,
       });
       return readSessionMark(error);
     },
