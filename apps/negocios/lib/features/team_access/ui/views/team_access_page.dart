@@ -35,6 +35,11 @@ String teamRefusalLine(AppLocalizations l10n, AppFailure failure) =>
       ConflictFailure(code: ConflictCodes.alreadyInvited) =>
         l10n.refusalAlreadyInvited,
       ConflictFailure(code: 'already_member') => l10n.refusalAlreadyMember,
+      // The pace and the ceiling of the sends (audit A3, 20261205122600).
+      ConflictFailure(code: 'invitation_sent_recently') =>
+        l10n.refusalInvitationSentRecently,
+      ConflictFailure(code: 'invitation_daily_limit') =>
+        l10n.refusalInvitationDailyLimit,
       ConflictFailure(code: ConflictCodes.establishmentSuspended) =>
         l10n.refusalSuspended,
       ConflictFailure(code: 'staff_member_already_linked') =>
