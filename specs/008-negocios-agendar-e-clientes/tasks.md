@@ -754,7 +754,7 @@ nas rotas, no menu e no DI raiz).
 - [x] T085 **No ramo `feat/008-negocios-salon-booking` (F84, 07/12/2026; último commit `6cd28070`); entra na `main` depois do banco da 008.** Validação da frente (`melos run gen`, `melos analyze`, `melos run format:check`,
   `melos run test:coverage` com 80% em `domain` e `ui`, `flutter build web`) e commits por
   peça (`feat(negocios): ...`; Refs dos FR e US)
-- [ ] T086 [US5] **Espera a 009 e a 008 na `main`.** Conferir que as listas de horários
+- [x] T086 **Feita pela F107 em 15/12/2026: as listas da 009 (NGW-16 e NGW-17) só tinham Manter e Cancelar; agora cada horário tem "Remarcar", que leva à NGW-26, com testes.** [US5] **Espera a 009 e a 008 na `main`.** Conferir que as listas de horários
   atingidos da 009 (NGW-16 e NGW-17) abrem o detalhe NGW-04 com "Remarcar"; se abrirem outra
   tela, acrescentar o botão "Remarcar" que leva à NGW-26, com teste
 

@@ -819,14 +819,14 @@ dono.
   resto de D (T091)
 - [ ] T099 Orquestrador: rodar o `e2e.yml` (E50 a E53 e a regressão E24, E25) contra a pilha
   local do runner; o que falhar volta como tarefa nova
-- [ ] T100 [US8] Orquestrador, na pilha local: o roteiro à mão do
+- [ ] T100 **Em parte, pela F107 em 15/12/2026 (Negócios em outro fuso, cliente na web): SC-006 com a mudança visível em cerca de 4 s; sacola com serviço pausado e links antigos passaram. Achados viraram tarefa (salão sem coordenadas não abre no app; preço mudado durante a confirmação não é mostrado, cenário 2 da US-097). Faltou o que o E50 a E53 cobre.** [US8] Orquestrador, na pilha local: o roteiro à mão do
   [quickstart.md](quickstart.md#3-negócios-no-chrome-à-mão-cada-história) (US-090 a US-098),
   com o app da cliente aberto no mesmo salão (prévia web) e o relógio do computador em outro
   fuso: a mudança aparece para a cliente na próxima abertura em até 60 s (anotar o tempo,
   SC-006); a sacola confere de novo depois de pausar ou mudar preço; link antigo de serviço
   pausado e de profissional desativada mostra o estado da 004 com saída (FR-004, US-097); o
   que falhar volta como tarefa nova
-- [ ] T101 [US10] Orquestrador: os comandos da ferramenta contra o banco local
+- [x] T101 **Feita pela F107 em 15/12/2026 na pilha local: os quatro pontos passaram (salão novo importa; editado recusa com a data e nada muda; com a opção grava e mostra as linhas; `reconcile` apagou os arquivos soltos).** [US10] Orquestrador: os comandos da ferramenta contra o banco local
   ([quickstart.md](quickstart.md#4-ferramenta-do-admin)): salão nunca editado importa como na
   004; editado recusa com a data e nada gravado; com a opção grava e o resumo mostra as linhas
   novas; `reconcile` apaga os arquivos dos dados apagados que sobraram (SC-009)
