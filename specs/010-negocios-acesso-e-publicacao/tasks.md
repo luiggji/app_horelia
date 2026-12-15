@@ -482,18 +482,18 @@ orquestrador traz T056 a T058 para as branches delas assim que ficarem prontas.
 - [x] T059 [US5] `apps/cliente/pubspec.yaml`: `webview_flutter` na versão exata que cumpre os 14
   dias, conferida contra o Flutter 3.47.9 (**Espera T098**, o ADR-0039)
   Feito pela F85 em 07/12/2026 (`52f224cc`); o build Android `stg` e a checagem das permissões com o pacote novo esperam o CI.
-- [ ] T060 [US5] `cliente/auth/`: `TurnstileService` (WebView invisível com a `turnstile.html`
+- [x] T060 **Feita pela F101, na `main` desde 15/12/2026 (`7f8a17fe`).** [US5] `cliente/auth/`: `TurnstileService` (WebView invisível com a `turnstile.html`
   publicada pelo Negócios, `?sitekey=`; devolve o token; tempo esgotado ou erro: "Não
   conseguimos confirmar agora. Tente de novo em instantes."; chave vazia desliga), o token no
   pedido de código, o estado "Conferindo…" no ViewModel, as chaves `TURNSTILE_SITE_KEY` e
   `TURNSTILE_PAGE_URL` (`<endereço do Negócios>/turnstile.html`) em
   `apps/cliente/config/*.example.json` (a página só existe depois de T115); textos no ARB; `bloc_test` e widget test (com o desafio aberto em folha, acessível)
   (**Espera T006 (d)** e T059)
-- [ ] T061 [US5] `cliente/profile/`: "Sair de todos os lugares" em Meus dados, com confirmação,
+- [x] T061 **Feita pela F101, na `main` desde 15/12/2026 (`7f8a17fe`); visual no padrão de "Excluir conta" (T005).** [US5] `cliente/profile/`: "Sair de todos os lugares" em Meus dados, com confirmação,
   regra 13 (trava, toque duplo, falha mantém a tela), volta à entrada sem telas na pilha;
   `bloc_test` e widget test (a parte visual **Espera T005**). O texto da confirmação **Espera
   T008**: com o "sim" do dono, diz que no app da cliente a saída vale em até 1 hora
-- [ ] T062 [US7] `apps/cliente/integration_test/e75_turnstile_test.dart`: entrar com a chave de
+- [ ] T062 **Escrito pela F101 (na `main` desde 15/12/2026); roda com a T112.** [US7] `apps/cliente/integration_test/e75_turnstile_test.dart`: entrar com a chave de
   teste que sempre passa; com a que sempre falha, a mensagem e nenhum pedido de código (SC-010)
   (roda de verdade em T112, com o CAPTCHA ligado na pilha local)
 - [ ] T063 Contrato e verificação: os mappers do `horelia_auth` leem as respostas de exemplo de
