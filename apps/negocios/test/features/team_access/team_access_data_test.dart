@@ -398,6 +398,66 @@ void main() {
       ],
     );
 
+    // Audit A3: the pace of 2 minutes per e-mail and the ceiling of the day.
+    blocTest<TeamAccessViewModel, TeamAccessState>(
+      'an invitation sent a moment ago is refused, and nothing is read again',
+      build: () {
+        when(
+          () => repository.invite(
+            's1',
+            role: MembershipRole.manager,
+            email: 'julia@email.com',
+            staffMemberId: any(named: 'staffMemberId'),
+          ),
+        ).thenAnswer(
+          (_) async =>
+              const Failure(ConflictFailure(code: 'invitation_sent_recently')),
+        );
+        return build();
+      },
+      act: (vm) async {
+        await vm.load();
+        await vm.invite(role: MembershipRole.manager, email: 'julia@email.com');
+      },
+      expect: () => const [
+        TeamAccessState.loading(),
+        TeamAccessState.ready([_carla]),
+        TeamAccessState.ready([_carla], busy: true),
+        TeamAccessState.ready([
+          _carla,
+        ], refusal: ConflictFailure(code: 'invitation_sent_recently')),
+      ],
+      verify: (_) => verify(() => repository.list('s1')).called(1),
+    );
+
+    blocTest<TeamAccessViewModel, TeamAccessState>(
+      'sending again past the limit of the day is refused',
+      build: () {
+        when(() => repository.resend('i')).thenAnswer(
+          (_) async =>
+              const Failure(ConflictFailure(code: 'invitation_daily_limit')),
+        );
+        return build();
+      },
+      act: (vm) async {
+        await vm.load();
+        await vm.resend(
+          const TeamAccessEntry(
+            displayName: 'Bianca',
+            access: TeamAccessStatus.invited,
+            invitation: TeamInvitation(id: 'i'),
+          ),
+        );
+      },
+      skip: 3,
+      expect: () => const [
+        TeamAccessState.ready([
+          _carla,
+        ], refusal: ConflictFailure(code: 'invitation_daily_limit')),
+      ],
+      verify: (_) => verify(() => repository.list('s1')).called(1),
+    );
+
     blocTest<TeamAccessViewModel, TeamAccessState>(
       'every action reads the list again and says what went through',
       build: () {
