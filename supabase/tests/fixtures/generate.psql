@@ -1484,4 +1484,29 @@ select jsonb_pretty(jsonb_path_query_array(public.list_team_access(pg_temp.v('ja
 \o
 reset role;
 
+-- 20261205122800: the try of the second step and the step of a code, as
+-- the function second-step reads them (service role). Júlia starts with no
+-- tries; the fifth claim puts the lock, the sixth is refused while it lasts;
+-- a code of the same step a second time answers false.
+delete from private.second_factor_attempts where profile_id = pg_temp.v('julia')::uuid;
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at, secret)
+values ('5eed0010-0000-4000-8000-0000000000f1', pg_temp.v('julia')::uuid, 'app', 'totp', 'verified', now(), now(), 'fixture');
+set local role service_role;
+\o :out/claim_second_step_attempt.json
+select jsonb_pretty(public.claim_second_step_attempt(pg_temp.v('julia')::uuid));
+\o :out/release_second_step_attempt.json
+select jsonb_pretty(coalesce(to_jsonb(public.release_second_step_attempt(pg_temp.v('julia')::uuid)), 'null'::jsonb));
+\o
+select public.claim_second_step_attempt(pg_temp.v('julia')::uuid) from generate_series(1, 4) \g /dev/null
+\o :out/claim_second_step_attempt.locked.json
+select jsonb_pretty(public.claim_second_step_attempt(pg_temp.v('julia')::uuid));
+\o :out/claim_second_step_attempt.not_allowed.json
+select jsonb_pretty(public.claim_second_step_attempt(pg_temp.v('julia')::uuid));
+\o :out/use_second_step_code.json
+select jsonb_pretty(to_jsonb(public.use_second_step_code(pg_temp.v('julia')::uuid, '5eed0010-0000-4000-8000-0000000000f1')));
+\o :out/use_second_step_code.already_used.json
+select jsonb_pretty(to_jsonb(public.use_second_step_code(pg_temp.v('julia')::uuid, '5eed0010-0000-4000-8000-0000000000f1')));
+\o
+reset role;
+
 rollback;
