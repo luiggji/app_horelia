@@ -17,8 +17,10 @@ begin
   if v_uid is null then
     raise exception 'forbidden' using errcode = '42501';
   end if;
-  -- A session ended by "Sair de todos os lugares" does not join a salon,
-  -- as accept_invitation (20261205121300).
+  -- A deleted account first, as before (spec 003: account_deleted); then a
+  -- session ended by "Sair de todos os lugares" does not join a salon, as
+  -- accept_invitation (20261205121300).
+  perform private.assert_profile_active(v_uid);
   if not private.session_is_live() then
     raise exception 'session_ended';
   end if;
