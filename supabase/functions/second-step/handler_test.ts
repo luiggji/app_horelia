@@ -18,6 +18,7 @@ import {
   readYes,
   type ResetRequest,
   type SecondStepDeps,
+  SESSION_ENDED,
   sessionIdOf,
 } from "./handler.ts";
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
@@ -45,6 +46,9 @@ import codeNotRegisteredAnswer from "../../tests/fixtures/rpc/use_second_step_co
   type: "json",
 };
 import sessionNotRegisteredAnswer from "../../tests/fixtures/rpc/record_second_step_session.refusal.factor_not_registered.json" with {
+  type: "json",
+};
+import sessionEndedAnswer from "../../tests/fixtures/rpc/record_second_step_session.refusal.session_ended.json" with {
   type: "json",
 };
 import recoveryCodeAnswer from "../../tests/fixtures/rpc/use_recovery_code.json" with {
@@ -103,6 +107,7 @@ function fakeWorld(options: {
   const authCalls: string[] = [];
   const adminCalls: string[] = [];
   const usedSteps = new Map<string, number>();
+  const marksFactors: string[] = [];
   let factors = [FACTOR];
   let request = options.resetRequest ??
     { state: "pending", profileId: USER, reason: "Identidade conferida pelo WhatsApp" };
@@ -153,9 +158,10 @@ function fakeWorld(options: {
         attempts.lockedUntil = null;
         return Promise.resolve();
       },
-      recordSession(profileId, sessionId) {
+      recordSession(profileId, sessionId, factorId) {
         sessions.push([profileId, sessionId]);
-        return Promise.resolve(true);
+        marksFactors.push(factorId);
+        return Promise.resolve("ok" as const);
       },
       useRecoveryCode(_profileId, code) {
         return Promise.resolve(recoveryCodes.delete(code));
@@ -215,6 +221,7 @@ function fakeWorld(options: {
     attempts,
     resets,
     sessions,
+    marksFactors,
     authCalls,
     adminCalls,
     factors: () => factors,
@@ -977,8 +984,8 @@ Deno.test("factor of record: the refusals of the database, and other errors thro
   strictEqual(codeNotRegisteredAnswer.message, NOT_REGISTERED);
   strictEqual(sessionNotRegisteredAnswer.message, NOT_REGISTERED);
   strictEqual(readCodeUse(null, { message: codeNotRegisteredAnswer.message }), "not_registered");
-  strictEqual(readSessionMark(null), true);
-  strictEqual(readSessionMark({ message: sessionNotRegisteredAnswer.message }), false);
+  strictEqual(readSessionMark(null), "ok");
+  strictEqual(readSessionMark({ message: sessionNotRegisteredAnswer.message }), "not_registered");
   for (
     const read of [
       () => readCodeUse(null, { message: "x" }),
@@ -1002,4 +1009,26 @@ Deno.test("CORS: plain http only for the local stack", () => {
     ),
     ["http://localhost:3000", "http://127.0.0.1:8080", "http://localhost"],
   );
+});
+
+// ---------------------------------------------------------------------------
+// Review F94 of F109: the reset ends the sessions born before it, and the
+// mark takes the factor the code was checked with.
+// ---------------------------------------------------------------------------
+
+Deno.test("factor of record: a session born before the reset is refused, counted, unmarked", async () => {
+  const world = fakeWorld();
+  world.attempts.failures = 1;
+  world.deps.store.recordSession = () =>
+    Promise.resolve(readSessionMark({ message: sessionEndedAnswer.message }));
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(res, { status: 409, body: { code: SESSION_ENDED, locked_until: null } });
+  strictEqual(world.attempts.failures, 2);
+  strictEqual(sessionEndedAnswer.message, SESSION_ENDED);
+});
+
+Deno.test("factor of record: the mark goes with the factor of the code checked", async () => {
+  const world = fakeWorld();
+  strictEqual((await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps)).status, 200);
+  deepStrictEqual(world.marksFactors, [FACTOR]);
 });
