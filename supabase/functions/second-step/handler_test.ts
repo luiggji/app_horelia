@@ -10,12 +10,40 @@ import {
   INVALID,
   LOCKED,
   parseAllowedOrigins,
+  readAttemptClaim,
+  readResetRequest,
+  readYes,
   type ResetRequest,
   type SecondStepDeps,
   sessionIdOf,
 } from "./handler.ts";
 import { fakeSentryFetch } from "../_shared/fake_sentry.ts";
 import { createReporter } from "../_shared/sentry.ts";
+// The example answers of the database (supabase/tests/fixtures/generate.sh).
+import claimAnswer from "../../tests/fixtures/rpc/claim_second_step_attempt.json" with {
+  type: "json",
+};
+import claimLockingAnswer from "../../tests/fixtures/rpc/claim_second_step_attempt.locked.json" with {
+  type: "json",
+};
+import claimRefusedAnswer from "../../tests/fixtures/rpc/claim_second_step_attempt.not_allowed.json" with {
+  type: "json",
+};
+import releaseAnswer from "../../tests/fixtures/rpc/release_second_step_attempt.json" with {
+  type: "json",
+};
+import useCodeAnswer from "../../tests/fixtures/rpc/use_second_step_code.json" with {
+  type: "json",
+};
+import useCodeAgainAnswer from "../../tests/fixtures/rpc/use_second_step_code.already_used.json" with {
+  type: "json",
+};
+import recoveryCodeAnswer from "../../tests/fixtures/rpc/use_recovery_code.json" with {
+  type: "json",
+};
+import resetRequestAnswer from "../../tests/fixtures/rpc/get_second_factor_reset_request.json" with {
+  type: "json",
+};
 
 const SESSION_ID = "5e550000-0000-4000-8000-000000000001";
 const ADMIN_SESSION_ID = "5e550000-0000-4000-8000-00000000000d";
@@ -792,4 +820,66 @@ Deno.test("CORS: the list takes exact origins only, never * nor a pattern", () =
   );
   deepStrictEqual(parseAllowedOrigins(undefined), []);
   deepStrictEqual(parseAllowedOrigins(""), []);
+});
+
+// ---------------------------------------------------------------------------
+// The example answers of the database, read as index.ts reads them
+// (contracts/rpc.md; supabase/tests/fixtures/rpc).
+// ---------------------------------------------------------------------------
+
+Deno.test("answers: claim_second_step_attempt, allowed, putting the lock and refused", () => {
+  deepStrictEqual(readAttemptClaim(claimAnswer), { allowed: true, lockedUntil: null });
+  const locking = readAttemptClaim(claimLockingAnswer);
+  strictEqual(locking.allowed, true);
+  ok(locking.lockedUntil && !Number.isNaN(Date.parse(locking.lockedUntil)));
+  const refused = readAttemptClaim(claimRefusedAnswer);
+  strictEqual(refused.allowed, false);
+  strictEqual(refused.lockedUntil, locking.lockedUntil);
+  deepStrictEqual(readAttemptClaim(null), { allowed: false, lockedUntil: null });
+});
+
+Deno.test("answers: a claim refused by the database answers the lock, and Auth is not called", async () => {
+  const world = fakeWorld();
+  world.deps.store.claimAttempt = () => Promise.resolve(readAttemptClaim(claimRefusedAnswer));
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(res, {
+    status: 409,
+    body: { code: LOCKED, locked_until: claimRefusedAnswer.locked_until },
+  });
+  deepStrictEqual(world.authCalls, ["user"]);
+});
+
+Deno.test("answers: release_second_step_attempt answers nothing", () => {
+  strictEqual(releaseAnswer, null);
+});
+
+Deno.test("answers: use_second_step_code and use_recovery_code are plain booleans", async () => {
+  strictEqual(readYes(useCodeAnswer), true);
+  strictEqual(readYes(useCodeAgainAnswer), false);
+  strictEqual(readYes(recoveryCodeAnswer), false);
+  strictEqual(readYes("true"), false);
+  const world = fakeWorld();
+  world.deps.store.useCode = () => Promise.resolve(readYes(useCodeAgainAnswer));
+  const res = await answer(await handleSecondStep(post("verify", verifyBody(RIGHT)), world.deps));
+  deepStrictEqual(res, { status: 409, body: { code: ALREADY_USED, locked_until: null } });
+  deepStrictEqual(world.sessions, []);
+});
+
+Deno.test("answers: get_second_factor_reset_request, the row and the refusals", () => {
+  deepStrictEqual(readResetRequest(resetRequestAnswer, null), {
+    state: "pending",
+    profileId: resetRequestAnswer.profile_id,
+    reason: resetRequestAnswer.reason,
+  });
+  deepStrictEqual(readResetRequest({ state: "done" }, null), { state: "done" });
+  deepStrictEqual(readResetRequest(null, { code: "42501" }), { state: "forbidden" });
+  deepStrictEqual(readResetRequest(null, { code: "P0002" }), { state: "not_found" });
+  deepStrictEqual(readResetRequest({ state: "other" }, null), { state: "not_found" });
+  let thrown = false;
+  try {
+    readResetRequest(null, { code: "XX000" });
+  } catch {
+    thrown = true;
+  }
+  ok(thrown);
 });
