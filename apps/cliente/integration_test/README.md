@@ -47,7 +47,13 @@ O que eles precisam, além da pilha e da ponte:
   confia nele e a função não sobe (`invalid peer certificate: UnknownIssuer`); aí, só na
   máquina, encha o cache do Deno do volume `supabase_edge_runtime_<projeto>` antes
   (`deno cache --frozen */index.ts` com o `DENO_DIR` do volume e o certificado do proxy).
-  Nada disso vai para o repositório.
+  Com um Deno 2.2 ou mais novo na máquina, isso não basta: ele não grava o `registry.json`
+  de cada pacote npm, e o edge runtime (Deno 2.1) continua indo ao registro. Grave-os à mão,
+  um por pacote em `npm/registry.npmjs.org/<pacote>/` dentro do volume, com o `curl` e o
+  certificado do proxy (`curl --cacert <certificado> https://registry.npmjs.org/<pacote>`,
+  com a `/` de um pacote com escopo escrita `%2f`), e reinicie o contêiner
+  `supabase_edge_runtime_<projeto>`. A função subiu quando responde com o JSON dela, e não
+  com `InvalidWorkerCreation` no log do contêiner. Nada disso vai para o repositório.
 - **Push falso** no E74: o `config/e2e.json` do Negócios precisa de uma
   `WEB_PUSH_VAPID_PUBLIC_KEY` qualquer (o `e2e.yml` gera uma por execução). O "Permitir" das
   notificações sai pelo `chromedriver`; a página assina com o `PushManager.subscribe`
