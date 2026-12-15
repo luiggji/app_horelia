@@ -51,6 +51,9 @@
 # emulator. A scenario number in capitals names scenarios, not text: `E62`
 # runs E62 alone, and `E6` the scenarios E60 to E69, never the Patrol E6;
 # `E7` runs E70 to E74 in Chrome and the Patrol E75, `E72` only E72.)
+#   6. E75 (spec 010, the entry check of the code request), last and alone,
+#      with the stack restarted with the CAPTCHA of the Auth on and then
+#      off again (run_captcha below).
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -74,7 +77,7 @@ matches() {
 }
 all="$(find integration_test -name '*_test.dart' ! -name 'e24_e25_cross_test.dart' \
   ! -name 'e44_reply_cross_test.dart' ! -name 'e62_booked_by_salon_test.dart' \
-  ! -name 'e63_merge_request_test.dart' | sort)"
+  ! -name 'e63_merge_request_test.dart' ! -name 'e75_turnstile_test.dart' | sort)"
 if [ -n "$filter" ]; then all="$(matches <<<"$all" || true)"; fi
 suite="$(paste -sd, - <<<"$all")"
 
@@ -266,6 +269,52 @@ run_web e72_second_step integration_test/e72_second_step_test.dart
 run_web e73_new_version integration_test/e73_new_version_test.dart \
   --dart-define=NEGOCIOS_BUILD=7
 run_web e74_notices integration_test/e74_browser_notices_test.dart
+
+# Restarts the local stack with the CAPTCHA of the Auth on ($1 = true) or
+# off (false), from the repository root. The data stays: `supabase stop`
+# keeps the volume and `start` does not seed it again. The services left
+# out are the same as in e2e.yml.
+restart_stack() {
+  (
+    cd "$ROOT" &&
+      npx --no -- supabase stop >>"$LOGS/stack-restart.log" 2>&1 &&
+      SUPABASE_AUTH_CAPTCHA_ENABLED="$1" npx --no -- supabase start \
+        -x "${E2E_STACK_EXCLUDE:-studio,postgres-meta,imgproxy,logflare,vector,supavisor}" \
+        >>"$LOGS/stack-restart.log" 2>&1
+  )
+}
+
+# E75 (spec 010, T112): the entry check of the code request, with the
+# CAPTCHA of the local Auth on and the test secret key of config.toml (the
+# one that always passes; never a real key). Every other scenario asks for
+# the code without a token, so E75 runs last and alone: the stack restarts
+# with SUPABASE_AUTH_CAPTCHA_ENABLED=true, turnstile.html of Negócios is
+# served at 127.0.0.1:54398 (the emulator reaches it as 10.0.2.2:54398,
+# TURNSTILE_PAGE_URL of config/e2e.json), and then the stack comes back
+# without the CAPTCHA. The widget loads from challenges.cloudflare.com, and
+# the Auth asks Cloudflare whether the token is good.
+run_captcha() {
+  local target="integration_test/e75_turnstile_test.dart" page
+  if [ -n "$filter" ] && ! matches <<<"$target" >/dev/null; then return; fi
+  echo "e2e: e75_turnstile (the CAPTCHA of the local Auth on)"
+  if ! restart_stack true; then
+    status=1
+    echo "::error::e2e: the stack did not start with the CAPTCHA; see stack-restart.log"
+    tail -n 40 "$LOGS/stack-restart.log"
+    return
+  fi
+  python3 -m http.server 54398 --bind 127.0.0.1 \
+    --directory "$ROOT/apps/negocios/web" >"$LOGS/turnstile-page.log" 2>&1 &
+  page=$!
+  watch_patrol "$target" "$LOGS/patrol.log" || status=1
+  kill "$page" 2>/dev/null || true
+  wait "$page" 2>/dev/null || true
+  if ! restart_stack false; then
+    status=1
+    echo "::error::e2e: the stack did not come back without the CAPTCHA; see stack-restart.log"
+  fi
+}
+run_captcha
 kill "$logcat" 2>/dev/null || true
 
 if [ -s "$LOGS/timed_out" ]; then
