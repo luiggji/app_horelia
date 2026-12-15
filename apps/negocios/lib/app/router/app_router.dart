@@ -29,6 +29,7 @@ import 'package:horelia_negocios/features/registration/ui/views/registration_pag
 import 'package:horelia_negocios/features/reviews/domain/repositories/salon_reviews_repository.dart';
 import 'package:horelia_negocios/features/reviews/ui/views/salon_reviews_view.dart';
 import 'package:horelia_negocios/features/salon_booking/ui/views/salon_booking_page.dart';
+import 'package:horelia_negocios/features/salon_changes/ui/views/to_decide_page.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/business_hours_page.dart';
 import 'package:horelia_negocios/features/schedule/ui/views/time_off_page.dart';
 import 'package:horelia_negocios/features/security/ui/views/account_security_page.dart';
@@ -565,10 +566,7 @@ class ToDecideRoute extends GoRouteData with $ToDecideRoute {
     state,
     establishmentId: establishmentId,
     screen: 'to-decide',
-    child: SalonPartComingView(
-      establishmentId: establishmentId,
-      section: NegociosSection.toDecide,
-    ),
+    child: ToDecidePage(establishmentId: establishmentId),
   );
 }
 

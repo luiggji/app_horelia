@@ -701,6 +701,37 @@ class DemoSalonAgendaService implements SalonAgendaService, AgendaSignals {
     );
   }
 
+  /// The open appointments of [establishmentId] that have not started, in
+  /// the shape of `list_flagged_appointments` without the marks: what the
+  /// demonstration of "Para decidir" (spec 009, NGW-17) marks.
+  List<Map<String, Object?>> openFutureAppointments(String establishmentId) {
+    _seed();
+    final open = [
+      for (final appointment in _appointments.values)
+        if (appointment.establishmentId == establishmentId &&
+            !appointment.cancelled &&
+            !appointment.closed &&
+            _now.isBefore(appointment.startsAt))
+          appointment,
+    ]..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+    return [
+      for (final appointment in open)
+        {
+          'appointment_id': appointment.id,
+          'starts_at': appointment.startsAt.toIso8601String(),
+          'ends_at': appointment.endsAt.toIso8601String(),
+          'client_label': appointment.clientName,
+          'staff': [
+            for (final id in {
+              for (final item in appointment.items) item.staffMemberId,
+            })
+              {'id': id, 'display_name': _staffName(id)},
+          ],
+          'services': [for (final item in appointment.items) item.serviceName],
+        },
+    ];
+  }
+
   bool _isUnclosed(_Appointment appointment) =>
       (appointment.status == 'confirmed' ||
           appointment.status == 'attendance_confirmed') &&

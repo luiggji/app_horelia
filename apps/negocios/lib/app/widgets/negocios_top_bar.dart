@@ -10,6 +10,7 @@ import 'package:horelia_negocios/app/l10n/formatters.dart';
 import 'package:horelia_negocios/app/router/app_router.dart';
 import 'package:horelia_negocios/app/session/account_view_model.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
+import 'package:horelia_negocios/features/salon_changes/ui/widgets/to_decide_count.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 import 'package:horelia_negocios/l10n/gen/app_localizations.dart';
 import 'package:horelia_ui/horelia_ui.dart';
@@ -328,8 +329,23 @@ class NegociosNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final sections = visibleSections(role);
+    // The number beside "Para decidir": the screen's own, or read here
+    // (P1-B, T078).
+    return ToDecideCount(
+      establishmentId: establishmentId,
+      read: sections.contains(NegociosSection.toDecide),
+      known: toDecide,
+      builder: (context, toDecide) => _nav(context, sections, toDecide),
+    );
+  }
+
+  Widget _nav(
+    BuildContext context,
+    List<NegociosSection> sections,
+    int? toDecide,
+  ) {
+    final l10n = AppLocalizations.of(context);
     return Semantics(
       container: true,
       label: l10n.navMenu,
