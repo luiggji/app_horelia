@@ -10965,6 +10965,12 @@ abstract class AppLocalizations {
   /// **'Este código já foi usado. Espere o próximo aparecer no aplicativo.'**
   String get secondStepCodeAlreadyUsed;
 
+  /// NGW-31: the authenticator app used is not the one of record of the account; a recovery code or Horélia resets it.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este aplicativo autenticador não é o cadastrado na sua conta. Use um código de recuperação ou fale com a Horélia.'**
+  String get secondStepFactorNotRegistered;
+
   /// NGW-17: what the list is, on a wide screen.
   ///
   /// In pt, this message translates to:
