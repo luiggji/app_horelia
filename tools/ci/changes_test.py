@@ -131,6 +131,7 @@ class WorkflowFiltersTest(unittest.TestCase):
         self.assertEqual(self.areas("packages/horelia_ui/lib/a.dart"), {"flutter", "android", "negocios_web"})
         self.assertEqual(self.areas("tools/quality/check_negocios_csp.sh"), {"flutter", "negocios_web"})
         self.assertEqual(self.areas("tools/quality/push_sw_test.mjs"), {"flutter", "negocios_web"})
+        self.assertEqual(self.areas("tools/quality/turnstile_page_test.mjs"), {"flutter", "negocios_web"})
         self.assertEqual(self.areas("tools/ci/negocios_headers.sh"), {"negocios_web"})
         self.assertEqual(self.areas("tools/ci/wrangler/package-lock.json"), {"negocios_web"})
 

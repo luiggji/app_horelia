@@ -124,6 +124,7 @@ jobs:
               - '.fvmrc'
               - 'tools/quality/check_negocios_csp*.sh'
               - 'tools/quality/push_sw_test.mjs'
+              - 'tools/quality/turnstile_page_test.mjs'
               - 'tools/ci/negocios_headers.sh'
               - 'tools/ci/wrangler/**'
               - '!apps/negocios/test/**'

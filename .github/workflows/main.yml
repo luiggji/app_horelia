@@ -258,11 +258,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: tools/ci/wrangler/package-lock.json
-      - name: Check the headers and the push worker
+      - name: Check the headers, the push worker and the Turnstile page
         run: |
           bash tools/quality/check_negocios_csp_test.sh
           bash tools/quality/check_negocios_csp.sh
-          node --test tools/quality/push_sw_test.mjs
+          node --test tools/quality/push_sw_test.mjs tools/quality/turnstile_page_test.mjs
       - name: Check the credentials of the staging Environment
         id: credentials
         env:
