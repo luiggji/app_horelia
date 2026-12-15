@@ -22,3 +22,4 @@ export 'src/domain/entities/sign_in_outcome.dart';
 export 'src/domain/repositories/auth_repository.dart';
 export 'src/domain/repositories/profile_repository.dart';
 export 'src/domain/services/mfa_service.dart';
+export 'src/domain/services/provider_sign_in.dart';

@@ -328,7 +328,7 @@ void main() {
     });
   });
 
-  test('Google and Apple are not available yet', () async {
+  test('without the Google window, and Apple, not available', () async {
     for (final call in [
       repository.signInWithGoogle,
       repository.signInWithApple,

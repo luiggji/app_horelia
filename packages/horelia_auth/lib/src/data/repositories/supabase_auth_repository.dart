@@ -8,6 +8,7 @@ import 'package:horelia_auth/src/domain/entities/auth_session.dart';
 import 'package:horelia_auth/src/domain/entities/client_profile.dart';
 import 'package:horelia_auth/src/domain/entities/sign_in_outcome.dart';
 import 'package:horelia_auth/src/domain/repositories/auth_repository.dart';
+import 'package:horelia_auth/src/domain/services/provider_sign_in.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -29,6 +30,7 @@ class SupabaseAuthRepository implements AuthRepository {
     required this._auth,
     required this._profiles,
     required this._device,
+    this._google,
   }) {
     _changes = _auth.authStateChanges.listen(
       _onAuthState,
@@ -41,6 +43,9 @@ class SupabaseAuthRepository implements AuthRepository {
   final SupabaseAuthService _auth;
   final ProfileService _profiles;
   final DeviceEntryStore _device;
+
+  /// The Google window; null in a build without the client of Google.
+  final ProviderSignIn? _google;
 
   late final StreamSubscription<AuthState> _changes;
   final StreamController<AuthSession> _sessions =
@@ -156,9 +161,40 @@ class SupabaseAuthRepository implements AuthRepository {
     };
   }
 
+  /// Signs in with the ID token of the Google window (spec 003, US-016):
+  /// closing the window is [SignInOutcome.cancelled]; without the window in
+  /// this build (no client of Google), `provider_unavailable`. The name
+  /// Google sends fills the sign-up (`SupabaseProfileRepository`).
   @override
-  Future<Result<SignInOutcome>> signInWithGoogle() async =>
-      const Failure(ConflictFailure(code: ConflictCodes.providerUnavailable));
+  Future<Result<SignInOutcome>> signInWithGoogle() async {
+    final google = _google;
+    if (google == null) {
+      return const Failure(
+        ConflictFailure(code: ConflictCodes.providerUnavailable),
+      );
+    }
+    switch (await google.signIn()) {
+      case Failure(:final failure):
+        return Failure(failure);
+      case Success(value: null):
+        return const Success(SignInOutcome.cancelled);
+      case Success(value: final token?):
+        final signed = await guardSupabase(
+          () => _auth.signInWithIdToken(
+            provider: OAuthProvider.google,
+            idToken: token.idToken,
+            nonce: token.nonce,
+          ),
+        );
+        return switch (signed) {
+          Success(:final value) => await _afterSignIn(
+            SignInMethod.google,
+            value.user ?? _auth.currentUser,
+          ),
+          Failure(:final failure) => Failure(failure),
+        };
+    }
+  }
 
   /// The Apple phase (P3) brings this; until then it is not offered.
   @override
