@@ -11,6 +11,7 @@ import 'package:horelia_negocios/features/access/domain/repositories/establishme
 import 'package:horelia_negocios/features/access/ui/view_models/code_state.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/code_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/human_check_view_model.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/shared_device_notice.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_state.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_view_model.dart';
 import 'package:horelia_negocios/features/access/ui/views/sign_in_view.dart';
@@ -127,30 +128,142 @@ void main() {
       verify: (_) => expect(marks, 1),
     );
 
-    test(
-      'the salon computer is marked by the database after the code',
-      () async {
-        await setUpApp();
-        final session = _MockSession();
-        final establishments = _MockEstablishments();
+    group('the salon computer (FR-028)', () {
+      late MockAuthRepository auth;
+      late _MockSession session;
+      late _MockEstablishments salons;
+      late SharedDeviceNotice notice;
+
+      setUp(() {
+        auth = MockAuthRepository();
+        session = _MockSession();
+        salons = _MockEstablishments();
+        notice = SharedDeviceNotice();
+        when(() => auth.verifyEmailCode(any(), '123456'))
+            .thenAnswer((_) async => const Success(SignInOutcome.signedIn));
+        when(() => auth.signOut()).thenAnswer((_) async => const Success(null));
         when(() => session.sharedDevice).thenReturn(true);
-        when(establishments.markSharedDevice)
-            .thenAnswer((_) async => Success(DateTime.utc(2026)));
-        getIt
-          ..registerSingleton<SessionRepository>(session, instanceName: 'x')
-          ..unregister<SessionRepository>()
-          ..registerSingleton<SessionRepository>(session)
-          ..unregister<EstablishmentsRepository>()
-          ..registerSingleton<EstablishmentsRepository>(establishments);
-        final vm = getIt<CodeViewModel>(param1: _email);
-        await vm.afterSignIn!();
-        verify(establishments.markSharedDevice).called(1);
-        when(() => session.sharedDevice).thenReturn(false);
-        await vm.afterSignIn!();
-        verifyNever(establishments.markSharedDevice);
-        await vm.close();
-      },
-    );
+      });
+
+      CodeViewModel build() => CodeViewModel(
+        auth,
+        email: _email,
+        session: session,
+        salons: salons,
+        deviceNotice: notice,
+      );
+
+      void answers(List<Result<DateTime>> results) =>
+          when(salons.markSharedDevice)
+              .thenAnswer((_) async => results.removeAt(0));
+
+      blocTest<CodeViewModel, CodeState>(
+        'marked at once: she goes on',
+        build: () {
+          answers([Success(DateTime.utc(2026))]);
+          return build();
+        },
+        act: (vm) => vm.verify('123456'),
+        expect: () => const [
+          CodeState.loading(secondsToResend: 60),
+          CodeState.success(secondsToResend: 60),
+        ],
+        verify: (_) {
+          verify(salons.markSharedDevice).called(1);
+          verifyNever(() => auth.signOut());
+          expect(notice.take(), isFalse);
+        },
+      );
+
+      blocTest<CodeViewModel, CodeState>(
+        'the first try fails, the second marks it: she goes on',
+        build: () {
+          answers([
+            const Failure(NetworkFailure()),
+            Success(DateTime.utc(2026)),
+          ]);
+          return build();
+        },
+        act: (vm) => vm.verify('123456'),
+        expect: () => const [
+          CodeState.loading(secondsToResend: 60),
+          CodeState.success(secondsToResend: 60),
+        ],
+        verify: (_) {
+          verify(salons.markSharedDevice).called(2);
+          verifyNever(() => auth.signOut());
+          expect(notice.take(), isFalse);
+        },
+      );
+
+      blocTest<CodeViewModel, CodeState>(
+        'both tries fail: signed out, and the sign-in will say why',
+        build: () {
+          answers([
+            const Failure(NetworkFailure()),
+            const Failure(NetworkFailure()),
+          ]);
+          return build();
+        },
+        act: (vm) => vm.verify('123456'),
+        expect: () => const [
+          CodeState.loading(secondsToResend: 60),
+          CodeState.failure(failure: NetworkFailure(), secondsToResend: 60),
+        ],
+        verify: (_) {
+          verify(salons.markSharedDevice).called(2);
+          verify(() => auth.signOut()).called(1);
+          expect(notice.take(), isTrue);
+          expect(notice.take(), isFalse);
+        },
+      );
+
+      blocTest<CodeViewModel, CodeState>(
+        'not the salon computer: nothing is marked',
+        build: () {
+          when(() => session.sharedDevice).thenReturn(false);
+          return build();
+        },
+        act: (vm) => vm.verify('123456'),
+        expect: () => const [
+          CodeState.loading(secondsToResend: 60),
+          CodeState.success(secondsToResend: 60),
+        ],
+        verify: (_) => verifyNever(salons.markSharedDevice),
+      );
+
+      blocTest<CodeViewModel, CodeState>(
+        'a second code while it marks does nothing (rule 13)',
+        build: () {
+          answers([
+            const Failure(NetworkFailure()),
+            Success(DateTime.utc(2026)),
+          ]);
+          return build();
+        },
+        act: (vm) async {
+          final first = vm.verify('123456');
+          await vm.verify('123456');
+          await first;
+        },
+        expect: () => const [
+          CodeState.loading(secondsToResend: 60),
+          CodeState.success(secondsToResend: 60),
+        ],
+        verify: (_) {
+          verify(() => auth.verifyEmailCode(any(), '123456')).called(1);
+          verify(salons.markSharedDevice).called(2);
+        },
+      );
+    });
+
+    test('the panel wires the salon computer into the code step', () async {
+      await setUpApp();
+      final vm = getIt<CodeViewModel>(param1: _email);
+      expect(vm.afterSignIn, isNotNull);
+      expect(getIt<SharedDeviceNotice>(), same(getIt<SharedDeviceNotice>()));
+      await vm.close();
+    });
   });
 
   group('NGW-01', () {
@@ -185,6 +298,17 @@ void main() {
         await tester.pump();
       }
     }
+
+    testWidgets('the salon computer not marked: told once (FR-028)', (
+      tester,
+    ) async {
+      getIt<SharedDeviceNotice>().markFailed();
+      await pump(tester);
+      expect(find.text(l10n.signInSharedDeviceFailed), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester);
+      expect(find.text(l10n.signInSharedDeviceFailed), findsNothing);
+    });
 
     testWidgets('coming from an invitation says she comes back to it', (
       tester,

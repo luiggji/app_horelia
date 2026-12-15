@@ -11084,6 +11084,12 @@ abstract class AppLocalizations {
     String services,
     String marks,
   );
+
+  /// Spec 010 (FR-028, T114): depois do código, o computador do salão não foi marcado nem na segunda tentativa; ela saiu da conta e volta a entrar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não conseguimos preparar este computador agora. Entre de novo em instantes.'**
+  String get signInSharedDeviceFailed;
 }
 
 class _AppLocalizationsDelegate

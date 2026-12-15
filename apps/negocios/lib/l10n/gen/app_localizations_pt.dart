@@ -6952,4 +6952,8 @@ class AppLocalizationsPt extends AppLocalizations {
   ) {
     return '$day, $time, $client, $services. $marks';
   }
+
+  @override
+  String get signInSharedDeviceFailed =>
+      'Não conseguimos preparar este computador agora. Entre de novo em instantes.';
 }

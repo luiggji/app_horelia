@@ -5,6 +5,7 @@ import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
 import 'package:horelia_negocios/app/session/ended_session_notice.dart';
+import 'package:horelia_negocios/features/access/ui/view_models/shared_device_notice.dart';
 import 'package:horelia_negocios/features/access/ui/view_models/sign_in_state.dart';
 import 'package:horelia_negocios/features/security/domain/repositories/session_repository.dart';
 
@@ -17,7 +18,13 @@ class SignInViewModel extends Cubit<SignInState> {
     this._analytics = const DisabledAnalytics(),
     EndedSessionNotice? notice,
     this._session,
-  }) : super(SignInState.initial(sessionEnded: notice?.take() ?? false)) {
+    SharedDeviceNotice? deviceNotice,
+  }) : super(
+         SignInState.initial(
+           sessionEnded: notice?.take() ?? false,
+           deviceNotReady: deviceNotice?.take() ?? false,
+         ),
+       ) {
     // The sign-in may open a moment before the end is announced.
     _ended = notice?.ended.listen((_) {
       if (state is SignInInitial && notice.take()) {
