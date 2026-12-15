@@ -40,7 +40,9 @@ desafio.
   as chaves; o app da cliente com o widget chega a quem testa; só então o dono liga o CAPTCHA
   no painel. Ligar antes deixa sem entrar quem estiver com o app antigo.
 - Na pilha local, `[auth.captcha]` entra com a chave secreta de teste do Turnstile e
-  `enabled = false`, e só liga (T112) depois de os três clientes mandarem o token.
+  `enabled = false`. Só o E75 roda com ele ligado (T112, 15/12/2026): o `tools/e2e/run.sh`
+  reinicia a pilha com `SUPABASE_AUTH_CAPTCHA_ENABLED=true` no `supabase start`, roda o E75
+  por último e sozinho, e reinicia sem o CAPTCHA. O `config.toml` não muda.
 
 `turnstile.html` carrega o próprio script de um arquivo do site (`turnstile.js`) e o estilo
 de `turnstile.css`, para a CSP continuar sem `'unsafe-inline'` em `script-src`; a chave do site

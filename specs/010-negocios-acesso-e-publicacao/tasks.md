@@ -493,7 +493,7 @@ orquestrador traz T056 a T058 para as branches delas assim que ficarem prontas.
   regra 13 (trava, toque duplo, falha mantém a tela), volta à entrada sem telas na pilha;
   `bloc_test` e widget test (a parte visual **Espera T005**). O texto da confirmação **Espera
   T008**: com o "sim" do dono, diz que no app da cliente a saída vale em até 1 hora
-- [ ] T062 **Escrito pela F101 (na `main` desde 15/12/2026); roda com a T112.** [US7] `apps/cliente/integration_test/e75_turnstile_test.dart`: entrar com a chave de
+- [ ] T062 **Escrito pela F101 e ligado no `run.sh` e no `e2e.yml` pela F103 (15/12/2026); falta a primeira rodada no GitHub.** [US7] `apps/cliente/integration_test/e75_turnstile_test.dart`: entrar com a chave de
   teste que sempre passa; com a que sempre falha, a mensagem e nenhum pedido de código (SC-010)
   (roda de verdade em T112, com o CAPTCHA ligado na pilha local)
 - [ ] T063 **Em parte: contrato do `horelia_auth` na `main` (F101, `7f8a17fe`) e verificação verde (F106); falta o build `stg`, que o `main.yml` faz.** Contrato e verificação: os mappers do `horelia_auth` leem as respostas de exemplo de
@@ -790,7 +790,7 @@ banco ir para a nuvem. Tarefas do orquestrador e do dono.
 - [ ] T111 **Espera o dono: o token do CI com a permissão das functions** (ORQUESTRADOR 4, item
   0). Até lá a `second-step` não é publicada, o Negócios mostra "Segundo passo indisponível" e
   T123 não acontece
-- [ ] T112 Orquestrador: com C, D e E na `main`, ligar o `[auth.captcha]` da pilha local
+- [ ] T112 **Passo pronto pela F103 em 15/12/2026 (`run_captcha` no `run.sh`, com `SUPABASE_AUTH_CAPTCHA_ENABLED=true`; o E75 roda por último e sozinho, e o `e2e.yml` passa o `TURNSTILE_PAGE_URL`); falta a rodada no GitHub (T113).** Orquestrador: com C, D e E na `main`, ligar o `[auth.captcha]` da pilha local
   (`enabled = true` com a chave de teste em `supabase/config.toml`), rodar E75 e o teste da chave
   que falha (SC-010) (**Espera T006 (b)**)
 - [ ] T113 Orquestrador: rodar o `e2e.yml` (os cenários desta spec e a regressão)
