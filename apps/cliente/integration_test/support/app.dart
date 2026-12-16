@@ -65,6 +65,14 @@ Future<void> openLink(PatrolIntegrationTester $, String location) async {
   await $.pump(const Duration(milliseconds: 500));
 }
 
+/// Goes to [location] as typing it would, in place of the screens on top
+/// (a tab of the bottom bar, with nothing to go back to).
+Future<void> goToLink(PatrolIntegrationTester $, String location) async {
+  final context = $.tester.element(find.byType(Navigator).first);
+  GoRouter.of(context).go(location);
+  await $.pump(const Duration(milliseconds: 500));
+}
+
 /// Taps the tab with [label] on the bottom bar.
 Future<void> openTab(PatrolIntegrationTester $, String label) async {
   await $(

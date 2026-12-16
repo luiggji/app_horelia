@@ -68,7 +68,9 @@ void main() {
       await waitFor($, find.text(l10n.appointmentDetailTitle));
       // The service and who attends share a line ("Escova modelada · Bia").
       await waitFor($, find.textContaining(blowDryName));
-      await openTab($, l10n.tabAppointments);
+      // The detail opened by its link is over the notices and the request,
+      // without the bottom bar: the tab is opened by its address.
+      await goToLink($, '/appointments');
       await waitFor($, find.textContaining(blowDryName));
       if (!_solo) await Bridge.signal('e63_app_done');
     },
