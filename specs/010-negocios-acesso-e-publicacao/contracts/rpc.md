@@ -82,9 +82,9 @@ Os que já existem e esta spec mostra na tela: `invitation_not_pending`, `invita
 | `private.record_second_step_attempt(p_profile_id, p_ok)` | `service_role` | conta, trava, zera; fica no banco para a versão da function já publicada |
 | `claim_second_step_attempt(p_profile_id)` | `service_role` (function) | reserva a tentativa e confere a trava num comando só, antes de conferir o código (migration `20261205122300`, F97); recusa com a trava |
 | `release_second_step_attempt(p_profile_id)` | `service_role` (function) | a `second-step` devolve a tentativa só na falha do challenge ou numa lista fechada de erros do Auth anteriores à conferência do código; qualquer outra resposta conta, inclusive 5xx e rede (R-N7, F102, 15/12/2026; rever a lista a cada versão nova do Auth); o acerto zera a contagem |
-| `private.reset_second_factor(p_profile_id, p_reason, p_actor)` | `service_role` | histórico; aviso por e-mail quando é o admin; desde a `20261205122900` apaga também o fator de registro e as marcas da pessoa |
+| `private.reset_second_factor(p_profile_id, p_reason, p_actor)` | `service_role` | histórico; aviso por e-mail quando é o admin; desde a `20261205122900` apaga também o fator de registro e as marcas da pessoa; desde a `20261205123000` grava a saída de todos os lugares (`account_sign_outs`), encerra o computador do salão e apaga as sessões da pessoa no Auth (com os refresh tokens): depois do recover ou do reset, ela entra de novo antes de cadastrar o fator |
 | `use_second_step_code(p_profile_id, p_factor_id)` | `service_role` (function) | migration `20261205122800` (auditoria antes do beta, F109): grava a janela de 30 s do código aceito; `false` quando o mesmo passo, ou o anterior, já foi usado; desde a `20261205122900`, `factor_not_registered` para fator que não é o de registro |
-| `record_second_step_session(...)` | `service_role` (function) | desde a `20261205122900`, recusa `factor_not_registered` para fator que não é o de registro (`private.second_factor_registrations`: nasce na primeira conferência, se for o único fator verificado, e só sai no `reset_second_factor`) |
+| `record_second_step_session(p_profile_id, p_session_id, p_factor_id)` | `service_role` (function) | desde a `20261205123000`: grava a marca com o fator conferido pela função; aceita só sessão nascida depois da última saída (`session_ended`); cria o fator de registro (`private.second_factor_registrations`) na primeira vez, se for o único fator verificado; recusa `factor_not_registered` para outro fator. A assinatura antiga, de 2 argumentos, fica só para o pgTAP 191 e usa o único fator verificado (tirar quando o 191 mudar) |
 
 A function `second-step` grava a marca da sessão (`record_second_step_session`) só no `/verify`,
 depois do código certo. O `/recover` não grava marca: depois do código de recuperação, a pessoa
@@ -120,7 +120,7 @@ R-N4 da revisão).
 
 | Rota | Entrada | O que faz | Saída |
 |---|---|---|---|
-| `POST /verify` | `{factor_id, code}` | confere a trava; chama `challenge` e `verify` do Auth com o token da pessoa; grava a tentativa | `200 {session}` com o token `aal2`; `409 {code: second_step_invalid\|second_step_locked\|code_already_used\|factor_not_registered, locked_until}` (as duas últimas desde a F109; contam como tentativa) |
+| `POST /verify` | `{factor_id, code}` | confere a trava; chama `challenge` e `verify` do Auth com o token da pessoa; grava a tentativa | `200 {session}` com o token `aal2`; `409 {code: second_step_invalid\|second_step_locked\|code_already_used\|factor_not_registered\|session_ended, locked_until}` (as três últimas desde a F109; contam como tentativa) |
 | `POST /recover` | `{code}` | confere a trava e o código; apaga os fatores pelo Auth admin; histórico | `200 {}`; `409` como acima |
 | `POST /admin-reset` | `{request_id}` | lê o pedido de `admin_reset_second_factor`; apaga os fatores; põe o aviso na fila | `200 {}` |
 
