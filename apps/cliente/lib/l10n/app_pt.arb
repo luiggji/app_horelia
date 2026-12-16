@@ -3099,6 +3099,17 @@
   "@bookingLimitReachedNoCount": {
     "description": "Spec 005 (booking_limit_reached) quando o limite não veio na resposta."
   },
+  "bookingPriceChanged": "O preço mudou para {total}. Confira e confirme de novo.",
+  "@bookingPriceChanged": {
+    "description": "Review: the salon changed a price after she opened it; nothing was booked (spec 009, US-097).",
+    "placeholders": {
+      "total": {
+        "type": "String",
+        "example": "R$ 75,00"
+      }
+    }
+  },
+  "bookingPriceChangedNoTotal": "O preço mudou. Confira e confirme de novo.",
   "bookingLimitLead": "Limite de horários.",
   "@bookingLimitLead": {
     "description": "Spec 005: frase forte do aviso de limite."

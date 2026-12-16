@@ -6,6 +6,8 @@ import 'package:horelia_cliente/features/appointments/domain/entities/waitlist_i
 import 'package:horelia_cliente/features/booking/data/repositories/supabase_booking_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/price_change.dart';
+import 'package:horelia_cliente/features/establishment/domain/entities/service.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -53,6 +55,34 @@ void main() {
       expect(params['p_request_id'], 'request-1');
       expect(params['p_note'], 'Alergia a acetona');
       expect(params['p_waitlist_entry_id'], isNull);
+      // The total the review showed (spec 009, US-097).
+      expect(params['p_expected_total_cents'], fridayDraft.total.cents);
+    });
+
+    test('a service under evaluation adds nothing to the total sent', () async {
+      agenda.answer('book_appointment', appointmentJson());
+      final line = fridayDraft.lines.first;
+      final draft = fridayDraft.copyWith(
+        lines: [
+          ...fridayDraft.lines,
+          line.copyWith(
+            choice: line.choice.copyWith(
+              service: line.choice.service.copyWith(
+                id: 'avaliacao',
+                priceMode: PriceMode.onRequest,
+                price: const Money.fromCents(5000),
+              ),
+            ),
+          ),
+        ],
+      );
+
+      await repository.book(draft);
+
+      expect(
+        agenda.paramsOf('book_appointment').single['p_expected_total_cents'],
+        fridayDraft.total.cents,
+      );
     });
 
     test('a draft with no time is refused before asking', () async {
@@ -160,6 +190,39 @@ void main() {
 
       final failure = result.failureOrNull! as ConflictFailure;
       expect(failure.code, ConflictCodes.bookingLimitReached);
+      expect(failure.cause, isA<PostgrestException>());
+    });
+  });
+
+  group('the price changed after the review', () {
+    test('rides with the total of now from the detail', () async {
+      agenda.answer(
+        'book_appointment',
+        const PostgrestException(
+          message: ConflictCodes.priceChanged,
+          code: 'P0001',
+          details: '7500',
+        ),
+      );
+
+      final result = await repository.book(fridayDraft);
+
+      final failure = result.failureOrNull! as ConflictFailure;
+      expect(failure.code, ConflictCodes.priceChanged);
+      expect(failure.cause, isA<PriceChange>());
+      expect(
+        (failure.cause! as PriceChange).total,
+        const Money.fromCents(7500),
+      );
+    });
+
+    test('without a number it stays as it came', () async {
+      agenda.refuse('book_appointment', ConflictCodes.priceChanged);
+
+      final result = await repository.book(fridayDraft);
+
+      final failure = result.failureOrNull! as ConflictFailure;
+      expect(failure.code, ConflictCodes.priceChanged);
       expect(failure.cause, isA<PostgrestException>());
     });
   });

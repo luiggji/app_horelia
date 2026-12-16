@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/other_appointment.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/price_change.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -24,7 +25,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///   and of `client_overlap` (her other appointment) ride as the cause of
 ///   the failure ([BookingLimit], [OtherAppointment]). Spec 005 says the
 ///   overlap with the bare id; spec 008 (`fit_in_appointment`) with an
-///   object `{ "appointment_id", "starts_at" }`: both are read.
+///   object `{ "appointment_id", "starts_at" }`: both are read;
+/// - the `detail` of `price_changed` (the total of now, in cents) rides as
+///   [PriceChange] (spec 009, US-097).
 Future<Result<T>> guardAgenda<T>(FutureOr<T> Function() body) async {
   final result = await guardSupabase(body);
   return switch (result) {
@@ -48,6 +51,19 @@ AppFailure agendaFailure(AppFailure failure) => switch (failure) {
       final count? when count > 0 => ConflictFailure(
         code: code,
         cause: BookingLimit(count),
+        stackTrace: stackTrace,
+      ),
+      _ => failure,
+    },
+  ConflictFailure(
+    code: ConflictCodes.priceChanged,
+    :final cause,
+    :final stackTrace,
+  ) =>
+    switch (int.tryParse(_detail(cause))) {
+      final cents? when cents >= 0 => ConflictFailure(
+        code: ConflictCodes.priceChanged,
+        cause: PriceChange(Money.fromCents(cents)),
         stackTrace: stackTrace,
       ),
       _ => failure,
