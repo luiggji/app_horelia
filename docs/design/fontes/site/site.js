@@ -68,7 +68,7 @@
   const anchors = {};
   function initScroll() {
     if (anim && window.Lenis) {
-      lenis = new window.Lenis({ lerp: 0.085, smoothWheel: true });
+      lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
       lenis.on('scroll', ST.update);
       G.ticker.add((t) => lenis.raf(t * 1000));
       G.ticker.lagSmoothing(0);
@@ -423,7 +423,7 @@
     const pushX = G.quickTo(reel, 'scaleX', { duration: 1.4, ease: 'power3' });
     const pushY = G.quickTo(reel, 'scaleY', { duration: 1.4, ease: 'power3' });
     const push = (v) => { pushX(v); pushY(v); };
-    let endV = '';
+    let endV = ''; let lastPush = '';
     let last = performance.now();
     G.ticker.add(() => {
       const now = performance.now();
@@ -439,7 +439,9 @@
       pump(ph * FPS, vel < 0 ? -1 : 1, Math.abs(vel));
       draw(ph, m0, m1);
       paint(ph, m0, m1);
-      push(1 + Math.min(0.02, Math.max(0, Math.abs(vel) - 2) * 0.0022));
+      // a aproximação só muda quando a velocidade muda: chamar o quickTo a cada quadro reescreveria o estilo à toa
+      const pv = (1 + Math.min(0.02, Math.max(0, Math.abs(vel) - 2) * 0.0022)).toFixed(4);
+      if (pv !== lastPush) { lastPush = pv; push(+pv); }
       const e = win(prog, FLY + 0.03, 1).toFixed(3);
       if (e !== endV) { endV = e; hero.style.setProperty('--end', e); }
     });
@@ -806,11 +808,16 @@
     you.innerHTML = '<i></i><b>Você</b><span>8 salões por perto</span>';
     pinsEl.appendChild(you);
 
+    // qualidade que se ajusta sozinha: se os quadros ficam lentos enquanto a câmera anda, a cidade passa a ser
+    // desenhada a cada dois quadros (nível 1) e depois também com menos pixels (nível 2). Não volta atrás
+    const QL = [1, 1, 0.8];
+    let tier = 0;
     const resize = () => {
       const r = pin.getBoundingClientRect();
       W = r.width; H = r.height;
-      dpr = Math.min(mqMobile.matches ? 1.25 : 1.35, devicePixelRatio || 1);
-      if (W * H * dpr * dpr > 2.4e6) dpr = Math.sqrt(2.4e6 / (W * H));
+      // no computador a cidade sai 1:1 com o CSS (as etiquetas são HTML e seguem nítidas); no celular, um pouco acima
+      dpr = Math.min(mqMobile.matches ? 1.25 : 1, devicePixelRatio || 1) * QL[tier];
+      if (W * H * dpr * dpr > 2.2e6) dpr = Math.sqrt(2.2e6 / (W * H));
       [cv, fx].forEach((c) => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
       staticKey = '';
     };
@@ -988,15 +995,13 @@
       XS.forEach((x) => { if (x !== 700) { mv(g, x, -650, 0); ln(g, x, 830, 0); } });
       YS.forEach((y) => { if (y !== 500) { mv(g, -510, y, 0); ln(g, 1910, y, 0); } });
       g.strokeStyle = `rgba(255, 170, 150, ${0.05 * lt})`; g.lineWidth = Math.max(2, C.Z * 9); g.stroke();
+      // os postes num desenho só: um caminho com todos os quadradinhos
       g.fillStyle = `rgba(255, 210, 170, ${0.55 * lt})`;
-      for (let y = -640; y < 830; y += 46) {
-        P(683, y, 2); let r = clamp(C.Z * PK * 1.3, 0.7, 2.4); if (PY > hy) g.fillRect(PX - r, PY - r, r * 2, r * 2);
-        P(717, y + 23, 2); r = clamp(C.Z * PK * 1.3, 0.7, 2.4); if (PY > hy) g.fillRect(PX - r, PY - r, r * 2, r * 2);
-      }
-      for (let x = -500; x < 1900; x += 46) {
-        P(x, 483, 2); let r = clamp(C.Z * PK * 1.3, 0.7, 2.4); if (PY > hy) g.fillRect(PX - r, PY - r, r * 2, r * 2);
-        P(x + 23, 517, 2); r = clamp(C.Z * PK * 1.3, 0.7, 2.4); if (PY > hy) g.fillRect(PX - r, PY - r, r * 2, r * 2);
-      }
+      g.beginPath();
+      const lamp = (x, y) => { P(x, y, 2); if (PY <= hy || PX < -4 || PX > W + 4 || PY > H + 4) return; const r = clamp(C.Z * PK * 1.3, 0.7, 2.4); g.rect(PX - r, PY - r, r * 2, r * 2); };
+      for (let y = -640; y < 830; y += 46) { lamp(683, y); lamp(717, y + 23); }
+      for (let x = -500; x < 1900; x += 46) { lamp(x, 483); lamp(x + 23, 517); }
+      g.fill();
       g.beginPath();
       for (let x = -680; x < 2080; x += 110) { const yy = 930 + Math.sin(x / 70) * 30; mv(g, x, yy, 0); ln(g, x + 34, yy, 0); }
       g.strokeStyle = `rgba(250, 200, 220, ${0.12 * lt})`; g.lineWidth = Math.max(0.6, C.Z * 1.6); g.stroke();
@@ -1056,9 +1061,12 @@
         const lv = Math.min(3, Math.round(fg / 0.22));
         const h = it.hh;
         const x0 = it.x0; const y0 = it.y0; const x1 = it.x1; const y1 = it.y1;
-        // faces que olham para a câmera
+        // faces que olham para a câmera. Num prédio que aparece com menos de 3 px de altura, as faces viram um
+        // fio que não se vê: fica só o telhado, e o desenho economiza dois preenchimentos
         let f0 = -1; let f1 = -1;
-        for (let k = 0; k < 4; k += 1) {
+        const ph = h * C.Z * it.k * C.CP;
+        const flat = ph < 3 && it.salon == null;
+        for (let k = 0; k < 4 && !flat; k += 1) {
           const nx = SIDES[k][0]; const ny = SIDES[k][1];
           const ax2 = k === 0 ? x0 : k === 1 ? x1 : k === 2 ? x1 : x0;
           const ay2 = k === 0 ? y0 : k === 1 ? y0 : k === 2 ? y1 : y1;
@@ -1072,8 +1080,7 @@
         // janelas acesas, andar por andar (só quando o prédio aparece grande o bastante)
         const on = clamp((S.lights * 1.4 - it.ld * 0.5) / 0.5, 0, 1) * (1 - fg * 0.85);
         const boost = wave > 0 ? clamp((WR - Math.hypot(it.cx - S0.x, it.cy - S0.y)) / 320, 0, 1) * (1 - wave * 0.5) : 0;
-        const ph = h * C.Z * it.k * C.CP;
-        if (on > 0 && ph > 7 && f0 >= 0) {
+        if (on > 0 && ph > 8 && f0 >= 0) {
           g.beginPath();
           let fl = 0; let any = false;
           for (let z = 7; z < h - 5; z += 12) {
@@ -1091,11 +1098,13 @@
             }
           }
           if (any) {
+            // janelas pequenas demais para o tracejado aparecer viram uma linha contínua, mais fraca: tracejar custa caro
             const dash = Math.max(2, C.Z * it.k * 5.2);
-            g.setLineDash([dash, dash * 0.7]); g.lineDashOffset = it.wo * dash;
-            g.strokeStyle = `${it.winCol}${Math.min(0.95, (it.salon != null ? 0.8 : 0.5) * on * (1 + boost * 0.7)).toFixed(3)})`;
+            const dashed = dash >= 4.4 || it.salon != null;
+            if (dashed) { g.setLineDash([dash, dash * 0.7]); g.lineDashOffset = it.wo * dash; }
+            g.strokeStyle = `${it.winCol}${Math.min(0.95, (it.salon != null ? 0.8 : 0.5) * on * (1 + boost * 0.7) * (dashed ? 1 : 0.62)).toFixed(3)})`;
             g.lineWidth = Math.max(0.7, C.Z * it.k * 2); g.stroke();
-            g.setLineDash([]);
+            if (dashed) g.setLineDash([]);
           }
         }
         if (it.salon === 0 && arr > 0) front(g, it, h, arr);
@@ -1245,6 +1254,7 @@
     };
 
     /* ---------- a camada de luzes: o que se mexe a cada quadro ---------- */
+    const carPos = [];
     const renderFx = (dt) => {
       const g = fxc;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1274,18 +1284,21 @@
       // carros: só com a câmera alta, quando os prédios não escondem as ruas
       const carA = clamp((C.pitch - 0.86) / 0.2, 0, 1) * S.lights * (1 - fade);
       if (carA > 0.02) {
+        // faróis e lanternas em quatro desenhos (núcleo e halo de cada cor), não dois por carro
         const cars = world.cars; const n = mqMobile.matches ? 24 : cars.length;
+        const pos = carPos; pos.length = 0;
         for (let k = 0; k < n; k += 1) {
           const car = cars[k];
           car.u = (car.u + car.sp * car.dir * dt * 0.001 + 1) % 1;
           if (car.v) P(car.line + car.off, lerp(-650, 830, car.u), 1.5); else P(lerp(-510, 1910, car.u), car.line + car.off, 1.5);
           if (PX < -10 || PX > W + 10 || PY < -10 || PY > H + 10) continue;
-          const r = Math.max(0.8, C.Z * PK * 1.6);
-          g.fillStyle = car.dir > 0 ? `rgba(255, 236, 214, ${0.85 * carA})` : `rgba(255, 92, 120, ${0.8 * carA})`;
-          g.fillRect(PX - r, PY - r, r * 2, r * 2);
-          g.fillStyle = car.dir > 0 ? `rgba(255, 220, 190, ${0.13 * carA})` : `rgba(255, 90, 120, ${0.11 * carA})`;
-          g.fillRect(PX - r * 3, PY - r * 3, r * 6, r * 6);
+          pos.push(PX, PY, Math.max(0.8, C.Z * PK * 1.6), car.dir);
         }
+        [[1, 1, `rgba(255, 220, 190, ${0.13 * carA})`, 3], [-1, 1, `rgba(255, 90, 120, ${0.11 * carA})`, 3], [1, 0, `rgba(255, 236, 214, ${0.85 * carA})`, 1], [-1, 0, `rgba(255, 92, 120, ${0.8 * carA})`, 1]].forEach(([dir, , col, m]) => {
+          g.beginPath();
+          for (let k = 0; k < pos.length; k += 4) { if ((pos[k + 3] > 0 ? 1 : -1) !== dir) continue; const r = pos[k + 2] * m; g.rect(pos[k] - r, pos[k + 1] - r, r * 2, r * 2); }
+          g.fillStyle = col; g.fill();
+        });
       }
       // a luz da vitrine cai na calçada
       const arr = win(p, 0.86, 0.97);
@@ -1333,9 +1346,22 @@
       g.globalCompositeOperation = 'source-over';
     };
 
+    let odd = false; const gaps = [];
     const draw = (dt) => {
       const key = `${S.p.toFixed(5)}|${S.grow.toFixed(3)}|${S.lights.toFixed(3)}|${W}x${H}|${salonB.map((b) => (b ? Math.round(b.ig * 25) : 0)).join('')}`;
-      if (key !== staticKey) { staticKey = key; renderStatic(); }
+      if (key !== staticKey) {
+        // no nível 2 a cidade anda a 30 quadros por segundo; as luzes e os carros seguem a 60
+        odd = !odd;
+        if (tier < 1 || odd || !anim) { staticKey = key; renderStatic(); }
+        // a mediana de 36 intervalos entre quadros com a câmera andando decide se a qualidade desce
+        if (anim && tl && tl.isActive()) {
+          gaps.push(dt);
+          if (gaps.length >= 36) {
+            const m = gaps.slice().sort((a, b) => a - b)[18]; gaps.length = 0;
+            if (m > 23 && tier < 2) { tier += 1; if (tier === 2) resize(); }
+          }
+        }
+      }
       renderFx(dt);
     };
 
@@ -1374,8 +1400,9 @@
       G.to(S, { lights: 1, duration: 3, ease: 'power1.inOut', delay: 0.3 });
     }, '0px 0px -30% 0px');
 
-    let inView = true;
-    ST.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (self) => { inView = self.isActive; } });
+    // só desenha com o mapa na tela (ou quase): o observador avisa logo ao abrir a página, mesmo longe dele
+    let inView = false;
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sec.classList.toggle('is-live', e.isIntersecting); }, { rootMargin: '120px 0px' }).observe(sec);
     // A história do mapa toca sozinha quando o quadro aparece, como um vídeo curto, sem prender a rolagem:
     // o quadro se abre, a cidade sobe e os salões descem um a um; você aparece; de você saem linhas até cada
     // salão por perto, do mais perto ao mais longe; e o caminho se traça até o salão com horário livre mais
@@ -1766,11 +1793,14 @@
     };
     // a altura da órbita num ponto x: em cima (cúpula) ou embaixo (bacia)
     const rimY = (x, top) => { const u = (x - geo.cx) / geo.rx; const s = Math.sqrt(Math.max(0, 1 - u * u)); return top ? geo.cy - geo.ry * s : geo.cy + geo.ry * s; };
+    // três camadas: a órbita (na tela de fundo) e, por cima, os pontos da cúpula e do chão em telas próprias.
+    // Desenhadas só quando o tamanho muda; o mouse só as desloca com CSS, sem redesenhar nada
     const arcC = document.createElement('canvas'); const arcG = arcC.getContext('2d');
     const domeC = document.createElement('canvas'); const floorC = document.createElement('canvas');
+    [domeC, floorC].forEach((c) => { c.className = 'cx-dots cx-dl'; c.setAttribute('aria-hidden', 'true'); bgc.parentNode.appendChild(c); });
     const sizeBg = () => {
       const r = sec.getBoundingClientRect();
-      bdpr = Math.min(1.5, devicePixelRatio || 1);
+      bdpr = Math.min(1.25, devicePixelRatio || 1);
       BW = r.width; BH = r.height;
       bgc.width = Math.round(BW * bdpr); bgc.height = Math.round(BH * bdpr);
       const small = mqS.matches;
@@ -1807,7 +1837,7 @@
         const nTop = small ? 6 : 9;
         for (let k = 0; k < nTop; k += 1) {
           const d = 12 + k * 13 + k * k * 1.7;
-          row(b, rx - d * 0.35, ry - d, true, small ? 14 : 12 + k * 1.1, 1.6, 0.72 * (1 - k / nTop) ** 1.25, false);
+          row(b, rx - d * 0.35, ry - d, true, (small ? 16 : 15) + k * 1.6, 1.4, 0.5 * (1 - k / nTop) ** 1.4, false);
         }
       });
       dots(floorC, (b) => {
@@ -1817,40 +1847,50 @@
           row(b, rx + d * 1.1, ry + d, false, (small ? 13 : 12) + k * 2.4, 1.6 + k * 0.2, 0.42 + 0.45 * (k / nF), true);
         }
       });
-      // a órbita e o brilho de dentro do globo
+      // a órbita e o brilho: nada preenche o globo. Só uma névoa curta logo abaixo da borda de cima e outra
+      // logo acima da borda de baixo, como na referência; o meio fica com o fundo da página
       arcC.width = bgc.width; arcC.height = bgc.height;
       const b = arcG; b.setTransform(bdpr, 0, 0, bdpr, 0, 0); b.clearRect(0, 0, BW, BH);
+      const top = cy - ry; const bot = cy + ry;
+      const haze = (y, w, h, c0, c1) => {
+        b.save(); b.translate(cx, y); b.scale(1, h / w);
+        const g = b.createRadialGradient(0, 0, 0, 0, 0, w);
+        g.addColorStop(0, c0); g.addColorStop(0.45, c1); g.addColorStop(1, 'rgba(0,0,0,0)');
+        b.fillStyle = g; b.fillRect(-w, -w, w * 2, w * 2); b.restore();
+      };
       b.save();
       b.beginPath(); b.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); b.clip();
-      b.save(); b.translate(cx, cy); b.scale(1, ry / rx);
-      const rg = b.createRadialGradient(0, 0, 0, 0, 0, rx);
-      rg.addColorStop(0, 'rgba(107,59,82,.2)'); rg.addColorStop(0.75, 'rgba(107,59,82,.1)'); rg.addColorStop(1, 'rgba(150,62,104,.16)');
-      b.fillStyle = rg; b.fillRect(-rx, -rx, rx * 2, rx * 2);
+      haze(top, Math.min(BW * 0.62, 900), small ? 150 : 250, 'rgba(229,120,160,.15)', 'rgba(150,62,104,.06)');
+      haze(bot, Math.min(BW * 0.55, 820), small ? 70 : 110, 'rgba(216,180,234,.09)', 'rgba(150,110,190,.03)');
       b.restore();
-      const top = cy - ry;
-      const lg = b.createLinearGradient(0, top, 0, top + (small ? 160 : 240));
-      lg.addColorStop(0, 'rgba(229,120,160,.18)'); lg.addColorStop(1, 'rgba(229,120,160,0)');
-      b.fillStyle = lg; b.fillRect(0, top, BW, small ? 160 : 240);
+      // por fora da bacia, o chão recebe um pouco da luz da borda
+      b.save();
+      b.beginPath(); b.rect(0, 0, BW, BH); b.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); b.clip('evenodd');
+      haze(bot, Math.min(BW * 0.5, 760), small ? 60 : 90, 'rgba(229,120,160,.07)', 'rgba(150,62,104,.02)');
       b.restore();
       const rim = (a0, a1, al) => {
-        const gr = b.createLinearGradient(0, 0, BW, 0);
-        gr.addColorStop(0, `rgba(182,59,100,${0.2 * al})`); gr.addColorStop(0.28, `rgba(229,120,160,${0.55 * al})`); gr.addColorStop(0.5, `rgba(255,222,234,${al})`); gr.addColorStop(0.72, `rgba(201,161,217,${0.55 * al})`); gr.addColorStop(1, `rgba(150,110,190,${0.2 * al})`);
+        const gr = b.createLinearGradient(cx - rx * 0.62, 0, cx + rx * 0.62, 0);
+        gr.addColorStop(0, `rgba(182,59,100,0)`); gr.addColorStop(0.22, `rgba(229,120,160,${0.5 * al})`); gr.addColorStop(0.5, `rgba(255,236,243,${al})`); gr.addColorStop(0.78, `rgba(201,161,217,${0.5 * al})`); gr.addColorStop(1, `rgba(150,110,190,0)`);
         b.strokeStyle = gr;
         b.beginPath(); b.ellipse(cx, cy, rx, ry, 0, a0, a1);
-        b.lineWidth = 18; b.globalAlpha = 0.12; b.filter = 'blur(12px)'; b.stroke();
-        b.lineWidth = 4; b.globalAlpha = 0.26; b.filter = 'blur(3px)'; b.stroke();
-        b.filter = 'none'; b.globalAlpha = 1; b.lineWidth = 1.2; b.stroke();
+        b.lineWidth = 12; b.globalAlpha = 0.1; b.filter = 'blur(9px)'; b.stroke();
+        b.lineWidth = 3; b.globalAlpha = 0.28; b.filter = 'blur(2px)'; b.stroke();
+        b.filter = 'none'; b.globalAlpha = 0.95; b.lineWidth = 1; b.stroke();
+        b.globalAlpha = 1;
       };
       rim(Math.PI, Math.PI * 2, 0.9);
       rim(0, Math.PI, 0.72);
-      bgDirty = true;
+      arcDirty = true; bgDirty = true;
     };
+    let arcDirty = true;
     const drawBg = () => {
-      const b = bg; b.setTransform(bdpr, 0, 0, bdpr, 0, 0); b.clearRect(0, 0, BW, BH);
-      b.drawImage(arcC, 0, 0, BW, BH);
-      const PAD = 24;
-      b.drawImage(domeC, -PAD + mx * 8, -PAD + my * 4, BW + PAD * 2, BH + PAD * 2);
-      b.drawImage(floorC, -PAD - mx * 14, -PAD - my * 6, BW + PAD * 2, BH + PAD * 2);
+      if (arcDirty) {
+        arcDirty = false;
+        const b = bg; b.setTransform(bdpr, 0, 0, bdpr, 0, 0); b.clearRect(0, 0, BW, BH);
+        b.drawImage(arcC, 0, 0, BW, BH);
+      }
+      domeC.style.transform = `translate3d(${(mx * 8).toFixed(2)}px, ${(my * 4).toFixed(2)}px, 0)`;
+      floorC.style.transform = `translate3d(${(-mx * 14).toFixed(2)}px, ${(-my * 6).toFixed(2)}px, 0)`;
       bgDirty = false;
     };
 
@@ -1970,16 +2010,20 @@
 
     new IntersectionObserver(([e]) => {
       live = e.isIntersecting;
+      sec.classList.toggle('is-live', e.isIntersecting);
       if (barTw) { if (live && auto && !hold) barTw.resume(); else barTw.pause(); }
       if (live) bgDirty = true;
     }, { rootMargin: '0px 0px -15% 0px' }).observe(box);
     if (!anim) return;
     // os outros fios também levam luz de vez em quando, bem fraca: a central nunca para de receber
     const nextAmb = names.map((_, k) => performance.now() + 1500 + k * 900 + Math.random() * 3000);
+    let sf = 0;
     G.ticker.add(() => {
       if (!live || document.hidden) return;
       const now = performance.now();
-      drawScreen(now);
+      // a tela de pixels só precisa de 60 quadros quando vira, recebe a onda ou o cursor; parada, 30 bastam
+      sf += 1;
+      if (sf % 2 === 0 || now - waveT < 2200 || spot.a > 0.01) drawScreen(now);
       drawBeams(now);
       if (Math.abs(pm.x - mx) > 0.0005 || Math.abs(pm.y - my) > 0.0005) { mx = pm.x; my = pm.y; bgDirty = true; }
       if (bgDirty) drawBg();
@@ -1994,63 +2038,141 @@
   }
 
 
-  /* ---------- as perguntas de sempre: cada cartão chega com a rolagem, a pergunta é digitada e a resposta monta.
-     Com o mouse em cima (ou um toque), a resposta mexe: outro horário, outra profissional, o caminho refeito ---------- */
-  function initQa() {
-    const box = $('[data-qa]');
-    if (!box) return;
-    const sec = box.closest('section');
-    const cards = $$('.qa-card', box);
+  /* ---------- a noite de uma cliente: a frase acende com a rolagem, palavra por palavra. Cada pedaço do app acende
+     junto da palavra dele; o mouse sobre um pedaço abre o cartão dele, que segue o cursor com um pouco de atraso ---------- */
+  function initStory() {
+    const sec = $('#jornada');
+    if (!sec) return;
+    const text = $('[data-st]', sec);
     const sym = $('.sym-src svg');
-    if (sym) $$('[data-sym]', box).forEach((el) => el.appendChild(sym.cloneNode(true)));
-    const PROS = { AP: ['Ana Paula', 'livre hoje às 16:30'], BL: ['Bruna Lima', 'livre amanhã às 9:00'], CM: ['Carla Melo', 'livre hoje às 18:00'], JS: ['Júlia Souza', 'livre sábado às 10:30'] };
-    const next = (list) => { const i = list.findIndex((x) => x.classList.contains('is-on')); list.forEach((x) => x.classList.remove('is-on')); const n = list[(i + 1) % list.length]; n.classList.add('is-on'); return n; };
-    // a resposta de cada cartão mexe um pouco, como se a cliente tocasse no app
-    const ACT = {
-      slots: (c) => next($$('.qa-slots span', c)),
-      price: (c) => next($$('.qa-row', c)),
-      pro: (c) => {
-        const n = next($$('.qa-team span', c)); const p = PROS[n.textContent] || PROS.AP;
-        $('.qa-who', c).innerHTML = `<b>${p[0]}</b> · ${p[1]}`;
-      },
-      where: (c) => {
-        const r = $('.qa-route', c);
-        if (!anim) return;
-        G.fromTo(r, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', overwrite: true });
-      },
-      remind: (c) => { if (anim) G.fromTo($('.qa-nt', c), { y: -10, scale: 0.97 }, { y: 0, scale: 1, duration: 0.8, ease: 'back.out(2)', overwrite: true }); },
-      move: (c) => { if (anim) G.fromTo($('.qa-move b', c), { scale: 0.9 }, { scale: 1, duration: 0.7, ease: 'back.out(2.4)', overwrite: true }); },
-    };
-    cards.forEach((c) => {
-      const act = ACT[c.dataset.k];
-      if (!act) return;
-      if (canHover) {
-        c.addEventListener('pointerenter', () => { if (!anim || c.classList.contains('is-done')) act(c); });
-        c.addEventListener('pointermove', (e) => {
-          const r = c.getBoundingClientRect();
-          c.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`); c.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
-        });
-      } else c.addEventListener('click', () => act(c));
-    });
-    if (!anim) return;
-    // a chegada: os cartões de uma mesma fileira entram um depois do outro
-    sec.classList.add('is-js');
-    cards.forEach((c, i) => c.style.setProperty('--rt', `${i % 2 ? 1.4 : -1.4}deg`));
-    const wide = matchMedia('(min-width: 681px)');
-    let queue = 0; let qt = 0;
-    const io = new IntersectionObserver((es) => {
-      es.forEach((e) => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        const c = e.target;
-        const now = performance.now();
-        if (now - qt > 400) queue = 0;
-        qt = now;
-        const delay = wide.matches ? queue * 170 : 0; queue += 1;
-        setTimeout(() => { c.classList.add('is-in'); setTimeout(() => c.classList.add('is-done'), 2800); }, delay);
+    $$('[data-sym]', sec).forEach((h) => { if (sym && !h.firstElementChild) h.appendChild(sym.cloneNode(true)); });
+
+    // as palavras viram peças; os pedaços do app ficam inteiros
+    const split = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((p) => {
+            if (!p) return;
+            if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const s = document.createElement('span'); s.className = 'st-w'; s.textContent = p; frag.appendChild(s);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && !n.classList.contains('st-o')) split(n);
       });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.18 });
-    cards.forEach((c) => io.observe(c));
+    };
+    split(text);
+    const units = $$('.st-w, .st-o', text);
+    // os laços de CSS daqui (o pino do mapinha) param com a seção fora da tela
+    new IntersectionObserver(([e]) => sec.classList.toggle('is-live', e.isIntersecting), { rootMargin: '80px 0px' }).observe(sec);
+    const objs = units.filter((u) => u.classList.contains('st-o'));
+
+    if (!anim) {
+      sec.classList.add('is-still');
+      objs.forEach((o) => o.classList.add('is-on'));
+    } else {
+      sec.classList.add('is-js');
+      const STEP = 0.3;
+      const at = objs.map((o) => units.indexOf(o));
+      let lit = -1;
+      const tl = G.timeline({
+        paused: true,
+        onUpdate: () => {
+          const k = Math.floor(tl.time() / STEP);
+          if (k === lit) return;
+          lit = k;
+          objs.forEach((o, i) => o.classList.toggle('is-on', at[i] <= k));
+        },
+      });
+      units.forEach((u, k) => {
+        if (u.classList.contains('st-w')) tl.to(u, { opacity: 1, duration: 0.9, ease: 'none' }, k * STEP);
+      });
+      tl.to({}, { duration: 0.6 }, units.length * STEP);
+      ST.create({ trigger: text, start: 'top 82%', end: 'bottom 56%', scrub: 0.7, animation: tl });
+    }
+
+    /* ----- o cartão: um só, preso ao corpo da página, que troca de conteúdo ----- */
+    const pop = document.createElement('div');
+    pop.className = 'st-pop'; pop.setAttribute('aria-hidden', 'true');
+    const inner = document.createElement('div'); inner.className = 'st-pop-in';
+    $$('.st-c', sec).forEach((c) => inner.appendChild(c));
+    pop.appendChild(inner);
+    document.body.appendChild(pop);
+    $$('[data-sym]', pop).forEach((h) => { if (sym && !h.firstElementChild) h.appendChild(sym.cloneNode(true)); });
+    const cards = $$('.st-c', pop);
+    let cur = null; let shown = false; let hideT = 0; let W = 300; let H = 240;
+    const pick = (o) => {
+      if (cur === o) return;
+      if (cur) cur.classList.remove('is-hover');
+      cur = o; o.classList.add('is-hover');
+      cards.forEach((c) => c.classList.toggle('is-on', c.dataset.c === o.dataset.o));
+      const c = cards.find((x) => x.dataset.c === o.dataset.o);
+      W = pop.offsetWidth; H = c ? c.offsetHeight + 4 : H;
+    };
+    const hide = () => {
+      shown = false; pop.classList.remove('is-on');
+      if (cur) cur.classList.remove('is-hover');
+      cur = null;
+    };
+
+    if (canHover) {
+      // segue o mouse com mola: posição com atraso e uma inclinação que vem da velocidade
+      let px = 0; let py = 0; let mx = 0; let my = 0; let rot = 0; let raf = 0;
+      const aim = () => {
+        let x = mx + 26; let y = my + 24;
+        if (x + W > innerWidth - 14) x = mx - W - 26;
+        if (y + H > innerHeight - 14) y = Math.max(14, my - H - 20);
+        return [x, y];
+      };
+      let fr = 0;
+      const loop = () => {
+        // a rolagem tira o pedaço de baixo do cursor sem mover o mouse: confere de vez em quando
+        fr += 1;
+        if (shown && cur && fr % 6 === 0) {
+          const el = document.elementFromPoint(mx, my);
+          if (!el || !cur.contains(el)) { const o = el && el.closest('.st-o'); if (o) pick(o); else hide(); }
+        }
+        const [x, y] = aim();
+        const nx = lerp(px, x, 0.2); const vx = nx - px; px = nx; py = lerp(py, y, 0.2);
+        rot = lerp(rot, shown ? clamp(vx * 0.35, -6, 6) : 0, 0.14);
+        pop.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+        raf = (shown || Math.abs(vx) > 0.05 || Math.abs(rot) > 0.05) ? requestAnimationFrame(loop) : 0;
+      };
+      addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+      objs.forEach((o) => {
+        o.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'touch') return;
+          clearTimeout(hideT);
+          mx = e.clientX; my = e.clientY;
+          pick(o);
+          if (!shown) { const [x, y] = aim(); px = x; py = y + 10; rot = 0; }
+          shown = true; pop.classList.add('is-on');
+          if (!raf) raf = requestAnimationFrame(loop);
+        });
+        o.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'touch') return;
+          clearTimeout(hideT); hideT = setTimeout(hide, 90);
+        });
+      });
+    }
+
+    // no toque: o cartão abre logo abaixo do pedaço, e fecha com outro toque ou com a rolagem
+    const place = (o) => {
+      const r = o.getBoundingClientRect();
+      let x = clamp(r.left + r.width / 2 - W / 2, 12, innerWidth - W - 12);
+      let y = r.bottom + 12;
+      if (y + H > innerHeight - 12) y = Math.max(12, r.top - H - 12);
+      pop.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    };
+    objs.forEach((o) => o.addEventListener('click', (e) => {
+      if (canHover && e.pointerType !== 'touch' && e.detail) return;
+      e.stopPropagation();
+      if (cur === o && shown) { hide(); return; }
+      pick(o); place(o);
+      shown = true; pop.classList.add('is-on');
+    }));
+    document.addEventListener('click', (e) => { if (shown && !e.target.closest('.st-o')) hide(); });
+    addEventListener('scroll', () => { if (shown && !canHover) hide(); }, { passive: true });
   }
 
   /* =========================================================
@@ -2196,7 +2318,7 @@
         });
       },
     };
-    const petal = (cx, cy, ang, len, wid, k, alpha, pal) => {
+    const petal = (ctx, cx, cy, ang, len, wid, k, alpha, pal) => {
       // uma pétala: fios curvos do centro até a ponta, mais abertos no meio
       const ca = Math.cos(ang); const sa = Math.sin(ang);
       const tx = cx + ca * len; const ty = cy + sa * len;
@@ -2212,6 +2334,27 @@
         ctx.moveTo(cx, cy); ctx.quadraticCurveTo(mx, my, tx, ty);
       }
       ctx.stroke();
+    };
+    // uma flor inteira: duas camadas de pétalas e o miolo. rot é o giro de agora (0 no sprite, que gira inteiro)
+    const flower = (ctx, f, cx, cy, R, br, rot, k, base) => {
+      ctx.lineWidth = k === 9 ? 0.7 : 0.8;
+      const len = f.s * R * 0.9 * br;
+      const r0 = base ? f.ph * 0.3 : rot;
+      for (let layer = 0; layer < 2; layer += 1) {
+        const n = layer ? Math.max(5, f.n - 3) : f.n;
+        const L = len * (layer ? 0.58 : 1);
+        for (let i = 0; i < n; i += 1) {
+          const open = -Math.PI / 2 + ((i - (n - 1) / 2) / n) * Math.PI * 2 + r0 * f.o + (layer ? Math.PI / n : 0);
+          const closed = -Math.PI / 2 + ((i / (n - 1)) - 0.5) * 0.7 * (layer ? 0.6 : 1);
+          const ang = lerp(closed, open, f.o);
+          petal(ctx, cx, cy, ang, L * lerp(0.9, 1, f.o), L * lerp(0.16, 0.34, f.o), k, f.a * (layer ? 0.9 : 0.75), f.pal);
+        }
+      }
+      // o miolo dourado
+      const mr = Math.max(1.6, f.s * R * 0.045);
+      const mg = ctx.createRadialGradient(cx, cy, 0, cx, cy, mr * 2.2);
+      mg.addColorStop(0, `rgba(255, 236, 190, ${0.95 * f.a})`); mg.addColorStop(0.45, `rgba(246, 196, 110, ${0.7 * f.a})`); mg.addColorStop(1, 'rgba(246, 196, 110, 0)');
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(cx, cy, mr * 2.2, 0, Math.PI * 2); ctx.fill();
     };
     g.draw = (dt) => {
       T += dt;
@@ -2246,30 +2389,32 @@
           ctx.stroke();
         }
       });
-      // pétalas: duas camadas que giram devagar em sentidos opostos
+      // pétalas: duas camadas que giram devagar em sentidos opostos. Uma flor parada vira uma figura pronta
+      // (sprite), refeita só quando muda de forma: a cada quadro ela só gira e respira, num drawImage
       const k = hi ? 9 : 5;
-      ctx.lineWidth = hi ? 0.7 : 0.8;
       fl.forEach((f) => {
         if (f.a < 0.01 || f.s < 0.01) return;
         const cx = ox + f.x * R; const cy = oy + f.y * R;
         const br = 1 + Math.sin(T * 0.0009 + f.ph) * 0.025;
-        const len = f.s * R * 0.9 * br;
         const rot = T * 0.00005 * (f.ph % 2 > 1 ? 1 : -1) + f.ph * 0.3;
-        for (let layer = 0; layer < 2; layer += 1) {
-          const n = layer ? Math.max(5, f.n - 3) : f.n;
-          const L = len * (layer ? 0.58 : 1);
-          for (let i = 0; i < n; i += 1) {
-            const open = -Math.PI / 2 + ((i - (n - 1) / 2) / n) * Math.PI * 2 + rot * f.o + (layer ? Math.PI / n : 0);
-            const closed = -Math.PI / 2 + ((i / (n - 1)) - 0.5) * 0.7 * (layer ? 0.6 : 1);
-            const ang = lerp(closed, open, f.o);
-            petal(cx, cy, ang, L * lerp(0.9, 1, f.o), L * lerp(0.16, 0.34, f.o), k, f.a * (layer ? 0.9 : 0.75), f.pal);
-          }
+        const key = `${f.o.toFixed(3)}|${f.s.toFixed(3)}|${f.a.toFixed(3)}|${R.toFixed(1)}|${dpr}|${k}`;
+        if (key !== f.key) { f.key = key; f.still = 0; } else f.still += 1;
+        if (f.still < 3) { flower(ctx, f, cx, cy, R, br, rot, k); return; }
+        if (f.spKey !== key) {
+          const half = Math.ceil(f.s * R * 0.9 + 6);
+          const sp = f.sp || (f.sp = document.createElement('canvas'));
+          sp.width = sp.height = Math.ceil(half * 2 * dpr);
+          const c2 = sp.getContext('2d');
+          c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.clearRect(0, 0, half * 2, half * 2);
+          c2.globalCompositeOperation = 'lighter';
+          flower(c2, f, half, half, R, 1, 0, k, true);
+          f.half = half; f.spKey = key;
         }
-        // o miolo dourado
-        const mr = Math.max(1.6, f.s * R * 0.045);
-        const mg = ctx.createRadialGradient(cx, cy, 0, cx, cy, mr * 2.2);
-        mg.addColorStop(0, `rgba(255, 236, 190, ${0.95 * f.a})`); mg.addColorStop(0.45, `rgba(246, 196, 110, ${0.7 * f.a})`); mg.addColorStop(1, 'rgba(246, 196, 110, 0)');
-        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(cx, cy, mr * 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        // o sprite já traz o giro fixo de cada flor; aqui entra só o giro do tempo, como na flor desenhada
+        ctx.translate(cx, cy); ctx.rotate((rot - f.ph * 0.3) * f.o * f.o); ctx.scale(br, br);
+        ctx.drawImage(f.sp, -f.half, -f.half, f.half * 2, f.half * 2);
+        ctx.restore();
       });
       // pólen colorido que sobe devagar
       motes.forEach((m) => {
@@ -2549,7 +2694,7 @@
 
   /* ---------- início ---------- */
   const safe = (fn) => { try { fn(); } catch (err) { console.error(fn.name, err); } };
-  [initScroll, initQr, initHero, initFilm, initTitles, initReveals, initHub, initQa, initWorlds, initMarquees, initDuo, initFine, initPlans, initFinal, initFaq, initFoot, initSheets, initSky].forEach(safe);
+  [initScroll, initQr, initHero, initFilm, initTitles, initReveals, initHub, initStory, initWorlds, initMarquees, initDuo, initFine, initPlans, initFinal, initFaq, initFoot, initSheets, initSky].forEach(safe);
   if (ST) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());
     addEventListener('load', () => ST.refresh());
