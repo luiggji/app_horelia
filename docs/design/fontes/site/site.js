@@ -2037,82 +2037,153 @@
     });
   }
 
-  /* ---------- quanto as faltas custam: o valor médio e as faltas por semana mudam a conta e o mês em bolinhas (cada
-     bolinha é um horário; as vazias são as faltas). Passar o mouse (ou tocar) numa das três coisas da Horélia mostra
-     no mês onde ela age. Ao aparecer pela primeira vez, os controles correm sozinhos até o exemplo ---------- */
+  /* ---------- quanto as faltas custam: o mês passa sozinho, dia a dia. Cada cliente que falta deixa a bolinha vazia,
+     solta o valor perdido e soma na conta. No fim do mês, as três coisas da Horélia entram uma de cada vez e mostram
+     no mês onde agem. Tudo em laço enquanto a seção está na tela. A visitante troca o valor e as faltas com um toque
+     (o mês recomeça com os números dela), passa o mouse numa bolinha para ver o horário e numa das três para ver aquela ---------- */
   function initFaltas() {
     const sec = $('#faltas');
     if (!sec) return;
-    const tk = $('#fa-ticket', sec); const fl = $('#fa-falta', sec);
-    const oT = $('#fa-ticket-o', sec); const oF = $('#fa-falta-o', sec);
     const elM = $('[data-fa-month]', sec); const elY = $('[data-fa-year]', sec); const elS = $('[data-fa-slots]', sec);
     const fig = $('.fa-month', sec); const grid = $('.fa-grid', sec); const tip = $('.fa-tip', sec);
     const how = $$('.fa-how li', sec);
+    const segs = $$('.fa-seg', sec);
     const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
     const WEEKS = 4; const SLOTS = 8;
     const DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const MODES = ['lembrete', 'remarcar', 'espera'];
     const MODE_TXT = { lembrete: 'lembrete enviado', remarcar: 'remarcado pelo app', espera: 'vaga oferecida à lista de espera' };
 
     // o mês: 4 semanas × 6 dias, 8 horários por dia
-    const dots = [];
+    const cells = []; const dots = [];
     for (let w = 0; w < WEEKS; w += 1) {
       for (let d = 0; d < DAYS.length; d += 1) {
         const cell = document.createElement('div'); cell.className = 'fa-cell';
+        const own = [];
         for (let s = 0; s < SLOTS; s += 1) {
           const i = document.createElement('i');
           i.dataset.d = d; i.dataset.s = s;
-          cell.appendChild(i); dots.push(i);
+          cell.appendChild(i); dots.push(i); own.push(i);
         }
-        grid.appendChild(cell);
+        grid.appendChild(cell); cells.push({ el: cell, dots: own });
       }
     }
     // a ordem em que os horários vazios aparecem: espalhados pelo mês, sempre a mesma
     const rnd = mulberry(23); const order = dots.map((_, i) => i);
     for (let i = order.length - 1; i > 0; i -= 1) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    order.forEach((di, k) => { dots[di].style.setProperty('--j', k); if (k % 2 === 0) dots[di].classList.add('is-alt'); });
+    const rank = new Map();
+    order.forEach((di, k) => { rank.set(dots[di], k); dots[di].style.setProperty('--j', k); if (k % 2 === 0) dots[di].classList.add('is-alt'); });
 
-    const V = { m: 0, y: 0, n: 0 };
-    let prevN = 0;
+    // os valores escolhidos, com o fundo que desliza até a opção marcada
+    const val = (name) => +($(`input[name="${name}"]:checked`, sec) || {}).value || 0;
+    const moveInd = (seg, instant) => {
+      const ind = $('.fa-ind', seg); const lab = $('input:checked', seg).parentElement;
+      if (instant) ind.style.transition = 'none';
+      ind.style.width = `${lab.offsetWidth}px`; ind.style.transform = `translateX(${lab.offsetLeft}px)`;
+      if (instant) { ind.getBoundingClientRect(); ind.style.transition = ''; }
+    };
+    const placeInds = (instant) => segs.forEach((s) => moveInd(s, instant));
+
+    const D = { m: 0, n: 0 };
     const paint = () => {
-      elM.textContent = money.format(Math.round(V.m));
-      elY.textContent = money.format(Math.round(V.y));
-      elS.textContent = String(Math.round(V.n));
+      elM.textContent = money.format(Math.round(D.m));
+      elY.textContent = money.format(Math.round(D.m * 12));
+      elS.textContent = String(Math.round(D.n));
     };
-    const track = (el) => el.style.setProperty('--p', `${((el.value - el.min) / (el.max - el.min)) * 100}%`);
-    const setMiss = (n) => {
-      order.forEach((di, k) => {
-        const el = dots[di]; const on = k < n;
-        if (el.classList.contains('is-miss') === on) return;
-        el.style.setProperty('--dl', anim ? `${Math.min(Math.abs(k - prevN), 30) * 16}ms` : '0ms');
-        el.classList.toggle('is-miss', on);
-      });
-      prevN = n;
-    };
-    const update = (tween) => {
-      const t = +tk.value; const f = +fl.value;
-      oT.textContent = money.format(t); oF.textContent = String(f);
-      track(tk); track(fl);
-      const m = t * f * 4.33; const n = Math.round(f * 4.33);
-      if (anim && tween) G.to(V, { m, y: m * 12, n, duration: 0.55, ease: 'power3.out', overwrite: true, onUpdate: paint });
-      else { G.killTweensOf(V); V.m = m; V.y = m * 12; V.n = n; paint(); }
-      setMiss(n);
-    };
-    [tk, fl].forEach((el) => el.addEventListener('input', () => { intro.kill(); update(true); }));
+    // um só movimento que só troca o destino: com muitas faltas seguidas, a conta continua subindo sem recomeçar
+    const qm = G.quickTo(D, 'm', { duration: 0.45, ease: 'power2.out', onUpdate: paint });
+    const qn = G.quickTo(D, 'n', { duration: 0.45, ease: 'power2.out', onUpdate: paint });
+    const bump = () => elM.animate([{ transform: 'scale(1.045)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
 
-    // as três coisas da Horélia: o mês mostra onde cada uma age
-    let mode = ''; let pinned = '';
-    const setMode = (m) => {
+    let mode = ''; let hover = '';
+    const setMode = (m, auto) => {
       mode = m;
       if (m) fig.dataset.mode = m; else delete fig.dataset.mode;
-      how.forEach((li) => li.classList.toggle('is-on', li.dataset.mode === m));
+      how.forEach((li) => {
+        li.classList.toggle('is-on', li.dataset.mode === m);
+        li.classList.toggle('is-auto', !!auto && li.dataset.mode === m);
+      });
     };
+
+    // o valor perdido sobe da bolinha que ficou vazia
+    const float = (dot, t) => {
+      const fr = fig.getBoundingClientRect(); const r = dot.getBoundingClientRect();
+      const f = document.createElement('span'); f.className = 'fa-float'; f.setAttribute('aria-hidden', 'true');
+      f.textContent = `−${money.format(t)}`;
+      f.style.left = `${r.left + r.width / 2 - fr.left}px`; f.style.top = `${r.top - fr.top}px`;
+      fig.appendChild(f);
+      setTimeout(() => f.remove(), 1200);
+    };
+
+    // um mês inteiro, do zero: os dias passam, as faltas somam, e depois a Horélia entra
+    let tl = null; let live = false; let started = false; let pending = false;
+    const reset = () => {
+      dots.forEach((d) => d.classList.remove('is-in', 'is-miss'));
+      cells.forEach((c) => c.el.classList.remove('is-now', 'is-past'));
+      fig.dataset.phase = 'month'; setMode('');
+      qm(0, 0); qn(0, 0); D.m = 0; D.n = 0; paint();
+    };
+    const run = (fast) => {
+      if (tl) tl.kill();
+      const t = val('fa-t'); const n = Math.round(val('fa-f') * 4.33);
+      reset();
+      const DAY = fast ? 0.1 : 0.21;
+      tl = G.timeline({ onComplete: () => { if (live) run(false); else pending = true; } });
+      let m = 0; let k = 0;
+      cells.forEach((c, ci) => {
+        tl.call(() => {
+          if (ci) { cells[ci - 1].el.classList.remove('is-now'); cells[ci - 1].el.classList.add('is-past'); }
+          c.el.classList.add('is-now');
+        }, null, ci * DAY);
+        c.dots.forEach((d, si) => {
+          const miss = rank.get(d) < n;
+          if (miss) { m += t; k += 1; }
+          const mm = m; const kk = k;
+          tl.call(() => {
+            d.classList.add(miss ? 'is-miss' : 'is-in');
+            if (miss) {
+              if (!fast) float(d, t);
+              qm(mm); qn(kk);
+              bump();
+            }
+          }, null, ci * DAY + si * (DAY / SLOTS) * 0.8);
+        });
+      });
+      const end = cells.length * DAY + 0.3;
+      tl.call(() => { cells[cells.length - 1].el.classList.remove('is-now'); cells[cells.length - 1].el.classList.add('is-past'); }, null, end);
+      // onde a Horélia entra: uma de cada vez
+      tl.call(() => { fig.dataset.phase = 'horelia'; }, null, end + 0.9);
+      MODES.forEach((md, i) => tl.call(() => { if (!hover) setMode(md, true); }, null, end + 1.2 + i * 2.8));
+      tl.call(() => { if (!hover) setMode(''); }, null, end + 1.2 + MODES.length * 2.8);
+      tl.to({}, { duration: 2.2 });
+    };
+    // o estado final, sem animação (movimento reduzido)
+    const still = () => {
+      const t = val('fa-t'); const n = Math.round(val('fa-f') * 4.33);
+      dots.forEach((d) => { const miss = rank.get(d) < n; d.classList.toggle('is-miss', miss); d.classList.toggle('is-in', !miss); });
+      D.m = n * t; D.n = n; paint();
+    };
+
+    segs.forEach((seg) => {
+      seg.addEventListener('change', () => {
+        moveInd(seg, !anim);
+        if (!anim) { still(); return; }
+        started = true; run(true);
+      });
+    });
+    addEventListener('resize', () => placeInds(true));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeInds(true));
+    placeInds(true);
+
+    // as três: o mouse (ou um toque) mostra aquela no mês e segura a sequência
     how.forEach((li) => {
-      li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setMode(li.dataset.mode); });
-      li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setMode(pinned); });
-      li.addEventListener('focus', () => setMode(li.dataset.mode));
-      li.addEventListener('blur', () => setMode(pinned));
-      li.addEventListener('click', () => { pinned = pinned === li.dataset.mode ? '' : li.dataset.mode; setMode(pinned); });
-      li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.click(); } });
+      const on = () => { hover = li.dataset.mode; setMode(hover); if (tl) tl.pause(); };
+      const off = () => { hover = ''; setMode(''); if (tl && live) tl.resume(); };
+      li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); });
+      li.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
+      li.addEventListener('focus', on);
+      li.addEventListener('blur', off);
+      li.addEventListener('click', (e) => { if (e.pointerType !== 'mouse') { if (hover === li.dataset.mode) off(); else on(); } });
     });
 
     // o horário de cada bolinha aparece num balão ao passar o mouse (ou ao tocar)
@@ -2122,7 +2193,7 @@
       tipOn = el;
       const d = +el.dataset.d; const s = +el.dataset.s;
       const miss = el.classList.contains('is-miss');
-      let what = miss ? 'horário vazio' : 'atendimento';
+      let what = miss ? 'horário vazio' : (el.classList.contains('is-in') ? 'atendimento' : 'horário');
       if (miss && mode && (mode === 'lembrete' || el.classList.contains('is-alt'))) what = MODE_TXT[mode];
       tip.textContent = `${DAYS[d]}, ${String(9 + s).padStart(2, '0')}:00 · ${what}`;
       tip.classList.toggle('is-miss', miss);
@@ -2136,21 +2207,16 @@
     grid.addEventListener('click', (e) => { if (e.target.tagName === 'I') { tipOn = null; showTip(e.target); } });
     addEventListener('scroll', () => { if (tipOn) hideTip(); }, { passive: true });
 
-    // os laços do lembrete param com a seção fora da tela
-    new IntersectionObserver(([e]) => sec.classList.toggle('is-live', e.isIntersecting), { rootMargin: '60px 0px' }).observe(sec);
-
-    update(false);
-    // a primeira vez que aparece: os controles correm do zero até o exemplo, e a conta e o mês vão junto
-    const P = { t: 30, f: 0 };
-    const intro = G.timeline({ paused: true });
-    if (anim) {
-      tk.value = 30; fl.value = 0; update(false);
-      intro.to(P, {
-        t: 80, f: 4, duration: 1.8, ease: 'power2.inOut',
-        onUpdate: () => { tk.value = Math.round(P.t / 5) * 5; fl.value = Math.round(P.f); update(false); },
-      });
-      whenSeen(fig, () => intro.play(), '0px 0px -22% 0px');
-    }
+    if (!anim) { still(); return; }
+    reset();
+    // só anda com a seção na tela; o primeiro mês começa quando o calendário aparece
+    new IntersectionObserver(([e]) => {
+      live = e.isIntersecting;
+      sec.classList.toggle('is-live', live);
+      if (!tl) return;
+      if (live && pending) { pending = false; run(false); } else if (live && !hover) tl.resume(); else tl.pause();
+    }, { rootMargin: '40px 0px' }).observe(sec);
+    whenSeen(grid, () => { if (!started) { started = true; run(false); } }, '0px 0px -18% 0px');
   }
 
   /* =========================================================

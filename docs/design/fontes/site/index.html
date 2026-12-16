@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/topo/topo-capa.webp" media="(min-width: 901px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/topo/topo-capa-movel.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=455620">
+<link rel="stylesheet" href="site.css?v=456869">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still');</script>
 <script type="application/ld+json">
 {
@@ -497,29 +497,39 @@
     <div class="wrap">
       <header class="big-head center fa-head">
         <h2 id="fa-title" class="h-xl" data-reveal>Quanto as faltas custam <em>para o seu salão?</em></h2>
-        <p class="big-lead">Cada cliente que não aparece deixa um horário vazio que ninguém mais ocupa. Coloque os números do seu salão e veja quanto isso soma no fim do mês.</p>
+        <p class="big-lead">Cada cliente que não aparece deixa um horário vazio que ninguém mais ocupa. Escolha os números do seu salão e veja quanto isso soma no fim do mês.</p>
       </header>
       <div class="fa-main" data-fa>
         <div class="fa-calc" role="group" aria-label="Calculadora de faltas">
-          <div class="fa-field">
-            <label for="fa-ticket">Valor médio de um atendimento</label>
-            <output id="fa-ticket-o" for="fa-ticket">R$ 80</output>
-            <input type="range" id="fa-ticket" min="30" max="400" step="5" value="80">
-          </div>
-          <div class="fa-field">
-            <label for="fa-falta">Faltas por semana</label>
-            <output id="fa-falta-o" for="fa-falta">4</output>
-            <input type="range" id="fa-falta" min="0" max="20" step="1" value="4">
-          </div>
+          <fieldset class="fa-seg">
+            <legend>Valor médio de um atendimento</legend>
+            <div class="fa-opts"><i class="fa-ind" aria-hidden="true"></i>
+              <label><input type="radio" name="fa-t" value="50"><span>R$ 50</span></label>
+              <label><input type="radio" name="fa-t" value="80" checked><span>R$ 80</span></label>
+              <label><input type="radio" name="fa-t" value="120"><span>R$ 120</span></label>
+              <label><input type="radio" name="fa-t" value="200"><span>R$ 200</span></label>
+              <label><input type="radio" name="fa-t" value="300"><span>R$ 300</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="fa-seg">
+            <legend>Faltas por semana</legend>
+            <div class="fa-opts"><i class="fa-ind" aria-hidden="true"></i>
+              <label><input type="radio" name="fa-f" value="1"><span>1</span></label>
+              <label><input type="radio" name="fa-f" value="2"><span>2</span></label>
+              <label><input type="radio" name="fa-f" value="4" checked><span>4</span></label>
+              <label><input type="radio" name="fa-f" value="6"><span>6</span></label>
+              <label><input type="radio" name="fa-f" value="10"><span>10</span></label>
+            </div>
+          </fieldset>
           <div class="fa-res" aria-live="polite">
             <p class="fa-res-l">Por mês, as faltas levam</p>
             <p class="fa-big" data-fa-month>R$ 1.386</p>
             <p class="fa-sub"><b data-fa-year>R$ 16.627</b> por ano e <b data-fa-slots>17</b> horários vazios por mês</p>
           </div>
-          <p class="fa-note">A conta usa só os seus números: valor médio × faltas por semana × 4,33 semanas.</p>
+          <p class="fa-note">A conta usa só os seus números: cada horário vazio vale um atendimento, e o mês tem 4,33 semanas.</p>
         </div>
         <figure class="fa-month">
-          <figcaption><b>Um mês do seu salão</b><span class="fa-leg" aria-hidden="true"><i></i>atendimento <i class="is-miss"></i>horário vazio</span></figcaption>
+          <figcaption><b><span class="fa-cap-a">Um mês do seu salão</span><span class="fa-cap-b">Onde a Horélia entra</span></b><span class="fa-leg" aria-hidden="true"><i></i>atendimento <i class="is-miss"></i>horário vazio</span></figcaption>
           <div class="fa-days" aria-hidden="true"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>
           <div class="fa-grid" aria-hidden="true"></div>
           <span class="fa-tip" aria-hidden="true"></span>
@@ -920,6 +930,6 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="site.js?v=455620"></script>
+<script src="site.js?v=456869"></script>
 </body>
 </html>
