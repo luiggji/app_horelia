@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/topo/topo-capa.webp" media="(min-width: 901px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/topo/topo-capa-movel.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=454376">
+<link rel="stylesheet" href="site.css?v=455620">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still');</script>
 <script type="application/ld+json">
 {
@@ -490,53 +490,59 @@
     </div>
   </section>
 
-  <!-- ============ DO PRIMEIRO ACESSO À PRIMEIRA CLIENTE: uma faixa de seda, feita de fios finos, sobe em quatro degraus.
-       Uma luz corre por ela e, a cada degrau, acende um passo e o pedacinho do Negócios que mostra aquele passo.
-       Os passos são os da spec 010 (entrar com o código, primeiros passos, análise da Horélia, salão no ar) ============ -->
-  <section class="sec jn" id="comecar" data-sky="#1E0B16" aria-labelledby="jn-title">
+  <!-- ============ QUANTO AS FALTAS CUSTAM: uma calculadora com os números do próprio salão. O valor médio e as faltas
+       por semana mudam a conta, o mês em bolinhas (cada bolinha é um horário) e mostram onde a Horélia age: o lembrete,
+       a troca de horário pelo app e a lista de espera. Nenhum número inventado: a conta usa só o que a visitante escolhe ============ -->
+  <section class="sec fa" id="faltas" data-sky="#1E0B16" aria-labelledby="fa-title">
     <div class="wrap">
-      <header class="big-head center jn-head">
-        <h2 id="jn-title" class="h-xl" data-reveal>Do primeiro acesso <em>à primeira cliente.</em></h2>
-        <p class="big-lead">Você entra com o seu e-mail, monta o salão e a Horélia põe tudo no ar. Daí as clientes marcam sozinhas, a qualquer hora.</p>
+      <header class="big-head center fa-head">
+        <h2 id="fa-title" class="h-xl" data-reveal>Quanto as faltas custam <em>para o seu salão?</em></h2>
+        <p class="big-lead">Cada cliente que não aparece deixa um horário vazio que ninguém mais ocupa. Coloque os números do seu salão e veja quanto isso soma no fim do mês.</p>
       </header>
-    </div>
-    <div class="jn-stage" data-jn>
-      <canvas class="jn-silk" aria-hidden="true"></canvas>
-      <ol class="wrap jn-steps">
-        <li class="jn-step">
-          <div class="jn-txt">
-            <h3>Entre com o seu e-mail</h3>
-            <p>Sem senha: chega um código de 6 números.</p>
-            <div class="jn-ui jn-code" aria-hidden="true"><small>Código de acesso</small><span><i>4</i><i>8</i><i>2</i><i>9</i><i>1</i><i>7</i></span></div>
+      <div class="fa-main" data-fa>
+        <div class="fa-calc" role="group" aria-label="Calculadora de faltas">
+          <div class="fa-field">
+            <label for="fa-ticket">Valor médio de um atendimento</label>
+            <output id="fa-ticket-o" for="fa-ticket">R$ 80</output>
+            <input type="range" id="fa-ticket" min="30" max="400" step="5" value="80">
           </div>
-          <span class="jn-dot" aria-hidden="true"></span>
-        </li>
-        <li class="jn-step">
-          <div class="jn-txt">
-            <h3>Monte o seu salão</h3>
-            <p>Serviços, equipe, horários, capa e cor.</p>
-            <div class="jn-ui jn-list" aria-hidden="true"><small>Primeiros passos</small><span><i>Serviços</i><i>Horários</i><i>Capa e cor</i></span></div>
+          <div class="fa-field">
+            <label for="fa-falta">Faltas por semana</label>
+            <output id="fa-falta-o" for="fa-falta">4</output>
+            <input type="range" id="fa-falta" min="0" max="20" step="1" value="4">
           </div>
-          <span class="jn-dot" aria-hidden="true"></span>
-        </li>
-        <li class="jn-step">
-          <div class="jn-txt">
-            <h3>A Horélia confere</h3>
-            <p>E o seu salão aparece no app.</p>
-            <div class="jn-ui jn-live" aria-hidden="true"><i></i><small>Studio Bela Flor</small><b>Está no ar</b></div>
+          <div class="fa-res" aria-live="polite">
+            <p class="fa-res-l">Por mês, as faltas levam</p>
+            <p class="fa-big" data-fa-month>R$ 1.386</p>
+            <p class="fa-sub"><b data-fa-year>R$ 16.627</b> por ano e <b data-fa-slots>17</b> horários vazios por mês</p>
           </div>
-          <span class="jn-dot" aria-hidden="true"></span>
+          <p class="fa-note">A conta usa só os seus números: valor médio × faltas por semana × 4,33 semanas.</p>
+        </div>
+        <figure class="fa-month">
+          <figcaption><b>Um mês do seu salão</b><span class="fa-leg" aria-hidden="true"><i></i>atendimento <i class="is-miss"></i>horário vazio</span></figcaption>
+          <div class="fa-days" aria-hidden="true"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>
+          <div class="fa-grid" aria-hidden="true"></div>
+          <span class="fa-tip" aria-hidden="true"></span>
+        </figure>
+      </div>
+      <ul class="fa-how">
+        <li tabindex="0" data-mode="lembrete">
+          <svg aria-hidden="true"><use href="#i-bell"/></svg>
+          <h3>Lembrete antes do horário</h3>
+          <p>A Horélia lembra a cliente pelo app, por e-mail e por WhatsApp. Você não precisa mandar mensagem para ninguém.</p>
         </li>
-        <li class="jn-step">
-          <div class="jn-txt">
-            <h3>A primeira cliente marca</h3>
-            <p>E o lembrete sai sozinho na véspera.</p>
-            <div class="jn-ui qa-nt jn-nt" aria-hidden="true"><span class="qa-app" data-sym></span><span class="qa-nt-t"><small>Horélia</small><b>Horário marcado</b><span>Larissa, escova na terça às 15:00.</span></span></div>
-          </div>
-          <span class="jn-dot" aria-hidden="true"></span>
+        <li tabindex="0" data-mode="remarcar">
+          <svg aria-hidden="true"><use href="#i-calendar"/></svg>
+          <h3>Troca de horário pelo app</h3>
+          <p>Se não puder vir, a cliente remarca ou cancela sozinha, e o horário volta livre para a agenda na mesma hora.</p>
         </li>
-      </ol>
-      <div class="wrap jn-cta">
+        <li tabindex="0" data-mode="espera">
+          <svg aria-hidden="true"><use href="#i-queue"/></svg>
+          <h3>Lista de espera</h3>
+          <p>Quando um horário vaga, quem está esperando fica sabendo e pode marcar no lugar.</p>
+        </li>
+      </ul>
+      <div class="fa-cta">
         <a class="btn btn-primary btn-lg btn-shine" href="#" data-lead>Testar 30 dias grátis <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <p>Sem cartão e sem fidelidade.</p>
       </div>
@@ -914,6 +920,6 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="site.js?v=454376"></script>
+<script src="site.js?v=455620"></script>
 </body>
 </html>
