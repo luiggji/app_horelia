@@ -9,6 +9,7 @@ import 'package:horelia_cliente/features/booking/booking_di.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/other_appointment.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/price_change.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/views/booking_view.dart';
@@ -595,6 +596,52 @@ void main() {
       expect(
         find.textContaining(
           l10n.bookingLimitReachedMessage(3),
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a price changed after the review says the new total '
+        '(spec 009, US-097)', (tester) async {
+      show(
+        reviewOfFriday.copyWith(
+          failure: const ConflictFailure(
+            code: ConflictCodes.priceChanged,
+            cause: PriceChange(Money.fromCents(7500)),
+          ),
+        ),
+      );
+      await open(tester);
+
+      expect(
+        find.textContaining(
+          l10n.bookingPriceChanged(const Money.fromCents(7500).format()),
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.bookingConfirm), findsOneWidget);
+      // The note stays to write: nothing of the review is lost.
+      expect(
+        find.textContaining(l10n.bookingNoteLabel, findRichText: true),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a price changed without the total still says so', (
+      tester,
+    ) async {
+      show(
+        reviewOfFriday.copyWith(
+          failure: const ConflictFailure(code: ConflictCodes.priceChanged),
+        ),
+      );
+      await open(tester);
+
+      expect(
+        find.textContaining(
+          l10n.bookingPriceChangedNoTotal,
           findRichText: true,
         ),
         findsOneWidget,
