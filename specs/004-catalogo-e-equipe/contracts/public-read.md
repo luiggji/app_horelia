@@ -49,6 +49,10 @@ escreveu: o app usa o texto automático).
 `accent_color`, `initials`, `niche_codes`, `niche_names`, `min_price_cents`,
 `goes_to_client`, `rating`, `review_count`, `next_free_slot`.
 
+- `latitude` e `longitude` podem vir nulas (salão aprovado sem ponto no mapa): o app abre o
+  perfil sem distância nem "Como chegar" e deixa o salão só na lista do Descobrir, fora do
+  mapa (F107, 15/12/2026).
+
 - `niche_codes` e `niche_names`: os nichos dos serviços visíveis, na ordem do salão
   (Q2a).
 - `min_price_cents`: o menor preço entre os serviços que contam (Q10b); nulo quando só há
