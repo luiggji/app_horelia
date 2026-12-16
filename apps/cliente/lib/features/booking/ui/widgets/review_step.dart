@@ -8,6 +8,7 @@ import 'package:horelia_cliente/features/appointments/ui/widgets/appointment_pie
 import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/other_appointment.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/price_change.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_view_model.dart';
 import 'package:horelia_cliente/features/booking/ui/widgets/booking_pieces.dart';
@@ -137,6 +138,15 @@ Widget _failureNotice(
     ),
   ConflictFailure(code: ConflictCodes.clientOverlap, :final cause) =>
     overlapNotice(context, l10n, cause),
+  // The salon changed a price after the review (spec 009, US-097): the
+  // card above already shows the prices of now.
+  ConflictFailure(code: ConflictCodes.priceChanged, :final cause) => HAlert(
+    tone: HAlertTone.warning,
+    message: cause is PriceChange
+        ? l10n.bookingPriceChanged(cause.total.format())
+        : l10n.bookingPriceChangedNoTotal,
+    announce: true,
+  ),
   _ => actionFailureNotice(
     l10n,
     failure,

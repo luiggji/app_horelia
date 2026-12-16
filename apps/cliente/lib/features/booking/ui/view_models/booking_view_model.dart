@@ -432,6 +432,27 @@ class BookingViewModel extends Cubit<BookingState> {
               : BookingState.noServices(slug: slug, serviceLeft: true),
         );
         return BookingConfirm.choiceGone;
+      case ConflictCodes.priceChanged:
+        // The salon changed a price after the review: nothing was booked.
+        // The review shows the prices of now and asks to confirm again,
+        // with every choice and the note as they were (rules 13 and 14).
+        final draft = await _withPricesOfNow(current.draft);
+        if (isClosed) return BookingConfirm.ignored;
+        final now = state;
+        if (now is! BookingReady) return BookingConfirm.ignored;
+        if (draft == null) {
+          // A service left the place meanwhile: she picks again (rule 14).
+          emit(BookingState.noServices(slug: slug, serviceLeft: true));
+          return BookingConfirm.choiceGone;
+        }
+        emit(
+          now.copyWith(
+            submitting: false,
+            draft: now.draft.copyWith(lines: draft.lines),
+            failure: failure,
+          ),
+        );
+        return BookingConfirm.priceChanged;
       case ConflictCodes.professionalUnavailable:
       case ConflictCodes.noPreferenceDisabled:
         final noPreference = code == ConflictCodes.noPreferenceDisabled;
@@ -454,6 +475,40 @@ class BookingViewModel extends Cubit<BookingState> {
     }
     emit(idle.copyWith(failure: failure));
     return BookingConfirm.failed;
+  }
+
+  /// [draft] with each service as the place shows it now (its price, its
+  /// option and add-ons by id), keeping who does it. Null when a service,
+  /// option or add-on chosen is not there anymore. When the services cannot
+  /// be read, [draft] as it is: the next confirmation is refused again and
+  /// reads them once more.
+  Future<BookingDraft?> _withPricesOfNow(BookingDraft draft) async {
+    final List<Service> services;
+    switch (await _places.getServices(draft.place.id)) {
+      case Success(:final value):
+        services = value;
+      case Failure():
+        return draft;
+    }
+    final lines = <BookingLine>[];
+    for (final line in draft.lines) {
+      final choice = line.choice;
+      Service? fresh;
+      for (final service in services) {
+        if (service.id == choice.service.id) fresh = service;
+      }
+      if (fresh == null) return null;
+      final found = fresh;
+      final optionHolds =
+          choice.optionId == null ||
+          found.options.any((option) => option.id == choice.optionId);
+      final addOnsHold = choice.addOnIds.every(
+        (id) => found.addOns.any((addOn) => addOn.id == id),
+      );
+      if (!optionHolds || !addOnsHold) return null;
+      lines.add(line.copyWith(choice: choice.copyWith(service: found)));
+    }
+    return draft.copyWith(lines: lines);
   }
 
   /// Back to the first "Com quem?" after a choice of who stopped holding:

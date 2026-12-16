@@ -82,6 +82,7 @@ class AgendaService {
     required String requestId,
     String? note,
     String? waitlistEntryId,
+    int? expectedTotalCents,
   }) => _rpc('book_appointment', {
     'p_establishment_id': establishmentId,
     'p_lines': lines,
@@ -89,6 +90,7 @@ class AgendaService {
     'p_request_id': requestId,
     'p_note': note,
     'p_waitlist_entry_id': waitlistEntryId,
+    'p_expected_total_cents': expectedTotalCents,
   });
 
   /// `join_waitlist`; [dates] are `YYYY-MM-DD` in the place and [periods]

@@ -2486,6 +2486,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Você já tem o máximo de horários marcados que este salão aceita. Para marcar outro, espere um passar ou cancele um deles.';
 
   @override
+  String bookingPriceChanged(String total) {
+    return 'O preço mudou para $total. Confira e confirme de novo.';
+  }
+
+  @override
+  String get bookingPriceChangedNoTotal =>
+      'O preço mudou. Confira e confirme de novo.';
+
+  @override
   String get bookingLimitLead => 'Limite de horários.';
 
   @override

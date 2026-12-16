@@ -54,6 +54,9 @@ class SupabaseBookingRepository implements BookingRepository {
         startsAtUtc: start.utc,
         requestId: requestId,
         note: draft.note,
+        // The database refuses with price_changed when the salon changed a
+        // price after the review (spec 009, US-097).
+        expectedTotalCents: BookingLinesMapper.expectedTotalCents(draft),
       );
       return BookingOutcome(
         appointment: AppointmentMapper.toAppointment(
