@@ -46,7 +46,14 @@ void main() {
       await useTurnstileKey(TurnstileTestKeys.alwaysPasses);
       await tapBack($);
       await expectEntryScreen($);
-      final code = await requestCode($, person.email);
+      final String code;
+      try {
+        code = await requestCode($, person.email);
+      } on Object catch (error) {
+        // Where it stopped: the sheet of the check, its message or the
+        // e-mail screen (the page and the Auth print theirs in run.sh).
+        throw TestFailure('$error; on screen: ${screenTexts()}');
+      }
       await enterCode($, code);
       await fillSignUp($, person);
       await skipPermissions($);

@@ -44,8 +44,9 @@ e sozinho (`bash tools/e2e/run.sh E75`, ou dentro do `E7`), porque os outros cen
 código sem token. O `run.sh` reinicia a pilha com `SUPABASE_AUTH_CAPTCHA_ENABLED=true` (a
 chave secreta de teste do `config.toml`, que sempre passa; nunca uma chave real), serve a
 pasta `apps/negocios/web` em `127.0.0.1:54398` (o emulador chega em
-`10.0.2.2:54398/turnstile.html`, o `TURNSTILE_PAGE_URL` do `config/e2e.json` do app da
-cliente) e, no fim, reinicia a pilha sem o CAPTCHA. Os dados ficam. Precisa alcançar
+`localhost:54398/turnstile.html` pelo `adb reverse`, o `TURNSTILE_PAGE_URL` do
+`config/e2e.json` do app da cliente; `localhost` é um contexto seguro para a WebView, e
+`10.0.2.2` em http não é) e, no fim, reinicia a pilha sem o CAPTCHA. Os dados ficam. Precisa alcançar
 `challenges.cloudflare.com`: o widget vem de lá, e o Auth pergunta ao Cloudflare se o token
 vale.
 
@@ -180,7 +181,7 @@ Precisa de Docker, de um emulador Android ligado e do `patrol_cli` 4.10.0
    o `SUPABASE_URL` e o `E2E_BRIDGE_URL` com `10.0.2.2` no app da cliente e
    `127.0.0.1` no Negócios, a chave publicável do `npx supabase status`,
    `HORELIA_REAL_DATA: true` e, no app da cliente, o
-   `TURNSTILE_PAGE_URL: http://10.0.2.2:54398/turnstile.html` do E75;
+   `TURNSTILE_PAGE_URL: http://localhost:54398/turnstile.html` do E75 (com `adb reverse tcp:54398 tcp:54398`);
 4. um cenário, direto no Patrol: `cd apps/cliente && patrol test --flavor dev --dart-define-from-file=config/e2e.json --target integration_test/e1_guest_test.dart`;
 5. um cenário com o vigia de tempo e o resumo: `bash tools/e2e/run.sh e4_saved_session`
    (roda os arquivos cujo nome contém o filtro; `e24_e25`, `e44`, `e62` e `e63` rodam os pares
