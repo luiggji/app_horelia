@@ -242,14 +242,19 @@ Future<void> goOffline(PatrolIntegrationTester $) async {
 Future<void> goOnline(PatrolIntegrationTester $) async {
   await $.platform.mobile.enableWifi();
   await $.platform.mobile.enableCellular();
+  // Wi-Fi and data come up one after the other and the route of the
+  // emulator still drops for a moment after the first answer, so the
+  // computer must answer three times in a row (E9 failed on one).
   final deadline = DateTime.now().add(const Duration(seconds: 60));
-  while (true) {
+  var answered = 0;
+  while (answered < 3) {
     try {
       await Bridge.mailCount('nobody@example.test');
-      return;
+      answered++;
     } on Object {
+      answered = 0;
       if (DateTime.now().isAfter(deadline)) rethrow;
-      await Future<void>.delayed(const Duration(seconds: 1));
     }
+    await Future<void>.delayed(const Duration(seconds: 1));
   }
 }
