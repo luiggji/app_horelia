@@ -80,21 +80,21 @@ select tests.act_as_postgres();
 select is(
   (select array_agg(row(p.oid::regprocedure::text, p.proowner::regrole::text, p.prosecdef, p.provolatile, p.proconfig::text,
      p.proacl::text, pg_get_function_result(p.oid))::text order by p.proname collate "C")
-   from pg_proc p where p.oid in ('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz)'::regprocedure,
+   from pg_proc p where p.oid in ('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz, bigint)'::regprocedure,
      'private.lock_bookable_establishment(uuid)'::regprocedure,
      'private.assert_bookable_establishment(uuid)'::regprocedure)),
   array[
     row('private.assert_bookable_establishment(uuid)', 'postgres', true, 's', '{"search_path=\"\""}', '{postgres=X/postgres}', 'text')::text,
-    row('private.book_appointment_at(uuid,jsonb,timestamp with time zone,uuid,text,uuid,timestamp with time zone)', 'postgres', true, 'v',
+    row('private.book_appointment_at(uuid,jsonb,timestamp with time zone,uuid,text,uuid,timestamp with time zone,bigint)', 'postgres', true, 'v',
       '{"search_path=\"\""}', '{postgres=X/postgres}', 'jsonb')::text,
     row('private.lock_bookable_establishment(uuid)', 'postgres', true, 'v', '{"search_path=\"\""}', '{postgres=X/postgres}', 'text')::text],
   'book_appointment_at keeps its signature, owner and grants; the lock is volatile and only for postgres; the assert stays stable'
 );
 select ok(
   position('private.lock_bookable_establishment(p_establishment_id)' in
-    pg_get_functiondef('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz)'::regprocedure)) > 0
+    pg_get_functiondef('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz, bigint)'::regprocedure)) > 0
   and position('assert_bookable_establishment' in
-    pg_get_functiondef('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz)'::regprocedure)) = 0,
+    pg_get_functiondef('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz, bigint)'::regprocedure)) = 0,
   'book_appointment_at checks the salon with the lock, not with the read-only assert'
 );
 
@@ -157,7 +157,7 @@ select is(
 -- grants (the race itself is in supabase/tests/concurrency, scenario 32).
 select is(
   (select count(*)::int from pg_catalog.pg_proc p
-   where p.oid in ('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz)'::regprocedure,
+   where p.oid in ('private.book_appointment_at(uuid, jsonb, timestamptz, uuid, text, uuid, timestamptz, bigint)'::regprocedure,
                    'private.reschedule_appointment_at(uuid, timestamptz, boolean, timestamptz)'::regprocedure,
                    'private.cancel_appointment_at(uuid, public.cancel_reason, boolean, timestamptz)'::regprocedure)
      and p.prosrc like '%deadlock_detected%'
@@ -167,7 +167,7 @@ select is(
   'the three roads of the client try again on a deadlock, and stay internal'
 );
 select ok(
-  has_function_privilege('authenticated', 'public.book_appointment(uuid, jsonb, timestamptz, uuid, text, uuid)', 'execute')
+  has_function_privilege('authenticated', 'public.book_appointment(uuid, jsonb, timestamptz, uuid, text, uuid, bigint)', 'execute')
     and has_function_privilege('authenticated', 'public.reschedule_appointment(uuid, timestamptz, boolean)', 'execute')
     and has_function_privilege('authenticated', 'public.cancel_appointment(uuid, public.cancel_reason, boolean)', 'execute'),
   'the public functions of the client keep their grants'

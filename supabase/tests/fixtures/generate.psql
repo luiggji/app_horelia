@@ -244,6 +244,17 @@ select jsonb_pretty(pg_temp.refusal(format(
   gen_random_uuid(),
   (select w.id from public.waitlist_entries w where w.client_profile_id = pg_temp.v('client')::uuid and w.status = 'active'
      and w.local_date = pg_temp.open_day(1)))));
+-- The salon changed a price after the review (spec 009, US-097): the total
+-- the review showed (one cent less) is refused, with the new total as detail.
+\o :out/book_appointment.refusal.price_changed.json
+select jsonb_pretty(pg_temp.refusal(format(
+  'select public.book_appointment(p_establishment_id => %L, p_lines => %L, p_starts_at => %L, p_request_id => %L, p_expected_total_cents => %s)',
+  pg_temp.v('salon'), pg_temp.lines(),
+  (select (s ->> 0)::timestamptz from jsonb_path_query(public.get_available_slots(pg_temp.v('salon')::uuid, pg_temp.lines(),
+     pg_temp.open_day(2)), '$.slots') as s where jsonb_array_length(s) > 0),
+  gen_random_uuid(),
+  (select coalesce(sum(s.price_cents), 0) - 1 from public.services s
+   where s.id in (select (l ->> 'service_id')::uuid from jsonb_array_elements(pg_temp.lines()) as l)))));
 \o :out/get_available_slots.refusal.invalid_period.json
 select jsonb_pretty(pg_temp.refusal(format('select public.get_available_slots(%L, %L, null)', pg_temp.v('salon'), pg_temp.lines())));
 \o

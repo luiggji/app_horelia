@@ -266,7 +266,7 @@ select ok(
 -- Spec 005, M6: the functions of the client are for signed-in people only.
 select is(
   (select count(*)::int from unnest(array[
-     'public.book_appointment(uuid, jsonb, timestamptz, uuid, text, uuid)',
+     'public.book_appointment(uuid, jsonb, timestamptz, uuid, text, uuid, bigint)',
      'public.list_my_appointments(text)', 'public.get_my_appointment(uuid)',
      'public.cancel_appointment(uuid, public.cancel_reason, boolean)',
      'public.get_reschedule_month(uuid, int, int)', 'public.get_reschedule_slots(uuid, date)',
