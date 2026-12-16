@@ -1524,7 +1524,14 @@ body { background: #12060D; color: var(--on-night); }
 /* à direita: os seis cartões e a faixa tracejada */
 .mf-right { min-width: 0; align-self: center; }
 .mf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 18px); margin: 0; padding: 0; list-style: none; }
-.mf-card { position: relative; overflow: hidden; padding: clamp(20px, 1.6vw, 24px); border-radius: 22px; background: linear-gradient(180deg, rgba(56, 19, 41, .6), rgba(32, 11, 24, .6)); box-shadow: inset 0 0 0 1px rgba(250, 216, 226, .1); transition: box-shadow .5s var(--ease), background-color .5s var(--ease); }
+/* a vaga: tracejada enquanto o cartão não chega; ao encaixar, a borda acende e some */
+.mf-slot { position: relative; display: flex; border-radius: 22px; }
+.mf-slot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.5px dashed rgba(250, 216, 226, .34); background: rgba(255, 244, 247, .03); pointer-events: none; transition: opacity .5s var(--ease) .25s; }
+.mf-slot.is-in::before { opacity: 0; }
+.mf-slot::after { content: ""; position: absolute; inset: -1px; z-index: 2; border-radius: inherit; box-shadow: 0 0 0 1.5px rgba(247, 201, 216, .95), 0 0 36px rgba(242, 169, 194, .55); opacity: 0; pointer-events: none; }
+.mf-slot.is-in::after { animation: mfsnap .75s var(--ease); }
+@keyframes mfsnap { 0% { opacity: 1; transform: scale(1.035); } 100% { opacity: 0; transform: none; } }
+.mf-card { flex: 1; min-width: 0; position: relative; overflow: hidden; padding: clamp(20px, 1.6vw, 24px); border-radius: 22px; will-change: transform; background: linear-gradient(180deg, rgba(56, 19, 41, .6), rgba(32, 11, 24, .6)); box-shadow: inset 0 0 0 1px rgba(250, 216, 226, .1); transition: box-shadow .5s var(--ease), background-color .5s var(--ease); }
 .mf.is-ready .mf-card { transition: box-shadow .5s var(--ease), background-color .5s var(--ease), transform .6s var(--ease); }
 .mf-card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(242, 169, 194, .12), rgba(242, 169, 194, 0) 70%); opacity: 0; transition: opacity .4s; }
 .mf-card:hover::before { opacity: 1; }
@@ -1557,10 +1564,12 @@ body { background: #12060D; color: var(--on-night); }
 @media (max-width: 600px) {
   .mf { padding: 96px 0 80px; }
   .mf-grid { grid-template-columns: minmax(0, 1fr); }
-  .mf-card { padding: 20px 20px 22px; border-radius: 18px; }
+  .mf-slot, .mf-card { border-radius: 18px; }
+  .mf-card { padding: 20px 20px 22px; }
   .mf-ico { width: 42px; height: 42px; margin-bottom: 16px; border-radius: 12px; }
   .mf-cta { padding: 16px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mf-card, .mf.is-ready .mf-card, .mf-ico, .mf-bar, .mf-cta svg { transition: none !important; }
+  .mf-slot::before, .mf-slot::after { display: none; }
 }

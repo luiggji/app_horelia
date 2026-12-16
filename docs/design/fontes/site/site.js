@@ -2037,13 +2037,16 @@
     });
   }
 
-  /* ---------- menos faltas: quando a seção chega, o ícone da Horélia entra girando em 3D, o brilho acende e os seis
-     cartões sobem em cascata. Durante a rolagem, o ícone gira junto e o reflexo corre na face; o mouse o inclina.
-     Um destaque passa sozinho de um cartão para o outro (o fio embaixo mostra o tempo), e o ícone responde a cada
-     troca com um pulso. O mouse num cartão segura o destaque nele; tudo para quando a seção sai da tela ---------- */
+  /* ---------- menos faltas: a grade começa com seis vagas tracejadas. Quando a seção chega, o ícone da Horélia entra
+     girando em 3D e lança os seis cartões, um por um: cada cartão sai de dentro do ícone, voa em curva girando e
+     encaixa na sua vaga com um tranco e um brilho na borda. Depois um destaque passa sozinho de um cartão para o
+     outro (o fio embaixo mostra o tempo) e o ícone responde a cada troca. Durante a rolagem o ícone gira junto e o
+     mouse o inclina. Ao voltar para cima da seção, tudo se desfaz para ser lançado de novo na próxima chegada.
+     No celular o ícone fica acima da lista, então cada cartão é lançado de um lado quando a vaga dele aparece ---------- */
   function initFaltas() {
     const sec = $('#faltas');
     if (!sec) return;
+    const slots = $$('.mf-slot', sec);
     const cards = $$('.mf-card', sec);
     const icons = $$('.mf-ico', sec);
     const cta = $('.mf-cta', sec);
@@ -2053,6 +2056,7 @@
     const flo = $('.mf-float', sec); const tilt = $('.mf-tilt', sec); const spin = $('.mf-spin', sec);
     const enter = $('.mf-enter', sec); const pop = $('.mf-pop', sec); const shine = $('.mf-shine', sec);
     const CYC = 3400;
+    const wide = matchMedia('(min-width: 901px)');
     sec.style.setProperty('--cyc', `${CYC}ms`);
 
     // a espessura do ícone: camadas finas empilhadas, mais claras perto da face
@@ -2071,10 +2075,10 @@
       c.classList.remove('is-run'); bar.style.transition = 'none'; void bar.offsetWidth; bar.style.transition = '';
       c.classList.add('is-run');
     };
-    const pulse = () => {
-      if (!anim || !ready) return;
+    // o ícone acena: a cada cartão lançado e a cada troca de destaque
+    const nod = (side) => {
       G.fromTo(ring, { scale: 1, opacity: 0.75 }, { scale: 1.32, opacity: 0, duration: 0.9, ease: 'power2.out', overwrite: true });
-      G.fromTo(pop, { scale: 1.06, rotationZ: cur % 2 ? 5 : -5 }, { scale: 1, rotationZ: 0, duration: 1, ease: 'elastic.out(1, 0.45)', overwrite: true });
+      G.fromTo(pop, { scale: 1.07, rotationZ: side }, { scale: 1, rotationZ: 0, duration: 1, ease: 'elastic.out(1, 0.45)', overwrite: true });
       G.fromTo(glow, { opacity: 1, scale: 1.1 }, { opacity: 0.85, scale: 1, duration: 1.2, ease: 'power2.out', overwrite: true });
     };
     const show = (i, run) => {
@@ -2082,12 +2086,17 @@
       cards.forEach((c, k) => { c.classList.toggle('is-on', k === i); if (k !== i || !run) c.classList.remove('is-run'); });
       if (run) runBar(cards[i]);
       cur = i;
-      if (changed) pulse();
+      if (changed && anim && ready) nod(cur % 2 ? 5 : -5);
     };
     const tick = () => {
       clearTimeout(timer);
       if (!anim || !live || held || !ready) return;
       timer = setTimeout(() => { show((cur + 1) % cards.length, true); tick(); }, CYC);
+    };
+    const begin = () => {
+      G.set(cards, { clearProps: 'transform,opacity,zIndex' });
+      sec.classList.add('is-ready'); ready = true;
+      show(0, true); tick();
     };
 
     cards.forEach((c, k) => {
@@ -2102,6 +2111,7 @@
 
     if (!anim) {
       G.set(spin, { rotationY: -22, rotationX: 10 });
+      slots.forEach((s) => s.classList.add('is-in'));
       cards[0].classList.add('is-on');
       return;
     }
@@ -2125,33 +2135,91 @@
       sec.addEventListener('pointerleave', () => { rx(0); ry(0); });
     }
 
-    // antes de chegar: o ícone de lado e pequeno, o brilho apagado, os cartões mais baixos e transparentes
-    G.set(enter, { rotationY: -190, rotationX: 34, scale: 0.55, opacity: 0, y: 70 });
-    G.set([glow, floor], { opacity: 0, scale: 0.5 });
-    G.set(cards, { opacity: 0, y: 40, rotationX: -12, transformPerspective: 900, transformOrigin: '50% 0%' });
-    G.set(icons, { opacity: 0, scale: 0.4 });
-    G.set(cta, { opacity: 0, y: 24 });
+    // antes de chegar: o ícone de lado e pequeno, o brilho apagado, as vagas vazias
+    let tl = null; let dealt = false; let landed = 0; const watch = [];
+    const reset = () => {
+      if (tl) tl.kill(); tl = null;
+      clearTimeout(timer); ready = false; dealt = false; landed = 0;
+      sec.classList.remove('is-ready');
+      cards.forEach((c) => c.classList.remove('is-on', 'is-run'));
+      slots.forEach((s) => s.classList.remove('is-in'));
+      G.killTweensOf([enter, glow, floor, cta, ...cards, ...icons]);
+      G.set(enter, { rotationY: -190, rotationX: 34, scale: 0.55, opacity: 0, y: 70 });
+      G.set([glow, floor], { opacity: 0, scale: 0.5 });
+      G.set(cards, { opacity: 0, x: 0, y: 0, scale: 1, rotation: 0, rotationY: 0 });
+      G.set(cta, { opacity: 0, y: 24 });
+    };
+    const iconIn = (t) => {
+      t.to(enter, { rotationY: 0, rotationX: 0, scale: 1, opacity: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0)
+        .to(glow, { opacity: 0.85, scale: 1, duration: 1.4, ease: 'power2.out' }, 0.1)
+        .to(floor, { opacity: 1, scale: 1, duration: 1.1, ease: 'power2.out' }, 0.3);
+    };
+    // um cartão lançado: sai do ponto (dx, dy), voa em curva girando e encaixa na vaga
+    const fly = (t, i, at, from) => {
+      const c = cards[i]; const s = slots[i]; const ico = icons[i];
+      t.set(c, { zIndex: 4 }, at)
+        .fromTo(c, { x: from.x, y: from.y, scale: from.s, rotation: from.r, rotationY: from.ry, opacity: 0, transformPerspective: 1100 },
+          { opacity: 1, duration: 0.18, ease: 'none' }, at)
+        .to(c, { x: 0, duration: 0.9, ease: 'power3.out' }, at)
+        .to(c, { y: 0, duration: 0.9, ease: 'back.out(1.25)' }, at)
+        .to(c, { scale: 1, rotation: 0, rotationY: 0, duration: 0.9, ease: 'back.out(1.7)' }, at)
+        .fromTo(ico, { scale: 0.4, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(3)' }, at + 0.45)
+        .call(() => {
+          s.classList.remove('is-in'); void s.offsetWidth; s.classList.add('is-in');
+          G.set(c, { zIndex: 'auto' });
+          landed += 1;
+          if (landed === cards.length) G.to(cta, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', onComplete: begin });
+        }, null, at + 0.76);
+    };
+    // no computador: o ícone lança os seis em sequência, de dentro dele
+    const dealWide = () => {
+      dealt = true;
+      tl = G.timeline();
+      iconIn(tl);
+      const ib = body.getBoundingClientRect();
+      const ox = ib.left + ib.width / 2; const oy = ib.top + ib.height / 2;
+      slots.forEach((s, i) => {
+        const r = s.getBoundingClientRect();
+        const at = 0.5 + i * 0.36;
+        tl.call(() => nod(i % 2 ? 6 : -6), null, at);
+        fly(tl, i, at, {
+          x: ox - (r.left + r.width / 2), y: oy - (r.top + r.height / 2),
+          s: 0.2, r: i % 2 ? 22 : -18, ry: -60,
+        });
+      });
+    };
+    // no celular: cada cartão é lançado de um lado quando a vaga dele aparece
+    const dealNarrow = () => {
+      dealt = true;
+      tl = G.timeline();
+      iconIn(tl);
+    };
+    slots.forEach((s, i) => {
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting || !dealt || wide.matches || s.classList.contains('is-in') || G.isTweening(cards[i])) return;
+        const t = G.timeline();
+        fly(t, i, 0, { x: i % 2 ? 90 : -90, y: 60, s: 0.86, r: i % 2 ? 10 : -10, ry: 0 });
+      }, { rootMargin: '0px 0px -12% 0px' });
+      io.observe(s); watch.push(io);
+    });
 
-    whenSeen($('.mf-main', sec), () => {
-      G.timeline({
-        onComplete: () => {
-          G.set(cards, { clearProps: 'transform,opacity' });
-          sec.classList.add('is-ready'); ready = true;
-          show(0, true); tick();
-        },
-      })
-        .to(enter, { rotationY: 0, rotationX: 0, scale: 1, opacity: 1, y: 0, duration: 1.7, ease: 'expo.out' }, 0)
-        .to(glow, { opacity: 0.85, scale: 1, duration: 1.5, ease: 'power2.out' }, 0.15)
-        .to(floor, { opacity: 1, scale: 1, duration: 1.2, ease: 'power2.out' }, 0.35)
-        .to(cards, { opacity: 1, y: 0, rotationX: 0, duration: 0.95, ease: 'power3.out', stagger: 0.09 }, 0.2)
-        .to(icons, { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(2.2)', stagger: 0.09 }, 0.5)
-        .to(cta, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.75);
-    }, '0px 0px -22% 0px');
-
-    // só anda com a seção na tela
+    reset();
+    // chega: lança. Sai por baixo (rolou de volta para cima): desfaz, para lançar de novo
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !dealt) {
+        if (wide.matches) dealWide(); else {
+          dealNarrow();
+          // as vagas que já estão na tela recebem o cartão agora
+          watch.forEach((io, i) => { io.unobserve(slots[i]); io.observe(slots[i]); });
+        }
+      }
+    }, { rootMargin: '0px 0px -24% 0px' }).observe($('.mf-main', sec));
     new IntersectionObserver(([e]) => {
       live = e.isIntersecting;
-      if (live) { bob.resume(); if (ready && !held) { show(cur, true); tick(); } } else { bob.pause(); clearTimeout(timer); }
+      if (live) { bob.resume(); if (ready && !held) { show(cur, true); tick(); } } else {
+        bob.pause(); clearTimeout(timer);
+        if (e.boundingClientRect.top > 0) reset();
+      }
     }, { rootMargin: '40px 0px' }).observe(sec);
   }
 

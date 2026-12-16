@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/topo/topo-capa.webp" media="(min-width: 901px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/topo/topo-capa-movel.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=459513">
+<link rel="stylesheet" href="site.css?v=463720">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still');</script>
 <script type="application/ld+json">
 {
@@ -490,9 +490,9 @@
     </div>
   </section>
 
-  <!-- ============ MENOS FALTAS: o título à esquerda com o ícone da Horélia em 3D, que entra girando e acompanha a rolagem,
-       e à direita os seis recursos reais contra a falta (specs 005, 006, 008 e 009). Um destaque passa sozinho de um
-       cartão para o outro, e o ícone responde a cada troca. O mouse num cartão segura o destaque nele ============ -->
+  <!-- ============ MENOS FALTAS: o título à esquerda com o ícone da Horélia em 3D, e à direita seis vagas tracejadas.
+       Quando a seção chega, o ícone lança os seis recursos reais contra a falta (specs 005, 006, 008 e 009), um por
+       um, e cada cartão encaixa na sua vaga. Depois um destaque passa sozinho de um cartão para o outro ============ -->
   <section class="sec mf" id="faltas" data-sky="#1E0B16" aria-labelledby="mf-title">
     <div class="wrap mf-main">
       <div class="mf-left">
@@ -512,42 +512,42 @@
       </div>
       <div class="mf-right">
         <ul class="mf-grid">
-          <li class="mf-card">
+          <li class="mf-slot"><div class="mf-card">
             <span class="mf-ico"><svg aria-hidden="true"><use href="#i-bell"/></svg></span>
             <h3>Lembrete automático</h3>
             <p>A cliente recebe o aviso pelo app, por e-mail ou por WhatsApp. Você não precisa mandar mensagem.</p>
             <i class="mf-bar" aria-hidden="true"></i>
-          </li>
-          <li class="mf-card">
+          </div></li>
+          <li class="mf-slot"><div class="mf-card">
             <span class="mf-ico"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
             <h3>Confirmação de presença</h3>
             <p>Com um toque, a cliente confirma que vem, e a agenda mostra quem já confirmou.</p>
             <i class="mf-bar" aria-hidden="true"></i>
-          </li>
-          <li class="mf-card">
+          </div></li>
+          <li class="mf-slot"><div class="mf-card">
             <span class="mf-ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>
             <h3>Remarcação pelo app</h3>
             <p>Se não puder vir, ela remarca sozinha, e o horário antigo volta livre na mesma hora.</p>
             <i class="mf-bar" aria-hidden="true"></i>
-          </li>
-          <li class="mf-card">
+          </div></li>
+          <li class="mf-slot"><div class="mf-card">
             <span class="mf-ico"><svg aria-hidden="true"><use href="#i-hourglass"/></svg></span>
             <h3>Prazo para cancelar</h3>
             <p>Você define até quando dá para cancelar. Fora do prazo, o app avisa a cliente antes.</p>
             <i class="mf-bar" aria-hidden="true"></i>
-          </li>
-          <li class="mf-card">
+          </div></li>
+          <li class="mf-slot"><div class="mf-card">
             <span class="mf-ico"><svg aria-hidden="true"><use href="#i-queue"/></svg></span>
             <h3>Lista de espera</h3>
             <p>Quando um horário vaga, quem está esperando recebe o aviso e pode marcar no lugar.</p>
             <i class="mf-bar" aria-hidden="true"></i>
-          </li>
-          <li class="mf-card">
+          </div></li>
+          <li class="mf-slot"><div class="mf-card">
             <span class="mf-ico"><svg aria-hidden="true"><use href="#i-receipt"/></svg></span>
             <h3>Faltas na ficha</h3>
             <p>A falta que você marca fica na ficha da cliente, junto com os cancelamentos do mês.</p>
             <i class="mf-bar" aria-hidden="true"></i>
-          </li>
+          </div></li>
         </ul>
         <a class="mf-cta" href="#" data-lead>
           <span>Quer ver isso no seu salão? Sem cartão.</span>
@@ -928,6 +928,6 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="site.js?v=459513"></script>
+<script src="site.js?v=463720"></script>
 </body>
 </html>
