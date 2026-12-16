@@ -14,6 +14,7 @@ import 'package:horelia_negocios/features/access/domain/repositories/establishme
 import 'package:horelia_negocios/features/security/ui/views/account_security_page.dart';
 import 'package:horelia_negocios/features/team_access/domain/repositories/team_access_repository.dart';
 import 'package:horelia_negocios/features/team_access/ui/view_models/leave_salon_view_model.dart';
+import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/test_app.dart';
@@ -126,6 +127,16 @@ void main() {
       await tester.tap(find.text(l10n.leaveSalonButton));
       await tester.settle();
       expect(find.text(l10n.leaveSalonConfirmMessage), findsOneWidget);
+      // The same box and title as the other confirmations of NGW-39.
+      final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
+      expect(
+        dialog.shape,
+        const RoundedRectangleBorder(borderRadius: HoreliaRadii.cardLgRadius),
+      );
+      expect(
+        tester.widget<Text>(find.text(l10n.leaveSalonConfirmTitle)).style,
+        HoreliaTextStyles.titleMd.copyWith(color: HoreliaColors.light.plum),
+      );
       await tester.tap(find.text(l10n.leaveSalonStay));
       await tester.settle();
       await tester.tap(find.text(l10n.leaveSalonButton));

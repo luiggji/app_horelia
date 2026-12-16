@@ -55,7 +55,9 @@ class _Leave extends StatelessWidget {
                 header: true,
                 child: Text(
                   l10n.leaveSalonTitle,
-                  style: HoreliaTextStyles.titleMd.copyWith(color: colors.plum),
+                  style: HoreliaTextStyles.headline.copyWith(
+                    color: colors.plum,
+                  ),
                 ),
               ),
               Text(
@@ -92,8 +94,22 @@ class _Leave extends StatelessWidget {
       barrierColor: HoreliaColors.of(context).scrim,
       builder: (dialog) => AlertDialog(
         backgroundColor: HoreliaColors.of(dialog).surface,
-        title: Text(l10n.leaveSalonConfirmTitle),
-        content: Text(l10n.leaveSalonConfirmMessage),
+        // The same box as the confirmations of "Conta e segurança".
+        shape: const RoundedRectangleBorder(
+          borderRadius: HoreliaRadii.cardLgRadius,
+        ),
+        title: Text(
+          l10n.leaveSalonConfirmTitle,
+          style: HoreliaTextStyles.titleMd.copyWith(
+            color: HoreliaColors.of(dialog).plum,
+          ),
+        ),
+        content: Text(
+          l10n.leaveSalonConfirmMessage,
+          style: HoreliaTextStyles.body.copyWith(
+            color: HoreliaColors.of(dialog).ink,
+          ),
+        ),
         actions: [
           HButton.text(
             label: l10n.leaveSalonStay,

@@ -81,7 +81,9 @@ class _AccountSecurity extends StatelessWidget {
                     Expanded(
                       child: SkipToContent.target(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(HoreliaSpacing.s20),
+                          padding: EdgeInsets.all(
+                            wide ? HoreliaSpacing.s24 : HoreliaSpacing.s16,
+                          ),
                           child: Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 720),
@@ -242,15 +244,17 @@ class _SecondStepSection extends StatelessWidget {
             : l10n.accountSecurityTagOff,
         tone: status.enabled ? HTagTone.success : HTagTone.neutral,
       ),
-      message: status.enabled
-          ? [
-              if (since != null)
-                l10n.accountSecurityOnSince(
-                  formatInstantDay(l10n, since, EstablishmentTimeZone.saoPaulo),
-                ),
-              l10n.accountSecurityRequired,
-            ].join(' ')
-          : l10n.accountSecurityOptional,
+      // NGW-39: since when on the first line, who must have it under it.
+      message: switch ((status.enabled, since)) {
+        (true, final DateTime since) => l10n.accountSecurityOnSince(
+          formatInstantDay(l10n, since, EstablishmentTimeZone.saoPaulo),
+        ),
+        (true, null) => l10n.accountSecurityRequired,
+        _ => l10n.accountSecurityOptional,
+      },
+      note: status.enabled && since != null
+          ? l10n.accountSecurityRequired
+          : null,
       actions: [
         if (status.enabled)
           HButton.outline(
@@ -296,12 +300,16 @@ class _Section extends StatelessWidget {
   const _Section({
     required this.title,
     required this.message,
+    this.note,
     this.tag,
     this.actions = const [],
   });
 
   final String title;
   final String message;
+
+  /// A caption under [message], in the muted color.
+  final String? note;
   final Widget? tag;
   final List<Widget> actions;
 
@@ -321,7 +329,7 @@ class _Section extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
-                    style: HoreliaTextStyles.titleMd.copyWith(
+                    style: HoreliaTextStyles.headline.copyWith(
                       color: colors.plum,
                     ),
                   ),
@@ -334,6 +342,11 @@ class _Section extends StatelessWidget {
             message,
             style: HoreliaTextStyles.body.copyWith(color: colors.ink),
           ),
+          if (note case final String note)
+            Text(
+              note,
+              style: HoreliaTextStyles.caption.copyWith(color: colors.muted),
+            ),
           if (actions.isNotEmpty)
             Wrap(
               spacing: HoreliaSpacing.s8,

@@ -14,6 +14,7 @@ import 'package:horelia_negocios/features/security/domain/repositories/session_r
 import 'package:horelia_negocios/features/security/ui/view_models/account_security_state.dart';
 import 'package:horelia_negocios/features/security/ui/view_models/account_security_view_model.dart';
 import 'package:horelia_negocios/features/security/ui/views/account_security_page.dart';
+import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/test_app.dart';
@@ -213,6 +214,16 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(l10n.accountSecuritySharedOff), findsOneWidget);
+      // NGW-39: the card titles in the headline, and who must have it on a
+      // caption of its own under since when.
+      expect(
+        tester.widget<Text>(find.text(l10n.accountSecuritySecondStep)).style,
+        HoreliaTextStyles.headline.copyWith(color: HoreliaColors.light.plum),
+      );
+      expect(
+        tester.widget<Text>(find.text(l10n.accountSecurityRequired)).style,
+        HoreliaTextStyles.caption.copyWith(color: HoreliaColors.light.muted),
+      );
       await tester.tap(find.text(l10n.accountSecurityNewCodes));
       await tester.pumpAndSettle();
       expect(find.text(l10n.accountSecurityNewCodesTitle), findsOneWidget);
