@@ -8,6 +8,7 @@ import 'package:horelia_auth/horelia_auth.dart';
 import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_negocios/app/access/access_gate.dart';
 import 'package:horelia_negocios/app/di/injector.dart';
+import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/app/web/browser.dart';
 import 'package:horelia_negocios/features/access/domain/entities/membership.dart';
 import 'package:horelia_negocios/features/access/domain/entities/salon_access.dart';
@@ -211,6 +212,31 @@ void main() {
     );
   });
 
+  group('after a recovery code (FR-023)', () {
+    late _MockRepository repository;
+    late int ended;
+
+    setUp(() {
+      repository = _MockRepository();
+      ended = 0;
+      when(() => repository.recover(any()))
+          .thenAnswer((_) async => const Success(null));
+    });
+
+    VerifyViewModel build() =>
+        VerifyViewModel(repository, endSession: () async => ended++);
+
+    test('she enters again only once the code was used, once', () async {
+      final vm = build();
+      await vm.signInAgain();
+      expect(ended, 0);
+      await vm.recover('7KQ2-M9XD');
+      await Future.wait([vm.signInAgain(), vm.signInAgain()]);
+      expect(ended, 1);
+      await vm.close();
+    });
+  });
+
   group('NGW-31 on the demonstration', () {
     late MemoryBrowser browser;
 
@@ -323,9 +349,12 @@ void main() {
       await tester.tap(find.text(l10n.secondStepRecoveryEnter));
       await tester.pumpAndSettle();
       expect(find.text(l10n.secondStepRecoveryUsedMessage), findsOneWidget);
+      // The reset ended this session too: out, and the sign-in says why.
+      await tester.tap(find.text(l10n.secondStepCreateAgain));
       await tester.tap(find.text(l10n.secondStepCreateAgain));
       await tester.pumpAndSettle();
-      expect(find.text('escolha'), findsOneWidget);
+      verify(() => getIt<AuthRepository>().signOut()).called(1);
+      expect(getIt<EndedSessionNotice>().take(), isTrue);
     });
 
     testWidgets(
@@ -362,7 +391,8 @@ void main() {
         );
         await tester.tap(find.text(l10n.secondStepGoToAgenda));
         await tester.pumpAndSettle();
-        expect(find.text('agenda s1'), findsOneWidget);
+        verify(() => getIt<AuthRepository>().signOut()).called(1);
+        expect(getIt<EndedSessionNotice>().take(), isTrue);
       },
     );
 

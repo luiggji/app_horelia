@@ -4,6 +4,7 @@ import 'package:horelia_core/horelia_core.dart';
 import 'package:horelia_data/horelia_data.dart';
 import 'package:horelia_negocios/app/access/draft_store.dart';
 import 'package:horelia_negocios/app/observability/analytics.dart';
+import 'package:horelia_negocios/app/session/ended_session_notice.dart';
 import 'package:horelia_negocios/app/web/browser.dart';
 import 'package:horelia_negocios/features/agenda/domain/repositories/agenda_preferences_repository.dart';
 import 'package:horelia_negocios/features/security/data/repositories/panel_session_repository.dart';
@@ -53,7 +54,18 @@ void registerSecurityFeature(GetIt getIt, {SupabaseClient? supabase}) {
     ..registerFactory<AccountSecurityViewModel>(
       () => AccountSecurityViewModel(getIt(), getIt()),
     )
-    ..registerFactory<VerifyViewModel>(() => VerifyViewModel(getIt()))
+    ..registerFactory<VerifyViewModel>(
+      () => VerifyViewModel(
+        getIt(),
+        // The same end as the gate's: the notice, then out (FR-023).
+        endSession: () async {
+          if (getIt.isRegistered<EndedSessionNotice>()) {
+            getIt<EndedSessionNotice>().markEnded();
+          }
+          await getIt<AuthRepository>().signOut();
+        },
+      ),
+    )
     ..registerLazySingleton<SessionRepository>(
       () => PanelSessionRepository(
         auth: getIt<AuthRepository>(),

@@ -250,6 +250,8 @@ void main() {
       );
       await tap(tester, button(l10n.secondStepCreateAgain));
       await waitFor(tester, find.text(l10n.signInSubmit));
+      // And the sign-in tells her why.
+      await waitFor(tester, find.text(l10n.sessionEndedNotice));
       await enter(
         tester,
         email,
