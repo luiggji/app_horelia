@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/topo/topo-capa.webp" media="(min-width: 901px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/topo/topo-capa-movel.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=456869">
+<link rel="stylesheet" href="site.css?v=459513">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still');</script>
 <script type="application/ld+json">
 {
@@ -490,71 +490,69 @@
     </div>
   </section>
 
-  <!-- ============ QUANTO AS FALTAS CUSTAM: uma calculadora com os números do próprio salão. O valor médio e as faltas
-       por semana mudam a conta, o mês em bolinhas (cada bolinha é um horário) e mostram onde a Horélia age: o lembrete,
-       a troca de horário pelo app e a lista de espera. Nenhum número inventado: a conta usa só o que a visitante escolhe ============ -->
-  <section class="sec fa" id="faltas" data-sky="#1E0B16" aria-labelledby="fa-title">
-    <div class="wrap">
-      <header class="big-head center fa-head">
-        <h2 id="fa-title" class="h-xl" data-reveal>Quanto as faltas custam <em>para o seu salão?</em></h2>
-        <p class="big-lead">Cada cliente que não aparece deixa um horário vazio que ninguém mais ocupa. Escolha os números do seu salão e veja quanto isso soma no fim do mês.</p>
-      </header>
-      <div class="fa-main" data-fa>
-        <div class="fa-calc" role="group" aria-label="Calculadora de faltas">
-          <fieldset class="fa-seg">
-            <legend>Valor médio de um atendimento</legend>
-            <div class="fa-opts"><i class="fa-ind" aria-hidden="true"></i>
-              <label><input type="radio" name="fa-t" value="50"><span>R$ 50</span></label>
-              <label><input type="radio" name="fa-t" value="80" checked><span>R$ 80</span></label>
-              <label><input type="radio" name="fa-t" value="120"><span>R$ 120</span></label>
-              <label><input type="radio" name="fa-t" value="200"><span>R$ 200</span></label>
-              <label><input type="radio" name="fa-t" value="300"><span>R$ 300</span></label>
+  <!-- ============ MENOS FALTAS: o título à esquerda com o ícone da Horélia em 3D, que entra girando e acompanha a rolagem,
+       e à direita os seis recursos reais contra a falta (specs 005, 006, 008 e 009). Um destaque passa sozinho de um
+       cartão para o outro, e o ícone responde a cada troca. O mouse num cartão segura o destaque nele ============ -->
+  <section class="sec mf" id="faltas" data-sky="#1E0B16" aria-labelledby="mf-title">
+    <div class="wrap mf-main">
+      <div class="mf-left">
+        <h2 id="mf-title" class="h-xl" data-reveal>Menos faltas, <em>sem você correr atrás.</em></h2>
+        <p class="big-lead">Cliente que esquece o horário deixa uma cadeira vazia que ninguém mais ocupa. A Horélia lembra, pede a confirmação e oferece a vaga a quem está esperando.</p>
+        <div class="mf-stage" aria-hidden="true">
+          <i class="mf-glow"></i>
+          <i class="mf-floor"></i>
+          <div class="mf-float"><div class="mf-tilt"><div class="mf-spin"><div class="mf-enter"><div class="mf-pop">
+            <div class="mf-body">
+              <div class="mf-face"><img src="assets/simbolo.svg" alt="" width="1024" height="1024" decoding="async"><i class="mf-shine"></i></div>
+              <div class="mf-back"></div>
             </div>
-          </fieldset>
-          <fieldset class="fa-seg">
-            <legend>Faltas por semana</legend>
-            <div class="fa-opts"><i class="fa-ind" aria-hidden="true"></i>
-              <label><input type="radio" name="fa-f" value="1"><span>1</span></label>
-              <label><input type="radio" name="fa-f" value="2"><span>2</span></label>
-              <label><input type="radio" name="fa-f" value="4" checked><span>4</span></label>
-              <label><input type="radio" name="fa-f" value="6"><span>6</span></label>
-              <label><input type="radio" name="fa-f" value="10"><span>10</span></label>
-            </div>
-          </fieldset>
-          <div class="fa-res" aria-live="polite">
-            <p class="fa-res-l">Por mês, as faltas levam</p>
-            <p class="fa-big" data-fa-month>R$ 1.386</p>
-            <p class="fa-sub"><b data-fa-year>R$ 16.627</b> por ano e <b data-fa-slots>17</b> horários vazios por mês</p>
-          </div>
-          <p class="fa-note">A conta usa só os seus números: cada horário vazio vale um atendimento, e o mês tem 4,33 semanas.</p>
+            <i class="mf-ring"></i>
+          </div></div></div></div></div>
         </div>
-        <figure class="fa-month">
-          <figcaption><b><span class="fa-cap-a">Um mês do seu salão</span><span class="fa-cap-b">Onde a Horélia entra</span></b><span class="fa-leg" aria-hidden="true"><i></i>atendimento <i class="is-miss"></i>horário vazio</span></figcaption>
-          <div class="fa-days" aria-hidden="true"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>
-          <div class="fa-grid" aria-hidden="true"></div>
-          <span class="fa-tip" aria-hidden="true"></span>
-        </figure>
       </div>
-      <ul class="fa-how">
-        <li tabindex="0" data-mode="lembrete">
-          <svg aria-hidden="true"><use href="#i-bell"/></svg>
-          <h3>Lembrete antes do horário</h3>
-          <p>A Horélia lembra a cliente pelo app, por e-mail e por WhatsApp. Você não precisa mandar mensagem para ninguém.</p>
-        </li>
-        <li tabindex="0" data-mode="remarcar">
-          <svg aria-hidden="true"><use href="#i-calendar"/></svg>
-          <h3>Troca de horário pelo app</h3>
-          <p>Se não puder vir, a cliente remarca ou cancela sozinha, e o horário volta livre para a agenda na mesma hora.</p>
-        </li>
-        <li tabindex="0" data-mode="espera">
-          <svg aria-hidden="true"><use href="#i-queue"/></svg>
-          <h3>Lista de espera</h3>
-          <p>Quando um horário vaga, quem está esperando fica sabendo e pode marcar no lugar.</p>
-        </li>
-      </ul>
-      <div class="fa-cta">
-        <a class="btn btn-primary btn-lg btn-shine" href="#" data-lead>Testar 30 dias grátis <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <p>Sem cartão e sem fidelidade.</p>
+      <div class="mf-right">
+        <ul class="mf-grid">
+          <li class="mf-card">
+            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-bell"/></svg></span>
+            <h3>Lembrete automático</h3>
+            <p>A cliente recebe o aviso pelo app, por e-mail ou por WhatsApp. Você não precisa mandar mensagem.</p>
+            <i class="mf-bar" aria-hidden="true"></i>
+          </li>
+          <li class="mf-card">
+            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+            <h3>Confirmação de presença</h3>
+            <p>Com um toque, a cliente confirma que vem, e a agenda mostra quem já confirmou.</p>
+            <i class="mf-bar" aria-hidden="true"></i>
+          </li>
+          <li class="mf-card">
+            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>
+            <h3>Remarcação pelo app</h3>
+            <p>Se não puder vir, ela remarca sozinha, e o horário antigo volta livre na mesma hora.</p>
+            <i class="mf-bar" aria-hidden="true"></i>
+          </li>
+          <li class="mf-card">
+            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-hourglass"/></svg></span>
+            <h3>Prazo para cancelar</h3>
+            <p>Você define até quando dá para cancelar. Fora do prazo, o app avisa a cliente antes.</p>
+            <i class="mf-bar" aria-hidden="true"></i>
+          </li>
+          <li class="mf-card">
+            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-queue"/></svg></span>
+            <h3>Lista de espera</h3>
+            <p>Quando um horário vaga, quem está esperando recebe o aviso e pode marcar no lugar.</p>
+            <i class="mf-bar" aria-hidden="true"></i>
+          </li>
+          <li class="mf-card">
+            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-receipt"/></svg></span>
+            <h3>Faltas na ficha</h3>
+            <p>A falta que você marca fica na ficha da cliente, junto com os cancelamentos do mês.</p>
+            <i class="mf-bar" aria-hidden="true"></i>
+          </li>
+        </ul>
+        <a class="mf-cta" href="#" data-lead>
+          <span>Quer ver isso no seu salão? Sem cartão.</span>
+          <b>Testar 30 dias grátis <svg aria-hidden="true"><use href="#i-arrow"/></svg></b>
+        </a>
       </div>
     </div>
   </section>
@@ -930,6 +928,6 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="site.js?v=456869"></script>
+<script src="site.js?v=459513"></script>
 </body>
 </html>
