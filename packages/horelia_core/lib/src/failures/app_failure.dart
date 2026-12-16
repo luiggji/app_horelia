@@ -77,6 +77,11 @@ abstract final class ConflictCodes {
   /// A chosen service was taken down while the client was choosing.
   static const String serviceUnavailable = 'service_unavailable';
 
+  /// The salon changed a price after the client saw the review: the total
+  /// she was shown is not the one of now (spec 009, US-097); the detail is
+  /// the new total, in cents.
+  static const String priceChanged = 'price_changed';
+
   /// The chosen professional is no longer active or no longer does the
   /// service.
   static const String professionalUnavailable = 'professional_unavailable';

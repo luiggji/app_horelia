@@ -3772,6 +3772,18 @@ abstract class AppLocalizations {
   /// **'Você já tem o máximo de horários marcados que este salão aceita. Para marcar outro, espere um passar ou cancele um deles.'**
   String get bookingLimitReachedNoCount;
 
+  /// Review: the salon changed a price after she opened it; nothing was booked (spec 009, US-097).
+  ///
+  /// In pt, this message translates to:
+  /// **'O preço mudou para {total}. Confira e confirme de novo.'**
+  String bookingPriceChanged(String total);
+
+  /// No description provided for @bookingPriceChangedNoTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'O preço mudou. Confira e confirme de novo.'**
+  String get bookingPriceChangedNoTotal;
+
   /// Spec 005: frase forte do aviso de limite.
   ///
   /// In pt, this message translates to:

@@ -42,6 +42,10 @@ enum BookingConfirm {
   /// Someone took the time first: the state shows what is closest.
   unavailable,
 
+  /// The salon changed a price after the review: nothing was booked, and
+  /// the review shows the prices of now to confirm again (spec 009, US-097).
+  priceChanged,
+
   /// It did not work: the state carries why.
   failed,
 
