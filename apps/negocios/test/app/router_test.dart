@@ -48,6 +48,27 @@ void main() {
       expect(sessionRedirect(session, Uri.parse('/sign-in/code')), isNull);
     });
 
+    test('out on a step of the gate, she comes back to where it led', () {
+      expect(
+        sessionRedirect(
+          session,
+          Uri.parse('/second-step?from=%2Fe%2Fabc%2Fagenda'),
+        ),
+        '/sign-in?from=%2Fe%2Fabc%2Fagenda',
+      );
+      expect(
+        sessionRedirect(session, Uri.parse('/second-step/enroll')),
+        '/sign-in',
+      );
+      expect(
+        sessionRedirect(
+          session,
+          Uri.parse('/second-step?from=https%3A%2F%2Fother.site'),
+        ),
+        '/sign-in',
+      );
+    });
+
     test('with a session the sign-in goes to where she was going', () async {
       sessions.add(AuthSession.signedIn);
       await Future<void>.delayed(Duration.zero);

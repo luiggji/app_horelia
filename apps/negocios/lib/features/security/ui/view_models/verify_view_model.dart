@@ -8,9 +8,15 @@ import 'package:horelia_negocios/features/security/ui/view_models/second_step_st
 /// a recovery code. The function counts the attempts and locks after five;
 /// the screen only shows what it answers.
 class VerifyViewModel extends Cubit<VerifyState> {
-  VerifyViewModel(this._repository) : super(const VerifyState.ready());
+  VerifyViewModel(this._repository, {this._endSession})
+    : super(const VerifyState.ready());
 
   final SecondFactorRepository _repository;
+
+  /// Tells the sign-in that the session ended and signs her out
+  /// (EndedSessionNotice and the account).
+  final Future<void> Function()? _endSession;
+  bool _leaving = false;
 
   static final RegExp _sixDigits = RegExp(r'^\d{6}$');
 
@@ -72,6 +78,16 @@ class VerifyViewModel extends Cubit<VerifyState> {
         failure: failure,
       ),
     });
+  }
+
+  /// After a recovery code: the reset of the factor signed her out
+  /// everywhere, this tab included (contracts/rpc.md, reset_second_factor),
+  /// so she enters again, and the sign-in says why. A second tap does
+  /// nothing (rule 13).
+  Future<void> signInAgain() async {
+    if (state is! VerifyRecovered || _leaving) return;
+    _leaving = true;
+    await _endSession?.call();
   }
 
   /// After the lock, she tries again.

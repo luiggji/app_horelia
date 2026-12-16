@@ -674,8 +674,8 @@ class _VerifyState extends State<_Verify> {
                     ? l10n.secondStepGoToAgenda
                     : l10n.secondStepCreateAgain,
                 size: HButtonSize.compact,
-                onPressed: () =>
-                    unawaited(leaveSecondStep(context, widget.from)),
+                // The reset ended this session too: she enters again.
+                onPressed: () => unawaited(viewModel.signInAgain()),
               ),
             ],
           ),
