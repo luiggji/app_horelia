@@ -1,7 +1,7 @@
 name: horelia_negocios
 description: Horélia Negócios, o app do salão (dona, gerência e profissional). No beta roda só na web, instalável na tela inicial (ADR-0013, ADR-0031).
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+2
 resolution: workspace
 
 environment:
