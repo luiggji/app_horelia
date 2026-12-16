@@ -169,21 +169,43 @@ if grep -q 'catalog/' <<<"$suite"; then
   fi
 fi
 
+# The scenarios of the comma list $1 that never started in the last
+# attempt (no "🧪 <name>" line).
+not_started() {
+  local file next=""
+  for file in ${1//,/ }; do
+    if ! grep -q "^🧪 $(patrol_name "$file") " "$LOGS/attempt.log"; then
+      next="${next:+$next,}$file"
+    fi
+  done
+  echo "$next"
+}
+
 # The suite, again without what already ran each time a scenario hangs.
+# Once, also when Patrol failed with no scenario failing but some never
+# started: the run of one scenario can vanish on the emulator (E10 in one
+# round, E8 in another, each green alone), and Gradle then exits 1 while
+# the summary counts only the others.
 remaining="$suite"
+vanished_once=0
 while [ -n "$remaining" ]; do
   echo "e2e: Patrol suite: $remaining"
   watch_patrol "$remaining" "$LOGS/patrol.log"
   result=$?
   [ "$result" = 0 ] && break
-  status=1
-  [ "$result" = 1 ] && break
-  next=""
-  for file in ${remaining//,/ }; do
-    if ! grep -q "^🧪 $(patrol_name "$file") " "$LOGS/attempt.log"; then
-      next="${next:+$next,}$file"
+  next="$(not_started "$remaining")"
+  if [ "$result" = 1 ]; then
+    if [ "$vanished_once" = 0 ] && [ -n "$next" ] && [ "$next" != "$remaining" ] &&
+      ! grep -E '^❌ ' "$LOGS/attempt.log" | grep -qv '^❌ Failed:'; then
+      vanished_once=1
+      echo "::warning::e2e: Patrol failed with no scenario failing; never started: $next. Running them again."
+      remaining="$next"
+      continue
     fi
-  done
+    status=1
+    break
+  fi
+  status=1
   if [ "$next" = "$remaining" ]; then break; fi
   remaining="$next"
 done
