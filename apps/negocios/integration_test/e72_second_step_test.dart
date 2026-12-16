@@ -15,8 +15,9 @@
 //      same file, sees `?e72tab=` in its address and only reports what it
 //      shows through the bridge.
 //   4. She signs out and in again, on a normal computer: the gate asks the
-//      code of the app; she uses a recovery code instead, it is spent, and
-//      as a manager she is asked to create the second step again.
+//      code of the app; she uses a recovery code instead, it is spent, the
+//      reset signs her out everywhere, and once in again, as a manager, she
+//      is asked to create the second step again.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horelia_negocios/app/bootstrap.dart';
@@ -237,7 +238,24 @@ void main() {
            where c.profile_id = '$person' and c.used_at is null) as left_codes
       ''')).single;
       expect(recovered, {'used': 1, 'factors': 0, 'left_codes': 0});
+      // The reset also signed her out everywhere, this tab included
+      // (contracts/rpc.md, reset_second_factor): she enters again before
+      // creating the second step.
+      expect(
+        await Bridge.value(
+          'select count(*) from auth.sessions '
+          "where user_id = '$person'",
+        ),
+        0,
+      );
       await tap(tester, button(l10n.secondStepCreateAgain));
+      await waitFor(tester, find.text(l10n.signInSubmit));
+      await enter(
+        tester,
+        email,
+        until: _anyText([l10n.establishmentsTitle, l10n.secondStepEnrollTitle]),
+      );
+      go(tester, '/e/$jasmim/agenda');
       await waitFor(tester, find.text(l10n.secondStepEnrollTitle));
     },
   );
