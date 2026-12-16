@@ -18,8 +18,8 @@ import 'package:horelia_ui/horelia_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/rpc_fixture.dart';
-import '../../booking_fixtures.dart';
 import '../../../../helpers/test_app.dart';
+import '../../booking_fixtures.dart';
 
 class _Agenda extends Mock implements SalonAgendaRepository;
 

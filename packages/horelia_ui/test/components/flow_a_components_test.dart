@@ -348,7 +348,7 @@ void main() {
       final field = find.bySemanticsLabel('Código');
       expect(
         tester.getSemantics(field),
-        containsSemantics(
+        isSemantics(
           label: 'Código',
           isTextField: true,
           isEnabled: true,
