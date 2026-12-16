@@ -66,9 +66,10 @@ void main() {
       // The time of the record of paper is hers now.
       await openLink($, '/appointments/$appointmentId');
       await waitFor($, find.text(l10n.appointmentDetailTitle));
-      await waitFor($, find.text(blowDryName));
+      // The service and who attends share a line ("Escova modelada · Bia").
+      await waitFor($, find.textContaining(blowDryName));
       await openTab($, l10n.tabAppointments);
-      await waitFor($, find.text(blowDryName));
+      await waitFor($, find.textContaining(blowDryName));
       if (!_solo) await Bridge.signal('e63_app_done');
     },
   );
