@@ -151,8 +151,10 @@ jobs:
           vapid="$(node -e 'const e=require("crypto").createECDH("prime256v1");e.generateKeys();process.stdout.write(e.getPublicKey().toString("base64url"))')"
           # E75 (spec 010, T112) opens turnstile.html of Negócios, which
           # run.sh serves at 127.0.0.1:54398 while the CAPTCHA is on; the
-          # emulator reaches it as 10.0.2.2. The site key comes from the
-          # test itself (the public test keys of Turnstile).
+          # emulator reaches it as localhost through adb reverse (a secure
+          # context for the web view, which 10.0.2.2 over http is not).
+          # The site key comes from the test itself (the public test keys
+          # of Turnstile).
           write() {
             jq -n --arg url "$2" --arg key "$key" --arg bridge "$3" --arg cross "$E2E_CROSS" \
               --argjson salon "$4" --arg vapid "$5" --arg turnstile "$6" \
@@ -164,7 +166,7 @@ jobs:
                 TURNSTILE_PAGE_URL: $turnstile}' > "$1"
           }
           write apps/cliente/config/e2e.json http://10.0.2.2:54321 http://10.0.2.2:54399 false "" \
-            http://10.0.2.2:54398/turnstile.html
+            http://localhost:54398/turnstile.html
           write apps/negocios/config/e2e.json http://127.0.0.1:54321 http://127.0.0.1:54399 true "$vapid" ""
       - name: Start the end-to-end bridge
         run: |

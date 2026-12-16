@@ -289,8 +289,8 @@ restart_stack() {
 # one that always passes; never a real key). Every other scenario asks for
 # the code without a token, so E75 runs last and alone: the stack restarts
 # with SUPABASE_AUTH_CAPTCHA_ENABLED=true, turnstile.html of Negócios is
-# served at 127.0.0.1:54398 (the emulator reaches it as 10.0.2.2:54398,
-# TURNSTILE_PAGE_URL of config/e2e.json), and then the stack comes back
+# served at 127.0.0.1:54398 (the emulator reaches it as localhost:54398
+# through adb reverse, TURNSTILE_PAGE_URL of config/e2e.json), and then the stack comes back
 # without the CAPTCHA. The widget loads from challenges.cloudflare.com, and
 # the Auth asks Cloudflare whether the token is good.
 run_captcha() {
@@ -306,9 +306,23 @@ run_captcha() {
   python3 -m http.server 54398 --bind 127.0.0.1 \
     --directory "$ROOT/apps/negocios/web" >"$LOGS/turnstile-page.log" 2>&1 &
   page=$!
+  # The phone opens the page as http://localhost:54398 (TURNSTILE_PAGE_URL
+  # of config/e2e.json): localhost is a secure context for the web view,
+  # which 10.0.2.2 over plain http is not.
+  adb reverse tcp:54398 tcp:54398 >/dev/null 2>&1 ||
+    echo "::warning::e2e: adb reverse of the turnstile page failed"
   watch_patrol "$target" "$LOGS/patrol.log" || status=1
+  adb reverse --remove tcp:54398 >/dev/null 2>&1 || true
   kill "$page" 2>/dev/null || true
   wait "$page" 2>/dev/null || true
+  # What the page and the Auth saw, for a failure to say where it stopped:
+  # whether the phone loaded the page and its script, and what the Auth
+  # answered about the token.
+  echo "e2e: requests to the turnstile page (last 20):"
+  tail -n 20 "$LOGS/turnstile-page.log" || true
+  echo "e2e: what the Auth said about the captcha (last 20):"
+  docker logs "$(docker ps --format '{{.Names}}' | grep '^supabase_auth_' | head -n 1)" 2>&1 |
+    grep -iE 'captcha' | tail -n 20 || true
   if ! restart_stack false; then
     status=1
     echo "::error::e2e: the stack did not come back without the CAPTCHA; see stack-restart.log"
