@@ -38,6 +38,7 @@ próprios agendamentos e avisos (princípio II; `CLAUDE.md`, seção 7, regra 3)
 | `establishment_unavailable` | salão não aprovado (rascunho, análise, suspenso, encerrado) | aviso DS-06 com saída para o Início |
 | `profile_incomplete` | conta sem cadastro completo (spec 003, FR-019; alinhar o nome com a 003) | leva ao cadastro e volta |
 | `booking_limit_reached` | já tem o limite de horários futuros no salão; `detail` traz o limite | aviso DS-06 |
+| `price_changed` | o salão mudou um preço depois da revisão (desde a migration `20261205123100`; spec 009, US-097, cenário 2); `detail` traz o total de agora, em centavos | a revisão recarrega os preços, mostra o valor novo e pede para confirmar de novo, sem perder as escolhas |
 | `client_overlap` | outro horário dela ao mesmo tempo, em qualquer salão | aviso DS-06 com o link para o outro horário |
 | `note_too_long` | recado com mais de 300 caracteres | campo com o erro, texto mantido |
 | `service_unavailable` | um serviço saiu do ar enquanto ela escolhia | volta ao passo do serviço (regra 14) |
@@ -85,7 +86,7 @@ Os códigos novos entram em `ConflictCodes` (`horelia_core`) ou em `AppointmentC
 
 ## Marcar
 
-### `book_appointment(p_establishment_id uuid, p_lines jsonb, p_starts_at timestamptz, p_request_id uuid, p_note text default null, p_waitlist_entry_id uuid default null) returns jsonb`
+### `book_appointment(p_establishment_id uuid, p_lines jsonb, p_starts_at timestamptz, p_request_id uuid, p_note text default null, p_waitlist_entry_id uuid default null, p_expected_total_cents bigint default null) returns jsonb`
 
 - **Quem**: cliente logada com cadastro completo (FR-012).
 - **Faz** (research R6): trava pela conta; pedido repetido devolve o mesmo agendamento;
@@ -240,7 +241,10 @@ Mudanças **aditivas**: nenhuma assinatura nem chave existente mudou.
 
 - `book_appointment`: a ordem é `(p_establishment_id, p_lines, p_starts_at, p_request_id,
   p_note, p_waitlist_entry_id)`, como acima; chamar por nome. Sem `p_request_id`, recusa com
-  `invalid_request`.
+  `invalid_request`. Desde a `20261205123100`, `p_expected_total_cents` (o total que a revisão
+  mostrou) é conferido logo depois de calcular o total e antes de gravar: diferente, recusa
+  `price_changed`; nulo não confere (versões antigas do app). O pedido repetido (FR-018)
+  devolve o agendamento já feito antes dessa conferência. A remarcação não recalcula preço.
   `p_waitlist_entry_id` de outro dia que não o marcado também recusa com `invalid_request`
   (de outra pessoa ou salão: `not_found`); a entrada do dia marcado termina `booked`.
 - Instantes saem no formato do Postgres (`2026-11-27T12:00:00+00:00`), sempre em UTC.
@@ -317,7 +321,7 @@ timezone, periods, place_name, service_name, professional_name }`.
 | `get_availability_month(p_establishment_id uuid, p_lines jsonb, p_year int, p_month int) returns jsonb` | anon, authenticated | `{ year, month, timezone, today, has_previous, has_next, days: [{ date, level }] }` |
 | `get_available_slots(p_establishment_id uuid, p_lines jsonb, p_date date) returns jsonb` | anon, authenticated | `{ date, timezone, slots: [instante] }` |
 | `get_nearest_slots(p_establishment_id uuid, p_lines jsonb, p_around timestamptz, p_limit int default 3) returns jsonb` | anon, authenticated | `{ timezone, slots: [instante] }` |
-| `book_appointment(p_establishment_id uuid, p_lines jsonb, p_starts_at timestamptz, p_request_id uuid, p_note text default null, p_waitlist_entry_id uuid default null) returns jsonb` | authenticated, cadastro completo | `Appointment` |
+| `book_appointment(p_establishment_id uuid, p_lines jsonb, p_starts_at timestamptz, p_request_id uuid, p_note text default null, p_waitlist_entry_id uuid default null, p_expected_total_cents bigint default null) returns jsonb` | authenticated, cadastro completo | `Appointment` |
 | `list_my_appointments(p_scope text) returns jsonb` | authenticated | `upcoming`: `{ appointments: [Appointment], waitlist: [WaitlistItem] }`; `past`: `{ appointments: [Appointment] }` |
 | `get_my_appointment(p_appointment_id uuid) returns jsonb` | authenticated | `Appointment` |
 | `confirm_attendance(p_appointment_id uuid) returns jsonb` | authenticated | `Appointment` |
