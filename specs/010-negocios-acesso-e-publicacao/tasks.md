@@ -149,7 +149,13 @@ tarefas listadas nele.
 - [x] T004 **Aprovado pelo dono em 07/12/2026** (passo a passo, item 8: pranchas e textos como estão; ajustes na rodada de design). **Espera a 009 e o dono.** Bloco "Acesso ao Negócios" na prancha da **NGW-10**
   (ficha da profissional), com as quatro situações do FR-062 e "Dar acesso", "Tirar acesso",
   "Devolver". **Trava só T083**
-- [ ] T005 Orquestrador: revisar, sem prancha, a **NGW-39 Conta e segurança** e o "Sair de todos
+- [x] T005 **Feito em 16/12/2026 (F110, ramo `docs/f110-boards`):** revisão contra os padrões.
+  Corrigido no código: títulos dos cartões da NGW-39 em `headline`, "Obrigatório para..." numa
+  legenda própria, margem da página 24 (larga) e 16 (celular), a confirmação de "Sair deste
+  salão" no mesmo molde das outras da página e, na cliente, a falha de "Sair de todos" num aviso
+  de erro, como na exclusão. Os desvios que mudam comportamento ou pedem texto novo ficaram
+  listados para o dono (relatório da F110 ao orquestrador).
+  Orquestrador: revisar, sem prancha, a **NGW-39 Conta e segurança** e o "Sair de todos
   os lugares" do app da cliente (ajustes no padrão existente). **Trava só** a parte visual de
   T076 e T061
 - [x] T006 Prova curta na pilha local (frente própria, só scratch, nada vai para a `main`),

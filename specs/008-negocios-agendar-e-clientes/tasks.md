@@ -178,7 +178,14 @@ tarefas listadas nele.
   na cópia dos dados (escolha 8) e o papel de operadora da Horélia (FR-040), junto com os
   outros pontos do `CLAUDE.md`, seção 13. Não trava nenhuma frente; **trava a abertura para
   salões reais** (T120)
-- [ ] T008 Orquestrador: levar às pranchas, sem bloquear, os ajustes pequenos da NGW-03
+- [x] T008 **Feito em 16/12/2026 (F110, ramo `docs/f110-boards`):** pranchas V2 iguais ao código.
+  NGW-03 (dia, semana, celular, estados) com "Marcar" ao lado de "Bloquear horário" (que vira
+  contorno), as marcas "Sem app", "Pelo salão" e "Encaixe" nos horários e na legenda; na semana
+  a barra quebra em duas linhas, como o `Wrap` do código. NGW-04 (Detalhe e Detalhe-celular)
+  com o nome que abre a ficha, "Pelo salão" e "Sem app", "Marcado pelo salão, por Marina", o
+  "Recado da equipe" e "Remarcar"; o WhatsApp fica também para a ficha sem app. CLI-40 e CLI-41
+  com "Marcado pelo salão", CLI-51 com os três avisos e CLI-62 com o texto novo.
+  Orquestrador: levar às pranchas, sem bloquear, os ajustes pequenos da NGW-03
   (botão "Marcar", "sem app", marcas "Pelo salão" e "Encaixe" na legenda), da NGW-04
   ("Remarcar", link para a ficha, origem, quem marcou, recado interno, WhatsApp também sem
   app), da CLI-40 e CLI-41 (etiqueta "Marcado pelo salão"), da CLI-51 (três tipos) e o texto
