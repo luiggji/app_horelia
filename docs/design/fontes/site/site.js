@@ -2037,142 +2037,208 @@
     });
   }
 
-
-  /* ---------- a noite de uma cliente: a frase acende com a rolagem, palavra por palavra. Cada pedaço do app acende
-     junto da palavra dele; o mouse sobre um pedaço abre o cartão dele, que segue o cursor com um pouco de atraso ---------- */
-  function initStory() {
-    const sec = $('#jornada');
+  /* ---------- do primeiro acesso à primeira cliente: uma faixa de seda, feita de fios finos, sobe em quatro degraus.
+     Uma luz corre por ela e, a cada degrau, acende um passo e o pedacinho do Negócios daquele passo. O mouse (ou um
+     toque) num passo leva a luz até ele. No celular a faixa desce pela esquerda da lista ---------- */
+  function initStart() {
+    const sec = $('#comecar');
     if (!sec) return;
-    const text = $('[data-st]', sec);
+    const stage = $('[data-jn]', sec);
+    const list = $('.jn-steps', stage);
+    const cv = $('.jn-silk', stage); const g = cv.getContext('2d');
+    const steps = $$('.jn-step', stage);
+    const dots = steps.map((li) => $('.jn-dot', li));
     const sym = $('.sym-src svg');
     $$('[data-sym]', sec).forEach((h) => { if (sym && !h.firstElementChild) h.appendChild(sym.cloneNode(true)); });
 
-    // as palavras viram peças; os pedaços do app ficam inteiros
-    const split = (node) => {
-      [...node.childNodes].forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((p) => {
-            if (!p) return;
-            if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
-            const s = document.createElement('span'); s.className = 'st-w'; s.textContent = p; frag.appendChild(s);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1 && !n.classList.contains('st-o')) split(n);
-      });
-    };
-    split(text);
-    const units = $$('.st-w, .st-o', text);
-    // os laços de CSS daqui (o pino do mapinha) param com a seção fora da tela
-    new IntersectionObserver(([e]) => sec.classList.toggle('is-live', e.isIntersecting), { rootMargin: '80px 0px' }).observe(sec);
-    const objs = units.filter((u) => u.classList.contains('st-o'));
+    const mqV = matchMedia('(max-width: 1100px)');
+    const LV = [0.88, 0.76, 0.64, 0.52]; // altura de cada degrau, em fração do palco
+    let W = 0; let H = 0; let CH = 0; let dpr = 1; let vert = false; let colW = 0;
+    let P = [];
+    // a luz: k anda de -1 (antes do primeiro passo) a 4 (depois do último); a = quanto da faixa já ficou acesa
+    const S = { k: -1, a: 1 };
+    let live = false; let dirty = true; let frame = 0;
+    const t0 = performance.now();
 
-    if (!anim) {
-      sec.classList.add('is-still');
-      objs.forEach((o) => o.classList.add('is-on'));
-    } else {
-      sec.classList.add('is-js');
-      const STEP = 0.3;
-      const at = objs.map((o) => units.indexOf(o));
-      let lit = -1;
-      const tl = G.timeline({
-        paused: true,
-        onUpdate: () => {
-          const k = Math.floor(tl.time() / STEP);
-          if (k === lit) return;
-          lit = k;
-          objs.forEach((o, i) => o.classList.toggle('is-on', at[i] <= k));
-        },
-      });
-      units.forEach((u, k) => {
-        if (u.classList.contains('st-w')) tl.to(u, { opacity: 1, duration: 0.9, ease: 'none' }, k * STEP);
-      });
-      tl.to({}, { duration: 0.6 }, units.length * STEP);
-      ST.create({ trigger: text, start: 'top 82%', end: 'bottom 56%', scrub: 0.7, animation: tl });
-    }
-
-    /* ----- o cartão: um só, preso ao corpo da página, que troca de conteúdo ----- */
-    const pop = document.createElement('div');
-    pop.className = 'st-pop'; pop.setAttribute('aria-hidden', 'true');
-    const inner = document.createElement('div'); inner.className = 'st-pop-in';
-    $$('.st-c', sec).forEach((c) => inner.appendChild(c));
-    pop.appendChild(inner);
-    document.body.appendChild(pop);
-    $$('[data-sym]', pop).forEach((h) => { if (sym && !h.firstElementChild) h.appendChild(sym.cloneNode(true)); });
-    const cards = $$('.st-c', pop);
-    let cur = null; let shown = false; let hideT = 0; let W = 300; let H = 240;
-    const pick = (o) => {
-      if (cur === o) return;
-      if (cur) cur.classList.remove('is-hover');
-      cur = o; o.classList.add('is-hover');
-      cards.forEach((c) => c.classList.toggle('is-on', c.dataset.c === o.dataset.o));
-      const c = cards.find((x) => x.dataset.c === o.dataset.o);
-      W = pop.offsetWidth; H = c ? c.offsetHeight + 4 : H;
+    const sm = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
+    // centro da faixa: na horizontal, a altura em cada x; na vertical, o x em cada altura
+    const center = (s, t) => {
+      if (vert) return P[0].x + Math.sin(s * 0.011 + t * 0.5) * 3;
+      const c = colW; const p0 = P[0];
+      let y = p0.y + H * 0.1 * (1 - sm((s - (p0.x - c * 0.6)) / (c * 0.5) + 0.5));
+      for (let k = 1; k < P.length; k += 1) y += (P[k].y - P[k - 1].y) * sm((s - (P[k - 1].x + c * 0.675)) / (c * 0.45) + 0.5);
+      y -= H * 0.05 * sm((s - (P[P.length - 1].x + c * 0.7)) / (c * 0.5) + 0.5);
+      return y + Math.sin(s * 0.006 + t * 0.35) * 4;
     };
-    const hide = () => {
-      shown = false; pop.classList.remove('is-on');
-      if (cur) cur.classList.remove('is-hover');
-      cur = null;
+    // posição da luz ao longo da faixa
+    const along = (k) => {
+      const pos = (i) => (vert ? P[i].y : P[i].x);
+      const L = vert ? H : W;
+      const first = pos(0) - (vert ? 140 : colW * 0.9); const last = L + 40;
+      if (k <= 0) return lerp(first, pos(0), k + 1);
+      if (k >= P.length - 1) return lerp(pos(P.length - 1), last, k - (P.length - 1));
+      const i = Math.floor(k); return lerp(pos(i), pos(i + 1), k - i);
     };
 
-    if (canHover) {
-      // segue o mouse com mola: posição com atraso e uma inclinação que vem da velocidade
-      let px = 0; let py = 0; let mx = 0; let my = 0; let rot = 0; let raf = 0;
-      const aim = () => {
-        let x = mx + 26; let y = my + 24;
-        if (x + W > innerWidth - 14) x = mx - W - 26;
-        if (y + H > innerHeight - 14) y = Math.max(14, my - H - 20);
-        return [x, y];
-      };
-      let fr = 0;
-      const loop = () => {
-        // a rolagem tira o pedaço de baixo do cursor sem mover o mouse: confere de vez em quando
-        fr += 1;
-        if (shown && cur && fr % 6 === 0) {
-          const el = document.elementFromPoint(mx, my);
-          if (!el || !cur.contains(el)) { const o = el && el.closest('.st-o'); if (o) pick(o); else hide(); }
+    const layout = () => {
+      vert = mqV.matches;
+      sec.classList.toggle('is-vert', vert);
+      if (!vert) {
+        H = stage.offsetHeight;
+        const lineL = Math.round(H * (LV[0] - LV[1]) + 54);
+        steps.forEach((li, k) => { li.style.setProperty('--y', `${Math.round(LV[k] * H) + 7}px`); li.style.setProperty('--l', `${lineL}px`); });
+      } else steps.forEach((li) => { li.style.removeProperty('--y'); li.style.removeProperty('--l'); });
+      const r = stage.getBoundingClientRect();
+      W = r.width; H = r.height;
+      // na horizontal a altura de cada degrau é a que acabou de ser pedida (o navegador às vezes ainda não aplicou);
+      // o x vem das colunas. Na lista vertical, tudo vem da posição real dos pontos
+      P = dots.map((d, k) => {
+        const b = d.getBoundingClientRect();
+        return { x: b.left + b.width / 2 - r.left, y: vert ? b.top + b.height / 2 - r.top : Math.round(LV[k] * H) };
+      });
+      colW = P.length > 1 ? P[1].x - P[0].x : W / 4;
+      dpr = Math.min(1.5, devicePixelRatio || 1);
+      CH = cv.offsetHeight || H;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(CH * dpr);
+      dirty = true;
+    };
+
+    // cores da seda ao longo do caminho: lilás, framboesa, rosa e um blush quase branco no fim
+    const PAL = [[0, [201, 161, 217]], [0.38, [221, 92, 136]], [0.72, [242, 169, 194]], [1, [255, 226, 214]]];
+    const colorAt = (f) => {
+      const x = clamp(f, 0, 1);
+      for (let i = 1; i < PAL.length; i += 1) {
+        if (x <= PAL[i][0]) {
+          const [fa, ca] = PAL[i - 1]; const [fb, cb] = PAL[i]; const q = (x - fa) / (fb - fa);
+          return [lerp(ca[0], cb[0], q), lerp(ca[1], cb[1], q), lerp(ca[2], cb[2], q)];
         }
-        const [x, y] = aim();
-        const nx = lerp(px, x, 0.2); const vx = nx - px; px = nx; py = lerp(py, y, 0.2);
-        rot = lerp(rot, shown ? clamp(vx * 0.35, -6, 6) : 0, 0.14);
-        pop.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
-        raf = (shown || Math.abs(vx) > 0.05 || Math.abs(rot) > 0.05) ? requestAnimationFrame(loop) : 0;
-      };
-      addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
-      objs.forEach((o) => {
-        o.addEventListener('pointerenter', (e) => {
-          if (e.pointerType === 'touch') return;
-          clearTimeout(hideT);
-          mx = e.clientX; my = e.clientY;
-          pick(o);
-          if (!shown) { const [x, y] = aim(); px = x; py = y + 10; rot = 0; }
-          shown = true; pop.classList.add('is-on');
-          if (!raf) raf = requestAnimationFrame(loop);
-        });
-        o.addEventListener('pointerleave', (e) => {
-          if (e.pointerType === 'touch') return;
-          clearTimeout(hideT); hideT = setTimeout(hide, 90);
-        });
-      });
-    }
-
-    // no toque: o cartão abre logo abaixo do pedaço, e fecha com outro toque ou com a rolagem
-    const place = (o) => {
-      const r = o.getBoundingClientRect();
-      let x = clamp(r.left + r.width / 2 - W / 2, 12, innerWidth - W - 12);
-      let y = r.bottom + 12;
-      if (y + H > innerHeight - 12) y = Math.max(12, r.top - H - 12);
-      pop.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      }
+      return PAL[PAL.length - 1][1];
     };
-    objs.forEach((o) => o.addEventListener('click', (e) => {
-      if (canHover && e.pointerType !== 'touch' && e.detail) return;
-      e.stopPropagation();
-      if (cur === o && shown) { hide(); return; }
-      pick(o); place(o);
-      shown = true; pop.classList.add('is-on');
-    }));
-    document.addEventListener('click', (e) => { if (shown && !e.target.closest('.st-o')) hide(); });
-    addEventListener('scroll', () => { if (shown && !canHover) hide(); }, { passive: true });
+
+    const draw = (now) => {
+      const t = anim ? (now - t0) / 1000 : 2;
+      const L = vert ? H : W;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, CH);
+      if (!P.length) return;
+      const lp = along(S.k); const fp = lp / L; const hw = (vert ? 90 : 150) / L;
+      const grad = vert ? g.createLinearGradient(0, 0, 0, H) : g.createLinearGradient(0, 0, W, 0);
+      const fs = new Set();
+      for (let i = 0; i <= 12; i += 1) fs.add(i / 12);
+      [-1, -0.5, -0.2, 0, 0.2, 0.5, 1].forEach((m) => { const f = fp + m * hw; if (f > 0 && f < 1) fs.add(f); });
+      [...fs].sort((a, b) => a - b).forEach((f) => {
+        const lit = 1 / (1 + Math.exp((f - fp) / 0.012));
+        const hot = Math.exp(-(((f - fp) / (hw * 0.55)) ** 2)) * (S.k > -1 && S.k < 4 ? 1 : 0);
+        const base = 0.1 + 0.16 * lit * S.a;
+        const c = colorAt(f); const w = hot * 0.85;
+        const al = base + (0.9 - base) * hot;
+        grad.addColorStop(f, `rgba(${lerp(c[0], 255, w) | 0},${lerp(c[1], 238, w) | 0},${lerp(c[2], 244, w) | 0},${al.toFixed(3)})`);
+      });
+      g.globalCompositeOperation = 'lighter';
+      g.strokeStyle = grad; g.lineWidth = 1;
+      const n = vert ? 22 : 56; const step = vert ? 6 : 8; const A = vert ? 15 : clamp(W * 0.034, 34, 56);
+      const k1 = (Math.PI * 2 * (vert ? 1.6 : 1.05)) / L;
+      for (let i = 0; i < n; i += 1) {
+        const u = (i / (n - 1)) * 2 - 1;
+        g.beginPath();
+        for (let s = -step; s <= L + step; s += step) {
+          const th = s * k1 + t * 0.22;
+          const off = u * A * Math.sin(th) + (u * u - 0.33) * A * 0.4 * Math.cos(th * 1.3 + 0.6);
+          const cc = center(s, t);
+          if (vert) { if (s < 0) g.moveTo(cc + off, s); else g.lineTo(cc + off, s); } else if (s < 0) g.moveTo(s, cc + off); else g.lineTo(s, cc + off);
+        }
+        g.stroke();
+      }
+      // o brilho da luz que corre
+      if (S.k > -1 && S.k < 4) {
+        const cx = vert ? center(lp, t) : lp; const cy = vert ? lp : center(lp, t);
+        const R = vert ? 70 : 130;
+        const rg = g.createRadialGradient(cx, cy, 0, cx, cy, R);
+        rg.addColorStop(0, 'rgba(255, 214, 228, .34)'); rg.addColorStop(0.4, 'rgba(242, 169, 194, .12)'); rg.addColorStop(1, 'rgba(242, 169, 194, 0)');
+        g.fillStyle = rg; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+      }
+      g.globalCompositeOperation = 'source-over';
+      dirty = false;
+    };
+
+    let cur = -2;
+    const setStep = (k) => {
+      if (k === cur) return;
+      cur = k;
+      steps.forEach((li, i) => { li.classList.toggle('is-on', i <= k); li.classList.toggle('is-cur', i === k); });
+      sec.classList.toggle('is-done', k >= steps.length - 1);
+    };
+
+    let setMode = null;
+    new ResizeObserver(() => { layout(); if (!anim) draw(0); else if (setMode) setMode(); }).observe(stage);
+    mqV.addEventListener('change', () => { layout(); if (!anim) draw(0); else if (setMode) setMode(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); if (!anim) draw(0); });
+    addEventListener('load', () => { layout(); if (!anim) draw(0); }, { once: true });
+    layout();
+
+    if (!anim) { S.k = 4; setStep(steps.length - 1); draw(0); return; }
+    draw(performance.now());
+
+    // a história em laço: a luz chega a cada degrau, espera o pedacinho do app contar o passo e segue
+    const HOLD = [2.4, 2.8, 2.4, 4.4];
+    const tl = G.timeline({ paused: true, repeat: -1 });
+    tl.set(S, { k: -1, a: 1 }).call(() => setStep(-1));
+    steps.forEach((_, k) => {
+      tl.to(S, { k, duration: k ? 1.25 : 1.5, ease: 'power2.inOut' }).call(() => setStep(k)).addLabel(`s${k}`).to({}, { duration: HOLD[k] });
+    });
+    tl.to(S, { k: 4, duration: 1.3, ease: 'power2.in' }).to({}, { duration: 1.6 }).to(S, { a: 0, duration: 0.8, ease: 'power1.inOut' })
+      .call(() => setStep(-1)).to({}, { duration: 0.7 });
+
+    let started = false; let hover = -1; let back = 0;
+    const go = (k) => {
+      if (vert) return;
+      tl.pause(); clearTimeout(back);
+      G.to(S, { k, a: 1, duration: 0.7, ease: 'power3.out', overwrite: true, onComplete: () => setStep(k) });
+    };
+    const resume = (ms) => {
+      clearTimeout(back);
+      back = setTimeout(() => { if (hover >= 0 || !live || vert) return; tl.play(`s${cur < 0 ? 0 : cur}`); }, ms);
+    };
+    steps.forEach((li, k) => {
+      li.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; hover = k; go(k); });
+      li.addEventListener('click', () => { hover = -1; go(k); resume(4500); });
+    });
+    list.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; hover = -1; resume(1400); });
+
+    // na lista (tablet e celular) a luz desce com a rolagem: cada passo acende quando chega à altura do olho
+    let scrub = null;
+    setMode = () => {
+      if (vert) {
+        tl.pause();
+        if (!scrub) {
+          scrub = ST.create({
+            trigger: list, start: 'top 74%', end: 'bottom 58%', scrub: 0.5,
+            onUpdate: (self) => { S.k = lerp(-0.7, 3.7, self.progress); S.a = 1; setStep(Math.floor(S.k + 0.2)); dirty = true; },
+          });
+        }
+      } else {
+        if (scrub) { scrub.kill(); scrub = null; }
+        if (started && live && hover < 0) tl.play();
+      }
+    };
+    setMode();
+    whenSeen(stage, () => { started = true; if (live && !vert) tl.play(0); }, '0px 0px -28% 0px');
+    new IntersectionObserver(([e]) => {
+      live = e.isIntersecting;
+      sec.classList.toggle('is-live', live);
+      if (!started) return;
+      if (live && hover < 0 && !vert) tl.resume(); else tl.pause();
+      if (live) dirty = true;
+    }, { rootMargin: '60px 0px' }).observe(stage);
+
+    // a seda se mexe devagar: 30 quadros bastam; enquanto a luz corre, 60
+    G.ticker.add(() => {
+      if (!live || document.hidden) return;
+      frame += 1;
+      const moving = G.isTweening(S) || (tl.isActive() && S.k > -1 && S.k < 4 && Math.abs(S.k - Math.round(S.k)) > 0.001);
+      if (moving || dirty || frame % 2 === 0) draw(performance.now());
+    });
   }
 
   /* =========================================================
@@ -2694,7 +2760,7 @@
 
   /* ---------- início ---------- */
   const safe = (fn) => { try { fn(); } catch (err) { console.error(fn.name, err); } };
-  [initScroll, initQr, initHero, initFilm, initTitles, initReveals, initHub, initStory, initWorlds, initMarquees, initDuo, initFine, initPlans, initFinal, initFaq, initFoot, initSheets, initSky].forEach(safe);
+  [initScroll, initQr, initHero, initFilm, initTitles, initReveals, initHub, initStart, initWorlds, initMarquees, initDuo, initFine, initPlans, initFinal, initFaq, initFoot, initSheets, initSky].forEach(safe);
   if (ST) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());
     addEventListener('load', () => ST.refresh());
