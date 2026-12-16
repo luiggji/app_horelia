@@ -79,7 +79,15 @@ String? sessionRedirect(SessionListenable session, Uri uri) {
   final onSignIn = uri.path == SignInRoute.path || uri.path == CodeRoute.path;
   if (!session.signedIn) {
     if (onSignIn) return null;
-    final from = uri.path == '/' || uri.path == EstablishmentsRoute.path
+    // A stop of the gate (the second step) is not a place to come back to:
+    // once in again, the gate decides anew from where she was going (a
+    // recovery code signs her out from there, spec 010).
+    final stop =
+        uri.path == GatePaths.secondStep ||
+        uri.path == GatePaths.secondStepEnroll;
+    final from = stop
+        ? safeReturn(uri.queryParameters['from'])
+        : uri.path == '/' || uri.path == EstablishmentsRoute.path
         ? null
         : uri.toString();
     return SignInRoute(from: from).location;
