@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:horelia_cliente/app/di/injector.dart';
-import 'package:horelia_cliente/features/auth/ui/widgets/form_message.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/sign_out_everywhere_state.dart';
 import 'package:horelia_cliente/features/profile/ui/view_models/sign_out_everywhere_view_model.dart';
 import 'package:horelia_cliente/l10n/gen/app_localizations.dart';
@@ -66,9 +65,14 @@ class SignOutEverywhereSheet extends StatelessWidget {
               title: l10n.signOutEverywhereTitle,
               message: l10n.signOutEverywhereMessage,
               children: [
+                // A failed action reads as in the deletion (CLI-64).
                 if (state is SignOutEverywhereFailure) ...[
                   const SizedBox(height: HoreliaSpacing.s16),
-                  FormMessage(message: l10n.signOutEverywhereFailed),
+                  HAlert(
+                    tone: HAlertTone.error,
+                    message: l10n.signOutEverywhereFailed,
+                    announce: true,
+                  ),
                 ],
                 const SizedBox(height: HoreliaSpacing.s24),
                 HButton.primary(

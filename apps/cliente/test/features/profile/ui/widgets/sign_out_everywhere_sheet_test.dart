@@ -129,6 +129,16 @@ void main() {
     await open(tester);
 
     expect(find.text(l10n.signOutEverywhereFailed), findsOneWidget);
+    // An error notice, as the failed deletion (CLI-64).
+    expect(
+      find.ancestor(
+        of: find.text(l10n.signOutEverywhereFailed),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is HAlert && widget.tone == HAlertTone.error,
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(button(tester, l10n.signOutEverywhereConfirm).onPressed, isNotNull);
   });
 
