@@ -1,7 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/booking_draft.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_limit.dart';
 import 'package:horelia_cliente/features/booking/domain/entities/booking_outcome.dart';
+import 'package:horelia_cliente/features/booking/domain/entities/price_change.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/availability_repository.dart';
 import 'package:horelia_cliente/features/booking/domain/repositories/booking_repository.dart';
 import 'package:horelia_cliente/features/booking/ui/view_models/booking_state.dart';
@@ -188,6 +190,136 @@ void main() {
       ),
     ],
   );
+
+  group('the price changed after the review (spec 009, US-097)', () {
+    final choices = review.draft.choices;
+    final repriced = [
+      choices.first.service.copyWith(
+        price: choices.first.service.price + const Money.fromCents(500),
+      ),
+      for (final choice in choices.skip(1)) choice.service,
+    ];
+
+    blocTest<BookingViewModel, BookingState>(
+      'nothing is booked; the review shows the prices of now with the '
+      'total, and keeps every choice and the note',
+      setUp: () {
+        refuse(
+          ConflictCodes.priceChanged,
+          cause: PriceChange(review.draft.total + const Money.fromCents(500)),
+        );
+        when(() => places.getServices(review.draft.place.id)).thenAnswer(
+          (_) async => Success([
+            ...repriced,
+            ...studioServices.where((s) => repriced.every((r) => r.id != s.id)),
+          ]),
+        );
+      },
+      build: build,
+      seed: () => review,
+      act: (viewModel) async =>
+          expect(await viewModel.confirm(), BookingConfirm.priceChanged),
+      expect: () => [
+        review.copyWith(submitting: true),
+        isA<BookingReady>()
+            .having((s) => s.submitting, 'submitting', isFalse)
+            .having((s) => s.step, 'step', BookingStep.review)
+            .having((s) => s.draft.start, 'start', review.draft.start)
+            .having((s) => s.draft.note, 'note', review.draft.note)
+            .having(
+              (s) => [for (final line in s.draft.lines) line.professional],
+              'professionals',
+              [for (final line in review.draft.lines) line.professional],
+            )
+            .having(
+              (s) => s.draft.total,
+              'total',
+              review.draft.total + const Money.fromCents(500),
+            )
+            .having(
+              (s) => failureOf(s)?.code,
+              'code',
+              ConflictCodes.priceChanged,
+            ),
+      ],
+      verify: (_) => verify(() => booking.book(any())).called(1),
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'confirming again sends the prices of now',
+      setUp: () {
+        var calls = 0;
+        when(() => booking.book(any())).thenAnswer((_) async {
+          calls++;
+          return calls == 1
+              ? const Failure(ConflictFailure(code: ConflictCodes.priceChanged))
+              : const Failure(
+                  ConflictFailure(code: ConflictCodes.bookingLimitReached),
+                );
+        });
+        when(() => places.getServices(review.draft.place.id)).thenAnswer(
+          (_) async => Success([
+            ...repriced,
+            ...studioServices.where((s) => repriced.every((r) => r.id != s.id)),
+          ]),
+        );
+      },
+      build: build,
+      seed: () => review,
+      act: (viewModel) async {
+        await viewModel.confirm();
+        await viewModel.confirm();
+      },
+      skip: 2,
+      verify: (_) {
+        final sent = verify(() => booking.book(captureAny())).captured;
+        expect(
+          (sent.last as BookingDraft).total,
+          review.draft.total + const Money.fromCents(500),
+        );
+      },
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'a service that left the place meanwhile is chosen again (rule 14)',
+      setUp: () {
+        refuse(ConflictCodes.priceChanged);
+        when(() => places.getServices(review.draft.place.id))
+            .thenAnswer((_) async => const Success([]));
+      },
+      build: build,
+      seed: () => review,
+      act: (viewModel) async =>
+          expect(await viewModel.confirm(), BookingConfirm.choiceGone),
+      expect: () => [
+        review.copyWith(submitting: true),
+        isA<BookingNoServices>(),
+      ],
+    );
+
+    blocTest<BookingViewModel, BookingState>(
+      'the services cannot be read: the review stays with the notice',
+      setUp: () {
+        refuse(ConflictCodes.priceChanged);
+        when(() => places.getServices(review.draft.place.id))
+            .thenAnswer((_) async => const Failure(NetworkFailure()));
+      },
+      build: build,
+      seed: () => review,
+      act: (viewModel) async =>
+          expect(await viewModel.confirm(), BookingConfirm.priceChanged),
+      expect: () => [
+        review.copyWith(submitting: true),
+        isA<BookingReady>()
+            .having((s) => s.draft, 'draft', review.draft)
+            .having(
+              (s) => failureOf(s)?.code,
+              'code',
+              ConflictCodes.priceChanged,
+            ),
+      ],
+    );
+  });
 
   group('"sem preferência" turned off by the place', () {
     final noPreference = review.copyWith(

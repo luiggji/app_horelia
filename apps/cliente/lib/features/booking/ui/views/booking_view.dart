@@ -117,6 +117,7 @@ class BookingContent extends StatelessWidget {
         unawaited(const SignUpRoute().push<void>(context));
       case BookingConfirm.done ||
           BookingConfirm.unavailable ||
+          BookingConfirm.priceChanged ||
           BookingConfirm.choiceGone ||
           BookingConfirm.failed ||
           BookingConfirm.ignored:
