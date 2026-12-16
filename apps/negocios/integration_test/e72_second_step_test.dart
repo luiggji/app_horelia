@@ -38,10 +38,18 @@ Finder _anyText(List<String> texts) => find.byWidgetPredicate(
   (widget) => widget is Text && texts.contains(widget.data),
 );
 
-/// The values of the [SelectableText]s on the screen (the key, the codes).
+/// The texts she can select on the screen (the key, the codes): plain
+/// texts inside a [SelectionArea], as the copy buttons are the controls
+/// (spec 010, T114).
 List<String> _selectable() => [
-  for (final element in find.byType(SelectableText).evaluate())
-    ?(element.widget as SelectableText).data,
+  for (final element
+      in find
+          .descendant(
+            of: find.byType(SelectionArea),
+            matching: find.byType(Text),
+          )
+          .evaluate())
+    ?(element.widget as Text).data,
 ];
 
 /// Whether the localStorage holds anything of a session.
