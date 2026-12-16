@@ -800,7 +800,7 @@ banco ir para a nuvem. Tarefas do orquestrador e do dono.
   (`enabled = true` com a chave de teste em `supabase/config.toml`), rodar E75 e o teste da chave
   que falha (SC-010) (**Espera T006 (b)**)
 - [ ] T113 Orquestrador: rodar o `e2e.yml` (os cenários desta spec e a regressão)
-- [ ] T114 **Em parte: acessibilidade feita pela F103 em 15/12/2026 (`access_and_publishing_a11y_test.dart`; três achados corrigidos). Falta o leitor de tela de verdade na bancada; falta a revisão de segurança completa (frente F105, aberta em 15/12/2026).** Revisão de acessibilidade das NGW-30 a NGW-39 com `design:accessibility-review`
+- [ ] T114 **Em parte: acessibilidade feita pela F103 em 15/12/2026 (`access_and_publishing_a11y_test.dart`; três achados corrigidos). Falta o leitor de tela de verdade na bancada. Revisão de segurança completa feita pela F105 em 15/12/2026; os achados do banco e da função `second-step` foram corrigidos pela F108 e F109 e estão na nuvem desde 16/12/2026; faltam os passos do dono (ligar o segundo passo na nuvem, T123, e publicar as funções, T111).** Revisão de acessibilidade das NGW-30 a NGW-39 com `design:accessibility-review`
   (teclado, leitor de tela, zoom de 200%, contraste, toque de 48; SC-011) e
   `anthropic-skills:security-audit` antes de o beta abrir para salões reais; achados voltam como
   tarefas

@@ -819,7 +819,7 @@ dono.
   resto de D (T091)
 - [ ] T099 Orquestrador: rodar o `e2e.yml` (E50 a E53 e a regressão E24, E25) contra a pilha
   local do runner; o que falhar volta como tarefa nova
-- [ ] T100 **Em parte, pela F107 em 15/12/2026 (Negócios em outro fuso, cliente na web): SC-006 com a mudança visível em cerca de 4 s; sacola com serviço pausado e links antigos passaram. Achados viraram tarefa (salão sem coordenadas não abre no app; preço mudado durante a confirmação não é mostrado, cenário 2 da US-097). Faltou o que o E50 a E53 cobre.** [US8] Orquestrador, na pilha local: o roteiro à mão do
+- [ ] T100 **Em parte, pela F107 em 15/12/2026 (Negócios em outro fuso, cliente na web): SC-006 com a mudança visível em cerca de 4 s; sacola com serviço pausado e links antigos passaram. Achados corrigidos pela F107: salão sem coordenadas abre no app (`7d885484`) e o preço mudado durante a confirmação é recusado com `price_changed` e mostrado para a cliente confirmar de novo (cenário 2 da US-097; na nuvem em 16/12/2026). Faltou o que o E50 a E53 cobre.** [US8] Orquestrador, na pilha local: o roteiro à mão do
   [quickstart.md](quickstart.md#3-negócios-no-chrome-à-mão-cada-história) (US-090 a US-098),
   com o app da cliente aberto no mesmo salão (prévia web) e o relógio do computador em outro
   fuso: a mudança aparece para a cliente na próxima abertura em até 60 s (anotar o tempo,
