@@ -2037,12 +2037,12 @@
     });
   }
 
-  /* ---------- menos faltas: a grade começa com seis vagas tracejadas. Quando a seção chega, o ícone da Horélia entra
-     girando em 3D e lança os seis cartões, um por um: cada cartão sai de dentro do ícone, voa em curva girando e
-     encaixa na sua vaga com um tranco e um brilho na borda. Depois um destaque passa sozinho de um cartão para o
-     outro (o fio embaixo mostra o tempo) e o ícone responde a cada troca. Durante a rolagem o ícone gira junto e o
-     mouse o inclina. Ao voltar para cima da seção, tudo se desfaz para ser lançado de novo na próxima chegada.
-     No celular o ícone fica acima da lista, então cada cartão é lançado de um lado quando a vaga dele aparece ---------- */
+  /* ---------- menos faltas: o ícone da Horélia em 3D dentro de um globo de pontos, o mesmo desenho do hub (a órbita
+     fina, pontos em cima e no chão, luzes que correm na órbita, pontos que acendem perto do cursor e se deslocam com
+     ele). À direita o espaço começa vazio. Quando a seção chega, o ícone entra girando e lança os seis cartões, um por
+     um: cada cartão sai pequeno de dentro dele, voa girando, passa do lugar e volta para encaixar, e uma luz corre na
+     órbita a cada lançamento. Depois um destaque passa sozinho de um cartão para o outro. Ao voltar para cima da
+     seção tudo se desfaz, para ser lançado de novo. No celular cada cartão vem de um lado quando chega na tela ---------- */
   function initFaltas() {
     const sec = $('#faltas');
     if (!sec) return;
@@ -2052,7 +2052,6 @@
     const cta = $('.mf-cta', sec);
     const stage = $('.mf-stage', sec);
     const body = $('.mf-body', sec);
-    const glow = $('.mf-glow', sec); const floor = $('.mf-floor', sec); const ring = $('.mf-ring', sec);
     const flo = $('.mf-float', sec); const tilt = $('.mf-tilt', sec); const spin = $('.mf-spin', sec);
     const enter = $('.mf-enter', sec); const pop = $('.mf-pop', sec); const shine = $('.mf-shine', sec);
     const CYC = 3400;
@@ -2068,8 +2067,137 @@
       body.insertBefore(e, body.firstChild);
     }
 
+    /* ----- o globo: a órbita e os pontos são desenhados uma vez (e de novo só se o tamanho mudar); o mouse só desloca
+       as telas dos pontos. Uma tela por cima desenha as luzes da órbita e os pontos acesos perto do cursor ----- */
+    const sky = $('.mf-sky', sec);
+    const mk = (cls) => { const c = document.createElement('canvas'); c.className = cls; c.setAttribute('aria-hidden', 'true'); sky.appendChild(c); return c; };
+    const rimC = mk('mf-sk'); const domeC = mk('mf-sk mf-dl'); const floorC = mk('mf-sk mf-dl'); const fxC = mk('mf-sk');
+    const fx = fxC.getContext('2d');
+    const PAD = 20; const geo = { cx: 0, cy: 0, rx: 0, ry: 0 };
+    let SW = 0; let SH = 0; let sd = 1; let domeDots = []; let floorDots = [];
+    let hx = -1e4; let hy = -1e4;
+    const sizeSky = () => {
+      const r = sky.getBoundingClientRect(); const st = stage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      SW = r.width; SH = r.height; sd = Math.min(1.5, devicePixelRatio || 1);
+      const s = body.offsetWidth;
+      geo.cx = st.left + st.width / 2 - r.left; geo.cy = st.top + st.height / 2 - r.top;
+      geo.rx = Math.min(s * 1.42, st.width * 0.5 + 34, innerWidth * 0.46); geo.ry = Math.min(s * 1.02, st.height * 0.47);
+      const { cx, cy, rx, ry } = geo;
+      const rnd = mulberry(41);
+      // pontos em fileiras de elipses, como no hub: a cúpula por dentro da borda de cima, o chão por fora da de baixo
+      const row = (list, erx, ery, top, sp, size, alpha, floor) => {
+        const L = Math.PI * 0.49; const n = Math.max(6, Math.floor((2 * L) / (sp / erx)));
+        for (let i = 0; i <= n; i += 1) {
+          const l = -L + (i / n) * 2 * L;
+          const x = cx + erx * Math.sin(l); const y = top ? cy - ery * Math.cos(l) : cy + ery * Math.cos(l);
+          let a = alpha * (0.62 + rnd() * 0.38) * (0.5 + 0.5 * Math.cos(l * 1.4));
+          if (floor) a *= clamp((SH - y) / 60, 0, 1);
+          if (a < 0.03 || x < -PAD || x > SW + PAD || y < -PAD || y > SH + PAD) continue;
+          list.push({ x, y, s: size, a: Math.min(0.95, a), c: floor && rnd() < 0.4 ? '#D8B4EA' : '#F6C1D6' });
+        }
+      };
+      domeDots = []; floorDots = [];
+      for (let k = 0; k < 7; k += 1) {
+        const d = 8 + k * 10 + k * k * 1.4;
+        row(domeDots, rx - d * 0.35, ry - d, true, 10 + k * 1.4, 1.6, 0.85 * (1 - k / 7) ** 1.2, false);
+      }
+      for (let k = 0; k < 10; k += 1) {
+        const d = 9 + k * 9 + k * k * 1.4;
+        row(floorDots, rx + d * 1.1, ry + d, false, 9 + k * 2, 1.7 + k * 0.17, 0.5 + 0.45 * (k / 10), true);
+      }
+      const paintDots = (c, list) => {
+        c.width = Math.round((SW + PAD * 2) * sd); c.height = Math.round((SH + PAD * 2) * sd);
+        const b = c.getContext('2d'); b.setTransform(sd, 0, 0, sd, PAD * sd, PAD * sd);
+        list.forEach((p) => { b.globalAlpha = p.a; b.fillStyle = p.c; b.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); });
+        b.globalAlpha = 1;
+      };
+      paintDots(domeC, domeDots); paintDots(floorC, floorDots);
+      // a órbita: só a borda fina e luminosa, com uma névoa curta junto dela
+      rimC.width = Math.round(SW * sd); rimC.height = Math.round(SH * sd);
+      const b = rimC.getContext('2d'); b.setTransform(sd, 0, 0, sd, 0, 0);
+      const haze = (y, w, h, c0) => {
+        b.save(); b.translate(cx, y); b.scale(1, h / w);
+        const g = b.createRadialGradient(0, 0, 0, 0, 0, w);
+        g.addColorStop(0, c0); g.addColorStop(1, 'rgba(0,0,0,0)');
+        b.fillStyle = g; b.fillRect(-w, -w, w * 2, w * 2); b.restore();
+      };
+      b.save(); b.beginPath(); b.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); b.clip();
+      haze(cy - ry, rx * 0.9, ry * 0.55, 'rgba(229,120,160,.16)');
+      haze(cy + ry, rx * 0.8, ry * 0.32, 'rgba(216,180,234,.08)');
+      b.restore();
+      const rim = (a0, a1, al) => {
+        const gr = b.createLinearGradient(cx - rx, 0, cx + rx, 0);
+        gr.addColorStop(0, 'rgba(182,59,100,0)'); gr.addColorStop(0.24, `rgba(229,120,160,${0.55 * al})`);
+        gr.addColorStop(0.5, `rgba(255,236,243,${al})`); gr.addColorStop(0.76, `rgba(201,161,217,${0.55 * al})`); gr.addColorStop(1, 'rgba(150,110,190,0)');
+        b.strokeStyle = gr;
+        b.beginPath(); b.ellipse(cx, cy, rx, ry, 0, a0, a1);
+        b.lineWidth = 10; b.globalAlpha = 0.14; b.filter = 'blur(7px)'; b.stroke();
+        b.lineWidth = 3; b.globalAlpha = 0.3; b.filter = 'blur(2px)'; b.stroke();
+        b.filter = 'none'; b.globalAlpha = 1; b.lineWidth = 1.1; b.stroke();
+        b.globalAlpha = 1;
+      };
+      rim(Math.PI, Math.PI * 2, 1);
+      rim(0, Math.PI, 0.78);
+      fxC.width = rimC.width; fxC.height = rimC.height;
+      drawFx();
+    };
+
+    // luzes que correm na órbita: duas sempre, e uma rápida a cada cartão lançado
+    const comets = [{ t: 0.4, v: 0.2, w: 1.5, a: 0.8 }, { t: 3.4, v: -0.13, w: 1.2, a: 0.55 }];
+    const P = (t) => [geo.cx + geo.rx * Math.cos(t), geo.cy + geo.ry * Math.sin(t)];
+    const burst = () => { comets.push({ t: -0.1, v: -2.9, w: 2.2, a: 1, life: 1.2, age: 0 }); };
+    let par = { x: 0, y: 0 };
+    const drawFx = () => {
+      const g = fx; g.setTransform(sd, 0, 0, sd, 0, 0); g.clearRect(0, 0, SW, SH);
+      if (!anim) return;
+      g.lineCap = 'round';
+      comets.forEach((c) => {
+        const fade = c.life ? Math.min(1, c.age / 0.12) * (1 - c.age / c.life) : 1;
+        if (fade <= 0) return;
+        const dir = Math.sign(c.v) || 1; const seg = 0.028; const M = c.life ? 18 : 14;
+        for (let j = 0; j < M; j += 1) {
+          const [x0, y0] = P(c.t - dir * j * seg); const [x1, y1] = P(c.t - dir * (j + 1) * seg);
+          g.globalAlpha = c.a * fade * (1 - j / M) ** 2;
+          g.strokeStyle = j < 2 ? '#FFF1F6' : '#F2A9C2'; g.lineWidth = c.w * (1 - j / (M * 1.4));
+          g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+        }
+        const [hx0, hy0] = P(c.t);
+        g.globalAlpha = 0.18 * c.a * fade; g.fillStyle = '#F7C9D8'; g.beginPath(); g.arc(hx0, hy0, 6 + c.w * 2, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = c.a * fade; g.fillStyle = '#FFF4F7'; g.beginPath(); g.arc(hx0, hy0, c.w * 1.1, 0, Math.PI * 2); g.fill();
+      });
+      // os pontos perto do cursor acendem, no lugar em que cada tela de pontos está
+      if (hx > -1e3) {
+        const R = 120; const R2 = R * R;
+        const lit = (list, ox, oy) => list.forEach((p) => {
+          const dx = p.x + ox - hx; const dy = p.y + oy - hy; const d2 = dx * dx + dy * dy;
+          if (d2 > R2) return;
+          const k = 1 - Math.sqrt(d2) / R;
+          g.globalAlpha = Math.min(1, k * k * 1.1); g.fillStyle = '#FFE3EE';
+          const z = p.s + 1.2 * k; g.fillRect(p.x + ox - z / 2, p.y + oy - z / 2, z, z);
+        });
+        lit(domeDots, par.x * 8, par.y * 4); lit(floorDots, -par.x * 14, -par.y * 6);
+      }
+      g.globalAlpha = 1;
+    };
+    let raf = 0; let last = 0; let live = false;
+    const frame = (now) => {
+      raf = 0;
+      if (!live || !anim) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      for (let i = comets.length - 1; i >= 0; i -= 1) {
+        const c = comets[i]; c.t += c.v * dt;
+        if (c.life) { c.age += dt; if (c.age >= c.life) comets.splice(i, 1); }
+      }
+      drawFx();
+      raf = requestAnimationFrame(frame);
+    };
+    const loop = () => { if (!raf && live && anim) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+    let sizing = 0;
+    new ResizeObserver(() => { cancelAnimationFrame(sizing); sizing = requestAnimationFrame(sizeSky); }).observe(stage);
+
     // o cartão em destaque; o fio embaixo dele recomeça do zero a cada troca
-    let cur = 0; let timer = 0; let held = false; let live = false; let ready = !anim;
+    let cur = 0; let timer = 0; let held = false; let ready = !anim;
     const runBar = (c) => {
       const bar = $('.mf-bar', c);
       c.classList.remove('is-run'); bar.style.transition = 'none'; void bar.offsetWidth; bar.style.transition = '';
@@ -2077,9 +2205,7 @@
     };
     // o ícone acena: a cada cartão lançado e a cada troca de destaque
     const nod = (side) => {
-      G.fromTo(ring, { scale: 1, opacity: 0.75 }, { scale: 1.32, opacity: 0, duration: 0.9, ease: 'power2.out', overwrite: true });
       G.fromTo(pop, { scale: 1.07, rotationZ: side }, { scale: 1, rotationZ: 0, duration: 1, ease: 'elastic.out(1, 0.45)', overwrite: true });
-      G.fromTo(glow, { opacity: 1, scale: 1.1 }, { opacity: 0.85, scale: 1, duration: 1.2, ease: 'power2.out', overwrite: true });
     };
     const show = (i, run) => {
       const changed = i !== cur || !cards[i].classList.contains('is-on');
@@ -2111,7 +2237,6 @@
 
     if (!anim) {
       G.set(spin, { rotationY: -22, rotationX: 10 });
-      slots.forEach((s) => s.classList.add('is-in'));
       cards[0].classList.add('is-on');
       return;
     }
@@ -2122,54 +2247,62 @@
     G.fromTo(shine, { xPercent: -60 }, { xPercent: 60, ease: 'none', scrollTrigger: { ...st } });
     const bob = G.to(flo, { y: -12, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true });
 
-    // o mouse inclina o ícone na direção dele
+    // o mouse inclina o ícone, desloca os pontos do globo e acende os que estão perto dele
     if (canHover) {
       const rx = G.quickTo(tilt, 'rotationX', { duration: 0.8, ease: 'power3.out' });
       const ry = G.quickTo(tilt, 'rotationY', { duration: 0.8, ease: 'power3.out' });
+      const px = G.quickTo(par, 'x', { duration: 1, ease: 'power3.out', onUpdate: () => {
+        domeC.style.transform = `translate3d(${(par.x * 8).toFixed(2)}px, ${(par.y * 4).toFixed(2)}px, 0)`;
+        floorC.style.transform = `translate3d(${(-par.x * 14).toFixed(2)}px, ${(-par.y * 6).toFixed(2)}px, 0)`;
+      } });
+      const py = G.quickTo(par, 'y', { duration: 1, ease: 'power3.out' });
       sec.addEventListener('pointermove', (e) => {
         const r = stage.getBoundingClientRect();
         const nx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width * 0.9), -1, 1);
         const ny = clamp((e.clientY - (r.top + r.height / 2)) / (r.height * 0.9), -1, 1);
-        ry(nx * 16); rx(-ny * 12);
+        ry(nx * 16); rx(-ny * 12); px(nx); py(ny);
+        const sr = sky.getBoundingClientRect(); hx = e.clientX - sr.left; hy = e.clientY - sr.top;
       });
-      sec.addEventListener('pointerleave', () => { rx(0); ry(0); });
+      sec.addEventListener('pointerleave', () => { rx(0); ry(0); px(0); py(0); hx = -1e4; hy = -1e4; });
     }
 
-    // antes de chegar: o ícone de lado e pequeno, o brilho apagado, as vagas vazias
-    let tl = null; let dealt = false; let landed = 0; const watch = [];
+    // antes de chegar: o ícone de lado e pequeno, e o lado dos cartões vazio
+    let tl = null; let dealt = false; let landed = 0; const watch = []; const done = new Set();
     const reset = () => {
       if (tl) tl.kill(); tl = null;
-      clearTimeout(timer); ready = false; dealt = false; landed = 0;
+      clearTimeout(timer); ready = false; dealt = false; landed = 0; done.clear();
       sec.classList.remove('is-ready');
-      cards.forEach((c) => c.classList.remove('is-on', 'is-run'));
-      slots.forEach((s) => s.classList.remove('is-in'));
-      G.killTweensOf([enter, glow, floor, cta, ...cards, ...icons]);
+      cards.forEach((c) => c.classList.remove('is-on', 'is-run', 'is-land'));
+      G.killTweensOf([enter, cta, ...cards, ...icons]);
       G.set(enter, { rotationY: -190, rotationX: 34, scale: 0.55, opacity: 0, y: 70 });
-      G.set([glow, floor], { opacity: 0, scale: 0.5 });
+      G.set(sky, { opacity: 0 });
       G.set(cards, { opacity: 0, x: 0, y: 0, scale: 1, rotation: 0, rotationY: 0 });
       G.set(cta, { opacity: 0, y: 24 });
     };
     const iconIn = (t) => {
       t.to(enter, { rotationY: 0, rotationX: 0, scale: 1, opacity: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0)
-        .to(glow, { opacity: 0.85, scale: 1, duration: 1.4, ease: 'power2.out' }, 0.1)
-        .to(floor, { opacity: 1, scale: 1, duration: 1.1, ease: 'power2.out' }, 0.3);
+        .to(sky, { opacity: 1, duration: 1.2, ease: 'power2.out' }, 0.1);
     };
-    // um cartão lançado: sai do ponto (dx, dy), voa em curva girando e encaixa na vaga
+    // um cartão lançado: sai do ponto de partida, voa girando, passa do lugar e volta para encaixar
     const fly = (t, i, at, from) => {
-      const c = cards[i]; const s = slots[i]; const ico = icons[i];
+      const c = cards[i]; const ico = icons[i];
+      const len = Math.hypot(from.x, from.y) || 1;
+      const over = clamp(len * 0.15, 40, 96);
+      const ox = (-from.x / len) * over; const oy = (-from.y / len) * over;
       t.set(c, { zIndex: 4 }, at)
         .fromTo(c, { x: from.x, y: from.y, scale: from.s, rotation: from.r, rotationY: from.ry, opacity: 0, transformPerspective: 1100 },
-          { opacity: 1, duration: 0.18, ease: 'none' }, at)
-        .to(c, { x: 0, duration: 0.9, ease: 'power3.out' }, at)
-        .to(c, { y: 0, duration: 0.9, ease: 'back.out(1.25)' }, at)
-        .to(c, { scale: 1, rotation: 0, rotationY: 0, duration: 0.9, ease: 'back.out(1.7)' }, at)
-        .fromTo(ico, { scale: 0.4, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(3)' }, at + 0.45)
+          { opacity: 1, duration: 0.16, ease: 'none' }, at)
+        .to(c, { x: ox, duration: 0.58, ease: 'power3.out' }, at)
+        .to(c, { y: oy, duration: 0.58, ease: 'power2.out' }, at)
+        .to(c, { scale: 1.03, rotation: -from.r * 0.3, rotationY: 10, duration: 0.58, ease: 'power3.out' }, at)
+        .to(c, { x: 0, y: 0, scale: 1, rotation: 0, rotationY: 0, duration: 0.8, ease: 'back.out(2.4)' }, at + 0.58)
+        .fromTo(ico, { scale: 0.4, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(3)' }, at + 0.6)
         .call(() => {
-          s.classList.remove('is-in'); void s.offsetWidth; s.classList.add('is-in');
+          c.classList.remove('is-land'); void c.offsetWidth; c.classList.add('is-land');
           G.set(c, { zIndex: 'auto' });
-          landed += 1;
+          done.add(i); landed += 1;
           if (landed === cards.length) G.to(cta, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', onComplete: begin });
-        }, null, at + 0.76);
+        }, null, at + 0.9);
     };
     // no computador: o ícone lança os seis em sequência, de dentro dele
     const dealWide = () => {
@@ -2180,25 +2313,17 @@
       const ox = ib.left + ib.width / 2; const oy = ib.top + ib.height / 2;
       slots.forEach((s, i) => {
         const r = s.getBoundingClientRect();
-        const at = 0.5 + i * 0.36;
-        tl.call(() => nod(i % 2 ? 6 : -6), null, at);
-        fly(tl, i, at, {
-          x: ox - (r.left + r.width / 2), y: oy - (r.top + r.height / 2),
-          s: 0.2, r: i % 2 ? 22 : -18, ry: -60,
-        });
+        const at = 0.5 + i * 0.42;
+        tl.call(() => { nod(i % 2 ? 6 : -6); burst(); }, null, at);
+        fly(tl, i, at, { x: ox - (r.left + r.width / 2), y: oy - (r.top + r.height / 2), s: 0.2, r: i % 2 ? 22 : -18, ry: -60 });
       });
     };
-    // no celular: cada cartão é lançado de um lado quando a vaga dele aparece
-    const dealNarrow = () => {
-      dealt = true;
-      tl = G.timeline();
-      iconIn(tl);
-    };
+    // no celular: o ícone entra, e cada cartão vem de um lado quando chega na tela
     slots.forEach((s, i) => {
       const io = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting || !dealt || wide.matches || s.classList.contains('is-in') || G.isTweening(cards[i])) return;
+        if (!e.isIntersecting || !dealt || wide.matches || done.has(i) || G.isTweening(cards[i])) return;
         const t = G.timeline();
-        fly(t, i, 0, { x: i % 2 ? 90 : -90, y: 60, s: 0.86, r: i % 2 ? 10 : -10, ry: 0 });
+        fly(t, i, 0, { x: i % 2 ? 110 : -110, y: 50, s: 0.86, r: i % 2 ? 10 : -10, ry: 0 });
       }, { rootMargin: '0px 0px -12% 0px' });
       io.observe(s); watch.push(io);
     });
@@ -2206,17 +2331,15 @@
     reset();
     // chega: lança. Sai por baixo (rolou de volta para cima): desfaz, para lançar de novo
     new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !dealt) {
-        if (wide.matches) dealWide(); else {
-          dealNarrow();
-          // as vagas que já estão na tela recebem o cartão agora
-          watch.forEach((io, i) => { io.unobserve(slots[i]); io.observe(slots[i]); });
-        }
+      if (!e.isIntersecting || dealt) return;
+      if (wide.matches) dealWide(); else {
+        dealt = true; tl = G.timeline(); iconIn(tl);
+        watch.forEach((io, i) => { io.unobserve(slots[i]); io.observe(slots[i]); });
       }
     }, { rootMargin: '0px 0px -24% 0px' }).observe($('.mf-main', sec));
     new IntersectionObserver(([e]) => {
       live = e.isIntersecting;
-      if (live) { bob.resume(); if (ready && !held) { show(cur, true); tick(); } } else {
+      if (live) { bob.resume(); loop(); if (ready && !held) { show(cur, true); tick(); } } else {
         bob.pause(); clearTimeout(timer);
         if (e.boundingClientRect.top > 0) reset();
       }
