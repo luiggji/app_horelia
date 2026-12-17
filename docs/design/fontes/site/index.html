@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/topo/topo-capa.webp" media="(min-width: 901px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/topo/topo-capa-movel.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=466552">
+<link rel="stylesheet" href="site.css?v=524046">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still');</script>
 <script type="application/ld+json">
 {
@@ -490,68 +490,98 @@
     </div>
   </section>
 
-  <!-- ============ MENOS FALTAS: o título à esquerda com o ícone da Horélia em 3D dentro de um globo de pontos (o mesmo
-       desenho do hub), e à direita o espaço vazio. Quando a seção chega, o ícone lança os seis recursos reais contra a
-       falta (specs 005, 006, 008 e 009), um por um: cada cartão passa do lugar e volta. Depois um destaque passa
-       sozinho de um cartão para o outro ============ -->
-  <section class="sec mf" id="faltas" data-sky="#1E0B16" aria-labelledby="mf-title">
-    <div class="wrap mf-main">
-      <div class="mf-left">
-        <h2 id="mf-title" class="h-xl" data-reveal>Menos faltas, <em>sem você correr atrás.</em></h2>
-        <p class="big-lead">Cliente que esquece o horário deixa uma cadeira vazia que ninguém mais ocupa. A Horélia lembra, pede a confirmação e oferece a vaga a quem está esperando.</p>
-        <div class="mf-stage" aria-hidden="true">
-          <div class="mf-sky"></div>
-          <div class="mf-float"><div class="mf-tilt"><div class="mf-spin"><div class="mf-enter"><div class="mf-pop">
-            <div class="mf-body">
-              <div class="mf-face"><img src="assets/simbolo.svg" alt="" width="1024" height="1024" decoding="async"><i class="mf-shine"></i></div>
-              <div class="mf-back"></div>
+  <!-- ============ OS DOIS LADOS: o mesmo agendamento visto pela cliente (o app, claro) e pelo salão (o Horélia Negócios,
+       escuro), lado a lado como um livro aberto e ligados por um fio de luz. Quatro momentos reais passam sozinhos:
+       marcar, confirmar, remarcar e avaliar (specs 005, 006, 007 e 008); cada um acontece nos dois lados ao mesmo tempo.
+       O mouse num momento segura e mostra aquele. Fecha com as duas portas: baixar o app e testar o Negócios ============ -->
+  <section class="sec dl" id="lados" data-sky="#1E0B16" aria-labelledby="dl-title">
+    <svg hidden><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 5.9L12 16.8l-5.3 2.8 1.1-5.9-4.4-4.2 6-.8z"/></symbol></svg>
+    <div class="wrap">
+      <header class="big-head center dl-head">
+        <h2 id="dl-title" class="h-xl" data-reveal>Ela marca no app. <em>Você vê na agenda.</em></h2>
+        <p class="big-lead">A cliente usa o app da Horélia, e o salão usa o Horélia Negócios. O que ela faz de um lado aparece do outro na mesma hora, sem nenhuma mensagem no meio.</p>
+      </header>
+
+      <div class="dl-stage">
+        <i class="dl-floor" aria-hidden="true"></i>
+        <svg class="dl-wire" aria-hidden="true"><path class="dl-wb"/><path class="dl-wt"/><path class="dl-wh"/><circle class="dl-wp" r="3"/></svg>
+
+        <div class="dl-side dl-side-a">
+          <div class="dl-app" aria-hidden="true">
+            <div class="dl-app-top"><span class="dl-bf">BF</span><b>Studio Bela Flor</b></div>
+            <div class="dl-views">
+              <div class="dl-v" data-v="0">
+                <p class="dl-h">Quando fica bom?</p>
+                <p class="dl-sub">Escova modelada · com Ana Paula</p>
+                <p class="dl-day">Sexta, 13 de novembro</p>
+                <div class="dl-slots"><span>13:30</span><span>14:00</span><span data-pick>15:00</span><span>16:30</span><span>17:15</span><span>18:00</span></div>
+                <span class="dl-btn" data-btn><i class="dl-spin"></i><em>Agendar às 15:00</em><em><svg><use href="#i-check"/></svg>Horário marcado</em></span>
+              </div>
+              <div class="dl-v" data-v="1">
+                <div class="dl-nt"><span class="dl-nt-app"><img src="assets/simbolo.svg" alt="" width="1024" height="1024"></span><span><small>Horélia · lembrete</small><b>Seu horário é amanhã</b><span>Escova modelada às 15:00, no Studio Bela Flor.</span></span></div>
+                <div class="dl-appt"><span>Sexta, 13 de novembro</span><b>15:00</b><p>Escova modelada · Ana Paula</p></div>
+                <span class="dl-btn" data-btn><i class="dl-spin"></i><em>Confirmar presença</em><em><svg><use href="#i-check"/></svg>Presença confirmada</em></span>
+              </div>
+              <div class="dl-v" data-v="2">
+                <p class="dl-h">Remarcar</p>
+                <p class="dl-sub">Escova modelada · com Ana Paula</p>
+                <div class="dl-days"><span>Sex<b>13</b></span><span data-pick>Sáb<b>14</b></span><span>Seg<b>16</b></span><span>Ter<b>17</b></span></div>
+                <div class="dl-slots dl-slots-3"><span data-pick2>10:00</span><span>11:30</span><span>14:00</span></div>
+                <span class="dl-btn" data-btn><i class="dl-spin"></i><em>Remarcar para sábado</em><em><svg><use href="#i-check"/></svg>Sábado, 10:00</em></span>
+              </div>
+              <div class="dl-v" data-v="3">
+                <p class="dl-h">Como foi sua escova?</p>
+                <p class="dl-sub">Studio Bela Flor · com Ana Paula</p>
+                <div class="dl-stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div>
+                <div class="dl-chips"><span data-pick>Pontual</span><span data-pick>Caprichou</span><span>Ambiente</span></div>
+                <span class="dl-btn" data-btn><i class="dl-spin"></i><em>Enviar avaliação</em><em><svg><use href="#i-check"/></svg>Obrigada!</em></span>
+              </div>
             </div>
-          </div></div></div></div></div>
+            <i class="dl-tap"></i>
+          </div>
+          <p class="dl-cap">No app da cliente</p>
+        </div>
+
+        <div class="dl-side dl-side-b">
+          <div class="dl-biz" aria-hidden="true">
+            <div class="dl-biz-top"><b>Sexta, 13 de novembro</b><span class="dl-seg"><i>Dia</i><i>Semana</i></span></div>
+            <div class="dl-grid">
+              <div class="dl-times"><span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span>17:00</span></div>
+              <div class="dl-col">
+                <div class="dl-pro"><img src="assets/equipe/ana-paula.webp" alt="" width="64" height="64">Ana Paula</div>
+                <div class="dl-lane">
+                  <div class="dl-blk is-ok" style="--r: 0"><b>Camila Rocha</b><span>13:00 · Corte e escova</span><i class="dl-st"><svg><use href="#i-check"/></svg></i></div>
+                  <div class="dl-free" style="--r: 2"><b>Livre · 15:00</b><span class="dl-tag">Lista de espera avisada</span></div>
+                  <div class="dl-blk is-new" data-k="maria" style="--r: 2"><b>Maria Souza</b><span>15:00 · Escova modelada</span><span class="dl-tag">Pelo app</span><i class="dl-st"><svg class="dl-hg"><use href="#i-hourglass"/></svg><svg class="dl-ck"><use href="#i-check"/></svg></i></div>
+                  <div class="dl-blk is-new" data-k="livia" style="--r: 2"><b>Lívia Prado</b><span>15:00 · Escova</span><span class="dl-tag">Da lista de espera</span><i class="dl-st"><svg class="dl-hg"><use href="#i-hourglass"/></svg></i></div>
+                  <div class="dl-blk" style="--r: 4"><b>Beatriz Costa</b><span>17:00 · Escova</span><i class="dl-st"><svg class="dl-hg"><use href="#i-hourglass"/></svg></i></div>
+                </div>
+              </div>
+              <div class="dl-col">
+                <div class="dl-pro"><img src="assets/equipe/bianca.webp" alt="" width="64" height="64">Bianca</div>
+                <div class="dl-lane">
+                  <div class="dl-blk is-ok" style="--r: 1"><b>Aline Duarte</b><span>14:00 · Alongamento</span><i class="dl-st"><svg><use href="#i-check"/></svg></i></div>
+                  <div class="dl-blk is-ok" style="--r: 2.75"><b>Sônia Mendes</b><span>15:45 · Manicure em gel</span><i class="dl-st"><svg><use href="#i-check"/></svg></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="dl-toast"><svg aria-hidden="true"><use href="#i-calendar"/></svg><span><b>Maria Souza remarcou</b> para sábado, 10:00</span></div>
+            <div class="dl-review"><span class="dl-rs"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><b>Maria S. · Escova modelada</b><p>Pontual e caprichou. A Ana Paula é ótima.</p><span class="dl-reply">Responder</span></div>
+          </div>
+          <p class="dl-cap">No seu Horélia Negócios</p>
         </div>
       </div>
-      <div class="mf-right">
-        <ul class="mf-grid">
-          <li class="mf-slot"><div class="mf-card">
-            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-bell"/></svg></span>
-            <h3>Lembrete automático</h3>
-            <p>A cliente recebe o aviso pelo app, por e-mail ou por WhatsApp. Você não precisa mandar mensagem.</p>
-            <i class="mf-bar" aria-hidden="true"></i>
-          </div></li>
-          <li class="mf-slot"><div class="mf-card">
-            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-            <h3>Confirmação de presença</h3>
-            <p>Com um toque, a cliente confirma que vem, e a agenda mostra quem já confirmou.</p>
-            <i class="mf-bar" aria-hidden="true"></i>
-          </div></li>
-          <li class="mf-slot"><div class="mf-card">
-            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-calendar"/></svg></span>
-            <h3>Remarcação pelo app</h3>
-            <p>Se não puder vir, ela remarca sozinha, e o horário antigo volta livre na mesma hora.</p>
-            <i class="mf-bar" aria-hidden="true"></i>
-          </div></li>
-          <li class="mf-slot"><div class="mf-card">
-            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-hourglass"/></svg></span>
-            <h3>Prazo para cancelar</h3>
-            <p>Você define até quando dá para cancelar. Fora do prazo, o app avisa a cliente antes.</p>
-            <i class="mf-bar" aria-hidden="true"></i>
-          </div></li>
-          <li class="mf-slot"><div class="mf-card">
-            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-queue"/></svg></span>
-            <h3>Lista de espera</h3>
-            <p>Quando um horário vaga, quem está esperando recebe o aviso e pode marcar no lugar.</p>
-            <i class="mf-bar" aria-hidden="true"></i>
-          </div></li>
-          <li class="mf-slot"><div class="mf-card">
-            <span class="mf-ico"><svg aria-hidden="true"><use href="#i-receipt"/></svg></span>
-            <h3>Faltas na ficha</h3>
-            <p>A falta que você marca fica na ficha da cliente, junto com os cancelamentos do mês.</p>
-            <i class="mf-bar" aria-hidden="true"></i>
-          </div></li>
-        </ul>
-        <a class="mf-cta" href="#" data-lead>
-          <span>Quer ver isso no seu salão? Sem cartão.</span>
-          <b>Testar 30 dias grátis <svg aria-hidden="true"><use href="#i-arrow"/></svg></b>
-        </a>
+
+      <ol class="dl-rail">
+        <li data-m="0" tabindex="0"><i class="dl-prog" aria-hidden="true"></i><h3>Marcar</h3><p>Ela escolhe o horário no app, e ele aparece na sua agenda na mesma hora.</p></li>
+        <li data-m="1" tabindex="0"><i class="dl-prog" aria-hidden="true"></i><h3>Confirmar</h3><p>O lembrete chega para ela. Quando confirma a presença, você vê na agenda.</p></li>
+        <li data-m="2" tabindex="0"><i class="dl-prog" aria-hidden="true"></i><h3>Remarcar</h3><p>Se precisar trocar, ela remarca sozinha, e a lista de espera fica sabendo da vaga.</p></li>
+        <li data-m="3" tabindex="0"><i class="dl-prog" aria-hidden="true"></i><h3>Avaliar</h3><p>Depois do atendimento ela avalia, e a avaliação chega para você responder.</p></li>
+      </ol>
+
+      <div class="dl-cta">
+        <a class="btn btn-primary btn-lg btn-shine" href="#baixar">Baixar o app <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="#" data-lead>Testar o Horélia Negócios</a>
       </div>
     </div>
   </section>
@@ -927,6 +957,6 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="site.js?v=466552"></script>
+<script src="site.js?v=524046"></script>
 </body>
 </html>
