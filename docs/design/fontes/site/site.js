@@ -2037,310 +2037,509 @@
     });
   }
 
-  /* ---------- a gestão em camadas: o painel do Horélia Negócios chega inteiro, deita em 3D e se abre em cinco camadas
-     (resumo do mês com a meta, agenda, clientes, equipe e regras). Os nomes à esquerda se ligam às camadas por feixes de
-     luz. Uma camada por vez desliza para fora da pilha, vem para a frente, faz o seu gesto e depois volta. O mouse num
-     nome ou numa camada segura aquela; o mouse no palco desloca as camadas pela profundidade. Para fora da tela ---------- */
-  function initGestao() {
+  /* ---------- o mês em 3D (#gestao): o mês do salão deitado sobre o chão de pontinhos, um quadrado por dia; cada dia
+     aberto sobe numa coluna com os agendamentos. Quatro jeitos de ver o mesmo mês: agendamentos, por profissional (a coluna
+     se divide nas três), faltas (o horário que ficou vazio vira uma caixa tracejada) e a meta (um vidro sobe até o ritmo
+     da meta e os dias acima dele acendem). Novembro e dezembro trocam como uma página. O mouse num dia mostra os números
+     dele; arrastar gira o mês. Tudo é desenhado num canvas, só quando alguma coisa muda ---------- */
+  function initMes() {
     const sec = $('#gestao');
     if (!sec) return;
-    const stage = $('.gs-stage', sec); const deck = $('.gs-deck', sec); const world = $('.gs-world', sec);
-    const svg = $('.gs-wires', sec); const floor = $('.gs-floor', sec);
-    const names = $$('.gs-names li', sec);
-    const L = [];
-    $$('.gs-l', sec).forEach((el) => { L[+el.dataset.l] = { el, inn: $('.gs-in', el), a: $('.gs-a', el) }; });
-    const N = L.length;
-    const wide = matchMedia('(min-width: 901px)');
-    const RX = 55; const RZ = -36; const GAP = 64; const HOLD = 2.4;
-    const SLOT = (l) => ({ x: 0, y: (2 - (N - 1 - l)) * GAP, rx: RX, rz: RZ, sc: 1 });
-    const OUT = (l) => { const s = SLOT(l); return { ...s, x: 120, y: s.y - 52 }; };
-    const NEAR = () => (wide.matches ? { x: 34, y: -6, rx: 24, rz: -12, sc: 0.95 } : { x: 0, y: 10, rx: 24, rz: -12, sc: 1.18 });
-    const FRONT = () => (wide.matches ? { x: 40, y: -40, rx: 8, rz: -3, sc: 1.08 } : { x: 0, y: -16, rx: 6, rz: -2, sc: 1.32 });
-    const zOf = (l) => N - l;
-    let cur = -1; let front = -1; let tl = null; let wait = null; let flow = null;
-    let held = false; let live = false; let ready = false;
+    const view = $('.gm-view', sec); const cv = $('.gm-cv', sec); const ctx = cv.getContext('2d');
+    const tag = $('.gm-tag', sec); const tagB = $('b', tag); const tagS = $('span', tag);
+    const lensB = $$('.gm-lens button', sec); const monB = $$('.gm-month button', sec);
+    const panels = $$('.gm-pn', sec); const proB = $$('.gm-pros button', sec);
+    const R = Math.PI / 180;
+    const narrow = matchMedia('(max-width: 600px)'); const TH = () => (narrow.matches ? -15 : -24) * R; const TT0 = 55 * R; const U = 0.15; const K = 100;
+    const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const WDL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const PRO = ['Ana Paula', 'Bianca', 'Carla'];
+    // as cores: a coluna de todos é framboesa; Ana Paula framboesa, Bianca lilás e Carla rosa
+    const C0 = [199, 74, 118]; const CP = [[199, 74, 118], [176, 134, 201], [238, 176, 197]];
+    $$('.gm-sw', sec).forEach((s, i) => { s.style.background = `rgb(${CP[i].join(',')})`; });
 
-    const setL = (l, s, o) => { G.set(L[l].el, { x: s.x, y: s.y, rotationX: s.rx, scale: s.sc, ...(o || {}) }); G.set(L[l].inn, { rotation: s.rz }); };
-    const toL = (t, l, s, dur, ease, at, o) => t
-      .to(L[l].el, { x: s.x, y: s.y, rotationX: s.rx, scale: s.sc, duration: dur, ease, ...(o || {}) }, at)
-      .to(L[l].inn, { rotation: s.rz, duration: dur, ease }, at);
+    // os dois meses do exemplo (novembro e dezembro de um ano em que 1º de novembro cai num domingo)
+    const MONTHS = [
+      { name: 'novembro', first: 0, days: 30, folga: [20], meta: 180, f: [4, 11, 12, 19, 25, 26],
+        s: [[3, 2, 2, 1], [4, 3, 2, 2], [5, 3, 3, 2], [6, 4, 3, 3], [7, 5, 4, 3], [10, 3, 2, 1], [11, 3, 2, 1], [12, 4, 3, 2], [13, 4, 3, 3], [14, 5, 5, 2], [17, 3, 2, 1], [18, 3, 3, 2], [19, 3, 2, 2], [21, 5, 4, 3], [24, 3, 2, 1], [25, 3, 2, 2], [26, 3, 3, 2], [27, 5, 4, 3], [28, 6, 4, 3]] },
+      { name: 'dezembro', first: 2, days: 31, folga: [24, 25, 31], meta: 180, f: [3, 9, 16, 30],
+        s: [[1, 3, 2, 1], [2, 3, 3, 2], [3, 4, 3, 2], [4, 4, 3, 3], [5, 4, 6, 2], [8, 3, 2, 2], [9, 3, 2, 2], [10, 4, 3, 2], [11, 4, 4, 3], [12, 6, 4, 3], [15, 3, 2, 2], [16, 3, 3, 2], [17, 4, 3, 2], [18, 5, 4, 3], [19, 6, 5, 3], [22, 4, 3, 3], [23, 5, 4, 3], [26, 4, 3, 2], [29, 3, 2, 1], [30, 3, 2, 2]] },
+    ];
+    const sets = MONTHS.map((M) => {
+      const sp = {}; M.s.forEach(([d, a, b, c]) => { sp[d] = [a, b, c]; });
+      const cells = [];
+      for (let d = 1; d <= M.days; d += 1) {
+        const i = M.first + d - 1; const col = i % 7; const row = Math.floor(i / 7);
+        const folga = M.folga.includes(d); const open = col >= 2 && !folga;
+        const pr = sp[d] || [0, 0, 0];
+        cells.push({ d, col, row, folga, open, pr, n: pr[0] + pr[1] + pr[2], f: M.f.includes(d) ? 1 : 0, a: 0, h: 0, kh: 0, hull: null });
+      }
+      const open = cells.filter((c) => c.open);
+      return { M, cells, a: 0, total: open.reduce((s, c) => s + c.n, 0), pace: M.meta / open.length };
+    });
+    let mon = 1; let lens = 0;
 
-    // o palco cabe na largura: no celular o mundo encolhe inteiro
+    // o estado que as animações mexem; o desenho lê daqui
+    const st = { drag: 0, px: 0, py: 0, kSplit: 0, kFalta: 0, kMeta: 0, kDim: 0, floor: 0, lab: 0, w: [1, 1, 1], spot: 0 };
+    let hov = null; let cur = { u: -99, v: -99 }; let dpr = 1; let W = 0; let H = 0; let S = 70; let OX = 0; let OY = 0;
+    let th = 0; let tt = TT0; let cth = 1; let sth = 0; let ctt = 1; let stt = 0;
+    const setAng = () => {
+      th = TH() + st.drag + st.px * 4 * R; tt = TT0 + st.py * 3 * R;
+      cth = Math.cos(th); sth = Math.sin(th); ctt = Math.cos(tt); stt = Math.sin(tt);
+    };
+    // de um ponto do mês (coluna u, semana v, altura h em quadrados) para a tela
+    const P = (u, v, h) => {
+      const x = u - 3.5; const y = v - 2.5;
+      return [OX + (x * cth - y * sth) * S, OY + (x * sth + y * cth) * S * ctt - h * S * stt];
+    };
+    const depth = (u, v) => (u - 3.5) * sth + (v - 2.5) * cth;
+    // desenhar deitado: o plano do chão na altura h vira a transformação do canvas (1 quadrado = K unidades)
+    const flat = (h) => {
+      const o = P(3.5, 2.5, h); const k = (S / K) * dpr;
+      ctx.setTransform(cth * k, sth * ctt * k, -sth * k, cth * ctt * k, o[0] * dpr, o[1] * dpr);
+    };
+    const L = (u) => (u - 3.5) * K; const Lv = (v) => (v - 2.5) * K;
+    const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const WHITE = [255, 240, 245]; const INK = [38, 8, 24]; const BG = [30, 11, 22];
+
+    // o tamanho: o mês inteiro, com as colunas mais altas, cabe na caixa
     const fit = () => {
-      const k = Math.min(wide.matches ? 1.16 : 1, deck.clientWidth / 640);
-      world.style.setProperty('--k', k.toFixed(3));
-      deck.style.height = `${Math.round(600 * k)}px`;
+      const r = view.getBoundingClientRect();
+      W = Math.max(280, r.width); H = Math.max(240, r.height);
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      const c = Math.cos(TH()); const s = Math.sin(TH()); const ct = Math.cos(TT0); const sn = Math.sin(TT0);
+      let x0 = 1e9; let x1 = -1e9; let y0 = 1e9; let y1 = -1e9;
+      [[-0.25, -0.3], [7.25, -0.3], [7.25, 6.45], [-0.25, 6.45]].forEach(([u, v]) => {
+        const x = u - 3.5; const y = v - 2.5; const X = x * c - y * s; const Y = (x * s + y * c) * ct;
+        x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y - 14 * U * sn); y1 = Math.max(y1, Y);
+      });
+      S = Math.min(W / (x1 - x0 + 0.2), H / (y1 - y0 + 0.3));
+      OX = W / 2 - ((x0 + x1) / 2) * S; OY = H / 2 - ((y0 + y1) / 2) * S;
     };
-    fit();
 
-    // os fios: do ponto de cada nome até a borda da sua camada, com um cometa que corre por cima
-    const NS = 'http://www.w3.org/2000/svg';
-    const mk = (cls, norm) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', cls); if (norm) p.setAttribute('pathLength', '1'); svg.appendChild(p); return p; };
-    const W = L.map(() => ({ b: mk('gs-wb'), t: mk('gs-wt', 1), h: mk('gs-wh', 1) }));
-    const dots = names.map((n) => { const i = document.createElement('i'); i.className = 'gs-dot'; i.setAttribute('aria-hidden', 'true'); n.appendChild(i); return i; });
-    const TAIL = 0.26; const HEAD = 0.05;
-    const cometAt = (w, p) => { w.t.style.strokeDashoffset = TAIL - p; w.h.style.strokeDashoffset = HEAD - p; };
-    W.forEach((w) => { w.t.style.strokeDasharray = `${TAIL} 3`; w.h.style.strokeDasharray = `${HEAD} 3`; cometAt(w, -1); });
-    const comet = (l, dur) => {
-      const o = { p: -0.02 };
-      return G.to(o, { p: 1 + TAIL + 0.05, duration: dur, ease: 'power1.inOut', onUpdate: () => cometAt(W[l], o.p), onComplete: () => cometAt(W[l], -1) });
-    };
-    const wire = () => {
-      if (!wide.matches) return;
-      const r = stage.getBoundingClientRect();
-      W.forEach((w, l) => {
-        const d = dots[l].getBoundingClientRect(); const a = L[l].a.getBoundingClientRect();
-        const x0 = d.left + d.width / 2 - r.left; const y0 = d.top + d.height / 2 - r.top;
-        const x1 = a.left - r.left; const y1 = a.top - r.top;
-        const mx = x0 + (x1 - x0) * 0.5;
-        const path = `M${x0.toFixed(1)} ${y0.toFixed(1)}C${mx.toFixed(1)} ${y0.toFixed(1)} ${mx.toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-        w.b.setAttribute('d', path); w.t.setAttribute('d', path); w.h.setAttribute('d', path);
+    // o chão de pontinhos, com uma luz que segue o mouse
+    const DOTS = [];
+    for (let v = -2.5; v <= 7.5; v += 0.5) for (let u = -2.5; u <= 9.5; u += 0.5) DOTS.push([u, v, Math.hypot(u - 3.5, (v - 2.5) * 1.25)]);
+    const drawFloor = () => {
+      const a0 = st.floor; if (a0 <= 0) return;
+      const z = Math.max(1.2, S * 0.022) * dpr;
+      DOTS.forEach(([u, v, d]) => {
+        let a = 0.3 * Math.max(0, 1 - d / 7.2) ** 1.3;
+        if (st.spot > 0) { const e = Math.hypot(u - cur.u, v - cur.v); if (e < 1.8) a += 0.55 * st.spot * (1 - e / 1.8) ** 2; }
+        if (a < 0.01) return;
+        const p = P(u, v, 0);
+        ctx.fillStyle = `rgba(250,216,226,${(a * a0).toFixed(3)})`;
+        ctx.fillRect(p[0] * dpr - z / 2, p[1] * dpr - z / 2, z, z);
       });
     };
-    // os fios só são refeitos enquanto alguma coisa se mexe
-    let dirtyTo = 0;
-    const touch = (s) => { dirtyTo = Math.max(dirtyTo, performance.now() + s * 1000 + 120); };
-    G.ticker.add(() => { if ((live || !anim) && performance.now() < dirtyTo) wire(); });
-    addEventListener('resize', () => { fit(); touch(0.3); if (front >= 0 && !G.isTweening(L[front].el)) setL(front, FRONT()); });
 
-    // os gestos de cada camada: start (o começo, sem animação), play (a animação) e end (o fim, sem animação)
-    const fmt = (v) => `${v.toFixed(1).replace('.', ',')}%`;
-    const S0 = (() => {
-      const card = $('.gs-sum', sec);
-      const mo = $$('[data-mo]', card); const nums = $$('[data-n]', card); const pct = $('[data-p]', card);
-      const g = $('[data-g]', card); const gt = $('[data-gt]', card); const bar = $('.gs-bar i', card); const delta = $('.gs-delta', card);
-      const val = (b, m) => +b.dataset.n.split(',')[m];
-      const rA = mulberry(7); const rB = mulberry(19); const H = [[], []];
-      for (let i = 0; i < 22; i += 1) { H[0].push(0.28 + rA() * 0.6); H[1].push(0.36 + rB() * 0.64); }
-      const days = $('.gs-days', card);
-      const bars = H[1].map(() => { const i = document.createElement('i'); days.appendChild(i); return i; });
-      const show = (m) => {
-        G.set(mo[m], { yPercent: 0, opacity: 1 }); G.set(mo[1 - m], { yPercent: m ? -100 : 100, opacity: 0 });
-        nums.forEach((b) => { b.textContent = val(b, m); });
-        pct.textContent = fmt(+pct.dataset.p.split(',')[m]);
-        g.textContent = val(nums[0], m); gt.textContent = m ? '200' : '180';
-        bars.forEach((b, i) => { b.style.setProperty('--v', H[m][i]); G.set(b, { scaleY: 1 }); });
-        G.set(bar, { scaleX: m ? 186 / 200 : 164 / 180 });
-        G.set(delta, { opacity: m ? 1 : 0, y: 0 });
-      };
-      const play = () => {
-        const D = bars.length * 0.1 + 0.4;
-        const o = { k: 0 }; const z = { k: 1 };
-        return G.timeline()
-          .to(mo[0], { yPercent: -100, opacity: 0, duration: 0.5, ease: 'power3.inOut' }, 0.3)
-          .to(mo[1], { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.inOut' }, 0.3)
-          .to(bars, { scaleY: 0, duration: 0.3, ease: 'power2.in', stagger: { each: 0.012, from: 'end' } }, 0.35)
-          .to(bar, { scaleX: 0, duration: 0.4, ease: 'power2.inOut' }, 0.35)
-          .to(z, {
-            k: 0, duration: 0.4, ease: 'power2.in',
-            onUpdate: () => { nums.forEach((n) => { n.textContent = Math.round(z.k * val(n, 0)); }); g.textContent = nums[0].textContent; pct.textContent = fmt(z.k * 3.8); },
-          }, 0.35)
-          .add(() => { bars.forEach((b, i) => b.style.setProperty('--v', H[1][i])); gt.textContent = '200'; }, 0.74)
-          .to(bars, { scaleY: 1, duration: 0.45, ease: 'back.out(2)', stagger: 0.1 }, 0.8)
-          .to(o, {
-            k: 1, duration: D, ease: 'power1.inOut',
-            onUpdate: () => { nums.forEach((b) => { b.textContent = Math.round(o.k * val(b, 1)); }); g.textContent = nums[0].textContent; pct.textContent = fmt(o.k * 2.3); },
-          }, 0.8)
-          .to(bar, { scaleX: 186 / 200, duration: D, ease: 'power1.inOut' }, 0.8)
-          .fromTo(delta, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.8 + D);
-      };
-      return { start: () => show(0), play, end: () => show(1) };
-    })();
-    const S1 = (() => {
-      const b = $('[data-k="new"]', sec);
-      return {
-        start: () => { b.classList.remove('is-calm', 'is-ok'); G.set(b, { opacity: 0, y: -16, scale: 0.86 }); },
-        play: () => G.timeline()
-          .to(b, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.8)' }, 0.2)
-          .add(() => b.classList.add('is-calm'), 1.9)
-          .add(() => b.classList.add('is-ok'), 2.6)
-          .to({}, { duration: 0.6 }, 2.6),
-        end: () => { b.classList.add('is-calm', 'is-ok'); G.set(b, { opacity: 1, y: 0, scale: 1 }); },
-      };
-    })();
-    const S2 = (() => {
-      const card = $('.gs-cli', sec);
-      const ty = $('[data-type]', card); const caret = $('.gs-caret', card);
-      const rows = $$('.gs-cli-list p', card); const maria = $('[data-k="maria"]', card);
-      const parts = $$('.gs-ficha > *', card);
-      return {
-        start: () => { ty.textContent = ''; caret.classList.add('is-on'); maria.classList.remove('is-sel'); G.set(rows, { opacity: 0, y: 6 }); G.set(parts, { opacity: 0, y: 8 }); },
-        play: () => {
-          const t = G.timeline();
-          'mar'.split('').forEach((c, i) => t.add(() => { ty.textContent = 'mar'.slice(0, i + 1); }, 0.3 + i * 0.2));
-          return t.to(rows, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.08 }, 1)
-            .add(() => { maria.classList.add('is-sel'); caret.classList.remove('is-on'); }, 1.6)
-            .to(parts, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.12 }, 1.85);
-        },
-        end: () => { ty.textContent = 'mar'; caret.classList.remove('is-on'); maria.classList.add('is-sel'); G.set(rows, { opacity: 1, y: 0 }); G.set(parts, { opacity: 1, y: 0 }); },
-      };
-    })();
-    const S3 = (() => {
-      const li = $('.gs-team [data-k="carla"]', sec); const sw = $('.gs-sw', li); const c = $('[data-c]', sec);
-      return {
-        start: () => { li.classList.remove('is-act'); sw.classList.remove('is-on'); c.textContent = '2'; G.set(li, { clearProps: 'backgroundColor' }); G.set(c, { yPercent: 0, opacity: 1 }); },
-        play: () => G.timeline()
-          .to(li, { backgroundColor: 'rgba(182, 59, 100, .24)', duration: 0.4 }, 0.5)
-          .add(() => { sw.classList.add('is-on'); li.classList.add('is-act'); }, 0.75)
-          .to(c, { yPercent: -70, opacity: 0, duration: 0.2, ease: 'power2.in' }, 1.05)
-          .add(() => { c.textContent = '3'; }, 1.25)
-          .fromTo(c, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.4, ease: 'back.out(2)' }, 1.25)
-          .to(li, { backgroundColor: 'rgba(255, 244, 247, .04)', duration: 0.8 }, 2.3),
-        end: () => { li.classList.add('is-act'); sw.classList.add('is-on'); c.textContent = '3'; G.set(li, { clearProps: 'backgroundColor' }); G.set(c, { yPercent: 0, opacity: 1 }); },
-      };
-    })();
-    const S4 = (() => {
-      const card = $('.gs-rules', sec); const seg = $('.gs-seg', card); const opts = $$('.gs-seg i:not(.gs-seg-hl)', card);
-      const says = $$('[data-say]', card); const nw = $('[data-new]', card);
-      const pick = (k) => { seg.style.setProperty('--s', k); opts.forEach((o, i) => o.classList.toggle('is-sel', i === k)); };
-      return {
-        start: () => { pick(0); G.set(says[0], { opacity: 1 }); G.set(says[1], { opacity: 0 }); G.set(nw, { opacity: 0, scale: 0.5 }); },
-        play: () => G.timeline()
-          .add(() => pick(1), 0.6)
-          .to(says[0], { opacity: 0, duration: 0.3 }, 0.85)
-          .to(says[1], { opacity: 1, duration: 0.45 }, 1)
-          .to(nw, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2.2)' }, 2)
-          .to({}, { duration: 0.6 }, 2.4),
-        end: () => { pick(1); G.set(says[0], { opacity: 0 }); G.set(says[1], { opacity: 1 }); G.set(nw, { opacity: 1, scale: 1 }); },
-      };
-    })();
-    const SC = [S0, S1, S2, S3, S4];
-
-    const mark = (l) => {
-      names.forEach((n, k) => n.classList.toggle('is-on', k === l));
-      W.forEach((w, k) => w.b.classList.toggle('is-on', k === l));
-      L.forEach((o, k) => o.el.classList.toggle('is-dim', k !== l));
-    };
-    const startFlow = (l) => {
-      if (flow) flow.kill();
-      const o = { p: -0.02 };
-      flow = G.to(o, { p: 1 + TAIL + 0.05, duration: 1.6, ease: 'none', repeat: -1, repeatDelay: 1.2, onUpdate: () => cometAt(W[l], o.p) });
-      if (!live) flow.pause();
-    };
-    const next = () => { if (held || !live || !ready) return; play((cur + 1) % N); };
-
-    // uma camada vem para a frente: a anterior some e volta para a pilha, a luz corre pelo fio, a escolhida
-    // desliza para fora da pilha, reaparece de frente e faz o seu gesto
-    function play(l) {
-      if (tl) tl.kill();
-      if (wait) { wait.kill(); wait = null; }
-      if (flow) { flow.kill(); flow = null; }
-      W.forEach((w) => cometAt(w, -1));
-      L.forEach((o) => { G.killTweensOf(o.el); G.killTweensOf(o.inn); });
-      const prev = front; cur = l; front = l;
-      mark(l);
-      tl = G.timeline({ paused: !live, onComplete: () => { if (!held) wait = G.delayedCall(HOLD, next); } });
-      L.forEach((o, k) => {
-        if (k === l) return;
-        if (k === prev) {
-          tl.to(o.el, { opacity: 0, duration: 0.28, ease: 'power2.in' }, 0)
-            .add(() => { o.el.style.zIndex = zOf(k); setL(k, OUT(k), { opacity: 0 }); }, 0.3);
-          toL(tl, k, SLOT(k), 0.75, 'power3.out', 0.32, { opacity: 1 });
-        } else {
-          tl.add(() => { o.el.style.zIndex = zOf(k); }, 0);
-          toL(tl, k, SLOT(k), 0.6, 'power3.out', 0, { opacity: 1 });
+    // os quadrados dos dias, os números deitados, os dias da semana e o nome do mês
+    const font = (w, px, fam) => `${w} ${px}px ${fam === 's' ? "'Playfair Display', Georgia, serif" : "Montserrat, system-ui, sans-serif"}`;
+    const drawBoard = (set) => {
+      if (set.a <= 0) return;
+      flat(0);
+      set.cells.forEach((c) => {
+        const a = c.a * set.a; if (a <= 0) return;
+        const hv = c.kh;
+        ctx.beginPath(); ctx.roundRect(L(c.col + 0.06), Lv(c.row + 0.06), 0.88 * K, 0.88 * K, 10);
+        if (c.open) { ctx.fillStyle = rgba([255, 244, 247], 0.04 * a); ctx.fill(); }
+        ctx.setLineDash(c.folga ? [5, 5] : []);
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = hv > 0 ? rgba(mix([250, 216, 226], [229, 154, 180], hv), (c.open ? 0.13 : 0.07) * a + hv * 0.6 * a) : rgba([250, 216, 226], (c.folga ? 0.3 : c.open ? 0.13 : 0.07) * a);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = rgba([248, 237, 239], (c.open ? 0.62 : c.folga ? 0.5 : 0.24) * a);
+        ctx.font = font(600, 17);
+        ctx.fillText(String(c.d), L(c.col + 0.13), Lv(c.row + 0.86));
+        if (c.folga) {
+          ctx.font = font('italic 400', 19, 's'); ctx.textAlign = 'center';
+          ctx.fillStyle = rgba([247, 201, 216], 0.62 * a);
+          ctx.fillText('Folga', L(c.col + 0.55), Lv(c.row + 0.5));
+          ctx.textAlign = 'start';
         }
       });
-      tl.add(comet(l, 0.9), 0.12);
-      let at = 0.25;
-      if (prev !== l) {
-        toL(tl, l, OUT(l), 0.45, 'power2.in', 0.36, { opacity: 0 });
-        tl.add(() => { L[l].el.style.zIndex = 20; SC[l].start(); setL(l, NEAR(), { opacity: 0 }); }, 0.82);
-        toL(tl, l, FRONT(), 0.8, 'power3.out', 0.84, { opacity: 1 });
-        at = 1.45;
-      } else {
-        tl.add(() => SC[l].start(), 0);
+      const la = st.lab * set.a;
+      if (la > 0) {
+        ctx.font = font(600, 14);
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+        ctx.textAlign = 'center';
+        WD.forEach((w, i) => { ctx.fillStyle = rgba([248, 237, 239], (i < 2 ? 0.24 : 0.55) * la); ctx.fillText(w.toUpperCase(), L(i + 0.5), Lv(5.36)); });
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+        ctx.textAlign = 'start';
+        ctx.font = font('italic 400', 74, 's');
+        ctx.fillStyle = rgba([248, 237, 239], 0.1 * la);
+        const nm = set.M.name;
+        ctx.fillText(nm[0].toUpperCase() + nm.slice(1), L(0.02), Lv(6.32));
       }
-      tl.add(SC[l].play(), at);
-      tl.add(() => startFlow(l), at + 0.4);
-      touch(tl.duration());
-    }
+    };
 
-    if (!anim) {
-      ready = true;
-      L.forEach((o, l) => { o.el.style.zIndex = zOf(l); SC[l].end(); setL(l, SLOT(l)); });
-      const show = (l) => {
-        if (front >= 0) { setL(front, SLOT(front), { opacity: 1 }); L[front].el.style.zIndex = zOf(front); }
-        setL(l, FRONT(), { opacity: 1 }); L[l].el.style.zIndex = 20;
-        front = l; cur = l; mark(l); touch(0.2);
-      };
-      show(0);
-      names.forEach((n, k) => {
-        n.addEventListener('click', () => show(k));
-        n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(k); } });
+    // uma coluna (ou um pedaço dela, entre as alturas h0 e h1): faces de lado viradas para quem olha e o topo
+    const FACES = [[0, 1, 0, -1], [1, 2, 1, 0], [2, 3, 0, 1], [3, 0, -1, 0]];
+    const foot = (c) => { const u0 = c.col + 0.29; const v0 = c.row + 0.17; return [[u0, v0], [u0 + 0.54, v0], [u0 + 0.54, v0 + 0.54], [u0, v0 + 0.54]]; };
+    const poly = (pts) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0] * dpr, p[1] * dpr) : ctx.moveTo(p[0] * dpr, p[1] * dpr))); ctx.closePath(); };
+    const prism = (c, h0, h1, col, a, o) => {
+      if (h1 - h0 < 0.001 || a <= 0.002) return;
+      const F = foot(c); const lo = F.map((p) => P(p[0], p[1], h0)); const hi = F.map((p) => P(p[0], p[1], h1));
+      const fd = o.fade || 0; const top = mix(mix(col, WHITE, 0.3 + (o.lit || 0)), BG, fd);
+      FACES.forEach(([i, j, nu, nv]) => {
+        const ny = nu * sth + nv * cth; if (ny <= 0.02) return;
+        const nx = nu * cth - nv * sth;
+        const sh = 0.94 - 0.36 * ((nx + 1) / 2);
+        poly([lo[i], lo[j], hi[j], hi[i]]);
+        ctx.fillStyle = rgba(mix(mix(INK, col, sh), BG, fd), a); ctx.fill();
       });
-      L.forEach((o, k) => o.el.addEventListener('click', () => { if (k !== front) show(k); }));
+      if (o.cap !== false) {
+        poly(hi); ctx.fillStyle = rgba(top, a); ctx.fill();
+        ctx.lineWidth = dpr; ctx.strokeStyle = rgba(WHITE, (1 - fd * 0.8) * Math.min(1, (0.42 + (o.lit || 0)) * Math.min(1, a * (o.edge || 1) * (a < 0.5 ? 2.2 : 1)))); ctx.stroke();
+      }
+    };
+    // a falta: a caixa do horário que ficou vazio, tracejada
+    const hollow = (c, h0, h1, a) => {
+      if (a <= 0.01) return;
+      const F = foot(c); const lo = F.map((p) => P(p[0], p[1], h0)); const hi = F.map((p) => P(p[0], p[1], h1));
+      const vis = FACES.filter(([, , nu, nv]) => nu * sth + nv * cth > 0.02);
+      vis.forEach(([i, j]) => { poly([lo[i], lo[j], hi[j], hi[i]]); ctx.fillStyle = rgba([247, 201, 216], 0.12 * a); ctx.fill(); });
+      poly(hi); ctx.fillStyle = rgba([247, 201, 216], 0.2 * a); ctx.fill();
+      ctx.setLineDash([4 * dpr, 3 * dpr]); ctx.lineWidth = 1.2 * dpr; ctx.strokeStyle = rgba([255, 228, 236], 0.95 * a);
+      ctx.stroke();
+      const corners = new Set();
+      ctx.beginPath();
+      vis.forEach(([i, j]) => {
+        ctx.moveTo(lo[i][0] * dpr, lo[i][1] * dpr); ctx.lineTo(lo[j][0] * dpr, lo[j][1] * dpr);
+        [i, j].forEach((k) => { if (!corners.has(k)) { corners.add(k); ctx.moveTo(lo[k][0] * dpr, lo[k][1] * dpr); ctx.lineTo(hi[k][0] * dpr, hi[k][1] * dpr); } });
+      });
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    // o contorno da coluna inteira, quando só uma profissional fica de pé
+    const ghost = (c, h1, a) => {
+      if (a <= 0.01 || h1 <= 0) return;
+      const F = foot(c); const lo = F.map((p) => P(p[0], p[1], 0)); const hi = F.map((p) => P(p[0], p[1], h1));
+      ctx.lineWidth = dpr; ctx.strokeStyle = rgba([250, 216, 226], 0.3 * a);
+      poly(hi); ctx.stroke();
+      const ks = new Set();
+      FACES.forEach(([i, j, nu, nv]) => { if (nu * sth + nv * cth > 0.02) { ks.add(i); ks.add(j); } });
+      ctx.beginPath();
+      ks.forEach((k) => { ctx.moveTo(lo[k][0] * dpr, lo[k][1] * dpr); ctx.lineTo(hi[k][0] * dpr, hi[k][1] * dpr); });
+      ctx.stroke();
+    };
+
+    // os pedaços de cada coluna, de baixo para cima, conforme o jeito de ver
+    const pieces = (set, c) => {
+      const out = []; const n = c.h; if (n <= 0.001) return out;
+      const sa = set.a * c.a; const fade = 0.62 * st.kDim * (hov && hov !== c ? 1 : 0); const dim = 1;
+      const lit = hov === c ? 0.22 * st.kDim : 0;
+      if (st.kSplit > 0.001) {
+        const gw = 1 - Math.min(st.w[0], st.w[1], st.w[2]);
+        if (gw > 0.01) out.push({ ghost: gw * st.kSplit, h0: 0, h1: n * U });
+        let h = 0;
+        c.pr.forEach((p, i) => {
+          const hh = (p / c.n) * n * U * st.w[i];
+          out.push({ h0: h, h1: h + hh, col: mix(C0, CP[i], st.kSplit), a: sa * dim, lit, edge: 0.7, fade });
+          h += hh;
+        });
+        return out;
+      }
+      if (st.kFalta > 0.001) {
+        const fz = c.f ? 1 : 0; const keep = (n - fz * Math.min(1, n)) * U;
+        out.push({ h0: 0, h1: keep, col: C0, a: sa * dim * (1 - (fz ? 0.78 : 0.86) * st.kFalta), lit, edge: 1 + 0.6 * st.kFalta, fade });
+        if (fz) out.push({ h0: keep, h1: n * U, col: C0, a: sa * dim * (1 - fade), lit, hollow: st.kFalta, solid: 1 - st.kFalta, fade });
+        return out;
+      }
+      const over = st.kMeta > 0.001 && n * U > set.pace * U * st.kMeta ? 0.2 * st.kMeta : 0;
+      out.push({ h0: 0, h1: n * U, col: C0, a: sa * dim, lit: lit + over, edge: 1, fade });
+      return out;
+    };
+    const drawPiece = (c, p, lo, hi) => {
+      if (p.ghost !== undefined) { if (lo === 0) ghost(c, p.h1, p.ghost * c.a); return; }
+      const h0 = Math.max(p.h0, lo); const h1 = Math.min(p.h1, hi); if (h1 - h0 < 0.001) return;
+      if (p.hollow !== undefined) {
+        if (p.solid > 0.01) prism(c, h0, h1, p.col, p.a * p.solid, { lit: p.lit, fade: p.fade });
+        hollow(c, h0, h1, p.a * p.hollow);
+        return;
+      }
+      prism(c, h0, h1, p.col, p.a, { lit: p.lit, edge: p.edge, fade: p.fade });
+    };
+
+    // o vidro da meta: sobe até o ritmo da meta (a meta do mês dividida pelos dias abertos)
+    const drawPlane = (set, ph) => {
+      const a = st.kMeta * set.a; if (a <= 0.01) return;
+      const pts = [[-0.25, -0.25], [7.25, -0.25], [7.25, 5.25], [-0.25, 5.25]].map(([u, v]) => P(u, v, ph));
+      poly(pts); ctx.fillStyle = rgba([24, 6, 16], 0.5 * a); ctx.fill(); ctx.fillStyle = rgba([250, 216, 226], 0.05 * a); ctx.fill();
+      ctx.lineWidth = dpr; ctx.strokeStyle = rgba([250, 216, 226], 0.55 * a); ctx.stroke();
+      flat(ph);
+      ctx.font = font(600, 15); if ('letterSpacing' in ctx) ctx.letterSpacing = '1.5px';
+      ctx.fillStyle = rgba([247, 201, 216], 0.85 * a);
+      const pace = (Math.round(set.pace * 10) / 10).toString().replace('.', ',');
+      ctx.fillText(`RITMO DA META · ${pace} POR DIA`, L(-0.1), Lv(5.18));
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    };
+
+    // o desenho inteiro
+    const hullOf = (pts) => {
+      const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lw = []; p.forEach((q) => { while (lw.length >= 2 && cr(lw[lw.length - 2], lw[lw.length - 1], q) <= 0) lw.pop(); lw.push(q); });
+      const up = []; p.slice().reverse().forEach((q) => { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); });
+      return lw.slice(0, -1).concat(up.slice(0, -1));
+    };
+    const draw = () => {
+      setAng();
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      drawFloor();
+      sets.forEach((s) => drawBoard(s));
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const all = [];
+      sets.forEach((s) => { if (s.a > 0) s.cells.forEach((c) => { c.hull = null; if (c.a > 0) all.push([s, c]); }); });
+      all.sort((a, b) => depth(a[1].col + 0.56, a[1].row + 0.44) - depth(b[1].col + 0.56, b[1].row + 0.44));
+      const set = sets[mon];
+      const ph = st.kMeta > 0.001 ? set.pace * U * st.kMeta : Infinity;
+      const pass = (lo, hi) => all.forEach(([s, c]) => pieces(s, c).forEach((p) => drawPiece(c, p, lo, hi)));
+      pass(0, ph);
+      if (ph !== Infinity) { drawPlane(set, ph); pass(ph, Infinity); }
+      // as áreas de toque de cada dia, na ordem de quem está mais na frente
+      all.forEach(([s, c]) => {
+        if (s !== set) return;
+        const F = c.open && c.h > 0.01 ? foot(c) : [[c.col + 0.06, c.row + 0.06], [c.col + 0.94, c.row + 0.06], [c.col + 0.94, c.row + 0.94], [c.col + 0.06, c.row + 0.94]];
+        const top = c.open ? c.h * U : 0;
+        c.hull = hullOf(F.map((p) => P(p[0], p[1], 0)).concat(top > 0 ? F.map((p) => P(p[0], p[1], top)) : []));
+      });
+    };
+
+    // desenha só quando alguma coisa mudou, e só com a seção na tela
+    let dirty = true; let live = false;
+    const need = () => { dirty = true; };
+    G.ticker.add(() => { if (dirty && live) { dirty = false; draw(); if (hov) placeTag(); } });
+    fit();
+    if ('ResizeObserver' in window) new ResizeObserver(() => { fit(); need(); }).observe(view); else addEventListener('resize', () => { fit(); need(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(need);
+
+    // o balão do dia
+    const inside = (pt, poly2) => {
+      let ins = false;
+      for (let i = 0, j = poly2.length - 1; i < poly2.length; j = i, i += 1) {
+        const [xi, yi] = poly2[i]; const [xj, yj] = poly2[j];
+        if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) ins = !ins;
+      }
+      return ins;
+    };
+    const pick = (x, y) => {
+      const set = sets[mon]; let best = null; let bd = -1e9;
+      set.cells.forEach((c) => { if (c.hull && inside([x, y], c.hull)) { const d = depth(c.col + 0.5, c.row + 0.5); if (d > bd) { bd = d; best = c; } } });
+      return best;
+    };
+    const tagText = (c) => {
+      const wd = WDL[c.col]; const set = sets[mon];
+      tagB.textContent = `${wd}, ${c.d} de ${set.M.name}`;
+      if (!c.open) { tagS.innerHTML = c.folga ? 'Folga' : 'Fechado'; return; }
+      if (lens === 1) { tagS.innerHTML = c.pr.map((p, i) => `<i style="background:rgb(${CP[i].join(',')})"></i>${PRO[i]} · ${p}`).join('<br>'); return; }
+      if (lens === 2) { tagS.textContent = c.f ? `${c.n} agendamentos · 1 falta` : `${c.n} agendamentos · nenhuma falta`; return; }
+      if (lens === 3) { const df = c.n - set.pace; tagS.textContent = `${c.n} agendamentos · ${df > 0.5 ? 'acima do ritmo' : df < -0.5 ? 'abaixo do ritmo' : 'no ritmo'}`; return; }
+      tagS.textContent = `${c.n} agendamento${c.n === 1 ? '' : 's'}`;
+    };
+    const placeTag = () => {
+      if (!hov) return;
+      const top = hov.open ? hov.h * U : 0;
+      const p = P(hov.col + 0.56, hov.row + 0.44, top + (top ? 0.12 : 0.05));
+      tag.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, -100%)`;
+    };
+    const setHov = (c) => {
+      if (c === hov) return;
+      if (hov) G.to(hov, { kh: 0, duration: 0.3, overwrite: 'auto', onUpdate: need });
+      hov = c;
+      if (c) { tagText(c); G.to(c, { kh: 1, duration: 0.25, overwrite: 'auto', onUpdate: need }); tag.classList.add('is-on'); placeTag(); } else tag.classList.remove('is-on');
+      G.to(st, { kDim: c && c.open ? 1 : 0, duration: 0.35, overwrite: 'auto', onUpdate: need });
+    };
+
+    // a leitura ao lado: os números do mês e do jeito de ver
+    const fmtP = (v) => `${v.toFixed(1).replace('.', ',')}%`;
+    const conc = [152, 171];
+    const showRead = (quick) => {
+      const set = sets[mon];
+      panels.forEach((p, i) => p.classList.toggle('is-on', i === lens));
+      $$('[data-mon]', sec).forEach((s) => { s.textContent = set.M.name; });
+      $$('[data-n]', sec).forEach((b) => {
+        const to = +b.dataset.n.split(',')[mon]; const from = +b.textContent || 0;
+        if (quick || !anim || from === to) { b.textContent = to; return; }
+        const o = { v: from }; G.to(o, { v: to, duration: 0.9, ease: 'power2.out', onUpdate: () => { b.textContent = Math.round(o.v); } });
+      });
+      const fz = set.M.f.length;
+      $('[data-pct]', sec).textContent = fmtP((fz / (conc[mon] + fz)) * 100);
+      $('[data-up]', sec).classList.toggle('is-on', mon === 1);
+      const gl = $('[data-goal]', sec);
+      gl.textContent = set.total >= set.M.meta ? `Meta batida em ${set.M.name}` : `Faltaram ${set.M.meta - set.total} para a meta`;
+      gl.classList.toggle('is-ok', set.total >= set.M.meta);
+      const bar = $('.gm-bar i', sec); const r = Math.min(1, set.total / set.M.meta);
+      if (quick || !anim) G.set(bar, { scaleX: r }); else G.to(bar, { scaleX: r, duration: 0.9, ease: 'power2.out' });
+      lensB.forEach((b, i) => b.setAttribute('aria-pressed', String(i === lens)));
+      monB.forEach((b, i) => b.setAttribute('aria-pressed', String(i === mon)));
+      sec.style.setProperty('--gm-m', mon);
+      if (hov) tagText(hov);
+    };
+
+    // trocar o jeito de ver: o anterior sai e o novo entra
+    const KEY = [null, 'kSplit', 'kFalta', 'kMeta'];
+    let lensTl = null;
+    const goLens = (k) => {
+      if (k === lens && lensTl) return;
+      const prev = KEY[lens]; lens = k; showRead();
+      if (lensTl) lensTl.kill();
+      if (k !== 1) isoPro(-1);
+      const d = anim ? 1 : 0;
+      lensTl = G.timeline({ onUpdate: need });
+      KEY.forEach((key) => { if (key && key !== KEY[k] && st[key] > 0) lensTl.to(st, { [key]: 0, duration: (key === prev ? 0.35 : 0.2) * d, ease: 'power2.in' }, 0); });
+      if (KEY[k]) lensTl.to(st, { [KEY[k]]: 1, duration: (k === 3 ? 1.1 : 0.7) * d, ease: k === 3 ? 'power3.out' : 'power2.out' }, prev ? 0.3 * d : 0);
+      need();
+    };
+    // uma profissional por vez: as outras descem e fica o contorno da coluna
+    let isoNow = -1;
+    const isoPro = (i) => {
+      isoNow = i;
+      proB.forEach((b, k) => b.classList.toggle('is-on', k === i));
+      sec.classList.toggle('gm-iso', i >= 0);
+      G.to(st.w, { 0: i < 0 || i === 0 ? 1 : 0, 1: i < 0 || i === 1 ? 1 : 0, 2: i < 0 || i === 2 ? 1 : 0, duration: anim ? 0.55 : 0, ease: 'power3.inOut', overwrite: 'auto', onUpdate: need });
+      if (hov) tagText(hov);
+    };
+    // trocar o mês, como virar a página: as colunas descem, os quadrados trocam e o novo mês sobe dia a dia
+    let monTl = null;
+    const goMonth = (m) => {
+      if (m === mon && !monTl) return;
+      const from = sets[mon]; const to = sets[m]; mon = m;
+      if (monTl) monTl.kill();
+      setHov(null);
+      showRead();
+      if (!anim) {
+        from.a = 0; from.cells.forEach((c) => { c.a = 0; c.h = 0; });
+        to.a = 1; to.cells.forEach((c) => { c.a = 1; c.h = c.open ? c.n : 0; });
+        need(); return;
+      }
+      monTl = G.timeline({ onUpdate: need, onComplete: () => { monTl = null; } });
+      monTl.to(from.cells, { h: 0, duration: 0.32, ease: 'power2.in', stagger: { each: 0.008, from: 'end' } }, 0)
+        .to(from, { a: 0, duration: 0.35, ease: 'power1.in' }, 0.3)
+        .set(to.cells, { a: 0, h: 0 }, 0.3)
+        .set(to, { a: 1 }, 0.3)
+        .to(to.cells, { a: 1, duration: 0.35, ease: 'power2.out', stagger: 0.012 }, 0.34)
+        .to(to.cells.filter((c) => c.open), { h: (i, c) => c.n, duration: 0.6, ease: 'back.out(1.5)', stagger: 0.035 }, 0.6);
+    };
+
+    // o mouse no mês: o balão do dia, a luz no chão e um pouco de profundidade; arrastar gira o mês
+    const par = { x: 0, y: 0 };
+    const qx = canHover && anim ? G.quickTo(st, 'px', { duration: 1, ease: 'power3.out', onUpdate: need }) : null;
+    const qy = canHover && anim ? G.quickTo(st, 'py', { duration: 1, ease: 'power3.out', onUpdate: need }) : null;
+    let drag = null;
+    const floorAt = (x, y) => {
+      // a volta do plano do chão: da tela para (u, v)
+      const a = cth * S; const b = sth * S * ctt; const c = -sth * S; const d = cth * S * ctt;
+      const det = a * d - b * c; const dx = x - OX; const dy = y - OY;
+      return { u: (d * dx - c * dy) / det + 3.5, v: (-b * dx + a * dy) / det + 2.5 };
+    };
+    view.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !anim) return;
+      drag = { x: e.clientX, y: e.clientY, d0: st.drag, moved: false, id: e.pointerId, type: e.pointerType };
+    });
+    addEventListener('pointermove', (e) => {
+      if (drag && e.pointerId === drag.id) {
+        const dx = e.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; view.classList.add('is-drag'); try { view.setPointerCapture(e.pointerId); } catch (er) { /* sem captura */ } setHov(null); hold(); }
+        if (drag.moved) { st.drag = clamp(drag.d0 + dx * 0.3 * R, -22 * R, 20 * R); need(); }
+      }
+    });
+    const endDrag = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const was = drag; drag = null; view.classList.remove('is-drag');
+      if (was.type !== 'mouse') { hold(); release(9); }
+      if (!was.moved && was.type !== 'mouse') {
+        const r = view.getBoundingClientRect(); const c = pick(e.clientX - r.left, e.clientY - r.top);
+        setHov(c);
+      }
+    };
+    addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+    view.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || drag && drag.moved) return;
+      const r = view.getBoundingClientRect(); const x = e.clientX - r.left; const y = e.clientY - r.top;
+      if (qx) { qx(clamp((x / r.width) * 2 - 1, -1, 1)); qy(clamp((y / r.height) * 2 - 1, -1, 1)); }
+      cur = floorAt(x, y); if (st.spot < 1 && anim) G.to(st, { spot: 1, duration: 0.4, overwrite: 'auto', onUpdate: need }); need();
+      setHov(pick(x, y));
+    });
+    view.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      setHov(null);
+      if (qx) { qx(0); qy(0); }
+      if (anim) G.to(st, { spot: 0, duration: 0.6, overwrite: 'auto', onUpdate: need });
+    });
+
+    // o passeio sozinho: cada jeito de ver por vez, e a troca de novembro para dezembro
+    let cyc = null; let held = false; let stopped = false; let ready = false; let idle = null;
+    const STEPS = [
+      (t) => { t.add(() => goLens(1), 0).add(() => isoPro(0), 1.8).add(() => isoPro(1), 2.8).add(() => isoPro(2), 3.8).add(() => isoPro(-1), 4.8); return 6.6; },
+      (t) => { t.add(() => goLens(2), 0); return 4.8; },
+      (t) => { t.add(() => goLens(3), 0); return 5.4; },
+      (t) => { t.add(() => goLens(0), 0).add(() => goMonth(0), 1.2).add(() => goMonth(1), 4.4); return 7.4; },
+    ];
+    const stepOf = (k) => (k + 3) % 4;
+    const run = (i) => {
+      if (cyc) cyc.kill();
+      cyc = G.timeline({ paused: !live || held });
+      const dur = STEPS[i](cyc);
+      cyc.add(() => run((i + 1) % 4), dur);
+    };
+    function hold() { held = true; if (cyc) cyc.pause(); if (idle) { idle.kill(); idle = null; } }
+    const release = (wait) => {
+      held = false; if (stopped || !ready) return;
+      if (idle) idle.kill();
+      idle = G.delayedCall(wait, () => { idle = null; if (!held && live) run(stepOf(lens) + 1 > 3 ? 0 : stepOf(lens) + 1); });
+    };
+    const stage = $('.gm-stage', sec);
+    stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(); });
+    stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') release(1.6); });
+    stage.addEventListener('focusin', hold);
+    stage.addEventListener('focusout', (e) => { if (!stage.contains(e.relatedTarget)) release(3); });
+
+    // os botões: jeito de ver, mês e profissional
+    lensB.forEach((b, k) => {
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && ready) goLens(k); });
+      b.addEventListener('click', () => { if (!ready && anim) return; goLens(k); if (!canHover) { hold(); release(9); } });
+    });
+    monB.forEach((b, m) => b.addEventListener('click', () => { if (!ready && anim) return; goMonth(m); if (!canHover) { hold(); release(9); } }));
+    proB.forEach((b, i) => {
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && lens === 1) isoPro(i); });
+      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && lens === 1) isoPro(-1); });
+      b.addEventListener('click', () => { if (lens === 1) isoPro(isoNow === i ? -1 : i); if (!canHover) { hold(); release(9); } });
+    });
+
+    // sem movimento: o mês de dezembro já de pé, e os botões trocam na hora
+    if (!anim) {
+      ready = true; st.floor = 1; st.lab = 1;
+      sets[1].a = 1; sets[1].cells.forEach((c) => { c.a = 1; c.h = c.open ? c.n : 0; });
+      showRead(true);
+      live = true; need();
       return;
     }
 
-    // os nomes: o mouse segura a camada; toque, Enter e espaço levam para ela
-    names.forEach((n, k) => {
-      n.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || !ready) return; held = true; if (wait) { wait.kill(); wait = null; } if (cur !== k) play(k); });
-      n.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse' || !ready) return; held = false; if (tl && tl.progress() === 1) wait = G.delayedCall(HOLD, next); });
-      n.addEventListener('click', (e) => { if (!ready || e.pointerType === 'mouse') return; play(k); });
-      n.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && ready) { e.preventDefault(); play(k); } });
-    });
-    // as camadas da pilha: o mouse puxa um pouco para fora, o clique traz para a frente
-    L.forEach((o, k) => {
-      o.el.addEventListener('pointerenter', (e) => {
-        if (e.pointerType !== 'mouse' || !ready || k === front || G.isTweening(o.el)) return;
-        names[k].classList.add('is-peek'); G.to(o.el, { x: 28, duration: 0.45, ease: 'power3.out' }); touch(0.5);
-      });
-      o.el.addEventListener('pointerleave', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        names[k].classList.remove('is-peek');
-        if (ready && k !== front && !G.isTweening(o.el)) { G.to(o.el, { x: 0, duration: 0.5, ease: 'power3.out' }); touch(0.6); }
-      });
-      o.el.addEventListener('click', () => { if (ready && k !== front) { names[k].classList.remove('is-peek'); play(k); } });
-    });
+    // a chegada: o chão acende, os quadrados de novembro deitam um a um, as colunas sobem dia a dia; depois a página
+    // vira para dezembro e o passeio começa
+    mon = 0; showRead(true);
+    $$('[data-n]', sec).forEach((b) => { b.textContent = '0'; });
+    whenSeen(view, () => {
+      const nov = sets[0];
+      const t = G.timeline({ onUpdate: need, onComplete: () => { ready = true; if (!held) run(0); else release(2); } });
+      t.to(st, { floor: 1, duration: 1.1, ease: 'power1.out' }, 0)
+        .set(nov, { a: 1 }, 0.15)
+        .fromTo(nov.cells, { a: 0 }, { a: 1, duration: 0.4, ease: 'power2.out', stagger: 0.022 }, 0.2)
+        .to(st, { lab: 1, duration: 0.8 }, 0.7)
+        .to(nov.cells.filter((c) => c.open), { h: (i, c) => c.n, duration: 0.6, ease: 'back.out(1.5)', stagger: 0.05 }, 1)
+        .add(() => showRead(), 1)
+        .add(() => goMonth(1), 3.4)
+        .to({}, { duration: 2.2 }, 3.4);
+    }, '0px 0px -15% 0px');
 
-    // o mouse no palco desloca as camadas conforme a profundidade
-    L.forEach((o, l) => o.el.style.setProperty('--dp', (0.5 + (N - 1 - l) * 0.35).toFixed(2)));
-    if (canHover) {
-      const P = { x: 0, y: 0 };
-      const put = () => { world.style.setProperty('--px', P.x.toFixed(3)); world.style.setProperty('--py', P.y.toFixed(3)); touch(0.05); };
-      const qx = G.quickTo(P, 'x', { duration: 1, ease: 'power3.out', onUpdate: put });
-      const qy = G.quickTo(P, 'y', { duration: 1, ease: 'power3.out', onUpdate: put });
-      stage.addEventListener('pointermove', (e) => {
-        if (!wide.matches) return;
-        const r = deck.getBoundingClientRect();
-        qx(clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1));
-        qy(clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2), -1, 1));
-      });
-      stage.addEventListener('pointerleave', () => { qx(0); qy(0); });
-    }
-
-    // antes de chegar: as cinco camadas juntas e de frente, como uma tela só
-    const FLAT = { x: 0, y: 0, rx: 0, rz: 0, sc: 0.92 };
-    L.forEach((o, l) => { o.el.style.zIndex = zOf(l); SC[l].end(); setL(l, FLAT, { opacity: 0 }); });
-    G.set(floor, { opacity: 0 }); G.set(names, { opacity: 0, x: -18 }); G.set(svg, { opacity: 0 });
-    whenSeen(deck, () => {
-      const t = G.timeline({ onComplete: () => { ready = true; play(0); } });
-      t.to(L.map((o) => o.el), { opacity: 1, scale: 1, duration: 0.8, ease: 'power2.out' }, 0);
-      L.forEach((o, l) => toL(t, l, { ...SLOT(l), y: 0 }, 1.1, 'power3.inOut', 0.75));
-      L.forEach((o, l) => toL(t, l, SLOT(l), 0.95, 'back.out(1.6)', 1.8 + l * 0.08));
-      t.to(floor, { opacity: 1, duration: 1.2 }, 1.3)
-        .to(names, { opacity: 1, x: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08 }, 2)
-        .to(svg, { opacity: 1, duration: 0.6 }, 2.4);
-      L.forEach((o, l) => t.add(comet(l, 1), 2.5 + l * 0.12));
-      touch(t.duration());
-    }, '0px 0px -18% 0px');
-
-    // só anda com a seção na tela
+    // só anda e só desenha com a seção na tela
     new IntersectionObserver(([e]) => {
       live = e.isIntersecting;
-      if (live) touch(1);
-      if (!ready) return;
-      if (live) {
-        if (tl) tl.resume();
-        if (flow) flow.resume();
-        if (wait) wait.resume(); else if (tl && tl.progress() === 1 && !held) next();
-      } else {
-        if (tl) tl.pause();
-        if (flow) flow.pause();
-        if (wait) wait.pause();
-      }
-    }, { rootMargin: '40px 0px' }).observe(sec);
+      if (live) { need(); if (cyc && !held) cyc.resume(); } else if (cyc) cyc.pause();
+    }, { rootMargin: '60px 0px' }).observe(sec);
   }
 
   /* =========================================================
@@ -2862,7 +3061,7 @@
 
   /* ---------- início ---------- */
   const safe = (fn) => { try { fn(); } catch (err) { console.error(fn.name, err); } };
-  [initScroll, initQr, initHero, initFilm, initTitles, initReveals, initHub, initGestao, initWorlds, initMarquees, initDuo, initFine, initPlans, initFinal, initFaq, initFoot, initSheets, initSky].forEach(safe);
+  [initScroll, initQr, initHero, initFilm, initTitles, initReveals, initHub, initMes, initWorlds, initMarquees, initDuo, initFine, initPlans, initFinal, initFaq, initFoot, initSheets, initSky].forEach(safe);
   if (ST) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());
     addEventListener('load', () => ST.refresh());
