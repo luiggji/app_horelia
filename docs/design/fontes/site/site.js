@@ -2037,228 +2037,309 @@
     });
   }
 
-  /* ---------- os dois lados: o mesmo agendamento no app da cliente (claro) e no Horélia Negócios (escuro), abertos como
-     um livro e ligados por um fio de luz. Quatro momentos passam sozinhos: em cada um, um toque acontece no app (o
-     anel do toque, o botão que gira e confirma), uma luz corre pelo fio até o Negócios e a agenda responde. O mouse
-     num momento segura aquele; o mouse no palco inclina os dois lados. Tudo para quando a seção sai da tela ---------- */
-  function initLados() {
-    const sec = $('#lados');
+  /* ---------- a gestão em camadas: o painel do Horélia Negócios chega inteiro, deita em 3D e se abre em cinco camadas
+     (resumo do mês com a meta, agenda, clientes, equipe e regras). Os nomes à esquerda se ligam às camadas por feixes de
+     luz. Uma camada por vez desliza para fora da pilha, vem para a frente, faz o seu gesto e depois volta. O mouse num
+     nome ou numa camada segura aquela; o mouse no palco desloca as camadas pela profundidade. Para fora da tela ---------- */
+  function initGestao() {
+    const sec = $('#gestao');
     if (!sec) return;
-    const stage = $('.dl-stage', sec); const floor = $('.dl-floor', sec);
-    const sideA = $('.dl-side-a', sec); const sideB = $('.dl-side-b', sec);
-    const app = $('.dl-app', sec); const biz = $('.dl-biz', sec);
-    const views = $$('.dl-v', sec); const rail = $$('.dl-rail li', sec);
-    const tapEl = $('.dl-tap', sec);
-    const wb = $('.dl-wb', sec); const wt = $('.dl-wt', sec); const wh = $('.dl-wh', sec); const wp = $('.dl-wp', sec);
-    const S = { maria: $('[data-k="maria"]', sec), livia: $('[data-k="livia"]', sec), free: $('.dl-free', sec), toast: $('.dl-toast', sec), review: $('.dl-review', sec) };
+    const stage = $('.gs-stage', sec); const deck = $('.gs-deck', sec); const world = $('.gs-world', sec);
+    const svg = $('.gs-wires', sec); const floor = $('.gs-floor', sec);
+    const names = $$('.gs-names li', sec);
+    const L = [];
+    $$('.gs-l', sec).forEach((el) => { L[+el.dataset.l] = { el, inn: $('.gs-in', el), a: $('.gs-a', el) }; });
+    const N = L.length;
     const wide = matchMedia('(min-width: 901px)');
-    const HOLD = 1.6;
-    let cur = 0; let tl = null; let timer = 0; let held = false; let live = false; let ready = false;
-    const btnOf = (m) => $('[data-btn]', views[m]);
+    const RX = 55; const RZ = -36; const GAP = 64; const HOLD = 2.4;
+    const SLOT = (l) => ({ x: 0, y: (2 - (N - 1 - l)) * GAP, rx: RX, rz: RZ, sc: 1 });
+    const OUT = (l) => { const s = SLOT(l); return { ...s, x: 120, y: s.y - 52 }; };
+    const NEAR = () => (wide.matches ? { x: 34, y: -6, rx: 24, rz: -12, sc: 0.95 } : { x: 0, y: 10, rx: 24, rz: -12, sc: 1.18 });
+    const FRONT = () => (wide.matches ? { x: 40, y: -40, rx: 8, rz: -3, sc: 1.08 } : { x: 0, y: -16, rx: 6, rz: -2, sc: 1.32 });
+    const zOf = (l) => N - l;
+    let cur = -1; let front = -1; let tl = null; let wait = null; let flow = null;
+    let held = false; let live = false; let ready = false;
 
-    // o estado dos dois lados no começo ou no fim de um momento, sem animação
-    const paint = (m, end) => {
-      sec.classList.add('is-snap');
-      views.forEach((v, k) => {
-        const done = k < m || (k === m && end);
-        $$('[data-pick], [data-pick2], .dl-stars svg', v).forEach((p) => p.classList.toggle('is-sel', done));
-        const b = $('[data-btn]', v); b.classList.remove('is-load'); b.classList.toggle('is-done', done);
-      });
-      const mariaIn = (m === 0 && end) || m === 1 || (m === 2 && !end);
-      S.maria.classList.toggle('is-in', mariaIn);
-      S.maria.classList.toggle('is-calm', mariaIn && !(m === 0 && end));
-      S.maria.classList.toggle('is-ok', (m === 1 && end) || (m === 2 && !end));
-      S.livia.classList.toggle('is-in', (m === 2 && end) || m === 3);
-      S.livia.classList.toggle('is-calm', m === 3);
-      S.free.classList.remove('is-in');
-      S.toast.classList.toggle('is-in', m === 2 && end);
-      S.review.classList.toggle('is-in', m === 3 && end);
-      [S.maria, S.livia].forEach((el) => el.classList.remove('is-flash'));
-      void sec.offsetWidth;
-      sec.classList.remove('is-snap');
-      views.forEach((v, k) => v.classList.toggle('is-on', k === m));
+    const setL = (l, s, o) => { G.set(L[l].el, { x: s.x, y: s.y, rotationX: s.rx, scale: s.sc, ...(o || {}) }); G.set(L[l].inn, { rotation: s.rz }); };
+    const toL = (t, l, s, dur, ease, at, o) => t
+      .to(L[l].el, { x: s.x, y: s.y, rotationX: s.rx, scale: s.sc, duration: dur, ease, ...(o || {}) }, at)
+      .to(L[l].inn, { rotation: s.rz, duration: dur, ease }, at);
+
+    // o palco cabe na largura: no celular o mundo encolhe inteiro
+    const fit = () => {
+      const k = Math.min(wide.matches ? 1.16 : 1, deck.clientWidth / 640);
+      world.style.setProperty('--k', k.toFixed(3));
+      deck.style.height = `${Math.round(600 * k)}px`;
     };
+    fit();
 
-    /* ----- o fio: uma curva do botão tocado no app até o que muda no Negócios; a luz corre por ela ----- */
-    const W = { L: 0, x1: 0, y1: 0, from: null, to: null };
-    const wireTo = (fromEl, toEl) => {
-      W.from = fromEl; W.to = toEl;
-      const sr = stage.getBoundingClientRect(); const a = app.getBoundingClientRect(); const b = biz.getBoundingClientRect();
-      const f = fromEl.getBoundingClientRect(); const g = toEl.getBoundingClientRect();
-      let d;
-      if (wide.matches) {
-        const x0 = a.right - 12 - sr.left; const y0 = f.top + f.height / 2 - sr.top;
-        const x1 = b.left + 12 - sr.left; const y1 = g.top + g.height / 2 - sr.top;
-        const k = (x1 - x0) * 0.55;
-        d = `M${x0.toFixed(1)},${y0.toFixed(1)} C${(x0 + k).toFixed(1)},${y0.toFixed(1)} ${(x1 - k).toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
-        W.x1 = x1; W.y1 = y1;
+    // os fios: do ponto de cada nome até a borda da sua camada, com um cometa que corre por cima
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (cls, norm) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', cls); if (norm) p.setAttribute('pathLength', '1'); svg.appendChild(p); return p; };
+    const W = L.map(() => ({ b: mk('gs-wb'), t: mk('gs-wt', 1), h: mk('gs-wh', 1) }));
+    const dots = names.map((n) => { const i = document.createElement('i'); i.className = 'gs-dot'; i.setAttribute('aria-hidden', 'true'); n.appendChild(i); return i; });
+    const TAIL = 0.26; const HEAD = 0.05;
+    const cometAt = (w, p) => { w.t.style.strokeDashoffset = TAIL - p; w.h.style.strokeDashoffset = HEAD - p; };
+    W.forEach((w) => { w.t.style.strokeDasharray = `${TAIL} 3`; w.h.style.strokeDasharray = `${HEAD} 3`; cometAt(w, -1); });
+    const comet = (l, dur) => {
+      const o = { p: -0.02 };
+      return G.to(o, { p: 1 + TAIL + 0.05, duration: dur, ease: 'power1.inOut', onUpdate: () => cometAt(W[l], o.p), onComplete: () => cometAt(W[l], -1) });
+    };
+    const wire = () => {
+      if (!wide.matches) return;
+      const r = stage.getBoundingClientRect();
+      W.forEach((w, l) => {
+        const d = dots[l].getBoundingClientRect(); const a = L[l].a.getBoundingClientRect();
+        const x0 = d.left + d.width / 2 - r.left; const y0 = d.top + d.height / 2 - r.top;
+        const x1 = a.left - r.left; const y1 = a.top - r.top;
+        const mx = x0 + (x1 - x0) * 0.5;
+        const path = `M${x0.toFixed(1)} ${y0.toFixed(1)}C${mx.toFixed(1)} ${y0.toFixed(1)} ${mx.toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+        w.b.setAttribute('d', path); w.t.setAttribute('d', path); w.h.setAttribute('d', path);
+      });
+    };
+    // os fios só são refeitos enquanto alguma coisa se mexe
+    let dirtyTo = 0;
+    const touch = (s) => { dirtyTo = Math.max(dirtyTo, performance.now() + s * 1000 + 120); };
+    G.ticker.add(() => { if ((live || !anim) && performance.now() < dirtyTo) wire(); });
+    addEventListener('resize', () => { fit(); touch(0.3); if (front >= 0 && !G.isTweening(L[front].el)) setL(front, FRONT()); });
+
+    // os gestos de cada camada: start (o começo, sem animação), play (a animação) e end (o fim, sem animação)
+    const fmt = (v) => `${v.toFixed(1).replace('.', ',')}%`;
+    const S0 = (() => {
+      const card = $('.gs-sum', sec);
+      const mo = $$('[data-mo]', card); const nums = $$('[data-n]', card); const pct = $('[data-p]', card);
+      const g = $('[data-g]', card); const gt = $('[data-gt]', card); const bar = $('.gs-bar i', card); const delta = $('.gs-delta', card);
+      const val = (b, m) => +b.dataset.n.split(',')[m];
+      const rA = mulberry(7); const rB = mulberry(19); const H = [[], []];
+      for (let i = 0; i < 22; i += 1) { H[0].push(0.28 + rA() * 0.6); H[1].push(0.36 + rB() * 0.64); }
+      const days = $('.gs-days', card);
+      const bars = H[1].map(() => { const i = document.createElement('i'); days.appendChild(i); return i; });
+      const show = (m) => {
+        G.set(mo[m], { yPercent: 0, opacity: 1 }); G.set(mo[1 - m], { yPercent: m ? -100 : 100, opacity: 0 });
+        nums.forEach((b) => { b.textContent = val(b, m); });
+        pct.textContent = fmt(+pct.dataset.p.split(',')[m]);
+        g.textContent = val(nums[0], m); gt.textContent = m ? '200' : '180';
+        bars.forEach((b, i) => { b.style.setProperty('--v', H[m][i]); G.set(b, { scaleY: 1 }); });
+        G.set(bar, { scaleX: m ? 186 / 200 : 164 / 180 });
+        G.set(delta, { opacity: m ? 1 : 0, y: 0 });
+      };
+      const play = () => {
+        const D = bars.length * 0.1 + 0.4;
+        const o = { k: 0 }; const z = { k: 1 };
+        return G.timeline()
+          .to(mo[0], { yPercent: -100, opacity: 0, duration: 0.5, ease: 'power3.inOut' }, 0.3)
+          .to(mo[1], { yPercent: 0, opacity: 1, duration: 0.5, ease: 'power3.inOut' }, 0.3)
+          .to(bars, { scaleY: 0, duration: 0.3, ease: 'power2.in', stagger: { each: 0.012, from: 'end' } }, 0.35)
+          .to(bar, { scaleX: 0, duration: 0.4, ease: 'power2.inOut' }, 0.35)
+          .to(z, {
+            k: 0, duration: 0.4, ease: 'power2.in',
+            onUpdate: () => { nums.forEach((n) => { n.textContent = Math.round(z.k * val(n, 0)); }); g.textContent = nums[0].textContent; pct.textContent = fmt(z.k * 3.8); },
+          }, 0.35)
+          .add(() => { bars.forEach((b, i) => b.style.setProperty('--v', H[1][i])); gt.textContent = '200'; }, 0.74)
+          .to(bars, { scaleY: 1, duration: 0.45, ease: 'back.out(2)', stagger: 0.1 }, 0.8)
+          .to(o, {
+            k: 1, duration: D, ease: 'power1.inOut',
+            onUpdate: () => { nums.forEach((b) => { b.textContent = Math.round(o.k * val(b, 1)); }); g.textContent = nums[0].textContent; pct.textContent = fmt(o.k * 2.3); },
+          }, 0.8)
+          .to(bar, { scaleX: 186 / 200, duration: D, ease: 'power1.inOut' }, 0.8)
+          .fromTo(delta, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.8 + D);
+      };
+      return { start: () => show(0), play, end: () => show(1) };
+    })();
+    const S1 = (() => {
+      const b = $('[data-k="new"]', sec);
+      return {
+        start: () => { b.classList.remove('is-calm', 'is-ok'); G.set(b, { opacity: 0, y: -16, scale: 0.86 }); },
+        play: () => G.timeline()
+          .to(b, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: 'back.out(1.8)' }, 0.2)
+          .add(() => b.classList.add('is-calm'), 1.9)
+          .add(() => b.classList.add('is-ok'), 2.6)
+          .to({}, { duration: 0.6 }, 2.6),
+        end: () => { b.classList.add('is-calm', 'is-ok'); G.set(b, { opacity: 1, y: 0, scale: 1 }); },
+      };
+    })();
+    const S2 = (() => {
+      const card = $('.gs-cli', sec);
+      const ty = $('[data-type]', card); const caret = $('.gs-caret', card);
+      const rows = $$('.gs-cli-list p', card); const maria = $('[data-k="maria"]', card);
+      const parts = $$('.gs-ficha > *', card);
+      return {
+        start: () => { ty.textContent = ''; caret.classList.add('is-on'); maria.classList.remove('is-sel'); G.set(rows, { opacity: 0, y: 6 }); G.set(parts, { opacity: 0, y: 8 }); },
+        play: () => {
+          const t = G.timeline();
+          'mar'.split('').forEach((c, i) => t.add(() => { ty.textContent = 'mar'.slice(0, i + 1); }, 0.3 + i * 0.2));
+          return t.to(rows, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.08 }, 1)
+            .add(() => { maria.classList.add('is-sel'); caret.classList.remove('is-on'); }, 1.6)
+            .to(parts, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', stagger: 0.12 }, 1.85);
+        },
+        end: () => { ty.textContent = 'mar'; caret.classList.remove('is-on'); maria.classList.add('is-sel'); G.set(rows, { opacity: 1, y: 0 }); G.set(parts, { opacity: 1, y: 0 }); },
+      };
+    })();
+    const S3 = (() => {
+      const li = $('.gs-team [data-k="carla"]', sec); const sw = $('.gs-sw', li); const c = $('[data-c]', sec);
+      return {
+        start: () => { li.classList.remove('is-act'); sw.classList.remove('is-on'); c.textContent = '2'; G.set(li, { clearProps: 'backgroundColor' }); G.set(c, { yPercent: 0, opacity: 1 }); },
+        play: () => G.timeline()
+          .to(li, { backgroundColor: 'rgba(182, 59, 100, .24)', duration: 0.4 }, 0.5)
+          .add(() => { sw.classList.add('is-on'); li.classList.add('is-act'); }, 0.75)
+          .to(c, { yPercent: -70, opacity: 0, duration: 0.2, ease: 'power2.in' }, 1.05)
+          .add(() => { c.textContent = '3'; }, 1.25)
+          .fromTo(c, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.4, ease: 'back.out(2)' }, 1.25)
+          .to(li, { backgroundColor: 'rgba(255, 244, 247, .04)', duration: 0.8 }, 2.3),
+        end: () => { li.classList.add('is-act'); sw.classList.add('is-on'); c.textContent = '3'; G.set(li, { clearProps: 'backgroundColor' }); G.set(c, { yPercent: 0, opacity: 1 }); },
+      };
+    })();
+    const S4 = (() => {
+      const card = $('.gs-rules', sec); const seg = $('.gs-seg', card); const opts = $$('.gs-seg i:not(.gs-seg-hl)', card);
+      const says = $$('[data-say]', card); const nw = $('[data-new]', card);
+      const pick = (k) => { seg.style.setProperty('--s', k); opts.forEach((o, i) => o.classList.toggle('is-sel', i === k)); };
+      return {
+        start: () => { pick(0); G.set(says[0], { opacity: 1 }); G.set(says[1], { opacity: 0 }); G.set(nw, { opacity: 0, scale: 0.5 }); },
+        play: () => G.timeline()
+          .add(() => pick(1), 0.6)
+          .to(says[0], { opacity: 0, duration: 0.3 }, 0.85)
+          .to(says[1], { opacity: 1, duration: 0.45 }, 1)
+          .to(nw, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2.2)' }, 2)
+          .to({}, { duration: 0.6 }, 2.4),
+        end: () => { pick(1); G.set(says[0], { opacity: 0 }); G.set(says[1], { opacity: 1 }); G.set(nw, { opacity: 1, scale: 1 }); },
+      };
+    })();
+    const SC = [S0, S1, S2, S3, S4];
+
+    const mark = (l) => {
+      names.forEach((n, k) => n.classList.toggle('is-on', k === l));
+      W.forEach((w, k) => w.b.classList.toggle('is-on', k === l));
+      L.forEach((o, k) => o.el.classList.toggle('is-dim', k !== l));
+    };
+    const startFlow = (l) => {
+      if (flow) flow.kill();
+      const o = { p: -0.02 };
+      flow = G.to(o, { p: 1 + TAIL + 0.05, duration: 1.6, ease: 'none', repeat: -1, repeatDelay: 1.2, onUpdate: () => cometAt(W[l], o.p) });
+      if (!live) flow.pause();
+    };
+    const next = () => { if (held || !live || !ready) return; play((cur + 1) % N); };
+
+    // uma camada vem para a frente: a anterior some e volta para a pilha, a luz corre pelo fio, a escolhida
+    // desliza para fora da pilha, reaparece de frente e faz o seu gesto
+    function play(l) {
+      if (tl) tl.kill();
+      if (wait) { wait.kill(); wait = null; }
+      if (flow) { flow.kill(); flow = null; }
+      W.forEach((w) => cometAt(w, -1));
+      L.forEach((o) => { G.killTweensOf(o.el); G.killTweensOf(o.inn); });
+      const prev = front; cur = l; front = l;
+      mark(l);
+      tl = G.timeline({ paused: !live, onComplete: () => { if (!held) wait = G.delayedCall(HOLD, next); } });
+      L.forEach((o, k) => {
+        if (k === l) return;
+        if (k === prev) {
+          tl.to(o.el, { opacity: 0, duration: 0.28, ease: 'power2.in' }, 0)
+            .add(() => { o.el.style.zIndex = zOf(k); setL(k, OUT(k), { opacity: 0 }); }, 0.3);
+          toL(tl, k, SLOT(k), 0.75, 'power3.out', 0.32, { opacity: 1 });
+        } else {
+          tl.add(() => { o.el.style.zIndex = zOf(k); }, 0);
+          toL(tl, k, SLOT(k), 0.6, 'power3.out', 0, { opacity: 1 });
+        }
+      });
+      tl.add(comet(l, 0.9), 0.12);
+      let at = 0.25;
+      if (prev !== l) {
+        toL(tl, l, OUT(l), 0.45, 'power2.in', 0.36, { opacity: 0 });
+        tl.add(() => { L[l].el.style.zIndex = 20; SC[l].start(); setL(l, NEAR(), { opacity: 0 }); }, 0.82);
+        toL(tl, l, FRONT(), 0.8, 'power3.out', 0.84, { opacity: 1 });
+        at = 1.45;
       } else {
-        const x0 = f.left + f.width / 2 - sr.left; const y0 = a.bottom - 12 - sr.top;
-        const x1 = g.left + g.width / 2 - sr.left; const y1 = b.top + 12 - sr.top;
-        const k = (y1 - y0) * 0.55;
-        d = `M${x0.toFixed(1)},${y0.toFixed(1)} C${x0.toFixed(1)},${(y0 + k).toFixed(1)} ${x1.toFixed(1)},${(y1 - k).toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
-        W.x1 = x1; W.y1 = y1;
+        tl.add(() => SC[l].start(), 0);
       }
-      [wb, wt, wh].forEach((p) => p.setAttribute('d', d));
-      W.L = wt.getTotalLength() || 1;
-      wt.style.strokeDasharray = `${W.L * 0.3} ${W.L * 3}`; wh.style.strokeDasharray = `${W.L * 0.05} ${W.L * 3}`;
-      drawComet();
-    };
-    const P = { f: 0 };
-    const drawComet = () => {
-      const f = P.f * W.L * 1.3;
-      wt.style.strokeDashoffset = String(W.L * 0.3 - f); wh.style.strokeDashoffset = String(W.L * 0.05 - f);
-      const on = P.f > 0 && P.f < 1 ? 1 : 0;
-      wt.style.opacity = String(on * 0.95); wh.style.opacity = String(on);
-    };
-    const beam = (t, at) => {
-      t.fromTo(P, { f: 0 }, { f: 1, duration: 0.85, ease: 'power2.inOut', immediateRender: false, onUpdate: drawComet, onComplete: () => { P.f = 0; drawComet(); } }, at)
-        .call(() => { wp.setAttribute('cx', W.x1.toFixed(1)); wp.setAttribute('cy', W.y1.toFixed(1)); }, null, at + 0.7)
-        .fromTo(wp, { attr: { r: 3 }, opacity: 1 }, { attr: { r: 18 }, opacity: 0, duration: 0.7, ease: 'power2.out', immediateRender: false }, at + 0.7);
-    };
-
-    // o toque no app: um anel abre onde o dedo encosta e a peça afunda um pouco
-    const offIn = (el) => {
-      let x = el.offsetWidth / 2; let y = el.offsetHeight / 2; let n = el;
-      while (n && n !== app) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
-      return [x, y];
-    };
-    const tap = (t, el, at, press = true) => {
-      t.call(() => { const [x, y] = offIn(el); G.set(tapEl, { x, y }); }, null, at)
-        .fromTo(tapEl, { scale: 0.3, opacity: 0.95 }, { scale: 1.5, opacity: 0, duration: 0.65, ease: 'power2.out', immediateRender: false }, at);
-      if (press) t.fromTo(el, { scale: 1 }, { scale: 0.93, duration: 0.11, yoyo: true, repeat: 1, ease: 'power1.inOut', immediateRender: false, clearProps: 'transform' }, at);
-    };
-    const press = (t, b, at) => {
-      tap(t, b, at);
-      t.call(() => b.classList.add('is-load'), null, at + 0.08)
-        .call(() => { b.classList.remove('is-load'); b.classList.add('is-done'); }, null, at + 0.62);
-    };
-    const flash = (el) => { el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash'); };
-
-    // os quatro momentos
-    const SCENES = [
-      (t) => { // marcar: ela escolhe as 15:00 e agenda; o horário aparece na coluna da Ana Paula
-        const v = views[0]; const pick = $('[data-pick]', v); const b = btnOf(0);
-        t.call(() => wireTo(b, S.maria), null, 0);
-        tap(t, pick, 0.7); t.call(() => pick.classList.add('is-sel'), null, 0.76);
-        press(t, b, 1.35);
-        beam(t, 2.0);
-        t.call(() => S.maria.classList.add('is-in'), null, 2.75)
-          .call(() => S.maria.classList.add('is-calm'), null, 4.1);
-      },
-      (t) => { // confirmar: o lembrete chega, ela confirma; o relógio de areia vira o sinal de confirmada
-        const v = views[1]; const b = btnOf(1);
-        t.call(() => wireTo(b, S.maria), null, 0)
-          .fromTo($('.dl-nt', v), { y: -36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'back.out(1.6)', immediateRender: false, clearProps: 'transform,opacity' }, 0.3);
-        press(t, b, 1.5);
-        beam(t, 2.15);
-        t.call(() => { S.maria.classList.add('is-ok'); flash(S.maria); }, null, 2.9);
-      },
-      (t) => { // remarcar: ela troca para sábado às 10:00; a vaga das 15:00 fica livre e a lista de espera ocupa
-        const v = views[2]; const day = $('.dl-days [data-pick]', v); const slot = $('[data-pick2]', v); const b = btnOf(2);
-        t.call(() => wireTo(b, S.maria), null, 0);
-        tap(t, day, 0.65); t.call(() => day.classList.add('is-sel'), null, 0.7);
-        tap(t, slot, 1.2); t.call(() => slot.classList.add('is-sel'), null, 1.25);
-        press(t, b, 1.75);
-        beam(t, 2.4);
-        t.call(() => { S.maria.classList.remove('is-in'); S.free.classList.add('is-in'); S.toast.classList.add('is-in'); }, null, 3.15)
-          .call(() => { S.free.classList.remove('is-in'); S.livia.classList.add('is-in'); }, null, 4.35)
-          .call(() => S.livia.classList.add('is-calm'), null, 5.4);
-      },
-      (t) => { // avaliar: cinco estrelas e dois elogios; a avaliação chega para o salão responder
-        const v = views[3]; const stars = $$('.dl-stars svg', v); const chips = $$('.dl-chips [data-pick]', v); const b = btnOf(3);
-        t.call(() => wireTo(b, S.review), null, 0);
-        tap(t, stars[4], 0.6, false);
-        stars.forEach((s, i) => t.call(() => s.classList.add('is-sel'), null, 0.65 + i * 0.11));
-        chips.forEach((c, i) => { tap(t, c, 1.5 + i * 0.45); t.call(() => c.classList.add('is-sel'), null, 1.55 + i * 0.45); });
-        press(t, b, 2.55);
-        beam(t, 3.2);
-        t.call(() => S.review.classList.add('is-in'), null, 3.95);
-      },
-    ];
-
-    const setRail = (m) => rail.forEach((li, k) => {
-      li.classList.remove('is-on', 'is-held');
-      if (k !== m) return;
-      void li.offsetWidth;
-      li.classList.add(held ? 'is-held' : 'is-on');
-    });
-    const next = () => { clearTimeout(timer); if (!held && live && ready) timer = setTimeout(() => play((cur + 1) % SCENES.length), HOLD * 1000); };
-    const play = (m) => {
-      if (tl) tl.kill(); clearTimeout(timer);
-      cur = m;
-      paint(m, false);
-      tl = G.timeline({ paused: !live, onComplete: next });
-      SCENES[m](tl);
-      rail[m].style.setProperty('--dur', `${(tl.duration() + HOLD).toFixed(2)}s`);
-      setRail(m);
-    };
-
-    // o momento escolhido: o mouse segura; o toque ou a tecla mostram e seguem
-    rail.forEach((li, k) => {
-      const go = () => { if (!anim) { cur = k; paint(k, true); setRail(k); return; } play(k); };
-      li.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || !ready) return; held = true; if (k !== cur) go(); else setRail(k); });
-      li.addEventListener('pointerleave', (e) => {
-        if (e.pointerType !== 'mouse' || !ready) return;
-        held = false;
-        rail[cur].style.setProperty('--dur', `${HOLD + (tl ? Math.max(0, tl.duration() - tl.time()) : 0)}s`);
-        setRail(cur);
-        if (!tl || tl.progress() === 1) next();
-      });
-      li.addEventListener('click', (e) => { if (e.pointerType === 'mouse' || !ready) return; go(); });
-      li.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && ready) { e.preventDefault(); go(); } });
-    });
-
-    // os lados abertos como um livro; no celular ficam retos, um embaixo do outro
-    const book = () => {
-      const w = wide.matches;
-      G.set(app, { rotationY: w ? 7 : 0, rotationX: 0, transformPerspective: 1400 });
-      G.set(biz, { rotationY: w ? -7 : 0, rotationX: 0, transformPerspective: 1400 });
-      if (W.from) wireTo(W.from, W.to);
-    };
-    book();
-    wide.addEventListener('change', book);
-    addEventListener('resize', () => { if (W.from) wireTo(W.from, W.to); });
+      tl.add(SC[l].play(), at);
+      tl.add(() => startFlow(l), at + 0.4);
+      touch(tl.duration());
+    }
 
     if (!anim) {
-      ready = true; paint(0, true); setRail(0);
-      requestAnimationFrame(() => wireTo(btnOf(0), S.maria));
+      ready = true;
+      L.forEach((o, l) => { o.el.style.zIndex = zOf(l); SC[l].end(); setL(l, SLOT(l)); });
+      const show = (l) => {
+        if (front >= 0) { setL(front, SLOT(front), { opacity: 1 }); L[front].el.style.zIndex = zOf(front); }
+        setL(l, FRONT(), { opacity: 1 }); L[l].el.style.zIndex = 20;
+        front = l; cur = l; mark(l); touch(0.2);
+      };
+      show(0);
+      names.forEach((n, k) => {
+        n.addEventListener('click', () => show(k));
+        n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(k); } });
+      });
+      L.forEach((o, k) => o.el.addEventListener('click', () => { if (k !== front) show(k); }));
       return;
     }
 
-    // o mouse no palco inclina os dois lados e desloca o chão de pontos
+    // os nomes: o mouse segura a camada; toque, Enter e espaço levam para ela
+    names.forEach((n, k) => {
+      n.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || !ready) return; held = true; if (wait) { wait.kill(); wait = null; } if (cur !== k) play(k); });
+      n.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse' || !ready) return; held = false; if (tl && tl.progress() === 1) wait = G.delayedCall(HOLD, next); });
+      n.addEventListener('click', (e) => { if (!ready || e.pointerType === 'mouse') return; play(k); });
+      n.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && ready) { e.preventDefault(); play(k); } });
+    });
+    // as camadas da pilha: o mouse puxa um pouco para fora, o clique traz para a frente
+    L.forEach((o, k) => {
+      o.el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || !ready || k === front || G.isTweening(o.el)) return;
+        names[k].classList.add('is-peek'); G.to(o.el, { x: 28, duration: 0.45, ease: 'power3.out' }); touch(0.5);
+      });
+      o.el.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        names[k].classList.remove('is-peek');
+        if (ready && k !== front && !G.isTweening(o.el)) { G.to(o.el, { x: 0, duration: 0.5, ease: 'power3.out' }); touch(0.6); }
+      });
+      o.el.addEventListener('click', () => { if (ready && k !== front) { names[k].classList.remove('is-peek'); play(k); } });
+    });
+
+    // o mouse no palco desloca as camadas conforme a profundidade
+    L.forEach((o, l) => o.el.style.setProperty('--dp', (0.5 + (N - 1 - l) * 0.35).toFixed(2)));
     if (canHover) {
-      const q = (el, p) => G.quickTo(el, p, { duration: 0.9, ease: 'power3.out' });
-      const ay = q(app, 'rotationY'); const ax = q(app, 'rotationX'); const by = q(biz, 'rotationY'); const bx = q(biz, 'rotationX');
-      const fx = q(floor, 'x');
+      const P = { x: 0, y: 0 };
+      const put = () => { world.style.setProperty('--px', P.x.toFixed(3)); world.style.setProperty('--py', P.y.toFixed(3)); touch(0.05); };
+      const qx = G.quickTo(P, 'x', { duration: 1, ease: 'power3.out', onUpdate: put });
+      const qy = G.quickTo(P, 'y', { duration: 1, ease: 'power3.out', onUpdate: put });
       stage.addEventListener('pointermove', (e) => {
         if (!wide.matches) return;
-        const r = stage.getBoundingClientRect();
-        const nx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1);
-        const ny = clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2), -1, 1);
-        ay(7 + nx * 5); by(-7 + nx * 5); ax(-ny * 4); bx(-ny * 4); fx(-nx * 18);
+        const r = deck.getBoundingClientRect();
+        qx(clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1));
+        qy(clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2), -1, 1));
       });
-      stage.addEventListener('pointerleave', () => { if (!wide.matches) return; ay(7); by(-7); ax(0); bx(0); fx(0); });
+      stage.addEventListener('pointerleave', () => { qx(0); qy(0); });
     }
 
-    // antes de chegar: os dois lados fora do lugar e o fio apagado
-    paint(0, false);
-    G.set(sideA, { x: -80, rotationY: 28, opacity: 0, transformPerspective: 1600 });
-    G.set(sideB, { x: 80, rotationY: -28, opacity: 0, transformPerspective: 1600 });
-    G.set(wb, { opacity: 0 });
-    whenSeen(stage, () => {
-      wireTo(btnOf(0), S.maria);
-      G.timeline({ onComplete: () => { ready = true; play(0); } })
-        .to(sideA, { x: 0, rotationY: 0, opacity: 1, duration: 1.2, ease: 'power3.out' }, 0)
-        .to(sideB, { x: 0, rotationY: 0, opacity: 1, duration: 1.2, ease: 'power3.out' }, 0.12)
-        .to(wb, { opacity: 1, duration: 0.6 }, 0.8);
-    }, '0px 0px -20% 0px');
+    // antes de chegar: as cinco camadas juntas e de frente, como uma tela só
+    const FLAT = { x: 0, y: 0, rx: 0, rz: 0, sc: 0.92 };
+    L.forEach((o, l) => { o.el.style.zIndex = zOf(l); SC[l].end(); setL(l, FLAT, { opacity: 0 }); });
+    G.set(floor, { opacity: 0 }); G.set(names, { opacity: 0, x: -18 }); G.set(svg, { opacity: 0 });
+    whenSeen(deck, () => {
+      const t = G.timeline({ onComplete: () => { ready = true; play(0); } });
+      t.to(L.map((o) => o.el), { opacity: 1, scale: 1, duration: 0.8, ease: 'power2.out' }, 0);
+      L.forEach((o, l) => toL(t, l, { ...SLOT(l), y: 0 }, 1.1, 'power3.inOut', 0.75));
+      L.forEach((o, l) => toL(t, l, SLOT(l), 0.95, 'back.out(1.6)', 1.8 + l * 0.08));
+      t.to(floor, { opacity: 1, duration: 1.2 }, 1.3)
+        .to(names, { opacity: 1, x: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08 }, 2)
+        .to(svg, { opacity: 1, duration: 0.6 }, 2.4);
+      L.forEach((o, l) => t.add(comet(l, 1), 2.5 + l * 0.12));
+      touch(t.duration());
+    }, '0px 0px -18% 0px');
 
     // só anda com a seção na tela
     new IntersectionObserver(([e]) => {
       live = e.isIntersecting;
-      if (!ready || !tl) return;
-      if (live) { if (tl.progress() === 1) next(); else tl.resume(); } else { tl.pause(); clearTimeout(timer); }
+      if (live) touch(1);
+      if (!ready) return;
+      if (live) {
+        if (tl) tl.resume();
+        if (flow) flow.resume();
+        if (wait) wait.resume(); else if (tl && tl.progress() === 1 && !held) next();
+      } else {
+        if (tl) tl.pause();
+        if (flow) flow.pause();
+        if (wait) wait.pause();
+      }
     }, { rootMargin: '40px 0px' }).observe(sec);
   }
 
@@ -2781,7 +2862,7 @@
 
   /* ---------- início ---------- */
   const safe = (fn) => { try { fn(); } catch (err) { console.error(fn.name, err); } };
-  [initScroll, initQr, initHero, initFilm, initTitles, initReveals, initHub, initLados, initWorlds, initMarquees, initDuo, initFine, initPlans, initFinal, initFaq, initFoot, initSheets, initSky].forEach(safe);
+  [initScroll, initQr, initHero, initFilm, initTitles, initReveals, initHub, initGestao, initWorlds, initMarquees, initDuo, initFine, initPlans, initFinal, initFaq, initFoot, initSheets, initSky].forEach(safe);
   if (ST) {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());
     addEventListener('load', () => ST.refresh());

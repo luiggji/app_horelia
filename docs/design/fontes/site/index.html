@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/topo/topo-capa.webp" media="(min-width: 901px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/topo/topo-capa-movel.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=524046">
+<link rel="stylesheet" href="site.css?v=616371">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still');</script>
 <script type="application/ld+json">
 {
@@ -490,98 +490,124 @@
     </div>
   </section>
 
-  <!-- ============ OS DOIS LADOS: o mesmo agendamento visto pela cliente (o app, claro) e pelo salão (o Horélia Negócios,
-       escuro), lado a lado como um livro aberto e ligados por um fio de luz. Quatro momentos reais passam sozinhos:
-       marcar, confirmar, remarcar e avaliar (specs 005, 006, 007 e 008); cada um acontece nos dois lados ao mesmo tempo.
-       O mouse num momento segura e mostra aquele. Fecha com as duas portas: baixar o app e testar o Negócios ============ -->
-  <section class="sec dl" id="lados" data-sky="#1E0B16" aria-labelledby="dl-title">
-    <svg hidden><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 5.9L12 16.8l-5.3 2.8 1.1-5.9-4.4-4.2 6-.8z"/></symbol></svg>
+  <!-- ============ A GESTÃO EM CAMADAS: o painel do Horélia Negócios chega inteiro, deita em 3D e se abre em cinco camadas
+       (resumo do mês com a meta, agenda, clientes, equipe e regras). Os nomes à esquerda se ligam às camadas por feixes
+       de luz; uma camada por vez sai da pilha, fica de frente e faz o seu gesto, e volta. O mouse num nome ou numa camada
+       segura aquela. Fatos das specs 005, 008, 009 e 010; a meta do mês é escolha do dono (18/12/2026) e ainda não tem spec ============ -->
+  <section class="sec gs" id="gestao" data-sky="#1E0B16" aria-labelledby="gs-title">
     <div class="wrap">
-      <header class="big-head center dl-head">
-        <h2 id="dl-title" class="h-xl" data-reveal>Ela marca no app. <em>Você vê na agenda.</em></h2>
-        <p class="big-lead">A cliente usa o app da Horélia, e o salão usa o Horélia Negócios. O que ela faz de um lado aparece do outro na mesma hora, sem nenhuma mensagem no meio.</p>
+      <header class="big-head center gs-head">
+        <h2 id="gs-title" class="h-xl" data-reveal>Seu salão inteiro, <em>numa tela só.</em></h2>
+        <p class="big-lead">O resumo do mês com a sua meta, a agenda, as clientes, a equipe e as regras ficam juntos no Horélia Negócios, no computador ou no celular.</p>
       </header>
 
-      <div class="dl-stage">
-        <i class="dl-floor" aria-hidden="true"></i>
-        <svg class="dl-wire" aria-hidden="true"><path class="dl-wb"/><path class="dl-wt"/><path class="dl-wh"/><circle class="dl-wp" r="3"/></svg>
+      <div class="gs-stage">
+        <svg class="gs-wires" aria-hidden="true"></svg>
 
-        <div class="dl-side dl-side-a">
-          <div class="dl-app" aria-hidden="true">
-            <div class="dl-app-top"><span class="dl-bf">BF</span><b>Studio Bela Flor</b></div>
-            <div class="dl-views">
-              <div class="dl-v" data-v="0">
-                <p class="dl-h">Quando fica bom?</p>
-                <p class="dl-sub">Escova modelada · com Ana Paula</p>
-                <p class="dl-day">Sexta, 13 de novembro</p>
-                <div class="dl-slots"><span>13:30</span><span>14:00</span><span data-pick>15:00</span><span>16:30</span><span>17:15</span><span>18:00</span></div>
-                <span class="dl-btn" data-btn><i class="dl-spin"></i><em>Agendar às 15:00</em><em><svg><use href="#i-check"/></svg>Horário marcado</em></span>
-              </div>
-              <div class="dl-v" data-v="1">
-                <div class="dl-nt"><span class="dl-nt-app"><img src="assets/simbolo.svg" alt="" width="1024" height="1024"></span><span><small>Horélia · lembrete</small><b>Seu horário é amanhã</b><span>Escova modelada às 15:00, no Studio Bela Flor.</span></span></div>
-                <div class="dl-appt"><span>Sexta, 13 de novembro</span><b>15:00</b><p>Escova modelada · Ana Paula</p></div>
-                <span class="dl-btn" data-btn><i class="dl-spin"></i><em>Confirmar presença</em><em><svg><use href="#i-check"/></svg>Presença confirmada</em></span>
-              </div>
-              <div class="dl-v" data-v="2">
-                <p class="dl-h">Remarcar</p>
-                <p class="dl-sub">Escova modelada · com Ana Paula</p>
-                <div class="dl-days"><span>Sex<b>13</b></span><span data-pick>Sáb<b>14</b></span><span>Seg<b>16</b></span><span>Ter<b>17</b></span></div>
-                <div class="dl-slots dl-slots-3"><span data-pick2>10:00</span><span>11:30</span><span>14:00</span></div>
-                <span class="dl-btn" data-btn><i class="dl-spin"></i><em>Remarcar para sábado</em><em><svg><use href="#i-check"/></svg>Sábado, 10:00</em></span>
-              </div>
-              <div class="dl-v" data-v="3">
-                <p class="dl-h">Como foi sua escova?</p>
-                <p class="dl-sub">Studio Bela Flor · com Ana Paula</p>
-                <div class="dl-stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div>
-                <div class="dl-chips"><span data-pick>Pontual</span><span data-pick>Caprichou</span><span>Ambiente</span></div>
-                <span class="dl-btn" data-btn><i class="dl-spin"></i><em>Enviar avaliação</em><em><svg><use href="#i-check"/></svg>Obrigada!</em></span>
-              </div>
-            </div>
-            <i class="dl-tap"></i>
-          </div>
-          <p class="dl-cap">No app da cliente</p>
-        </div>
+        <ol class="gs-names" aria-label="O que fica no Horélia Negócios">
+          <li data-l="0" tabindex="0"><b>Resumo do mês</b><span class="sr">Agendados, concluídos, faltas e a taxa de faltas do mês, com a meta e a troca de mês.</span></li>
+          <li data-l="1" tabindex="0"><b>Agenda</b><span class="sr">O dia de cada profissional, com os horários que chegam pelo app.</span></li>
+          <li data-l="2" tabindex="0"><b>Clientes</b><span class="sr">A ficha de cada cliente: quantas vezes veio, faltas, atendimentos e observação.</span></li>
+          <li data-l="3" tabindex="0"><b>Equipe</b><span class="sr">Profissionais, papéis e quem está ativa no plano.</span></li>
+          <li data-l="4" tabindex="0"><b>Regras</b><span class="sr">Antecedência, prazo para cancelar, horário de funcionamento e folgas.</span></li>
+        </ol>
 
-        <div class="dl-side dl-side-b">
-          <div class="dl-biz" aria-hidden="true">
-            <div class="dl-biz-top"><b>Sexta, 13 de novembro</b><span class="dl-seg"><i>Dia</i><i>Semana</i></span></div>
-            <div class="dl-grid">
-              <div class="dl-times"><span>13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span>17:00</span></div>
-              <div class="dl-col">
-                <div class="dl-pro"><img src="assets/equipe/ana-paula.webp" alt="" width="64" height="64">Ana Paula</div>
-                <div class="dl-lane">
-                  <div class="dl-blk is-ok" style="--r: 0"><b>Camila Rocha</b><span>13:00 · Corte e escova</span><i class="dl-st"><svg><use href="#i-check"/></svg></i></div>
-                  <div class="dl-free" style="--r: 2"><b>Livre · 15:00</b><span class="dl-tag">Lista de espera avisada</span></div>
-                  <div class="dl-blk is-new" data-k="maria" style="--r: 2"><b>Maria Souza</b><span>15:00 · Escova modelada</span><span class="dl-tag">Pelo app</span><i class="dl-st"><svg class="dl-hg"><use href="#i-hourglass"/></svg><svg class="dl-ck"><use href="#i-check"/></svg></i></div>
-                  <div class="dl-blk is-new" data-k="livia" style="--r: 2"><b>Lívia Prado</b><span>15:00 · Escova</span><span class="dl-tag">Da lista de espera</span><i class="dl-st"><svg class="dl-hg"><use href="#i-hourglass"/></svg></i></div>
-                  <div class="dl-blk" style="--r: 4"><b>Beatriz Costa</b><span>17:00 · Escova</span><i class="dl-st"><svg class="dl-hg"><use href="#i-hourglass"/></svg></i></div>
-                </div>
+        <div class="gs-deck" aria-hidden="true">
+          <div class="gs-world">
+            <i class="gs-floor"></i>
+
+            <!-- regras (camada de baixo) -->
+            <div class="gs-l" data-l="4"><div class="gs-in"><div class="gs-card gs-rules">
+              <i class="gs-a"></i>
+              <div class="gs-top"><b>Regras da agenda</b><span class="gs-who">Só a dona</span></div>
+              <div class="gs-row"><span>Antecedência mínima</span><em>2 horas</em></div>
+              <div class="gs-row gs-row-seg">
+                <span>Prazo para cancelar e remarcar</span>
+                <div class="gs-seg"><i class="gs-seg-hl"></i><i>12 h</i><i>24 h</i><i>48 h</i></div>
               </div>
-              <div class="dl-col">
-                <div class="dl-pro"><img src="assets/equipe/bianca.webp" alt="" width="64" height="64">Bianca</div>
-                <div class="dl-lane">
-                  <div class="dl-blk is-ok" style="--r: 1"><b>Aline Duarte</b><span>14:00 · Alongamento</span><i class="dl-st"><svg><use href="#i-check"/></svg></i></div>
-                  <div class="dl-blk is-ok" style="--r: 2.75"><b>Sônia Mendes</b><span>15:45 · Manicure em gel</span><i class="dl-st"><svg><use href="#i-check"/></svg></i></div>
-                </div>
+              <p class="gs-say"><span data-say="0">A cliente pode cancelar sem problema até 12 horas antes.</span><span data-say="1">A cliente pode cancelar sem problema até 24 horas antes.</span></p>
+              <div class="gs-row"><span>Horário de funcionamento</span><em>Ter a sáb · 9h às 19h</em></div>
+              <div class="gs-row gs-row-off"><span>Folgas</span><div class="gs-offs"><i>24/12</i><i>25/12</i><i data-new>31/12</i></div></div>
+            </div></div></div>
+
+            <!-- equipe -->
+            <div class="gs-l" data-l="3"><div class="gs-in"><div class="gs-card gs-team">
+              <i class="gs-a"></i>
+              <div class="gs-top"><b>Equipe</b><span class="gs-who">Plano Flor · <i data-c>2</i> de 3 ativas</span></div>
+              <ul>
+                <li><img src="assets/equipe/ana-paula.webp" alt=""><p><b>Ana Paula</b><span>Dona · escova, corte e cor</span></p><i class="gs-sw is-on"></i></li>
+                <li><img src="assets/equipe/bianca.webp" alt=""><p><b>Bianca</b><span>Profissional · unhas</span></p><i class="gs-sw is-on"></i></li>
+                <li data-k="carla"><img src="assets/equipe/carla.webp" alt=""><p><b>Carla</b><span>Profissional · sobrancelhas e cílios</span></p><i class="gs-sw"></i></li>
+                <li><img src="assets/equipe/juliana.webp" alt=""><p><b>Juliana</b><span>Gerente · vê a agenda de todas</span></p><i class="gs-role">Gerente</i></li>
+              </ul>
+            </div></div></div>
+
+            <!-- clientes -->
+            <div class="gs-l" data-l="2"><div class="gs-in"><div class="gs-card gs-cli">
+              <i class="gs-a"></i>
+              <div class="gs-cli-list">
+                <div class="gs-find"><svg aria-hidden="true"><use href="#i-search"/></svg><span data-type>mar</span><i class="gs-caret"></i></div>
+                <p data-k="maria"><b>Maria Souza</b><span>Última visita 29/11</span></p>
+                <p><b>Mariana Reis</b><span>Última visita 02/12</span></p>
+                <p><b>Marina Alves</b><span>Última visita 14/11</span></p>
               </div>
-            </div>
-            <div class="dl-toast"><svg aria-hidden="true"><use href="#i-calendar"/></svg><span><b>Maria Souza remarcou</b> para sábado, 10:00</span></div>
-            <div class="dl-review"><span class="dl-rs"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><b>Maria S. · Escova modelada</b><p>Pontual e caprichou. A Ana Paula é ótima.</p><span class="dl-reply">Responder</span></div>
+              <div class="gs-ficha">
+                <div class="gs-top"><b>Maria Souza</b><span class="gs-who">Ficha</span></div>
+                <div class="gs-nums"><p><b>12</b><span>vezes</span></p><p><b>29/11</b><span>última visita</span></p><p><b>0</b><span>faltas</span></p></div>
+                <ul class="gs-hist">
+                  <li><span>29/11</span>Escova modelada · Ana Paula</li>
+                  <li><span>08/11</span>Corte e escova · Ana Paula</li>
+                  <li><span>18/10</span>Hidratação · Bianca</li>
+                </ul>
+                <p class="gs-note">Prefere a Ana Paula. Gosta de café sem açúcar.</p>
+              </div>
+            </div></div></div>
+
+            <!-- agenda -->
+            <div class="gs-l" data-l="1"><div class="gs-in"><div class="gs-card gs-ag">
+              <i class="gs-a"></i>
+              <div class="gs-top"><b>Sexta, 13 de dezembro</b><span class="gs-dw"><i>Dia</i><i>Semana</i></span></div>
+              <div class="gs-ag-grid">
+                <div class="gs-ag-t"><span>9:00</span><span>10:00</span><span>11:00</span><span>12:00</span></div>
+                <div class="gs-ag-c"><p class="gs-pro"><img src="assets/equipe/ana-paula.webp" alt="">Ana Paula</p><div class="gs-lane">
+                  <div class="gs-b is-ok" style="--r:0;--h:1"><b>Camila Rocha</b><span>Corte e escova</span><i class="gs-ck"><svg aria-hidden="true"><use href="#i-check"/></svg></i></div>
+                  <div class="gs-b is-ok" style="--r:2;--h:1.5"><b>Maria Souza</b><span>Escova modelada</span><i class="gs-ck"><svg aria-hidden="true"><use href="#i-check"/></svg></i></div>
+                </div></div>
+                <div class="gs-ag-c"><p class="gs-pro"><img src="assets/equipe/bianca.webp" alt="">Bianca</p><div class="gs-lane">
+                  <div class="gs-b is-ok" style="--r:0;--h:.75"><b>Aline Duarte</b><span>Manicure em gel</span><i class="gs-ck"><svg aria-hidden="true"><use href="#i-check"/></svg></i></div>
+                  <div class="gs-b gs-b-new" data-k="new" style="--r:1;--h:1.25"><b>Lívia Prado</b><span>Pé e mão</span><em>Pelo app</em><i class="gs-ck"><svg aria-hidden="true"><use href="#i-check"/></svg></i></div>
+                </div></div>
+                <div class="gs-ag-c"><p class="gs-pro"><img src="assets/equipe/carla.webp" alt="">Carla</p><div class="gs-lane">
+                  <div class="gs-b is-ok" style="--r:0;--h:.75"><b>Sônia Mendes</b><span>Design de sobrancelhas</span><i class="gs-ck"><svg aria-hidden="true"><use href="#i-check"/></svg></i></div>
+                  <div class="gs-b is-ok" style="--r:2.5;--h:1.25"><b>Beatriz Costa</b><span>Cílios fio a fio</span><i class="gs-ck"><svg aria-hidden="true"><use href="#i-check"/></svg></i></div>
+                </div></div>
+              </div>
+            </div></div></div>
+
+            <!-- resumo do mês (camada de cima) -->
+            <div class="gs-l" data-l="0"><div class="gs-in"><div class="gs-card gs-sum">
+              <i class="gs-a"></i>
+              <div class="gs-top"><b>Resumo do mês</b><span class="gs-mo"><i data-mo="0">Novembro</i><i data-mo="1">Dezembro</i></span></div>
+              <div class="gs-stats">
+                <p><span>Agendados</span><b data-n="164,186">186</b></p>
+                <p><span>Concluídos</span><b data-n="152,171">171</b></p>
+                <p><span>Faltas</span><b data-n="6,4">4</b></p>
+                <p><span>Taxa de faltas</span><b data-p="3.8,2.3">2,3%</b></p>
+              </div>
+              <div class="gs-days"></div>
+              <div class="gs-goal">
+                <p><span>Meta do mês</span><b><i data-g>186</i> de <i data-gt>200</i> agendamentos</b></p>
+                <div class="gs-bar"><i></i></div>
+              </div>
+              <p class="gs-delta">+22 agendamentos sobre novembro</p>
+            </div></div></div>
           </div>
-          <p class="dl-cap">No seu Horélia Negócios</p>
         </div>
       </div>
 
-      <ol class="dl-rail">
-        <li data-m="0" tabindex="0"><i class="dl-prog" aria-hidden="true"></i><h3>Marcar</h3><p>Ela escolhe o horário no app, e ele aparece na sua agenda na mesma hora.</p></li>
-        <li data-m="1" tabindex="0"><i class="dl-prog" aria-hidden="true"></i><h3>Confirmar</h3><p>O lembrete chega para ela. Quando confirma a presença, você vê na agenda.</p></li>
-        <li data-m="2" tabindex="0"><i class="dl-prog" aria-hidden="true"></i><h3>Remarcar</h3><p>Se precisar trocar, ela remarca sozinha, e a lista de espera fica sabendo da vaga.</p></li>
-        <li data-m="3" tabindex="0"><i class="dl-prog" aria-hidden="true"></i><h3>Avaliar</h3><p>Depois do atendimento ela avalia, e a avaliação chega para você responder.</p></li>
-      </ol>
-
-      <div class="dl-cta">
-        <a class="btn btn-primary btn-lg btn-shine" href="#baixar">Baixar o app <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost btn-lg" href="#" data-lead>Testar o Horélia Negócios</a>
+      <div class="gs-cta">
+        <a class="btn btn-primary btn-lg btn-shine" href="#" data-lead>Testar 30 dias grátis <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="#planos">Ver os planos</a>
       </div>
     </div>
   </section>
@@ -957,6 +983,6 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="site.js?v=524046"></script>
+<script src="site.js?v=616371"></script>
 </body>
 </html>
