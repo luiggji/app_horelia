@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/topo/topo-capa.webp" media="(min-width: 901px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/topo/topo-capa-movel.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=630636">
+<link rel="stylesheet" href="site.css?v=871332">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still');</script>
 <script type="application/ld+json">
 {
@@ -491,9 +491,10 @@
   </section>
 
   <!-- ============ O MÊS EM 3D: o mês do salão deitado sobre o chão de pontinhos, um dia por quadrado; cada dia aberto
-       sobe numa coluna com os agendamentos. Ao lado, o mês (novembro ou dezembro) e quatro jeitos de ver: agendamentos,
-       por profissional, faltas e a meta. O mouse num dia mostra os números dele, arrastar gira o mês. Dados de exemplo;
-       a visão do mês por dia e a meta são escolha do dono (18/12/2026) e ainda não têm spec (Q25) ============ -->
+       sobe numa coluna com os agendamentos. Ao lado, o mês (novembro ou dezembro), quatro jeitos de ver e a leitura de
+       cada um: os dias da semana, as três profissionais com o anel na cor delas, as faltas de cada uma e o mostrador da
+       meta, que soma o mês dia a dia. O mouse num dia mostra os números dele, arrastar gira o mês, as setas passam pelos
+       dias. Dados de exemplo; a visão do mês por dia e a meta são escolha do dono (18/12/2026) e ainda não têm spec (Q25) ============ -->
   <section class="sec gm" id="gestao" data-sky="#1E0B16" aria-labelledby="gm-title">
     <div class="wrap">
       <header class="big-head center gm-head">
@@ -520,31 +521,53 @@
             <div class="gm-pn is-on" data-pn="0">
               <p class="gm-big"><b data-n="164,186">186</b></p>
               <p class="gm-cap">agendamentos em <span data-mon>dezembro</span></p>
-              <p class="gm-up" data-up>+22 sobre novembro</p>
+              <p class="gm-delta" data-delta><svg aria-hidden="true"><use href="#i-up"/></svg><span>22 a mais que novembro</span></p>
+              <div class="gm-week" role="group" aria-label="Agendamentos por dia da semana">
+                <button type="button" data-wk="2"><b></b><i><s></s></i><span>Ter</span></button>
+                <button type="button" data-wk="3"><b></b><i><s></s></i><span>Qua</span></button>
+                <button type="button" data-wk="4"><b></b><i><s></s></i><span>Qui</span></button>
+                <button type="button" data-wk="5"><b></b><i><s></s></i><span>Sex</span></button>
+                <button type="button" data-wk="6"><b></b><i><s></s></i><span>Sáb</span></button>
+              </div>
             </div>
             <div class="gm-pn" data-pn="1">
               <ul class="gm-pros">
-                <li><button type="button" data-pro="0"><i class="gm-sw"></i><img src="assets/equipe/ana-paula.webp" alt=""><span>Ana Paula</span><b data-n="70,78">78</b></button></li>
-                <li><button type="button" data-pro="1"><i class="gm-sw"></i><img src="assets/equipe/bianca.webp" alt=""><span>Bianca</span><b data-n="55,63">63</b></button></li>
-                <li><button type="button" data-pro="2"><i class="gm-sw"></i><img src="assets/equipe/carla.webp" alt=""><span>Carla</span><b data-n="39,45">45</b></button></li>
+                <li><button type="button" data-pro="0"><img class="gm-ph" src="assets/equipe/ana-paula.webp" alt=""><span class="gm-pro-n">Ana Paula<i class="gm-share"><i></i></i></span><b data-n="70,78">78</b></button></li>
+                <li><button type="button" data-pro="1"><img class="gm-ph" src="assets/equipe/bianca.webp" alt=""><span class="gm-pro-n">Bianca<i class="gm-share"><i></i></i></span><b data-n="55,63">63</b></button></li>
+                <li><button type="button" data-pro="2"><img class="gm-ph" src="assets/equipe/carla.webp" alt=""><span class="gm-pro-n">Carla<i class="gm-share"><i></i></i></span><b data-n="39,45">45</b></button></li>
               </ul>
             </div>
             <div class="gm-pn" data-pn="2">
               <p class="gm-big"><b data-n="6,4">4</b></p>
               <p class="gm-cap">faltas em <span data-mon>dezembro</span>, taxa de <span data-pct>2,3%</span></p>
+              <p class="gm-delta is-down" data-delta><svg aria-hidden="true"><use href="#i-up"/></svg><span>2 a menos que novembro</span></p>
+              <ul class="gm-fpro" aria-label="Faltas na agenda de cada profissional">
+                <li><button type="button" data-fp="0"><img class="gm-ph" src="assets/equipe/ana-paula.webp" alt=""><span>Ana Paula</span><b data-n="3,2">2</b></button></li>
+                <li><button type="button" data-fp="1"><img class="gm-ph" src="assets/equipe/bianca.webp" alt=""><span>Bianca</span><b data-n="2,1">1</b></button></li>
+                <li><button type="button" data-fp="2"><img class="gm-ph" src="assets/equipe/carla.webp" alt=""><span>Carla</span><b data-n="1,1">1</b></button></li>
+              </ul>
             </div>
             <div class="gm-pn" data-pn="3">
-              <p class="gm-big"><b data-n="164,186">186</b><small>de 180</small></p>
-              <div class="gm-bar"><i></i></div>
-              <p class="gm-cap" data-goal>Meta batida em dezembro</p>
+              <div class="gm-dial">
+                <svg class="gm-ring" viewBox="0 0 200 200" aria-hidden="true">
+                  <circle class="gm-trk" cx="100" cy="100" r="80"/>
+                  <path class="gm-rest" d=""/>
+                  <g class="gm-segs"></g>
+                  <line class="gm-notch" x1="100" y1="10" x2="100" y2="30"/>
+                  <circle class="gm-hd" cx="100" cy="20" r="5"/>
+                </svg>
+                <p class="gm-dial-n"><b data-sum>186</b><small>de <span data-meta>180</span></small></p>
+              </div>
+              <p class="gm-goal" data-goal><svg aria-hidden="true"><use href="#i-check"/></svg><span></span></p>
             </div>
           </div>
         </div>
 
-        <div class="gm-view">
+        <div class="gm-view" tabindex="0" role="group" aria-label="O mês em 3D. Use as setas para passar pelos dias." aria-describedby="gm-desc">
           <canvas class="gm-cv" aria-hidden="true"></canvas>
-          <div class="gm-tag" aria-hidden="true"><b></b><span></span></div>
-          <p class="sr">Exemplo de um salão com três profissionais. Em novembro: 164 agendamentos, 6 faltas, meta de 180. Em dezembro: 186 agendamentos, 4 faltas, meta de 180 batida. Aberto de terça a sábado, com folga em 20 de novembro e em 24, 25 e 31 de dezembro.</p>
+          <div class="gm-tag" aria-hidden="true"><b class="gm-tag-d"></b><span class="gm-tag-n"></span><i class="gm-tag-bar"><i></i><i></i><i></i></i><span class="gm-tag-x"></span></div>
+          <p class="sr" id="gm-desc">Exemplo de um salão com três profissionais, aberto de terça a sábado. Em novembro: 164 agendamentos, 6 faltas, meta de 180 não batida, folga em 20 de novembro. Em dezembro: 186 agendamentos, 4 faltas, meta de 180 batida no dia 30, folga em 24, 25 e 31 de dezembro. O sábado é o dia mais cheio.</p>
+          <p class="sr" aria-live="polite" data-live></p>
         </div>
       </div>
 
@@ -926,6 +949,6 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="site.js?v=630636"></script>
+<script src="site.js?v=871332"></script>
 </body>
 </html>

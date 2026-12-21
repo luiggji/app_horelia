@@ -2038,50 +2038,62 @@
   }
 
   /* ---------- o mês em 3D (#gestao): o mês do salão deitado sobre o chão de pontinhos, um quadrado por dia; cada dia
-     aberto sobe numa coluna com os agendamentos. Quatro jeitos de ver o mesmo mês: agendamentos, por profissional (a coluna
-     se divide nas três), faltas (o horário que ficou vazio vira uma caixa tracejada) e a meta (um vidro sobe até o ritmo
-     da meta e os dias acima dele acendem). Novembro e dezembro trocam como uma página. O mouse num dia mostra os números
-     dele; arrastar gira o mês. Tudo é desenhado num canvas, só quando alguma coisa muda ---------- */
+     aberto sobe numa coluna com os agendamentos. Quatro jeitos de ver o mesmo mês: agendamentos (com os dias da semana ao
+     lado), por profissional (a coluna se divide nas cores das três), faltas (o horário que ficou vazio vira uma caixa
+     tracejada na cor de quem ia atender) e a meta (o mês se soma dia a dia num mostrador, e o dia que bate a meta ganha
+     um anel no chão). Cada dia com o mouse sobe um pouco e mostra as cores de quem atendeu; o que se toca ao lado acende
+     os dias dele no mês. Arrastar gira o mês, com embalo; as setas passam pelos dias. Tudo é desenhado num canvas, só
+     quando alguma coisa muda ---------- */
   function initMes() {
     const sec = $('#gestao');
     if (!sec) return;
     const view = $('.gm-view', sec); const cv = $('.gm-cv', sec); const ctx = cv.getContext('2d');
-    const tag = $('.gm-tag', sec); const tagB = $('b', tag); const tagS = $('span', tag);
+    const tag = $('.gm-tag', sec); const tagD = $('.gm-tag-d', tag); const tagN = $('.gm-tag-n', tag); const tagX = $('.gm-tag-x', tag);
+    const tagBar = $$('.gm-tag-bar i', tag); const liveEl = $('[data-live]', sec);
     const lensB = $$('.gm-lens button', sec); const monB = $$('.gm-month button', sec);
-    const panels = $$('.gm-pn', sec); const proB = $$('.gm-pros button', sec);
+    const panels = $$('.gm-pn', sec); const proB = $$('.gm-pros button', sec); const fpB = $$('.gm-fpro button', sec);
+    const wkB = $$('.gm-week button', sec);
     const R = Math.PI / 180;
     const narrow = matchMedia('(max-width: 600px)'); const TH = () => (narrow.matches ? -15 : -24) * R; const TT0 = 55 * R; const U = 0.15; const K = 100;
     const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     const WDL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-    const PRO = ['Ana Paula', 'Bianca', 'Carla'];
-    // as cores: a coluna de todos é framboesa; Ana Paula framboesa, Bianca lilás e Carla rosa
-    const C0 = [199, 74, 118]; const CP = [[199, 74, 118], [176, 134, 201], [238, 176, 197]];
-    $$('.gm-sw', sec).forEach((s, i) => { s.style.background = `rgb(${CP[i].join(',')})`; });
+    const PRO = ['Ana Paula', 'Bianca', 'Carla']; const FIRST = ['Ana', 'Bianca', 'Carla'];
+    // as cores: a coluna de todos é framboesa; Ana Paula framboesa clara, Bianca lilás e Carla rosa bebê
+    const C0 = [199, 74, 118]; const CP = [[226, 92, 138], [184, 142, 222], [250, 200, 216]];
+    const CSS = CP.map((c) => `rgb(${c.join(',')})`);
+    [proB, fpB].forEach((bs) => bs.forEach((b, i) => b.style.setProperty('--c', CSS[i])));
+    tagBar.forEach((b, i) => { b.style.background = CSS[i]; });
 
-    // os dois meses do exemplo (novembro e dezembro de um ano em que 1º de novembro cai num domingo)
+    // os dois meses do exemplo (novembro e dezembro de um ano em que 1º de novembro cai num domingo); fp diz de quem era
+    // a cliente de cada falta
     const MONTHS = [
-      { name: 'novembro', first: 0, days: 30, folga: [20], meta: 180, f: [4, 11, 12, 19, 25, 26],
+      { name: 'novembro', first: 0, days: 30, folga: [20], meta: 180, f: [4, 11, 12, 19, 25, 26], fp: [0, 1, 0, 2, 1, 0],
         s: [[3, 2, 2, 1], [4, 3, 2, 2], [5, 3, 3, 2], [6, 4, 3, 3], [7, 5, 4, 3], [10, 3, 2, 1], [11, 3, 2, 1], [12, 4, 3, 2], [13, 4, 3, 3], [14, 5, 5, 2], [17, 3, 2, 1], [18, 3, 3, 2], [19, 3, 2, 2], [21, 5, 4, 3], [24, 3, 2, 1], [25, 3, 2, 2], [26, 3, 3, 2], [27, 5, 4, 3], [28, 6, 4, 3]] },
-      { name: 'dezembro', first: 2, days: 31, folga: [24, 25, 31], meta: 180, f: [3, 9, 16, 30],
+      { name: 'dezembro', first: 2, days: 31, folga: [24, 25, 31], meta: 180, f: [3, 9, 16, 30], fp: [1, 0, 2, 0],
         s: [[1, 3, 2, 1], [2, 3, 3, 2], [3, 4, 3, 2], [4, 4, 3, 3], [5, 4, 6, 2], [8, 3, 2, 2], [9, 3, 2, 2], [10, 4, 3, 2], [11, 4, 4, 3], [12, 6, 4, 3], [15, 3, 2, 2], [16, 3, 3, 2], [17, 4, 3, 2], [18, 5, 4, 3], [19, 6, 5, 3], [22, 4, 3, 3], [23, 5, 4, 3], [26, 4, 3, 2], [29, 3, 2, 1], [30, 3, 2, 2]] },
     ];
     const sets = MONTHS.map((M) => {
       const sp = {}; M.s.forEach(([d, a, b, c]) => { sp[d] = [a, b, c]; });
-      const cells = [];
+      const cells = []; let cum = 0; let j = 0;
       for (let d = 1; d <= M.days; d += 1) {
         const i = M.first + d - 1; const col = i % 7; const row = Math.floor(i / 7);
         const folga = M.folga.includes(d); const open = col >= 2 && !folga;
-        const pr = sp[d] || [0, 0, 0];
-        cells.push({ d, col, row, folga, open, pr, n: pr[0] + pr[1] + pr[2], f: M.f.includes(d) ? 1 : 0, a: 0, h: 0, kh: 0, hull: null });
+        const pr = sp[d] || [0, 0, 0]; const n = pr[0] + pr[1] + pr[2]; const fi = M.f.indexOf(d);
+        if (open) cum += n;
+        cells.push({ d, col, row, folga, open, pr, n, cum, j: open ? j : -1, oi: (d - 1) / (M.days - 1), f: fi >= 0 ? 1 : 0, fp: fi >= 0 ? M.fp[fi] : -1, a: 0, h: 0, kh: 0, ks: 0, hull: null });
+        if (open) j += 1;
       }
       const open = cells.filter((c) => c.open);
-      return { M, cells, a: 0, total: open.reduce((s, c) => s + c.n, 0), pace: M.meta / open.length };
+      const wk = [2, 3, 4, 5, 6].map((w) => open.filter((c) => c.col === w).reduce((s, c) => s + c.n, 0));
+      return { M, cells, open, wk, a: 0, total: cum, cross: open.find((c) => c.cum >= M.meta) || null };
     });
+    const WKMAX = Math.max(...sets.map((s) => Math.max(...s.wk)));
     let mon = 1; let lens = 0;
 
     // o estado que as animações mexem; o desenho lê daqui
-    const st = { drag: 0, px: 0, py: 0, kSplit: 0, kFalta: 0, kMeta: 0, kDim: 0, floor: 0, lab: 0, w: [1, 1, 1], spot: 0 };
-    let hov = null; let cur = { u: -99, v: -99 }; let dpr = 1; let W = 0; let H = 0; let S = 70; let OX = 0; let OY = 0;
+    const st = { drag: 0, px: 0, py: 0, kSplit: 0, kFalta: 0, kMeta: 0, kDim: 0, floor: 0, lab: 0, w: [1, 1, 1], spot: 0, sweep: 0, ring: 0, ringOn: 0 };
+    let hov = null; let hovSrc = ''; let foc = null; let cur = { u: -99, v: -99 };
+    let dpr = 1; let W = 0; let H = 0; let S = 70; let OX = 0; let OY = 0;
     let th = 0; let tt = TT0; let cth = 1; let sth = 0; let ctt = 1; let stt = 0;
     const setAng = () => {
       th = TH() + st.drag + st.px * 4 * R; tt = TT0 + st.py * 3 * R;
@@ -2099,9 +2111,12 @@
       ctx.setTransform(cth * k, sth * ctt * k, -sth * k, cth * ctt * k, o[0] * dpr, o[1] * dpr);
     };
     const L = (u) => (u - 3.5) * K; const Lv = (v) => (v - 2.5) * K;
-    const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
+    const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, a).toFixed(3)})`;
     const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-    const WHITE = [255, 240, 245]; const INK = [38, 8, 24]; const BG = [30, 11, 22];
+    const WHITE = [255, 240, 245]; const INK = [38, 8, 24]; const BG = [30, 11, 22]; const BLUSH = [255, 228, 236];
+    // a troca de um jeito de ver corre o mês do dia 1 ao último, como uma onda
+    const wave = (k, c) => clamp(k * 1.6 - c.oi * 0.6, 0, 1);
+    const LIFT = 0.1;
 
     // o tamanho: o mês inteiro, com as colunas mais altas, cabe na caixa
     const fit = () => {
@@ -2113,7 +2128,7 @@
       let x0 = 1e9; let x1 = -1e9; let y0 = 1e9; let y1 = -1e9;
       [[-0.25, -0.3], [7.25, -0.3], [7.25, 6.45], [-0.25, 6.45]].forEach(([u, v]) => {
         const x = u - 3.5; const y = v - 2.5; const X = x * c - y * s; const Y = (x * s + y * c) * ct;
-        x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y - 14 * U * sn); y1 = Math.max(y1, Y);
+        x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y - 14 * U * sn - 0.15); y1 = Math.max(y1, Y);
       });
       S = Math.min(W / (x1 - x0 + 0.2), H / (y1 - y0 + 0.3));
       OX = W / 2 - ((x0 + x1) / 2) * S; OY = H / 2 - ((y0 + y1) / 2) * S;
@@ -2144,13 +2159,23 @@
         const a = c.a * set.a; if (a <= 0) return;
         const hv = c.kh;
         ctx.beginPath(); ctx.roundRect(L(c.col + 0.06), Lv(c.row + 0.06), 0.88 * K, 0.88 * K, 10);
-        if (c.open) { ctx.fillStyle = rgba([255, 244, 247], 0.04 * a); ctx.fill(); }
+        if (c.open) {
+          ctx.fillStyle = rgba([255, 244, 247], (0.04 + 0.05 * hv) * a); ctx.fill();
+          // a meta: o chão do dia já somado fica rosado
+          if (st.kMeta > 0.001 && set === sets[mon]) { const q = clamp(st.sweep - c.j, 0, 1); if (q > 0) { ctx.fillStyle = rgba([229, 154, 180], 0.11 * q * st.kMeta * a); ctx.fill(); } }
+        }
         ctx.setLineDash(c.folga ? [5, 5] : []);
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.4 + hv;
         ctx.strokeStyle = hv > 0 ? rgba(mix([250, 216, 226], [229, 154, 180], hv), (c.open ? 0.13 : 0.07) * a + hv * 0.6 * a) : rgba([250, 216, 226], (c.folga ? 0.3 : c.open ? 0.13 : 0.07) * a);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = rgba([248, 237, 239], (c.open ? 0.62 : c.folga ? 0.5 : 0.24) * a);
+        // a sombra do dia que subiu
+        if (hv > 0.01 && c.open && c.h > 0.01) {
+          const u0 = c.col + 0.29; const v0 = c.row + 0.17;
+          ctx.beginPath(); ctx.roundRect(L(u0 - 0.03), Lv(v0 - 0.03), 0.6 * K, 0.6 * K, 8);
+          ctx.fillStyle = rgba([8, 1, 5], 0.34 * Math.min(1, hv) * a); ctx.fill();
+        }
+        ctx.fillStyle = rgba([248, 237, 239], (c.open ? 0.62 + 0.3 * Math.min(1, hv) : c.folga ? 0.5 : 0.24) * a);
         ctx.font = font(600, 17);
         ctx.fillText(String(c.d), L(c.col + 0.13), Lv(c.row + 0.86));
         if (c.folga) {
@@ -2165,7 +2190,12 @@
         ctx.font = font(600, 14);
         if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
         ctx.textAlign = 'center';
-        WD.forEach((w, i) => { ctx.fillStyle = rgba([248, 237, 239], (i < 2 ? 0.24 : 0.55) * la); ctx.fillText(w.toUpperCase(), L(i + 0.5), Lv(5.36)); });
+        const wf = foc && foc.t === 'wk' ? foc.col : hov ? hov.col : -1;
+        WD.forEach((w, i) => {
+          const on = i === wf ? st.kDim : 0;
+          ctx.fillStyle = rgba(mix([248, 237, 239], [255, 196, 214], on), ((i < 2 ? 0.24 : 0.55) + 0.4 * on) * la);
+          ctx.fillText(w.toUpperCase(), L(i + 0.5), Lv(5.36));
+        });
         if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
         ctx.textAlign = 'start';
         ctx.font = font('italic 400', 74, 's');
@@ -2175,6 +2205,27 @@
       }
     };
 
+    // o anel no chão do dia em que o mês bateu a meta, com uma onda quando ele chega
+    const drawRing = (set) => {
+      const c = set.cross; const a = st.kMeta * set.a;
+      if (!c || a <= 0.01 || (st.ringOn <= 0.01 && (st.ring <= 0 || st.ring >= 1))) return;
+      flat(0);
+      const cx = L(c.col + 0.56); const cy = Lv(c.row + 0.44);
+      if (st.ringOn > 0.01) {
+        ctx.beginPath(); ctx.arc(cx, cy, 0.43 * K, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(BLUSH, 0.08 * a * st.ringOn); ctx.fill();
+        ctx.lineWidth = 3.2; ctx.strokeStyle = rgba(BLUSH, 0.9 * a * st.ringOn); ctx.stroke();
+      }
+      if (st.ring > 0 && st.ring < 1) {
+        [0, 0.18].forEach((dl) => {
+          const r = clamp((st.ring - dl) / (1 - dl), 0, 1); if (r <= 0) return;
+          ctx.beginPath(); ctx.arc(cx, cy, (0.43 + 1.4 * r) * K, 0, Math.PI * 2);
+          ctx.lineWidth = 2.4; ctx.strokeStyle = rgba(BLUSH, 0.75 * a * (1 - r) ** 1.4); ctx.stroke();
+        });
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    };
+
     // uma coluna (ou um pedaço dela, entre as alturas h0 e h1): faces de lado viradas para quem olha e o topo
     const FACES = [[0, 1, 0, -1], [1, 2, 1, 0], [2, 3, 0, 1], [3, 0, -1, 0]];
     const foot = (c) => { const u0 = c.col + 0.29; const v0 = c.row + 0.17; return [[u0, v0], [u0 + 0.54, v0], [u0 + 0.54, v0 + 0.54], [u0, v0 + 0.54]]; };
@@ -2182,27 +2233,25 @@
     const prism = (c, h0, h1, col, a, o) => {
       if (h1 - h0 < 0.001 || a <= 0.002) return;
       const F = foot(c); const lo = F.map((p) => P(p[0], p[1], h0)); const hi = F.map((p) => P(p[0], p[1], h1));
-      const fd = o.fade || 0; const top = mix(mix(col, WHITE, 0.3 + (o.lit || 0)), BG, fd);
+      const lt = o.lit || 0; const fd = o.fade || 0; const top = mix(mix(col, WHITE, Math.min(0.9, (o.tw === undefined ? 0.3 : o.tw) + lt)), BG, fd);
       FACES.forEach(([i, j, nu, nv]) => {
         const ny = nu * sth + nv * cth; if (ny <= 0.02) return;
         const nx = nu * cth - nv * sth;
         const sh = 0.94 - 0.36 * ((nx + 1) / 2);
         poly([lo[i], lo[j], hi[j], hi[i]]);
-        ctx.fillStyle = rgba(mix(mix(INK, col, sh), BG, fd), a); ctx.fill();
+        ctx.fillStyle = rgba(mix(mix(mix(INK, col, sh), WHITE, lt * 0.35), BG, fd), a); ctx.fill();
       });
-      if (o.cap !== false) {
-        poly(hi); ctx.fillStyle = rgba(top, a); ctx.fill();
-        ctx.lineWidth = dpr; ctx.strokeStyle = rgba(WHITE, (1 - fd * 0.8) * Math.min(1, (0.42 + (o.lit || 0)) * Math.min(1, a * (o.edge || 1) * (a < 0.5 ? 2.2 : 1)))); ctx.stroke();
-      }
+      poly(hi); ctx.fillStyle = rgba(top, a); ctx.fill();
+      ctx.lineWidth = dpr; ctx.strokeStyle = rgba(WHITE, (1 - fd * 0.8) * Math.min(1, (0.42 + lt) * Math.min(1, a * (o.edge || 1) * (a < 0.5 ? 2.2 : 1)))); ctx.stroke();
     };
-    // a falta: a caixa do horário que ficou vazio, tracejada
-    const hollow = (c, h0, h1, a) => {
+    // a falta: a caixa do horário que ficou vazio, tracejada na cor de quem ia atender
+    const hollow = (c, h0, h1, a, hc, hk = 0) => {
       if (a <= 0.01) return;
       const F = foot(c); const lo = F.map((p) => P(p[0], p[1], h0)); const hi = F.map((p) => P(p[0], p[1], h1));
       const vis = FACES.filter(([, , nu, nv]) => nu * sth + nv * cth > 0.02);
-      vis.forEach(([i, j]) => { poly([lo[i], lo[j], hi[j], hi[i]]); ctx.fillStyle = rgba([247, 201, 216], 0.12 * a); ctx.fill(); });
-      poly(hi); ctx.fillStyle = rgba([247, 201, 216], 0.2 * a); ctx.fill();
-      ctx.setLineDash([4 * dpr, 3 * dpr]); ctx.lineWidth = 1.2 * dpr; ctx.strokeStyle = rgba([255, 228, 236], 0.95 * a);
+      vis.forEach(([i, j]) => { poly([lo[i], lo[j], hi[j], hi[i]]); ctx.fillStyle = rgba(hc, (0.2 + 0.16 * hk) * a); ctx.fill(); });
+      poly(hi); ctx.fillStyle = rgba(hc, (0.32 + 0.2 * hk) * a); ctx.fill();
+      ctx.setLineDash([4 * dpr, 3 * dpr]); ctx.lineWidth = (1.3 + 0.5 * hk) * dpr; ctx.strokeStyle = rgba(mix(hc, WHITE, 0.3), 0.95 * a);
       ctx.stroke();
       const corners = new Set();
       ctx.beginPath();
@@ -2213,9 +2262,9 @@
       ctx.stroke(); ctx.setLineDash([]);
     };
     // o contorno da coluna inteira, quando só uma profissional fica de pé
-    const ghost = (c, h1, a) => {
-      if (a <= 0.01 || h1 <= 0) return;
-      const F = foot(c); const lo = F.map((p) => P(p[0], p[1], 0)); const hi = F.map((p) => P(p[0], p[1], h1));
+    const ghost = (c, h0, h1, a) => {
+      if (a <= 0.01 || h1 <= h0) return;
+      const F = foot(c); const lo = F.map((p) => P(p[0], p[1], h0)); const hi = F.map((p) => P(p[0], p[1], h1));
       ctx.lineWidth = dpr; ctx.strokeStyle = rgba([250, 216, 226], 0.3 * a);
       poly(hi); ctx.stroke();
       const ks = new Set();
@@ -2228,53 +2277,47 @@
     // os pedaços de cada coluna, de baixo para cima, conforme o jeito de ver
     const pieces = (set, c) => {
       const out = []; const n = c.h; if (n <= 0.001) return out;
-      const sa = set.a * c.a; const fade = 0.62 * st.kDim * (hov && hov !== c ? 1 : 0); const dim = 1;
-      const lit = hov === c ? 0.22 * st.kDim : 0;
-      if (st.kSplit > 0.001) {
-        const gw = 1 - Math.min(st.w[0], st.w[1], st.w[2]);
-        if (gw > 0.01) out.push({ ghost: gw * st.kSplit, h0: 0, h1: n * U });
+      const kh = Math.min(1, c.kh); const fade = 0.56 * st.kDim * (1 - kh);
+      let a = set.a * c.a; let lit = 0.2 * kh; let edge = 1;
+      if (st.kMeta > 0.001) {
+        // a meta: o dia ainda não somado fica de vidro; quando a soma passa por ele, ele acende
+        const km = st.kMeta; const q = c.open ? clamp(st.sweep - c.j, 0, 1) : 0;
+        a *= 1 - 0.74 * km * (1 - q);
+        lit += km * (Math.sin(Math.PI * q) * 0.5 + (c === set.cross ? 0.3 * st.ringOn : 0));
+        edge += 0.7 * km * (1 - q);
+      }
+      const kS = wave(st.kSplit, c); const ks = Math.max(kS, c.ks * (1 - st.kFalta));
+      if (ks > 0.001) {
+        const gw = (1 - Math.min(st.w[0], st.w[1], st.w[2])) * kS;
+        if (gw > 0.01) out.push({ ghost: gw, h0: 0, h1: n * U });
         let h = 0;
         c.pr.forEach((p, i) => {
           const hh = (p / c.n) * n * U * st.w[i];
-          out.push({ h0: h, h1: h + hh, col: mix(C0, CP[i], st.kSplit), a: sa * dim, lit, edge: 0.7, fade });
+          out.push({ h0: h, h1: h + hh, col: mix(C0, CP[i], ks), a, lit, edge: 1 - 0.3 * ks, fade, tw: 0.3 - 0.18 * ks });
           h += hh;
         });
         return out;
       }
-      if (st.kFalta > 0.001) {
-        const fz = c.f ? 1 : 0; const keep = (n - fz * Math.min(1, n)) * U;
-        out.push({ h0: 0, h1: keep, col: C0, a: sa * dim * (1 - (fz ? 0.78 : 0.86) * st.kFalta), lit, edge: 1 + 0.6 * st.kFalta, fade });
-        if (fz) out.push({ h0: keep, h1: n * U, col: C0, a: sa * dim * (1 - fade), lit, hollow: st.kFalta, solid: 1 - st.kFalta, fade });
+      const kF = wave(st.kFalta, c);
+      if (kF > 0.001) {
+        const keep = (n - c.f * Math.min(1, n)) * U;
+        out.push({ h0: 0, h1: keep, col: C0, a: a * (1 - (c.f ? 0.78 : 0.86) * kF * (1 - 0.6 * kh)), lit, edge: edge + 0.6 * kF, fade });
+        if (c.f) out.push({ h0: keep, h1: n * U, col: C0, a: a * clamp(1 - 1.15 * fade, 0, 1), lit, hollow: kF, solid: 1 - kF, fade, hc: CP[c.fp], hk: kh });
         return out;
       }
-      const over = st.kMeta > 0.001 && n * U > set.pace * U * st.kMeta ? 0.2 * st.kMeta : 0;
-      out.push({ h0: 0, h1: n * U, col: C0, a: sa * dim, lit: lit + over, edge: 1, fade });
+      out.push({ h0: 0, h1: n * U, col: C0, a, lit, edge, fade });
       return out;
     };
-    const drawPiece = (c, p, lo, hi) => {
-      if (p.ghost !== undefined) { if (lo === 0) ghost(c, p.h1, p.ghost * c.a); return; }
-      const h0 = Math.max(p.h0, lo); const h1 = Math.min(p.h1, hi); if (h1 - h0 < 0.001) return;
+    const drawPiece = (c, p) => {
+      const up = c.open ? LIFT * c.kh : 0;
+      if (p.ghost !== undefined) { ghost(c, up, p.h1 + up, p.ghost * c.a); return; }
+      const h0 = p.h0 + up; const h1 = p.h1 + up; if (h1 - h0 < 0.001) return;
       if (p.hollow !== undefined) {
         if (p.solid > 0.01) prism(c, h0, h1, p.col, p.a * p.solid, { lit: p.lit, fade: p.fade });
-        hollow(c, h0, h1, p.a * p.hollow);
+        hollow(c, h0, h1, p.a * p.hollow, p.hc, p.hk);
         return;
       }
-      prism(c, h0, h1, p.col, p.a, { lit: p.lit, edge: p.edge, fade: p.fade });
-    };
-
-    // o vidro da meta: sobe até o ritmo da meta (a meta do mês dividida pelos dias abertos)
-    const drawPlane = (set, ph) => {
-      const a = st.kMeta * set.a; if (a <= 0.01) return;
-      const pts = [[-0.25, -0.25], [7.25, -0.25], [7.25, 5.25], [-0.25, 5.25]].map(([u, v]) => P(u, v, ph));
-      poly(pts); ctx.fillStyle = rgba([24, 6, 16], 0.5 * a); ctx.fill(); ctx.fillStyle = rgba([250, 216, 226], 0.05 * a); ctx.fill();
-      ctx.lineWidth = dpr; ctx.strokeStyle = rgba([250, 216, 226], 0.55 * a); ctx.stroke();
-      flat(ph);
-      ctx.font = font(600, 15); if ('letterSpacing' in ctx) ctx.letterSpacing = '1.5px';
-      ctx.fillStyle = rgba([247, 201, 216], 0.85 * a);
-      const pace = (Math.round(set.pace * 10) / 10).toString().replace('.', ',');
-      ctx.fillText(`RITMO DA META · ${pace} POR DIA`, L(-0.1), Lv(5.18));
-      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      prism(c, h0, h1, p.col, p.a, p);
     };
 
     // o desenho inteiro
@@ -2290,33 +2333,37 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       drawFloor();
       sets.forEach((s) => drawBoard(s));
+      drawRing(sets[mon]);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       const all = [];
       sets.forEach((s) => { if (s.a > 0) s.cells.forEach((c) => { c.hull = null; if (c.a > 0) all.push([s, c]); }); });
       all.sort((a, b) => depth(a[1].col + 0.56, a[1].row + 0.44) - depth(b[1].col + 0.56, b[1].row + 0.44));
-      const set = sets[mon];
-      const ph = st.kMeta > 0.001 ? set.pace * U * st.kMeta : Infinity;
-      const pass = (lo, hi) => all.forEach(([s, c]) => pieces(s, c).forEach((p) => drawPiece(c, p, lo, hi)));
-      pass(0, ph);
-      if (ph !== Infinity) { drawPlane(set, ph); pass(ph, Infinity); }
+      all.forEach(([s, c]) => pieces(s, c).forEach((p) => drawPiece(c, p)));
       // as áreas de toque de cada dia, na ordem de quem está mais na frente
+      const set = sets[mon];
       all.forEach(([s, c]) => {
         if (s !== set) return;
         const F = c.open && c.h > 0.01 ? foot(c) : [[c.col + 0.06, c.row + 0.06], [c.col + 0.94, c.row + 0.06], [c.col + 0.94, c.row + 0.94], [c.col + 0.06, c.row + 0.94]];
-        const top = c.open ? c.h * U : 0;
+        const top = c.open ? c.h * U + LIFT * c.kh : 0;
         c.hull = hullOf(F.map((p) => P(p[0], p[1], 0)).concat(top > 0 ? F.map((p) => P(p[0], p[1], top)) : []));
       });
     };
 
-    // desenha só quando alguma coisa mudou, e só com a seção na tela
-    let dirty = true; let live = false;
+    // desenha só quando alguma coisa mudou, e só com a seção na tela; o traço do jeito de ver ativo mostra o passeio
+    let dirty = true; let onScreen = false;
     const need = () => { dirty = true; };
-    G.ticker.add(() => { if (dirty && live) { dirty = false; draw(); if (hov) placeTag(); } });
+    let cyc = null; let cycDur = 0; let held = false; let ready = false; let pShown = -1;
+    G.ticker.add(() => {
+      if (!onScreen) return;
+      if (dirty) { dirty = false; draw(); if (hov) placeTag(); }
+      const p = cyc && !held && ready && cycDur ? clamp(cyc.time() / cycDur, 0, 1) : 1;
+      if (Math.abs(p - pShown) > 0.004) { pShown = p; sec.style.setProperty('--gm-p', p.toFixed(3)); }
+    });
     fit();
     if ('ResizeObserver' in window) new ResizeObserver(() => { fit(); need(); }).observe(view); else addEventListener('resize', () => { fit(); need(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(need);
 
-    // o balão do dia
+    // o balão do dia: segue a coluna com um pouco de atraso e não sai da caixa
     const inside = (pt, poly2) => {
       let ins = false;
       for (let i = 0, j = poly2.length - 1; i < poly2.length; j = i, i += 1) {
@@ -2330,27 +2377,129 @@
       set.cells.forEach((c) => { if (c.hull && inside([x, y], c.hull)) { const d = depth(c.col + 0.5, c.row + 0.5); if (d > bd) { bd = d; best = c; } } });
       return best;
     };
+    let tagSay = '';
     const tagText = (c) => {
-      const wd = WDL[c.col]; const set = sets[mon];
-      tagB.textContent = `${wd}, ${c.d} de ${set.M.name}`;
-      if (!c.open) { tagS.innerHTML = c.folga ? 'Folga' : 'Fechado'; return; }
-      if (lens === 1) { tagS.innerHTML = c.pr.map((p, i) => `<i style="background:rgb(${CP[i].join(',')})"></i>${PRO[i]} · ${p}`).join('<br>'); return; }
-      if (lens === 2) { tagS.textContent = c.f ? `${c.n} agendamentos · 1 falta` : `${c.n} agendamentos · nenhuma falta`; return; }
-      if (lens === 3) { const df = c.n - set.pace; tagS.textContent = `${c.n} agendamentos · ${df > 0.5 ? 'acima do ritmo' : df < -0.5 ? 'abaixo do ritmo' : 'no ritmo'}`; return; }
-      tagS.textContent = `${c.n} agendamento${c.n === 1 ? '' : 's'}`;
+      const set = sets[mon];
+      tagD.textContent = `${WDL[c.col]}, ${c.d} de ${set.M.name}`;
+      tag.classList.toggle('is-off', !c.open);
+      if (!c.open) { tagN.textContent = c.folga ? 'Folga' : 'Fechado'; tagX.textContent = ''; tagSay = `${tagD.textContent}. ${tagN.textContent}`; return; }
+      tagN.innerHTML = `<b>${c.n}</b> agendamento${c.n === 1 ? '' : 's'}`;
+      c.pr.forEach((p, i) => { tagBar[i].style.flexGrow = String(p); });
+      let x = '';
+      if (lens === 2) x = c.f ? `1 falta, na agenda da ${PRO[c.fp]}` : 'Nenhuma falta';
+      else if (lens === 3) x = c === set.cross ? `${c.cum} no mês: a meta chegou aqui` : `${c.cum} somados no mês até aqui`;
+      else x = c.pr.map((p, i) => `<i style="background:${CSS[i]}"></i>${FIRST[i]} ${p}`).join('<em></em>');
+      tagX.innerHTML = x;
+      tagSay = `${tagD.textContent}. ${c.n} agendamento${c.n === 1 ? '' : 's'}. ${lens === 2 || lens === 3 ? x : c.pr.map((p, i) => `${PRO[i]} ${p}`).join(', ')}.`;
     };
-    const placeTag = () => {
+    const tp = { x: 0, y: 0 };
+    const applyTag = () => { tag.style.translate = `${tp.x.toFixed(1)}px ${tp.y.toFixed(1)}px`; };
+    const qtx = anim ? G.quickTo(tp, 'x', { duration: 0.32, ease: 'power3.out', onUpdate: applyTag }) : null;
+    const qty = anim ? G.quickTo(tp, 'y', { duration: 0.32, ease: 'power3.out', onUpdate: applyTag }) : null;
+    let tagW = 180; let tagH = 80;
+    const placeTag = (jump) => {
       if (!hov) return;
-      const top = hov.open ? hov.h * U : 0;
-      const p = P(hov.col + 0.56, hov.row + 0.44, top + (top ? 0.12 : 0.05));
-      tag.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, -100%)`;
+      const top = hov.open && hov.h > 0.01 ? hov.h * U + LIFT * hov.kh : 0;
+      const p = P(hov.col + 0.56, hov.row + 0.44, top + (top ? 0.1 : 0.05));
+      const x = clamp(p[0], tagW / 2 + 6, W - tagW / 2 - 6); const y = Math.max(p[1], tagH + 8);
+      tag.style.setProperty('--cx', `${clamp(p[0] - x, -tagW / 2 + 16, tagW / 2 - 16).toFixed(1)}px`);
+      if (jump || !qtx) { tp.x = x; tp.y = y; if (qtx) { qtx(x, x); qty(y, y); } applyTag(); } else { qtx(x); qty(y); }
     };
-    const setHov = (c) => {
-      if (c === hov) return;
-      if (hov) G.to(hov, { kh: 0, duration: 0.3, overwrite: 'auto', onUpdate: need });
-      hov = c;
-      if (c) { tagText(c); G.to(c, { kh: 1, duration: 0.25, overwrite: 'auto', onUpdate: need }); tag.classList.add('is-on'); placeTag(); } else tag.classList.remove('is-on');
-      G.to(st, { kDim: c && c.open ? 1 : 0, duration: 0.35, overwrite: 'auto', onUpdate: need });
+    const announce = () => { liveEl.textContent = tagSay; };
+
+    // o que está aceso: um dia, um dia da semana ou as faltas de uma profissional; o resto esmaece
+    const isIn = (c) => !!foc && (foc.t === 'cell' ? foc.c === c : foc.t === 'wk' ? c.open && c.col === foc.col : foc.t === 'fp' ? c.fp === foc.p : false);
+    const setFocus = (f) => {
+      const was = foc; foc = f;
+      if (was === f || (was && f && was.t === f.t && was.c === f.c && was.col === f.col && was.p === f.p)) return;
+      sets[mon].cells.forEach((c) => {
+        const t = isIn(c) ? 1 : 0;
+        if (c.kh !== t) G.to(c, { kh: t, duration: anim ? (t ? 0.5 : 0.35) : 0, ease: t ? 'back.out(2.4)' : 'power2.out', overwrite: 'auto', onUpdate: need });
+      });
+      G.to(st, { kDim: f && !(f.t === 'cell' && !f.c.open) ? 1 : 0, duration: anim ? 0.35 : 0, overwrite: 'auto', onUpdate: need });
+      wkB.forEach((b) => b.classList.toggle('is-on', !!f && f.t === 'wk' && +b.dataset.wk === f.col));
+      fpB.forEach((b) => b.classList.toggle('is-on', !!f && f.t === 'fp' && +b.dataset.fp === f.p));
+      sec.classList.toggle('gm-foc', !!f && f.t !== 'cell');
+      need();
+    };
+    let segs = [];
+    const setHov = (c, src) => {
+      if (c === hov) { if (c) hovSrc = src || hovSrc; return; }
+      if (hov) G.to(hov, { ks: 0, duration: anim ? 0.35 : 0, overwrite: 'auto', onUpdate: need });
+      const first = !hov; hov = c; hovSrc = c ? src || '' : '';
+      if (c) {
+        tagText(c);
+        if (c.open && (lens === 0 || lens === 3)) G.to(c, { ks: 1, duration: anim ? 0.5 : 0, ease: 'power2.out', overwrite: 'auto', onUpdate: need });
+        tagW = tag.offsetWidth || tagW; tagH = tag.offsetHeight || tagH;
+        tag.classList.add('is-on'); placeTag(first);
+        if (src === 'key') announce();
+      } else tag.classList.remove('is-on');
+      // o que é do mesmo dia ao lado também acende: o dia da semana, a parte do mostrador, a profissional da falta
+      wkB.forEach((b) => b.classList.toggle('is-peer', !!c && c.open && +b.dataset.wk === c.col));
+      segs.forEach((s) => s.el.classList.toggle('is-peer', !!c && s.c === c));
+      fpB.forEach((b) => b.classList.toggle('is-peer', !!c && c.f === 1 && +b.dataset.fp === c.fp));
+      setFocus(c ? { t: 'cell', c } : null);
+    };
+
+    // o mostrador da meta: uma volta é o que o mês somou (ou a meta, se não chegou), uma parte por dia aberto
+    const NS = 'http://www.w3.org/2000/svg';
+    const dial = $('.gm-dial', sec); const segG = $('.gm-segs', sec); const restEl = $('.gm-rest', sec); const notch = $('.gm-notch', sec);
+    const headEl = $('.gm-hd', sec); const sumEl = $('[data-sum]', sec); const goalEl = $('[data-goal]', sec);
+    const RC = 100; const RR = 80;
+    const ptA = (a, r = RR) => [RC + Math.cos(a) * r, RC + Math.sin(a) * r];
+    const arc = (a0, a1, r = RR) => {
+      const p0 = ptA(a0, r); const p1 = ptA(a1, r);
+      return `M${p0[0].toFixed(2)} ${p0[1].toFixed(2)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
+    };
+    let dialSet = null; let dialT = 1; let fired = false;
+    const angOf = (v) => (-90 + (360 * v) / dialT) * R;
+    const buildDial = (set) => {
+      dialSet = set; dialT = Math.max(set.total, set.M.meta); segG.textContent = '';
+      const gap = 1.1 * R;
+      segs = set.open.map((c) => {
+        const el = document.createElementNS(NS, 'path');
+        el.setAttribute('d', arc(angOf(c.cum - c.n) + gap / 2, angOf(c.cum) - gap / 2));
+        el.setAttribute('pathLength', '1');
+        el.setAttribute('class', `gm-seg${c === set.cross ? ' is-x' : ''}`);
+        el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHov(c, 'seg'); });
+        el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && hovSrc === 'seg') setHov(null); });
+        segG.appendChild(el);
+        return { el, c };
+      });
+      restEl.setAttribute('d', set.total < set.M.meta ? arc(angOf(set.total) + 0.6 * R, angOf(set.M.meta) - 0.6 * R) : '');
+      const an = angOf(set.M.meta); const n0 = ptA(an, RR - 9); const n1 = ptA(an, RR + 15);
+      notch.setAttribute('x1', n0[0].toFixed(2)); notch.setAttribute('y1', n0[1].toFixed(2));
+      notch.setAttribute('x2', n1[0].toFixed(2)); notch.setAttribute('y2', n1[1].toFixed(2));
+      $('[data-meta]', sec).textContent = set.M.meta;
+      const ok = set.total >= set.M.meta;
+      $('span', goalEl).textContent = ok ? `Meta batida no dia ${set.cross.d}` : `Faltaram ${set.M.meta - set.total} para a meta`;
+      goalEl.classList.toggle('is-ok', ok);
+    };
+    const updateDial = () => {
+      const set = dialSet; let sum = 0;
+      segs.forEach((s, j) => { const q = clamp(st.sweep - j, 0, 1); sum += s.c.n * q; s.el.style.strokeDashoffset = (1 - q).toFixed(4); });
+      sumEl.textContent = Math.round(sum);
+      const hp = ptA(angOf(Math.min(sum, dialT)));
+      headEl.setAttribute('cx', hp[0].toFixed(2)); headEl.setAttribute('cy', hp[1].toFixed(2));
+      const done = st.sweep >= set.open.length - 0.001;
+      dial.classList.toggle('is-done', done); goalEl.classList.toggle('is-on', done);
+      dial.classList.toggle('is-ok', !!set.cross && st.sweep >= set.cross.j + 0.6);
+      if (!fired && set.cross && st.sweep >= set.cross.j + 0.6) {
+        fired = true;
+        if (anim) {
+          G.fromTo(st, { ring: 0 }, { ring: 1, duration: 1.5, ease: 'power2.out', onUpdate: need });
+          G.to(st, { ringOn: 1, duration: 0.5, onUpdate: need });
+        } else { st.ringOn = 1; need(); }
+      }
+    };
+    let sweepTw = null;
+    const startSweep = (delay) => {
+      const set = sets[mon]; if (dialSet !== set) buildDial(set);
+      if (sweepTw) sweepTw.kill();
+      fired = false; G.killTweensOf(st, 'ring,ringOn'); st.ring = 0; st.ringOn = 0;
+      if (!anim) { st.sweep = set.open.length; updateDial(); return; }
+      st.sweep = 0; updateDial();
+      sweepTw = G.to(st, { sweep: set.open.length, duration: 2.8, delay, ease: 'power1.inOut', onUpdate: () => { updateDial(); need(); } });
     };
 
     // a leitura ao lado: os números do mês e do jeito de ver
@@ -2367,30 +2516,37 @@
       });
       const fz = set.M.f.length;
       $('[data-pct]', sec).textContent = fmtP((fz / (conc[mon] + fz)) * 100);
-      $('[data-up]', sec).classList.toggle('is-on', mon === 1);
-      const gl = $('[data-goal]', sec);
-      gl.textContent = set.total >= set.M.meta ? `Meta batida em ${set.M.name}` : `Faltaram ${set.M.meta - set.total} para a meta`;
-      gl.classList.toggle('is-ok', set.total >= set.M.meta);
-      const bar = $('.gm-bar i', sec); const r = Math.min(1, set.total / set.M.meta);
-      if (quick || !anim) G.set(bar, { scaleX: r }); else G.to(bar, { scaleX: r, duration: 0.9, ease: 'power2.out' });
+      $$('[data-delta]', sec).forEach((d) => d.classList.toggle('is-on', mon === 1));
+      const top = Math.max(...set.wk);
+      wkB.forEach((b, i) => {
+        const v = set.wk[i]; $('b', b).textContent = v;
+        b.style.setProperty('--v', (v / WKMAX).toFixed(3)); b.classList.toggle('is-top', v === top);
+        b.setAttribute('aria-label', `${WDL[+b.dataset.wk]}: ${v} agendamentos`);
+      });
+      proB.forEach((b, i) => b.style.setProperty('--s', (set.open.reduce((s, c) => s + c.pr[i], 0) / set.total).toFixed(3)));
+      if (dialSet !== set) { buildDial(set); if (lens !== 3) { st.sweep = set.open.length; updateDial(); } }
       lensB.forEach((b, i) => b.setAttribute('aria-pressed', String(i === lens)));
       monB.forEach((b, i) => b.setAttribute('aria-pressed', String(i === mon)));
       sec.style.setProperty('--gm-m', mon);
       if (hov) tagText(hov);
     };
 
-    // trocar o jeito de ver: o anterior sai e o novo entra
+    // trocar o jeito de ver: o anterior sai e o novo corre o mês do dia 1 ao último
     const KEY = [null, 'kSplit', 'kFalta', 'kMeta'];
     let lensTl = null;
     const goLens = (k) => {
       if (k === lens && lensTl) return;
       const prev = KEY[lens]; lens = k; showRead();
       if (lensTl) lensTl.kill();
+      if (sweepTw && k !== 3) { sweepTw.kill(); sweepTw = null; }
       if (k !== 1) isoPro(-1);
+      if (hov && hovSrc !== 'key') setHov(null); else if (foc && foc.t !== 'cell') setFocus(null);
       const d = anim ? 1 : 0;
       lensTl = G.timeline({ onUpdate: need });
-      KEY.forEach((key) => { if (key && key !== KEY[k] && st[key] > 0) lensTl.to(st, { [key]: 0, duration: (key === prev ? 0.35 : 0.2) * d, ease: 'power2.in' }, 0); });
-      if (KEY[k]) lensTl.to(st, { [KEY[k]]: 1, duration: (k === 3 ? 1.1 : 0.7) * d, ease: k === 3 ? 'power3.out' : 'power2.out' }, prev ? 0.3 * d : 0);
+      KEY.forEach((key) => { if (key && key !== KEY[k] && st[key] > 0) lensTl.to(st, { [key]: 0, duration: (key === prev ? 0.5 : 0.25) * d, ease: 'power2.inOut' }, 0); });
+      if (k !== 3) lensTl.to(st, { ringOn: 0, duration: 0.3 * d }, 0);
+      if (KEY[k]) lensTl.to(st, { [KEY[k]]: 1, duration: (k === 3 ? 0.5 : 1) * d, ease: 'power2.out' }, prev ? 0.3 * d : 0);
+      if (k === 3) startSweep(prev ? 0.55 : 0.3);
       need();
     };
     // uma profissional por vez: as outras descem e fica o contorno da coluna
@@ -2399,17 +2555,20 @@
       isoNow = i;
       proB.forEach((b, k) => b.classList.toggle('is-on', k === i));
       sec.classList.toggle('gm-iso', i >= 0);
-      G.to(st.w, { 0: i < 0 || i === 0 ? 1 : 0, 1: i < 0 || i === 1 ? 1 : 0, 2: i < 0 || i === 2 ? 1 : 0, duration: anim ? 0.55 : 0, ease: 'power3.inOut', overwrite: 'auto', onUpdate: need });
+      G.to(st.w, { 0: i < 0 || i === 0 ? 1 : 0, 1: i < 0 || i === 1 ? 1 : 0, 2: i < 0 || i === 2 ? 1 : 0, duration: anim ? 0.6 : 0, ease: 'power3.inOut', overwrite: 'auto', onUpdate: need });
       if (hov) tagText(hov);
     };
     // trocar o mês, como virar a página: as colunas descem, os quadrados trocam e o novo mês sobe dia a dia
     let monTl = null;
     const goMonth = (m) => {
       if (m === mon && !monTl) return;
-      const from = sets[mon]; const to = sets[m]; mon = m;
+      const from = sets[mon]; const to = sets[m];
+      setHov(null); setFocus(null);
+      from.cells.forEach((c) => { G.killTweensOf(c, 'kh,ks'); c.kh = 0; c.ks = 0; });
+      mon = m;
       if (monTl) monTl.kill();
-      setHov(null);
       showRead();
+      if (lens === 3) startSweep(anim ? 1.1 : 0);
       if (!anim) {
         from.a = 0; from.cells.forEach((c) => { c.a = 0; c.h = 0; });
         to.a = 1; to.cells.forEach((c) => { c.a = 1; c.h = c.open ? c.n : 0; });
@@ -2421,11 +2580,11 @@
         .set(to.cells, { a: 0, h: 0 }, 0.3)
         .set(to, { a: 1 }, 0.3)
         .to(to.cells, { a: 1, duration: 0.35, ease: 'power2.out', stagger: 0.012 }, 0.34)
-        .to(to.cells.filter((c) => c.open), { h: (i, c) => c.n, duration: 0.6, ease: 'back.out(1.5)', stagger: 0.035 }, 0.6);
+        .to(to.open, { h: (i, c) => c.n, duration: 0.6, ease: 'back.out(1.5)', stagger: 0.035 }, 0.6);
     };
 
-    // o mouse no mês: o balão do dia, a luz no chão e um pouco de profundidade; arrastar gira o mês
-    const par = { x: 0, y: 0 };
+    // o mouse no mês: o balão do dia, a luz no chão e um pouco de profundidade; arrastar gira o mês, com embalo
+    const LO = -18 * R; const HI = 12 * R;
     const qx = canHover && anim ? G.quickTo(st, 'px', { duration: 1, ease: 'power3.out', onUpdate: need }) : null;
     const qy = canHover && anim ? G.quickTo(st, 'py', { duration: 1, ease: 'power3.out', onUpdate: need }) : null;
     let drag = null;
@@ -2435,61 +2594,89 @@
       const det = a * d - b * c; const dx = x - OX; const dy = y - OY;
       return { u: (d * dx - c * dy) / det + 3.5, v: (-b * dx + a * dy) / det + 2.5 };
     };
+    const rubber = (x) => (x < LO ? LO + (x - LO) * 0.3 : x > HI ? HI + (x - HI) * 0.3 : x);
     view.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !anim) return;
-      drag = { x: e.clientX, y: e.clientY, d0: st.drag, moved: false, id: e.pointerId, type: e.pointerType };
+      G.killTweensOf(st, 'drag');
+      drag = { x: e.clientX, d0: st.drag, moved: false, id: e.pointerId, type: e.pointerType, lx: e.clientX, lt: performance.now(), v: 0 };
     });
     addEventListener('pointermove', (e) => {
-      if (drag && e.pointerId === drag.id) {
-        const dx = e.clientX - drag.x;
-        if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; view.classList.add('is-drag'); try { view.setPointerCapture(e.pointerId); } catch (er) { /* sem captura */ } setHov(null); hold(); }
-        if (drag.moved) { st.drag = clamp(drag.d0 + dx * 0.3 * R, -22 * R, 20 * R); need(); }
-      }
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; view.classList.add('is-drag'); try { view.setPointerCapture(e.pointerId); } catch (er) { /* sem captura */ } setHov(null); hold(); }
+      if (!drag.moved) return;
+      st.drag = rubber(drag.d0 + dx * 0.3 * R);
+      const now = performance.now(); const dt = Math.max(8, now - drag.lt);
+      drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4; drag.lx = e.clientX; drag.lt = now;
+      need();
     });
     const endDrag = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const was = drag; drag = null; view.classList.remove('is-drag');
+      if (was.moved) {
+        const v = performance.now() - was.lt > 90 ? 0 : was.v;
+        G.to(st, { drag: clamp(st.drag + v * 70 * R, LO, HI), duration: 1.2, ease: 'power3.out', onUpdate: need });
+      }
       if (was.type !== 'mouse') { hold(); release(9); }
       if (!was.moved && was.type !== 'mouse') {
         const r = view.getBoundingClientRect(); const c = pick(e.clientX - r.left, e.clientY - r.top);
-        setHov(c);
+        setHov(c === hov ? null : c, 'tap');
       }
     };
     addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+    view.addEventListener('dblclick', () => { if (anim) G.to(st, { drag: 0, duration: 1, ease: 'power3.inOut', onUpdate: need }); });
     view.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || drag && drag.moved) return;
+      if (e.pointerType !== 'mouse' || (drag && drag.moved)) return;
       const r = view.getBoundingClientRect(); const x = e.clientX - r.left; const y = e.clientY - r.top;
       if (qx) { qx(clamp((x / r.width) * 2 - 1, -1, 1)); qy(clamp((y / r.height) * 2 - 1, -1, 1)); }
       cur = floorAt(x, y); if (st.spot < 1 && anim) G.to(st, { spot: 1, duration: 0.4, overwrite: 'auto', onUpdate: need }); need();
-      setHov(pick(x, y));
+      const c = pick(x, y);
+      if (c || hovSrc === 'mouse' || !hov) setHov(c, 'mouse');
+      view.classList.toggle('is-over', !!c);
     });
     view.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return;
-      setHov(null);
+      if (hovSrc === 'mouse') setHov(null);
+      view.classList.remove('is-over');
       if (qx) { qx(0); qy(0); }
       if (anim) G.to(st, { spot: 0, duration: 0.6, overwrite: 'auto', onUpdate: need });
     });
+    // pelo teclado: as setas andam pelos dias (as de cima e de baixo, uma semana), Home e End vão ao primeiro e ao último
+    view.addEventListener('keydown', (e) => {
+      const set = sets[mon]; const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      if (e.key === 'Escape') { if (hov) { setHov(null); e.preventDefault(); } return; }
+      if (step === undefined && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault(); hold();
+      let d = hov ? hov.d : set.open[0].d - (step || 0);
+      if (e.key === 'Home') d = 1; else if (e.key === 'End') d = set.M.days; else d = clamp(d + step, 1, set.M.days);
+      setHov(set.cells[d - 1], 'key');
+    });
+    view.addEventListener('blur', () => { if (hovSrc === 'key') setHov(null); });
 
-    // o passeio sozinho: cada jeito de ver por vez, e a troca de novembro para dezembro
-    let cyc = null; let held = false; let stopped = false; let ready = false; let idle = null;
+    // o passeio sozinho: cada jeito de ver por vez, com um toque no que ele tem de melhor, e a troca de mês
+    let stopped = false; let idle = null; let autoFoc = false;
+    const autoFocus = (f) => { autoFoc = !!f; setFocus(f); };
     const STEPS = [
       (t) => { t.add(() => goLens(1), 0).add(() => isoPro(0), 1.8).add(() => isoPro(1), 2.8).add(() => isoPro(2), 3.8).add(() => isoPro(-1), 4.8); return 6.6; },
-      (t) => { t.add(() => goLens(2), 0); return 4.8; },
-      (t) => { t.add(() => goLens(3), 0); return 5.4; },
-      (t) => { t.add(() => goLens(0), 0).add(() => goMonth(0), 1.2).add(() => goMonth(1), 4.4); return 7.4; },
+      (t) => { t.add(() => goLens(2), 0).add(() => autoFocus({ t: 'fp', p: 0 }), 2.2).add(() => autoFocus(null), 3.8); return 5.4; },
+      (t) => { t.add(() => goLens(3), 0); return 6.6; },
+      (t) => { t.add(() => goLens(0), 0).add(() => autoFocus({ t: 'wk', col: 6 }), 1).add(() => autoFocus(null), 2.5).add(() => goMonth(0), 3).add(() => goMonth(1), 6); return 8.4; },
     ];
     const stepOf = (k) => (k + 3) % 4;
     const run = (i) => {
       if (cyc) cyc.kill();
-      cyc = G.timeline({ paused: !live || held });
-      const dur = STEPS[i](cyc);
-      cyc.add(() => run((i + 1) % 4), dur);
+      cyc = G.timeline({ paused: !onScreen || held });
+      cycDur = STEPS[i](cyc);
+      cyc.add(() => run((i + 1) % 4), cycDur);
     };
-    function hold() { held = true; if (cyc) cyc.pause(); if (idle) { idle.kill(); idle = null; } }
+    function hold() {
+      held = true; if (cyc) cyc.pause(); if (idle) { idle.kill(); idle = null; }
+      if (autoFoc) { autoFoc = false; setFocus(null); }
+    }
     const release = (wait) => {
       held = false; if (stopped || !ready) return;
       if (idle) idle.kill();
-      idle = G.delayedCall(wait, () => { idle = null; if (!held && live) run(stepOf(lens) + 1 > 3 ? 0 : stepOf(lens) + 1); });
+      idle = G.delayedCall(wait, () => { idle = null; if (!held && onScreen) run((stepOf(lens) + 1) % 4); });
     };
     const stage = $('.gm-stage', sec);
     stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(); });
@@ -2497,16 +2684,29 @@
     stage.addEventListener('focusin', hold);
     stage.addEventListener('focusout', (e) => { if (!stage.contains(e.relatedTarget)) release(3); });
 
-    // os botões: jeito de ver, mês e profissional
-    lensB.forEach((b, k) => {
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && ready) goLens(k); });
-      b.addEventListener('click', () => { if (!ready && anim) return; goLens(k); if (!canHover) { hold(); release(9); } });
+    // os botões: jeito de ver, mês, dia da semana, profissional e as faltas de cada uma
+    const tapHold = () => { if (!canHover) { hold(); release(9); } };
+    lensB.forEach((b, k) => b.addEventListener('click', () => { if (!ready && anim) return; goLens(k); tapHold(); }));
+    monB.forEach((b, m) => b.addEventListener('click', () => { if (!ready && anim) return; goMonth(m); tapHold(); }));
+    const hoverish = (b, on, off) => {
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); });
+      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) on(); });
+      b.addEventListener('blur', off);
+    };
+    wkB.forEach((b) => {
+      const f = () => ({ t: 'wk', col: +b.dataset.wk });
+      hoverish(b, () => setFocus(f()), () => { if (foc && foc.t === 'wk') setFocus(null); });
+      b.addEventListener('click', () => { setFocus(foc && foc.t === 'wk' && foc.col === +b.dataset.wk ? null : f()); tapHold(); });
     });
-    monB.forEach((b, m) => b.addEventListener('click', () => { if (!ready && anim) return; goMonth(m); if (!canHover) { hold(); release(9); } }));
+    fpB.forEach((b) => {
+      const f = () => ({ t: 'fp', p: +b.dataset.fp });
+      hoverish(b, () => setFocus(f()), () => { if (foc && foc.t === 'fp') setFocus(null); });
+      b.addEventListener('click', () => { setFocus(foc && foc.t === 'fp' && foc.p === +b.dataset.fp ? null : f()); tapHold(); });
+    });
     proB.forEach((b, i) => {
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && lens === 1) isoPro(i); });
-      b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && lens === 1) isoPro(-1); });
-      b.addEventListener('click', () => { if (lens === 1) isoPro(isoNow === i ? -1 : i); if (!canHover) { hold(); release(9); } });
+      hoverish(b, () => { if (lens === 1) isoPro(i); }, () => { if (lens === 1 && isoNow === i) isoPro(-1); });
+      b.addEventListener('click', () => { if (lens === 1) isoPro(isoNow === i ? -1 : i); tapHold(); });
     });
 
     // sem movimento: o mês de dezembro já de pé, e os botões trocam na hora
@@ -2514,7 +2714,7 @@
       ready = true; st.floor = 1; st.lab = 1;
       sets[1].a = 1; sets[1].cells.forEach((c) => { c.a = 1; c.h = c.open ? c.n : 0; });
       showRead(true);
-      live = true; need();
+      onScreen = true; need();
       return;
     }
 
@@ -2524,12 +2724,12 @@
     $$('[data-n]', sec).forEach((b) => { b.textContent = '0'; });
     whenSeen(view, () => {
       const nov = sets[0];
-      const t = G.timeline({ onUpdate: need, onComplete: () => { ready = true; if (!held) run(0); else release(2); } });
+      const t = G.timeline({ onUpdate: need, onComplete: () => { ready = true; if (!held) run(0); } });
       t.to(st, { floor: 1, duration: 1.1, ease: 'power1.out' }, 0)
         .set(nov, { a: 1 }, 0.15)
         .fromTo(nov.cells, { a: 0 }, { a: 1, duration: 0.4, ease: 'power2.out', stagger: 0.022 }, 0.2)
         .to(st, { lab: 1, duration: 0.8 }, 0.7)
-        .to(nov.cells.filter((c) => c.open), { h: (i, c) => c.n, duration: 0.6, ease: 'back.out(1.5)', stagger: 0.05 }, 1)
+        .to(nov.open, { h: (i, c) => c.n, duration: 0.6, ease: 'back.out(1.5)', stagger: 0.05 }, 1)
         .add(() => showRead(), 1)
         .add(() => goMonth(1), 3.4)
         .to({}, { duration: 2.2 }, 3.4);
@@ -2537,8 +2737,8 @@
 
     // só anda e só desenha com a seção na tela
     new IntersectionObserver(([e]) => {
-      live = e.isIntersecting;
-      if (live) { need(); if (cyc && !held) cyc.resume(); } else if (cyc) cyc.pause();
+      onScreen = e.isIntersecting;
+      if (onScreen) { need(); if (cyc && !held) cyc.resume(); } else if (cyc) cyc.pause();
     }, { rootMargin: '60px 0px' }).observe(sec);
   }
 
