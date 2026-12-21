@@ -348,7 +348,7 @@
       // uma foto que não abre fica de fora (nunca é tentada de novo); a próxima é pedida no quadro seguinte
       createImageBitmap(blobs[i])
         .then((bm) => { if (bmp.has(i)) bm.close(); else bmp.set(i, bm); }, () => { bad.add(i); })
-        .finally(() => { busy.delete(i); inflight -= 1; requestAnimationFrame(() => pump(...aim)); });
+        .finally(() => { busy.delete(i); inflight -= 1; requestAnimationFrame(() => { if (live) pump(...aim); }); });
     };
     const KEEP = 34;
     const pump = (f, dir, speed) => {
@@ -363,8 +363,10 @@
         const i = order[n];
         if (i >= 0 && i < N && blobs[i] && !bmp.has(i) && !busy.has(i) && !bad.has(i)) decode(i);
       }
+      // uma foto que acabou de ser pedida nunca é fechada: sem isso, a fila abria e fechava as mesmas fotos sem parar
       if (bmp.size > KEEP) {
-        [...bmp.keys()].filter((i) => i !== 0 && i !== LASTF)
+        const asked = new Set(order);
+        [...bmp.keys()].filter((i) => !asked.has(i))
           .sort((x, y) => Math.abs(y - f) - Math.abs(x - f)).slice(0, bmp.size - KEEP)
           .forEach((i) => { bmp.get(i).close(); bmp.delete(i); });
       }
