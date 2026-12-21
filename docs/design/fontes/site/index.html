@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/topo/topo-capa.webp" media="(min-width: 901px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/topo/topo-capa-movel.webp" media="(max-width: 900px)" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=871332">
+<link rel="stylesheet" href="site.css?v=886548">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('still');</script>
 <script type="application/ld+json">
 {
@@ -493,8 +493,8 @@
   <!-- ============ O MÊS EM 3D: o mês do salão deitado sobre o chão de pontinhos, um dia por quadrado; cada dia aberto
        sobe numa coluna com os agendamentos. Ao lado, o mês (novembro ou dezembro), quatro jeitos de ver e a leitura de
        cada um: os dias da semana, as três profissionais com o anel na cor delas, as faltas de cada uma e o mostrador da
-       meta, que soma o mês dia a dia. O mouse num dia mostra os números dele, arrastar gira o mês, as setas passam pelos
-       dias. Dados de exemplo; a visão do mês por dia e a meta são escolha do dono (18/12/2026) e ainda não têm spec (Q25) ============ -->
+       meta, que soma o mês dia a dia. O mouse num dia levanta a coluna e mostra os números dele, o clique prende o dia,
+       a aba abre com o mouse, arrastar gira o mês e as setas passam pelos dias. Dados de exemplo; a visão do mês por dia e a meta são escolha do dono (18/12/2026) e ainda não têm spec (Q25) ============ -->
   <section class="sec gm" id="gestao" data-sky="#1E0B16" aria-labelledby="gm-title">
     <div class="wrap">
       <header class="big-head center gm-head">
@@ -511,10 +511,10 @@
           </div>
 
           <ul class="gm-lens" aria-label="Ver o mês por">
-            <li><button type="button" data-k="0" aria-pressed="true">Agendamentos</button></li>
-            <li><button type="button" data-k="1" aria-pressed="false">Por profissional</button></li>
-            <li><button type="button" data-k="2" aria-pressed="false">Faltas</button></li>
-            <li><button type="button" data-k="3" aria-pressed="false">Meta do mês</button></li>
+            <li><button type="button" data-k="0" aria-pressed="true"><svg class="gm-g gm-g0" viewBox="0 0 28 28" aria-hidden="true"><rect class="gm-gx" x="3" y="14" width="6" height="10" rx="1.6"/><rect class="gm-gx" x="11" y="9" width="6" height="15" rx="1.6"/><rect class="gm-gx" x="19" y="4" width="6" height="20" rx="1.6"/></svg><span>Agendamentos</span></button></li>
+            <li><button type="button" data-k="1" aria-pressed="false"><svg class="gm-g gm-g1" viewBox="0 0 28 28" aria-hidden="true"><circle class="gm-gx" cx="6" cy="14" r="4.4"/><circle class="gm-gx" cx="14" cy="14" r="4.4"/><circle class="gm-gx" cx="22" cy="14" r="4.4"/></svg><span>Por profissional</span></button></li>
+            <li><button type="button" data-k="2" aria-pressed="false"><svg class="gm-g gm-g2" viewBox="0 0 28 28" aria-hidden="true"><rect class="gm-gb" x="8" y="15" width="12" height="9" rx="1.8"/><rect class="gm-gx" x="8" y="4" width="12" height="8" rx="1.8"/></svg><span>Faltas</span></button></li>
+            <li><button type="button" data-k="3" aria-pressed="false"><svg class="gm-g gm-g3" viewBox="0 0 28 28" aria-hidden="true"><circle class="gm-gb" cx="14" cy="14" r="9.5"/><circle class="gm-gx" cx="14" cy="14" r="9.5" pathLength="1" transform="rotate(-90 14 14)"/></svg><span>Meta do mês</span></button></li>
           </ul>
 
           <div class="gm-read">
@@ -532,9 +532,9 @@
             </div>
             <div class="gm-pn" data-pn="1">
               <ul class="gm-pros">
-                <li><button type="button" data-pro="0"><img class="gm-ph" src="assets/equipe/ana-paula.webp" alt=""><span class="gm-pro-n">Ana Paula<i class="gm-share"><i></i></i></span><b data-n="70,78">78</b></button></li>
-                <li><button type="button" data-pro="1"><img class="gm-ph" src="assets/equipe/bianca.webp" alt=""><span class="gm-pro-n">Bianca<i class="gm-share"><i></i></i></span><b data-n="55,63">63</b></button></li>
-                <li><button type="button" data-pro="2"><img class="gm-ph" src="assets/equipe/carla.webp" alt=""><span class="gm-pro-n">Carla<i class="gm-share"><i></i></i></span><b data-n="39,45">45</b></button></li>
+                <li><button type="button" data-pro="0"><img class="gm-ph" width="34" height="34" loading="lazy" src="assets/equipe/ana-paula.webp" alt=""><span class="gm-pro-n">Ana Paula<i class="gm-share"><i></i></i></span><b data-n="70,78">78</b></button></li>
+                <li><button type="button" data-pro="1"><img class="gm-ph" width="34" height="34" loading="lazy" src="assets/equipe/bianca.webp" alt=""><span class="gm-pro-n">Bianca<i class="gm-share"><i></i></i></span><b data-n="55,63">63</b></button></li>
+                <li><button type="button" data-pro="2"><img class="gm-ph" width="34" height="34" loading="lazy" src="assets/equipe/carla.webp" alt=""><span class="gm-pro-n">Carla<i class="gm-share"><i></i></i></span><b data-n="39,45">45</b></button></li>
               </ul>
             </div>
             <div class="gm-pn" data-pn="2">
@@ -542,9 +542,9 @@
               <p class="gm-cap">faltas em <span data-mon>dezembro</span>, taxa de <span data-pct>2,3%</span></p>
               <p class="gm-delta is-down" data-delta><svg aria-hidden="true"><use href="#i-up"/></svg><span>2 a menos que novembro</span></p>
               <ul class="gm-fpro" aria-label="Faltas na agenda de cada profissional">
-                <li><button type="button" data-fp="0"><img class="gm-ph" src="assets/equipe/ana-paula.webp" alt=""><span>Ana Paula</span><b data-n="3,2">2</b></button></li>
-                <li><button type="button" data-fp="1"><img class="gm-ph" src="assets/equipe/bianca.webp" alt=""><span>Bianca</span><b data-n="2,1">1</b></button></li>
-                <li><button type="button" data-fp="2"><img class="gm-ph" src="assets/equipe/carla.webp" alt=""><span>Carla</span><b data-n="1,1">1</b></button></li>
+                <li><button type="button" data-fp="0"><img class="gm-ph" width="34" height="34" loading="lazy" src="assets/equipe/ana-paula.webp" alt=""><span>Ana Paula</span><b data-n="3,2">2</b></button></li>
+                <li><button type="button" data-fp="1"><img class="gm-ph" width="34" height="34" loading="lazy" src="assets/equipe/bianca.webp" alt=""><span>Bianca</span><b data-n="2,1">1</b></button></li>
+                <li><button type="button" data-fp="2"><img class="gm-ph" width="34" height="34" loading="lazy" src="assets/equipe/carla.webp" alt=""><span>Carla</span><b data-n="1,1">1</b></button></li>
               </ul>
             </div>
             <div class="gm-pn" data-pn="3">
@@ -949,6 +949,6 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="site.js?v=871332"></script>
+<script src="site.js?v=886548"></script>
 </body>
 </html>

@@ -2043,13 +2043,16 @@
      aberto sobe numa coluna com os agendamentos. Quatro jeitos de ver o mesmo mês: agendamentos (com os dias da semana ao
      lado), por profissional (a coluna se divide nas cores das três), faltas (o horário que ficou vazio vira uma caixa
      tracejada na cor de quem ia atender) e a meta (o mês se soma dia a dia num mostrador, e o dia que bate a meta ganha
-     um anel no chão). Cada dia com o mouse sobe um pouco e mostra as cores de quem atendeu; o que se toca ao lado acende
-     os dias dele no mês. Arrastar gira o mês, com embalo; as setas passam pelos dias. Tudo é desenhado num canvas, só
-     quando alguma coisa muda ---------- */
+     um anel no chão). As colunas têm peso: sobem em mola perto do mouse, o dia escolhido se abre nas cores de quem atendeu
+     e o clique prende o dia e manda uma onda pelo mês. Passar o mouse numa aba abre a vista (com uma pequena espera, para
+     quem só atravessa a lista não trocar nada) e passar na aba aberta repete a animação dela. Na meta, o mouse num dia ou
+     no mostrador volta a soma até ali; no outro mês, ele aparece em contorno por cima deste. Arrastar gira o mês, com
+     embalo; as setas passam pelos dias. Tudo é desenhado num canvas, só quando alguma coisa muda ---------- */
   function initMes() {
     const sec = $('#gestao');
     if (!sec) return;
-    const view = $('.gm-view', sec); const cv = $('.gm-cv', sec); const ctx = cv.getContext('2d');
+    // willReadFrequently deixa o desenho no processador: para estas formas simples, custa um quarto do tempo
+    const view = $('.gm-view', sec); const cv = $('.gm-cv', sec); const ctx = cv.getContext('2d', { willReadFrequently: true });
     const tag = $('.gm-tag', sec); const tagD = $('.gm-tag-d', tag); const tagN = $('.gm-tag-n', tag); const tagX = $('.gm-tag-x', tag);
     const tagBar = $$('.gm-tag-bar i', tag); const liveEl = $('[data-live]', sec);
     const lensB = $$('.gm-lens button', sec); const monB = $$('.gm-month button', sec);
@@ -2082,7 +2085,7 @@
         const folga = M.folga.includes(d); const open = col >= 2 && !folga;
         const pr = sp[d] || [0, 0, 0]; const n = pr[0] + pr[1] + pr[2]; const fi = M.f.indexOf(d);
         if (open) cum += n;
-        cells.push({ d, col, row, folga, open, pr, n, cum, j: open ? j : -1, oi: (d - 1) / (M.days - 1), f: fi >= 0 ? 1 : 0, fp: fi >= 0 ? M.fp[fi] : -1, a: 0, h: 0, kh: 0, ks: 0, hull: null });
+        cells.push({ d, col, row, folga, open, pr, n, cum, j: open ? j : -1, oi: (d - 1) / (M.days - 1), f: fi >= 0 ? 1 : 0, fp: fi >= 0 ? M.fp[fi] : -1, a: 0, h: 0, kh: 0, ks: 0, y: 0, vy: 0, ex: 0, vx: 0, kt: 0, oc: 0, ot: 0, nr: 0, up: 0, wait: 0, hull: null });
         if (open) j += 1;
       }
       const open = cells.filter((c) => c.open);
@@ -2093,8 +2096,8 @@
     let mon = 1; let lens = 0;
 
     // o estado que as animações mexem; o desenho lê daqui
-    const st = { drag: 0, px: 0, py: 0, kSplit: 0, kFalta: 0, kMeta: 0, kDim: 0, floor: 0, lab: 0, w: [1, 1, 1], spot: 0, sweep: 0, ring: 0, ringOn: 0 };
-    let hov = null; let hovSrc = ''; let foc = null; let cur = { u: -99, v: -99 };
+    const st = { drag: 0, px: 0, py: 0, kSplit: 0, kFalta: 0, kMeta: 0, kDim: 0, floor: 0, lab: 0, w: [1, 1, 1], spot: 0, sweep: 0, ring: 0, ringOn: 0, kNear: 0, kPast: 0, pf: [1, 1, 1], pulse: -1, pLift: 0, pLit: 0, pGap: 0 };
+    let hov = null; let hovSrc = ''; let foc = null; let pin = null; let cur = { u: -99, v: -99 };
     let dpr = 1; let W = 0; let H = 0; let S = 70; let OX = 0; let OY = 0;
     let th = 0; let tt = TT0; let cth = 1; let sth = 0; let ctt = 1; let stt = 0;
     const setAng = () => {
@@ -2118,7 +2121,14 @@
     const WHITE = [255, 240, 245]; const INK = [38, 8, 24]; const BG = [30, 11, 22]; const BLUSH = [255, 228, 236];
     // a troca de um jeito de ver corre o mês do dia 1 ao último, como uma onda
     const wave = (k, c) => clamp(k * 1.6 - c.oi * 0.6, 0, 1);
-    const LIFT = 0.1;
+    // as ondas de um toque: saem do dia e levantam as colunas por onde passam
+    const waves = [];
+    const waveAt = (u, v) => waves.reduce((sum, w) => sum + w.a * Math.exp(-((Math.hypot(u - w.u, v - w.v) - w.t * 6.2) ** 2) / 0.24) * Math.exp(-w.t * 2), 0);
+    const addWave = (c, a) => { if (anim) { waves.push({ u: c.col + 0.56, v: c.row + 0.44, t: 0, a }); need(); } };
+    // a corrida: um pulso que passa do dia 1 ao último
+    const bump = (c) => (st.pulse < -0.5 ? 0 : Math.exp(-(((c.oi - st.pulse) / 0.08) ** 2)));
+    const backOut = (x) => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2;
+    const wl = [0, 0, 0, 0, 0, 0, 0];
 
     // o tamanho: o mês inteiro, com as colunas mais altas, cabe na caixa
     const fit = () => {
@@ -2130,7 +2140,7 @@
       let x0 = 1e9; let x1 = -1e9; let y0 = 1e9; let y1 = -1e9;
       [[-0.25, -0.3], [7.25, -0.3], [7.25, 6.45], [-0.25, 6.45]].forEach(([u, v]) => {
         const x = u - 3.5; const y = v - 2.5; const X = x * c - y * s; const Y = (x * s + y * c) * ct;
-        x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y - 14 * U * sn - 0.15); y1 = Math.max(y1, Y);
+        x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y - 14 * U * sn - 0.24); y1 = Math.max(y1, Y);
       });
       S = Math.min(W / (x1 - x0 + 0.2), H / (y1 - y0 + 0.3));
       OX = W / 2 - ((x0 + x1) / 2) * S; OY = H / 2 - ((y0 + y1) / 2) * S;
@@ -2138,18 +2148,28 @@
 
     // o chão de pontinhos, com uma luz que segue o mouse
     const DOTS = [];
-    for (let v = -2.5; v <= 7.5; v += 0.5) for (let u = -2.5; u <= 9.5; u += 0.5) DOTS.push([u, v, Math.hypot(u - 3.5, (v - 2.5) * 1.25)]);
+    for (let v = -2.5; v <= 7.5; v += 0.5) for (let u = -2.5; u <= 9.5; u += 0.5) DOTS.push([u, v, 0.3 * Math.max(0, 1 - Math.hypot(u - 3.5, (v - 2.5) * 1.25) / 7.2) ** 1.3]);
+    const BK = Array.from({ length: 41 }, () => []);
     const drawFloor = () => {
       const a0 = st.floor; if (a0 <= 0) return;
       const z = Math.max(1.2, S * 0.022) * dpr;
-      DOTS.forEach(([u, v, d]) => {
-        let a = 0.3 * Math.max(0, 1 - d / 7.2) ** 1.3;
+      BK.forEach((b) => { b.length = 0; });
+      DOTS.forEach(([u, v, base]) => {
+        let a = base;
         if (st.spot > 0) { const e = Math.hypot(u - cur.u, v - cur.v); if (e < 1.8) a += 0.55 * st.spot * (1 - e / 1.8) ** 2; }
-        if (a < 0.01) return;
-        const p = P(u, v, 0);
-        ctx.fillStyle = `rgba(250,216,226,${(a * a0).toFixed(3)})`;
-        ctx.fillRect(p[0] * dpr - z / 2, p[1] * dpr - z / 2, z, z);
+        if (waves.length) a += 0.55 * waveAt(u, v);
+        const i = Math.min(BK.length - 1, Math.round(a * 40)); if (i < 1) return;
+        const x = u - 3.5; const y = v - 2.5;
+        BK[i].push((OX + (x * cth - y * sth) * S) * dpr - z / 2, (OY + (x * sth + y * cth) * S * ctt) * dpr - z / 2);
       });
+      ctx.fillStyle = 'rgb(250,216,226)';
+      BK.forEach((b, i) => {
+        if (!b.length) return;
+        ctx.globalAlpha = Math.min(1, (i / 40) * a0); ctx.beginPath();
+        for (let k = 0; k < b.length; k += 2) ctx.rect(b[k], b[k + 1], z, z);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
     };
 
     // os quadrados dos dias, os números deitados, os dias da semana e o nome do mês
@@ -2171,11 +2191,16 @@
         ctx.strokeStyle = hv > 0 ? rgba(mix([250, 216, 226], [229, 154, 180], hv), (c.open ? 0.13 : 0.07) * a + hv * 0.6 * a) : rgba([250, 216, 226], (c.folga ? 0.3 : c.open ? 0.13 : 0.07) * a);
         ctx.stroke();
         ctx.setLineDash([]);
-        // a sombra do dia que subiu
-        if (hv > 0.01 && c.open && c.h > 0.01) {
-          const u0 = c.col + 0.29; const v0 = c.row + 0.17;
-          ctx.beginPath(); ctx.roundRect(L(u0 - 0.03), Lv(v0 - 0.03), 0.6 * K, 0.6 * K, 8);
-          ctx.fillStyle = rgba([8, 1, 5], 0.34 * Math.min(1, hv) * a); ctx.fill();
+        // a sombra de quem está no ar
+        if (c.up > 0.004 && c.open && c.h > 0.01) {
+          const u0 = c.col + 0.29; const v0 = c.row + 0.17; const g = 0.02 + 0.12 * Math.min(0.4, c.up);
+          ctx.beginPath(); ctx.roundRect(L(u0 - g), Lv(v0 - g), (0.54 + 2 * g) * K, (0.54 + 2 * g) * K, 9);
+          ctx.fillStyle = rgba([8, 1, 5], 0.5 * Math.min(1, c.up / 0.16) * a); ctx.fill();
+        }
+        // a linha que leva o dia até o nome dele na semana
+        if (hv > 0.02 && c === hov) {
+          const y0 = c.row + 0.98; const y1 = y0 + (5.14 - y0) * Math.min(1, hv);
+          if (y1 > y0 + 0.02) { ctx.beginPath(); ctx.moveTo(L(c.col + 0.5), Lv(y0)); ctx.lineTo(L(c.col + 0.5), Lv(y1)); ctx.lineWidth = 2; ctx.strokeStyle = rgba([255, 196, 214], 0.55 * hv * a); ctx.stroke(); }
         }
         ctx.fillStyle = rgba([248, 237, 239], (c.open ? 0.62 + 0.3 * Math.min(1, hv) : c.folga ? 0.5 : 0.24) * a);
         ctx.font = font(600, 17);
@@ -2192,9 +2217,8 @@
         ctx.font = font(600, 14);
         if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
         ctx.textAlign = 'center';
-        const wf = foc && foc.t === 'wk' ? foc.col : hov ? hov.col : -1;
         WD.forEach((w, i) => {
-          const on = i === wf ? st.kDim : 0;
+          const on = wl[i];
           ctx.fillStyle = rgba(mix([248, 237, 239], [255, 196, 214], on), ((i < 2 ? 0.24 : 0.55) + 0.4 * on) * la);
           ctx.fillText(w.toUpperCase(), L(i + 0.5), Lv(5.36));
         });
@@ -2276,11 +2300,32 @@
       ctx.stroke();
     };
 
+    // quanto a coluna está acima do chão: a mola, a onda do toque, a corrida dos dias e o pulinho de quem é somado
+    const liftOf = (set, c) => {
+      if (!c.open || set !== sets[mon] || c.h <= 0.01) return 0;
+      let up = Math.max(0, c.y) + st.pLift * bump(c);
+      if (waves.length) up += 0.26 * waveAt(c.col + 0.56, c.row + 0.44);
+      if (st.kMeta > 0.001) up += 0.13 * st.kMeta * Math.sin(Math.PI * clamp(st.sweep - c.j, 0, 1));
+      return up * Math.min(1, c.h);
+    };
+    // o vão entre as profissionais: abre no dia com o mouse e enquanto a troca de vista passa
+    const gapOf = (c) => 0.085 * Math.max(0, c.ex) + 0.11 * Math.sin(Math.PI * wave(st.kSplit, c)) + st.pGap * bump(c);
+    const stack = (c) => {
+      const g = gapOf(c); let h = c.up;
+      return c.pr.map((p, i) => { const hh = (p / c.n) * c.h * U * st.w[i]; const o = { h0: h, h1: h + hh, i }; h += hh + g * st.w[i]; return o; });
+    };
+    // a caixa da falta se solta da coluna
+    const boxOff = (c) => (c.f ? 0.15 * backOut(wave(st.kFalta, c)) + 0.17 * Math.max(0, c.ex) + st.pGap * bump(c) : 0);
+    const topOf = (c) => (!c.open || c.h <= 0.01 ? 0 : c.h * U + c.up + (st.kFalta > 0.5 ? boxOff(c) : Math.max(st.kSplit, c.ks) > 0.01 ? 2 * gapOf(c) : 0));
+
     // os pedaços de cada coluna, de baixo para cima, conforme o jeito de ver
     const pieces = (set, c) => {
       const out = []; const n = c.h; if (n <= 0.001) return out;
-      const kh = Math.min(1, c.kh); const fade = 0.56 * st.kDim * (1 - kh);
-      let a = set.a * c.a; let lit = 0.2 * kh; let edge = 1;
+      const kh = Math.min(1, c.kh); const up = c.up;
+      // a luz: com um dia escolhido, quem está perto continua claro; com uma fileira, só ela
+      const fade = Math.max(0.6 * st.kDim * (1 - kh), 0.44 * st.kNear * (1 - Math.max(kh, c.nr)), 0.4 * st.kPast);
+      const b = set === sets[mon] ? bump(c) : 0;
+      let a = set.a * c.a * (1 - 0.7 * c.oc); let lit = 0.16 * kh + st.pLit * b + (waves.length ? 0.3 * Math.min(1, waveAt(c.col + 0.56, c.row + 0.44)) : 0); let edge = 1;
       if (st.kMeta > 0.001) {
         // a meta: o dia ainda não somado fica de vidro; quando a soma passa por ele, ele acende
         const km = st.kMeta; const q = c.open ? clamp(st.sweep - c.j, 0, 1) : 0;
@@ -2291,35 +2336,49 @@
       const kS = wave(st.kSplit, c); const ks = Math.max(kS, c.ks * (1 - st.kFalta));
       if (ks > 0.001) {
         const gw = (1 - Math.min(st.w[0], st.w[1], st.w[2])) * kS;
-        if (gw > 0.01) out.push({ ghost: gw, h0: 0, h1: n * U });
-        let h = 0;
-        c.pr.forEach((p, i) => {
-          const hh = (p / c.n) * n * U * st.w[i];
-          out.push({ h0: h, h1: h + hh, col: mix(C0, CP[i], ks), a, lit, edge: 1 - 0.3 * ks, fade, tw: 0.3 - 0.18 * ks });
-          h += hh;
+        if (gw > 0.01) out.push({ ghost: gw, h0: up, h1: n * U + up });
+        stack(c).forEach(({ h0, h1, i }) => {
+          const fp = Math.max(fade, 0.66 * kS * (1 - st.pf[i]));
+          out.push({ h0, h1, col: mix(C0, CP[i], ks), a, lit, edge: 1 - 0.3 * ks, fade: fp, tw: 0.3 - 0.18 * ks });
         });
         return out;
       }
       const kF = wave(st.kFalta, c);
       if (kF > 0.001) {
-        const keep = (n - c.f * Math.min(1, n)) * U;
-        out.push({ h0: 0, h1: keep, col: C0, a: a * (1 - (c.f ? 0.78 : 0.86) * kF * (1 - 0.6 * kh)), lit, edge: edge + 0.6 * kF, fade });
-        if (c.f) out.push({ h0: keep, h1: n * U, col: C0, a: a * clamp(1 - 1.15 * fade, 0, 1), lit, hollow: kF, solid: 1 - kF, fade, hc: CP[c.fp], hk: kh });
+        const keep = (n - c.f * Math.min(1, n)) * U; const off = up + boxOff(c); const hk = Math.min(1, Math.max(kh, c.ex));
+        out.push({ h0: up, h1: keep + up, col: C0, a: a * (1 - (c.f ? 0.74 : 0.86) * kF * (1 - 0.6 * kh)), lit, edge: edge + 0.6 * kF, fade });
+        if (c.f) out.push({ h0: keep + off, h1: n * U + off, col: C0, a: a * clamp(1 - 1.15 * fade, 0, 1), lit, hollow: kF, solid: 1 - kF, fade, hc: CP[c.fp], hk });
         return out;
       }
-      out.push({ h0: 0, h1: n * U, col: C0, a, lit, edge, fade });
+      out.push({ h0: up, h1: n * U + up, col: C0, a, lit, edge, fade });
       return out;
     };
     const drawPiece = (c, p) => {
-      const up = c.open ? LIFT * c.kh : 0;
-      if (p.ghost !== undefined) { ghost(c, up, p.h1 + up, p.ghost * c.a); return; }
-      const h0 = p.h0 + up; const h1 = p.h1 + up; if (h1 - h0 < 0.001) return;
+      if (p.ghost !== undefined) { ghost(c, p.h0, p.h1, p.ghost * c.a); return; }
+      if (p.h1 - p.h0 < 0.001) return;
       if (p.hollow !== undefined) {
-        if (p.solid > 0.01) prism(c, h0, h1, p.col, p.a * p.solid, { lit: p.lit, fade: p.fade });
-        hollow(c, h0, h1, p.a * p.hollow, p.hc, p.hk);
+        if (p.solid > 0.01) prism(c, p.h0, p.h1, p.col, p.a * p.solid, { lit: p.lit, fade: p.fade });
+        hollow(c, p.h0, p.h1, p.a * p.hollow, p.hc, p.hk);
         return;
       }
-      prism(c, h0, h1, p.col, p.a, p);
+      prism(c, p.h0, p.h1, p.col, p.a, p);
+    };
+    // o outro mês por cima deste, em contorno: até onde ele foi no mesmo dia da semana
+    const drawPast = () => {
+      if (st.kPast <= 0.01) return;
+      const at = {}; sets[mon].open.forEach((c) => { at[c.row * 7 + c.col] = c; });
+      sets[1 - mon].open.slice().sort((x, y) => depth(x.col, x.row) - depth(y.col, y.row)).forEach((c) => {
+        const k = wave(st.kPast, c); if (k <= 0.01) return;
+        const top = c.n * U * k; const q = at[c.row * 7 + c.col]; const base = q ? q.h * U + q.up : 0;
+        const F = foot(c); const hi = F.map((f) => P(f[0], f[1], top));
+        poly(hi); ctx.fillStyle = rgba(BLUSH, 0.14 * k); ctx.fill();
+        ctx.lineWidth = 1.4 * dpr; ctx.strokeStyle = rgba(BLUSH, 0.92 * k); ctx.stroke();
+        if (top - base < 0.03) return;
+        const lo = F.map((f) => P(f[0], f[1], base)); const ks = new Set();
+        FACES.forEach(([i, j, nu, nv]) => { if (nu * sth + nv * cth > 0.02) { ks.add(i); ks.add(j); } });
+        ctx.beginPath(); ks.forEach((i) => { ctx.moveTo(lo[i][0] * dpr, lo[i][1] * dpr); ctx.lineTo(hi[i][0] * dpr, hi[i][1] * dpr); });
+        ctx.lineWidth = dpr; ctx.strokeStyle = rgba(BLUSH, 0.6 * k); ctx.stroke();
+      });
     };
 
     // o desenho inteiro
@@ -2334,6 +2393,7 @@
       setAng();
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       drawFloor();
+      sets.forEach((s) => s.cells.forEach((c) => { c.up = liftOf(s, c); }));
       sets.forEach((s) => drawBoard(s));
       drawRing(sets[mon]);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -2341,13 +2401,14 @@
       sets.forEach((s) => { if (s.a > 0) s.cells.forEach((c) => { c.hull = null; if (c.a > 0) all.push([s, c]); }); });
       all.sort((a, b) => depth(a[1].col + 0.56, a[1].row + 0.44) - depth(b[1].col + 0.56, b[1].row + 0.44));
       all.forEach(([s, c]) => pieces(s, c).forEach((p) => drawPiece(c, p)));
+      drawPast();
       // as áreas de toque de cada dia, na ordem de quem está mais na frente
       const set = sets[mon];
       all.forEach(([s, c]) => {
         if (s !== set) return;
         const F = c.open && c.h > 0.01 ? foot(c) : [[c.col + 0.06, c.row + 0.06], [c.col + 0.94, c.row + 0.06], [c.col + 0.94, c.row + 0.94], [c.col + 0.06, c.row + 0.94]];
-        const top = c.open ? c.h * U + LIFT * c.kh : 0;
-        c.hull = hullOf(F.map((p) => P(p[0], p[1], 0)).concat(top > 0 ? F.map((p) => P(p[0], p[1], top)) : []));
+        const hull = (top) => hullOf(F.map((p) => P(p[0], p[1], 0)).concat(top > 0 ? F.map((p) => P(p[0], p[1], top)) : []));
+        c.hull = hull(c.open ? c.h * U : 0); c.hullUp = c === hov ? hull(topOf(c)) : null;
       });
     };
 
@@ -2355,8 +2416,40 @@
     let dirty = true; let onScreen = false;
     const need = () => { dirty = true; };
     let cyc = null; let cycDur = 0; let held = false; let ready = false; let pShown = -1;
-    G.ticker.add(() => {
+    // o peso das colunas: perto do dia escolhido elas sobem em mola e voltam sozinhas; parou, para de desenhar
+    const fc = { u: 3.5, v: 2.5, a: 0 }; let over = false;
+    const physics = (dt) => {
+      const ez = anim ? 1 - Math.exp(-dt * 13) : 1; let mv = false;
+      const tu = hov ? hov.col + 0.56 : cur.u; const tv = hov ? hov.row + 0.44 : cur.v; const ta = hov ? 1 : over && !drag ? 0.35 : 0;
+      if (ta) {
+        const jump = fc.a < 0.03 ? 1 : ez; fc.u += (tu - fc.u) * jump; fc.v += (tv - fc.v) * jump;
+        if (Math.abs(tu - fc.u) + Math.abs(tv - fc.v) > 0.004) mv = true;
+      }
+      if (Math.abs(ta - fc.a) > 0.003) { fc.a += (ta - fc.a) * ez; mv = true; } else fc.a = ta;
+      const wf = foc && foc.t === 'wk' ? foc.col : hov ? hov.col : -1;
+      for (let i = 0; i < 7; i += 1) { const t = i === wf ? 1 : 0; if (Math.abs(t - wl[i]) > 0.004) { wl[i] += (t - wl[i]) * ez; mv = true; } else wl[i] = t; }
+      for (let i = waves.length - 1; i >= 0; i -= 1) { waves[i].t += dt; if (waves[i].t > 1.7) waves.splice(i, 1); mv = true; }
+      const steps = Math.ceil(dt / 0.008); const q = dt / steps;
+      sets[mon].open.forEach((c) => {
+        const d2 = (c.col + 0.56 - fc.u) ** 2 + (c.row + 0.44 - fc.v) ** 2;
+        c.nr = fc.a * Math.exp(-d2 / 4.4);
+        if (Math.abs(c.ot - c.oc) > 0.004) { c.oc += (c.ot - c.oc) * ez; mv = true; } else c.oc = c.ot;
+        let ty = 0.2 * fc.a * Math.exp(-d2 / 1.05); const mine = foc && foc.t !== 'cell' && isIn(c);
+        if (mine) { if (c.wait > 0) { c.wait -= dt; mv = true; } else ty = 0.17; }
+        const tx = c === hov ? (lens === 2 ? c.f : 1) : mine && foc.t === 'fp' && c.wait <= 0 ? 1 : 0;
+        if (!anim) { c.y = 0; c.ex = tx; return; }
+        for (let i = 0; i < steps; i += 1) {
+          c.vy += ((ty - c.y) * 230 - c.vy * 16) * q; c.y += c.vy * q;
+          c.vx += ((tx - c.ex) * 190 - c.vx * 17) * q; c.ex += c.vx * q;
+        }
+        if (Math.abs(ty - c.y) + Math.abs(c.vy) * 0.05 > 0.0012 || Math.abs(tx - c.ex) + Math.abs(c.vx) * 0.05 > 0.004) mv = true;
+        else { c.y = ty; c.vy = 0; c.ex = tx; c.vx = 0; }
+      });
+      return mv;
+    };
+    G.ticker.add((time, ms) => {
       if (!onScreen) return;
+      if (physics(clamp((ms || 16) / 1000, 0.001, 0.05))) dirty = true;
       if (dirty) { dirty = false; draw(); if (hov) placeTag(); }
       const p = cyc && !held && ready && cycDur ? clamp(cyc.time() / cycDur, 0, 1) : 1;
       if (Math.abs(p - pShown) > 0.004) { pShown = p; sec.style.setProperty('--gm-p', p.toFixed(3)); }
@@ -2377,51 +2470,80 @@
     const pick = (x, y) => {
       const set = sets[mon]; let best = null; let bd = -1e9;
       set.cells.forEach((c) => { if (c.hull && inside([x, y], c.hull)) { const d = depth(c.col + 0.5, c.row + 0.5); if (d > bd) { bd = d; best = c; } } });
+      // o dia que subiu continua sendo ele, mesmo que o mouse fique só na parte de cima
+      if (hov && hov.hullUp && best !== hov && (!best || depth(hov.col, hov.row) > depth(best.col, best.row)) && inside([x, y], hov.hullUp)) return hov;
       return best;
     };
+    const pickPro = (c, x, y) => {
+      const F = foot(c); const at = (h) => F.map((f) => P(f[0], f[1], h));
+      const got = stack(c).reverse().find((o) => o.h1 - o.h0 > 0.001 && inside([x, y], hullOf(at(o.h0).concat(at(o.h1)))));
+      return got ? got.i : proNow;
+    };
+    tagN.innerHTML = '<b></b><span></span>'; const tagNb = $('b', tagN); const tagNs = $('span', tagN);
+    const roll = { v: 0 }; const rollW = () => { tagNb.textContent = Math.round(roll.v); };
     let tagSay = '';
-    const tagText = (c) => {
-      const set = sets[mon];
-      tagD.textContent = `${WDL[c.col]}, ${c.d} de ${set.M.name}`;
+    const tagText = (c, jump) => {
+      const set = sets[mon]; const day = `${WDL[c.col]}, ${c.d} de ${set.M.name}`;
+      tagD.textContent = day; G.killTweensOf(roll);
       tag.classList.toggle('is-off', !c.open);
-      if (!c.open) { tagN.textContent = c.folga ? 'Folga' : 'Fechado'; tagX.textContent = ''; tagSay = `${tagD.textContent}. ${tagN.textContent}`; return; }
-      tagN.innerHTML = `<b>${c.n}</b> agendamento${c.n === 1 ? '' : 's'}`;
+      if (!c.open) { roll.v = 0; tagNb.textContent = ''; tagNs.textContent = c.folga ? 'Folga' : 'Fechado'; tagX.textContent = ''; tagSay = `${day}. ${tagNs.textContent}`; return; }
+      const un = `agendamento${c.n === 1 ? '' : 's'}`; tagNs.textContent = un;
+      if (jump || !anim) { roll.v = c.n; rollW(); } else G.to(roll, { v: c.n, duration: 0.4, ease: 'power2.out', onUpdate: rollW });
       c.pr.forEach((p, i) => { tagBar[i].style.flexGrow = String(p); });
       let x = '';
       if (lens === 2) x = c.f ? `1 falta, na agenda da ${PRO[c.fp]}` : 'Nenhuma falta';
       else if (lens === 3) x = c === set.cross ? `${c.cum} no mês: a meta chegou aqui` : `${c.cum} somados no mês até aqui`;
-      else x = c.pr.map((p, i) => `<i style="background:${CSS[i]}"></i>${FIRST[i]} ${p}`).join('<em></em>');
-      tagX.innerHTML = x;
-      tagSay = `${tagD.textContent}. ${c.n} agendamento${c.n === 1 ? '' : 's'}. ${lens === 2 || lens === 3 ? x : c.pr.map((p, i) => `${PRO[i]} ${p}`).join(', ')}.`;
+      tagX.innerHTML = x || c.pr.map((p, i) => `<span class="gm-k" data-i="${i}"><i style="background:${CSS[i]}"></i>${FIRST[i]} ${p}</span>`).join('');
+      tagSay = `${day}. ${c.n} ${un}. ${x || c.pr.map((p, i) => `${PRO[i]} ${p}`).join(', ')}.`;
     };
     const tp = { x: 0, y: 0 };
     const applyTag = () => { tag.style.translate = `${tp.x.toFixed(1)}px ${tp.y.toFixed(1)}px`; };
     const qtx = anim ? G.quickTo(tp, 'x', { duration: 0.32, ease: 'power3.out', onUpdate: applyTag }) : null;
     const qty = anim ? G.quickTo(tp, 'y', { duration: 0.32, ease: 'power3.out', onUpdate: applyTag }) : null;
-    let tagW = 180; let tagH = 80;
+    let tagW = 180; let tagH = 80; const wide = matchMedia('(min-width: 901px)');
     const placeTag = (jump) => {
       if (!hov) return;
-      const top = hov.open && hov.h > 0.01 ? hov.h * U + LIFT * hov.kh : 0;
+      const top = topOf(hov);
       const p = P(hov.col + 0.56, hov.row + 0.44, top + (top ? 0.1 : 0.05));
-      const x = clamp(p[0], tagW / 2 + 6, W - tagW / 2 - 6); const y = Math.max(p[1], tagH + 8);
+      const x = clamp(p[0], tagW / 2 + 6, W - tagW / 2 - 6); const y = Math.max(p[1], wide.matches ? tagH - 64 : tagH + 8);
       tag.style.setProperty('--cx', `${clamp(p[0] - x, -tagW / 2 + 16, tagW / 2 - 16).toFixed(1)}px`);
+      tag.style.setProperty('--rot', `${(anim && !jump ? clamp((x - tp.x) * 0.07, -5, 5) : 0).toFixed(2)}deg`);
       if (jump || !qtx) { tp.x = x; tp.y = y; if (qtx) { qtx(x, x); qty(y, y); } applyTag(); } else { qtx(x); qty(y); }
     };
     const announce = () => { liveEl.textContent = tagSay; };
 
+    let isoNow = -1; const iso = () => isoNow >= 0;
     // o que está aceso: um dia, um dia da semana ou as faltas de uma profissional; o resto esmaece
     const isIn = (c) => !!foc && (foc.t === 'cell' ? foc.c === c : foc.t === 'wk' ? c.open && c.col === foc.col : foc.t === 'fp' ? c.fp === foc.p : false);
     const setFocus = (f) => {
       const was = foc; foc = f;
       if (was === f || (was && f && was.t === f.t && was.c === f.c && was.col === f.col && was.p === f.p)) return;
+      const all = f && f.t !== 'cell'; let k = 0;
       sets[mon].cells.forEach((c) => {
-        const t = isIn(c) ? 1 : 0;
-        if (c.kh !== t) G.to(c, { kh: t, duration: anim ? (t ? 0.5 : 0.35) : 0, ease: t ? 'back.out(2.4)' : 'power2.out', overwrite: 'auto', onUpdate: need });
+        const t = isIn(c) ? 1 : 0; c.wait = all && t ? 0.05 * k : 0; if (all && t) k += 1;
+        if (c.kt !== t) { c.kt = t; G.to(c, { kh: t, duration: anim ? (t ? 0.4 : 0.35) : 0, delay: anim ? c.wait : 0, ease: 'power2.out', overwrite: 'auto', onUpdate: need }); }
       });
-      G.to(st, { kDim: f && !(f.t === 'cell' && !f.c.open) ? 1 : 0, duration: anim ? 0.35 : 0, overwrite: 'auto', onUpdate: need });
+      const near = f && f.t === 'cell' && f.c.open && !iso() ? [1, 0.3, 1, 0][lens] : 0;
+      G.to(st, { kDim: all ? 1 : 0, kNear: near, duration: anim ? 0.4 : 0, overwrite: 'auto', onUpdate: need });
       wkB.forEach((b) => b.classList.toggle('is-on', !!f && f.t === 'wk' && +b.dataset.wk === f.col));
       fpB.forEach((b) => b.classList.toggle('is-on', !!f && f.t === 'fp' && +b.dataset.fp === f.p));
       sec.classList.toggle('gm-foc', !!f && f.t !== 'cell');
+      need();
+    };
+    // a cor de uma profissional no mês inteiro, quando o mouse passa no pedaço dela
+    let proNow = -1;
+    const proHov = (i) => {
+      if (i === proNow) return; proNow = i;
+      G.to(st.pf, { 0: i < 0 || i === 0 ? 1 : 0, 1: i < 0 || i === 1 ? 1 : 0, 2: i < 0 || i === 2 ? 1 : 0, duration: anim ? 0.35 : 0, overwrite: 'auto', onUpdate: need });
+      proB.forEach((b, k) => b.classList.toggle('is-peer', k === i));
+      tagBar.forEach((b, k) => b.classList.toggle('is-dim', i >= 0 && k !== i));
+      tag.dataset.pro = i < 0 ? '' : i;
+    };
+    // quem está na frente do dia escolhido vira vidro, para ele aparecer inteiro
+    const seeThrough = (h) => {
+      const on = h && h.open && lens !== 2; const at = [];
+      if (on) foot(h).concat([[h.col + 0.56, h.row + 0.44]]).forEach((f) => [0.2, 0.5, 0.85].forEach((k) => at.push(P(f[0], f[1], h.n * U * k))));
+      sets[mon].open.forEach((c) => { c.ot = on && c !== h && c.hull && depth(c.col, c.row) > depth(h.col, h.row) && at.filter((q) => inside(q, c.hull)).length > 2 ? 1 : 0; });
       need();
     };
     let segs = [];
@@ -2430,17 +2552,18 @@
       if (hov) G.to(hov, { ks: 0, duration: anim ? 0.35 : 0, overwrite: 'auto', onUpdate: need });
       const first = !hov; hov = c; hovSrc = c ? src || '' : '';
       if (c) {
-        tagText(c);
+        tagText(c, first);
         if (c.open && (lens === 0 || lens === 3)) G.to(c, { ks: 1, duration: anim ? 0.5 : 0, ease: 'power2.out', overwrite: 'auto', onUpdate: need });
         tagW = tag.offsetWidth || tagW; tagH = tag.offsetHeight || tagH;
         tag.classList.add('is-on'); placeTag(first);
         if (src === 'key') announce();
-      } else tag.classList.remove('is-on');
+      } else { tag.classList.remove('is-on'); proHov(-1); }
       // o que é do mesmo dia ao lado também acende: o dia da semana, a parte do mostrador, a profissional da falta
       wkB.forEach((b) => b.classList.toggle('is-peer', !!c && c.open && +b.dataset.wk === c.col));
       segs.forEach((s) => s.el.classList.toggle('is-peer', !!c && s.c === c));
       fpB.forEach((b) => b.classList.toggle('is-peer', !!c && c.f === 1 && +b.dataset.fp === c.fp));
-      setFocus(c ? { t: 'cell', c } : null);
+      setFocus(c ? { t: 'cell', c } : null); seeThrough(c);
+      if (lens === 3) scrubTo(c);
     };
 
     // o mostrador da meta: uma volta é o que o mês somou (ou a meta, se não chegou), uma parte por dia aberto
@@ -2453,7 +2576,7 @@
       const p0 = ptA(a0, r); const p1 = ptA(a1, r);
       return `M${p0[0].toFixed(2)} ${p0[1].toFixed(2)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p1[0].toFixed(2)} ${p1[1].toFixed(2)}`;
     };
-    let dialSet = null; let dialT = 1; let fired = false;
+    let dialSet = null; let dialT = 1; let fired = false; let scrub = null; let aims = true;
     const angOf = (v) => (-90 + (360 * v) / dialT) * R;
     const buildDial = (set) => {
       dialSet = set; dialT = Math.max(set.total, set.M.meta); segG.textContent = '';
@@ -2463,8 +2586,6 @@
         el.setAttribute('d', arc(angOf(c.cum - c.n) + gap / 2, angOf(c.cum) - gap / 2));
         el.setAttribute('pathLength', '1');
         el.setAttribute('class', `gm-seg${c === set.cross ? ' is-x' : ''}`);
-        el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHov(c, 'seg'); });
-        el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && hovSrc === 'seg') setHov(null); });
         segG.appendChild(el);
         return { el, c };
       });
@@ -2473,8 +2594,12 @@
       notch.setAttribute('x1', n0[0].toFixed(2)); notch.setAttribute('y1', n0[1].toFixed(2));
       notch.setAttribute('x2', n1[0].toFixed(2)); notch.setAttribute('y2', n1[1].toFixed(2));
       $('[data-meta]', sec).textContent = set.M.meta;
-      const ok = set.total >= set.M.meta;
-      $('span', goalEl).textContent = ok ? `Meta batida no dia ${set.cross.d}` : `Faltaram ${set.M.meta - set.total} para a meta`;
+      goalSay();
+    };
+    // a frase da meta: como o mês fechou, ou quanto faltava no dia escolhido
+    const goalSay = () => {
+      const set = dialSet; const c = scrub; const cum = c ? c.cum : set.total; const miss = set.M.meta - cum; const ok = miss <= 0;
+      $('span', goalEl).textContent = ok ? `Meta batida no dia ${set.cross.d}` : c ? `No dia ${c.d}, faltavam ${miss}` : `Faltaram ${miss} para a meta`;
       goalEl.classList.toggle('is-ok', ok);
     };
     const updateDial = () => {
@@ -2483,14 +2608,15 @@
       sumEl.textContent = Math.round(sum);
       const hp = ptA(angOf(Math.min(sum, dialT)));
       headEl.setAttribute('cx', hp[0].toFixed(2)); headEl.setAttribute('cy', hp[1].toFixed(2));
-      const done = st.sweep >= set.open.length - 0.001;
-      dial.classList.toggle('is-done', done); goalEl.classList.toggle('is-on', done);
+      const done = st.sweep >= set.open.length - 0.001 && !scrub;
+      dial.classList.toggle('is-done', done); goalEl.classList.toggle('is-on', done || !!scrub);
       dial.classList.toggle('is-ok', !!set.cross && st.sweep >= set.cross.j + 0.6);
-      if (!fired && set.cross && st.sweep >= set.cross.j + 0.6) {
+      if (!fired && aims && set.cross && st.sweep >= set.cross.j + 0.6) {
         fired = true;
         if (anim) {
           G.fromTo(st, { ring: 0 }, { ring: 1, duration: 1.5, ease: 'power2.out', onUpdate: need });
           G.to(st, { ringOn: 1, duration: 0.5, onUpdate: need });
+          addWave(set.cross, 1);
         } else { st.ringOn = 1; need(); }
       }
     };
@@ -2498,11 +2624,43 @@
     const startSweep = (delay) => {
       const set = sets[mon]; if (dialSet !== set) buildDial(set);
       if (sweepTw) sweepTw.kill();
-      fired = false; G.killTweensOf(st, 'ring,ringOn'); st.ring = 0; st.ringOn = 0;
+      if (scrub) { scrub = null; goalSay(); }
+      fired = false; aims = true; G.killTweensOf(st, 'ring,ringOn'); st.ring = 0; st.ringOn = 0;
       if (!anim) { st.sweep = set.open.length; updateDial(); return; }
       st.sweep = 0; updateDial();
       sweepTw = G.to(st, { sweep: set.open.length, duration: 2.8, delay, ease: 'power1.inOut', onUpdate: () => { updateDial(); need(); } });
     };
+
+    // com um dia escolhido, a soma volta até ele; sem nenhum, o mês se completa de novo
+    const scrubTo = (c) => {
+      const set = sets[mon]; if (!c && !scrub) return;
+      scrub = c; goalSay();
+      const to = c ? set.open.filter((o) => o.d <= c.d).length : set.open.length;
+      if (sweepTw) sweepTw.kill();
+      const hit = !!set.cross && to > set.cross.j; aims = hit; if (!hit) fired = false;
+      if (!hit) G.to(st, { ringOn: 0, duration: anim ? 0.25 : 0, overwrite: 'auto', onUpdate: need });
+      sweepTw = G.to(st, { sweep: to, duration: anim ? (c ? 0.5 : 1.1) : 0, ease: 'power3.out', onUpdate: () => { updateDial(); need(); } });
+      updateDial();
+    };
+    // o mostrador também escolhe o dia: o mouse (ou o dedo) corre o mês em volta dele
+    const dialAt = (e) => {
+      const r = dial.getBoundingClientRect(); const x = (e.clientX - r.left - r.width / 2) / (r.width / 2); const y = (e.clientY - r.top - r.height / 2) / (r.width / 2);
+      const d = Math.hypot(x, y); if (d < 0.5 || d > 1.12) return null;
+      const v = (((Math.atan2(y, x) / (2 * Math.PI) + 1.25) % 1) * dialT);
+      return dialSet.open.find((c) => c.cum >= v) || dialSet.open[dialSet.open.length - 1];
+    };
+    const dialMove = (e) => {
+      if (lens !== 3 || (!ready && anim)) return;
+      const c = dialAt(e); if (c) setHov(c, 'seg'); else if (hovSrc === 'seg') setHov(null);
+    };
+    dial.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) dialMove(e); });
+    dial.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { hold(); dialMove(e); } });
+    ['pointerleave', 'pointerup', 'pointercancel'].forEach((t) => dial.addEventListener(t, (e) => {
+      const touch = e.pointerType !== 'mouse';
+      // no toque, o dia escolhido fica na tela depois que o dedo sai
+      if (hovSrc === 'seg' && (touch ? t === 'pointercancel' : t === 'pointerleave')) setHov(null);
+      if (touch) release(9);
+    }));
 
     // a leitura ao lado: os números do mês e do jeito de ver
     const fmtP = (v) => `${v.toFixed(1).replace('.', ',')}%`;
@@ -2536,23 +2694,51 @@
     // trocar o jeito de ver: o anterior sai e o novo corre o mês do dia 1 ao último
     const KEY = [null, 'kSplit', 'kFalta', 'kMeta'];
     let lensTl = null;
+    // a corrida do dia 1 ao último: as colunas (ou só as caixas, ou os vãos) dão um pulinho em sequência
+    const playRun = (o) => {
+      if (!anim) return;
+      G.killTweensOf(st, 'pulse'); st.pLift = o.lift || 0; st.pLit = o.lit || 0; st.pGap = o.gap || 0;
+      G.fromTo(st, { pulse: -0.2 }, { pulse: 1.2, duration: o.dur || 1.15, delay: o.delay || 0, ease: 'sine.inOut', overwrite: 'auto', onUpdate: need, onComplete: () => { st.pulse = -1; need(); } });
+    };
+    // o desenho pequeno de cada aba, que conta o que ela mostra
+    const gls = lensB.map((b) => $('.gm-g', b)); const glT = [];
+    const playGlyph = (k) => {
+      if (!anim) return; const g = gls[k]; const el = $$('.gm-gx', g);
+      if (glT[k]) glT[k].kill();
+      const t = G.timeline(); glT[k] = t;
+      if (k === 0) t.fromTo(el, { scaleY: 0.12, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.6, ease: 'back.out(2.4)', stagger: 0.08 });
+      else if (k === 1) t.fromTo(el, { x: (i) => (1 - i) * 8 }, { x: 0, duration: 0.65, ease: 'back.out(2)', stagger: 0.04 });
+      else if (k === 2) t.fromTo(el, { y: 6, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.65, ease: 'back.out(3.2)' });
+      else t.fromTo(el, { strokeDashoffset: 1 }, { strokeDashoffset: 0.06, duration: 0.95, ease: 'power2.inOut' });
+    };
     const goLens = (k) => {
       if (k === lens && lensTl) return;
-      const prev = KEY[lens]; lens = k; showRead();
+      const prev = KEY[lens]; lens = k;
+      if (k === 3) pin = null;
+      proHov(-1); showRead(); playGlyph(k);
       if (lensTl) lensTl.kill();
       if (sweepTw && k !== 3) { sweepTw.kill(); sweepTw = null; }
+      scrub = null;
       if (k !== 1) isoPro(-1);
-      if (hov && hovSrc !== 'key') setHov(null); else if (foc && foc.t !== 'cell') setFocus(null);
+      if (hov && hov === pin) { const c = hov; setHov(null); setHov(c, 'pin'); } else if (hov && hovSrc !== 'key') setHov(null); else if (foc && foc.t !== 'cell') setFocus(null);
       const d = anim ? 1 : 0;
       lensTl = G.timeline({ onUpdate: need });
       KEY.forEach((key) => { if (key && key !== KEY[k] && st[key] > 0) lensTl.to(st, { [key]: 0, duration: (key === prev ? 0.5 : 0.25) * d, ease: 'power2.inOut' }, 0); });
       if (k !== 3) lensTl.to(st, { ringOn: 0, duration: 0.3 * d }, 0);
-      if (KEY[k]) lensTl.to(st, { [KEY[k]]: 1, duration: (k === 3 ? 0.5 : 1) * d, ease: 'power2.out' }, prev ? 0.3 * d : 0);
-      if (k === 3) startSweep(prev ? 0.55 : 0.3);
+      if (KEY[k]) lensTl.to(st, { [KEY[k]]: 1, duration: (k === 3 ? 0.45 : 1.05) * d, ease: 'power2.out' }, prev ? 0.24 * d : 0);
+      if (k === 0) playRun({ lift: 0.24, lit: 0.22, delay: prev ? 0.3 : 0 });
+      if (k === 3) startSweep(prev ? 0.45 : 0.25);
       need();
     };
+    // passar o mouse na aba que já está aberta repete a animação dela
+    const again = (k) => {
+      playGlyph(k);
+      if (k === 0) playRun({ lift: 0.24, lit: 0.22 });
+      else if (k === 1) playRun({ lift: 0.05, lit: 0.08, gap: 0.12 });
+      else if (k === 2) playRun({ gap: 0.34, lit: 0.12, dur: 1.3 });
+      else if (!(sweepTw && sweepTw.isActive())) startSweep(0);
+    };
     // uma profissional por vez: as outras descem e fica o contorno da coluna
-    let isoNow = -1;
     const isoPro = (i) => {
       isoNow = i;
       proB.forEach((b, k) => b.classList.toggle('is-on', k === i));
@@ -2565,8 +2751,9 @@
     const goMonth = (m) => {
       if (m === mon && !monTl) return;
       const from = sets[mon]; const to = sets[m];
-      setHov(null); setFocus(null);
-      from.cells.forEach((c) => { G.killTweensOf(c, 'kh,ks'); c.kh = 0; c.ks = 0; });
+      pin = null; setHov(null); setFocus(null); scrub = null;
+      G.to(st, { kPast: 0, duration: anim ? 0.2 : 0, overwrite: 'auto', onUpdate: need });
+      from.cells.forEach((c) => { G.killTweensOf(c, 'kh,ks'); c.kh = 0; c.kt = 0; c.ks = 0; c.oc = 0; c.ot = 0; c.y = 0; c.vy = 0; c.ex = 0; c.vx = 0; });
       mon = m;
       if (monTl) monTl.kill();
       showRead();
@@ -2598,7 +2785,7 @@
     };
     const rubber = (x) => (x < LO ? LO + (x - LO) * 0.3 : x > HI ? HI + (x - HI) * 0.3 : x);
     view.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || !anim) return;
+      if (e.button !== 0) return;
       G.killTweensOf(st, 'drag');
       drag = { x: e.clientX, d0: st.drag, moved: false, id: e.pointerId, type: e.pointerType, lx: e.clientX, lt: performance.now(), v: 0 };
     });
@@ -2607,6 +2794,7 @@
       const dx = e.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; view.classList.add('is-drag'); try { view.setPointerCapture(e.pointerId); } catch (er) { /* sem captura */ } setHov(null); hold(); }
       if (!drag.moved) return;
+      over = false;
       st.drag = rubber(drag.d0 + dx * 0.3 * R);
       const now = performance.now(); const dt = Math.max(8, now - drag.lt);
       drag.v = drag.v * 0.6 + ((e.clientX - drag.lx) / dt) * 0.4; drag.lx = e.clientX; drag.lt = now;
@@ -2617,13 +2805,17 @@
       const was = drag; drag = null; view.classList.remove('is-drag');
       if (was.moved) {
         const v = performance.now() - was.lt > 90 ? 0 : was.v;
-        G.to(st, { drag: clamp(st.drag + v * 70 * R, LO, HI), duration: 1.2, ease: 'power3.out', onUpdate: need });
+        G.to(st, { drag: clamp(st.drag + (anim ? v * 70 * R : 0), LO, HI), duration: anim ? 1.2 : 0, ease: 'power3.out', onUpdate: need });
       }
       if (was.type !== 'mouse') { hold(); release(9); }
-      if (!was.moved && was.type !== 'mouse') {
-        const r = view.getBoundingClientRect(); const c = pick(e.clientX - r.left, e.clientY - r.top);
-        setHov(c === hov ? null : c, 'tap');
-      }
+      if (was.moved || e.type === 'pointercancel') return;
+      // o toque no dia: a coluna afunda, uma onda sai dela e o dia fica preso até outro toque
+      const r = view.getBoundingClientRect(); const x = e.clientX - r.left; const y = e.clientY - r.top; const c = pick(x, y);
+      touched = true;
+      if (!c || c === pin) { pin = null; if (was.type !== 'mouse' || !c) setHov(null); return; }
+      pin = c; setHov(c, was.type === 'mouse' ? 'mouse' : 'tap');
+      if (lens === 1 && c.open) proHov(pickPro(c, x, y));
+      if (c.open) { c.vy -= 3.4; addWave(c, 1); }
     };
     addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
     view.addEventListener('dblclick', () => { if (anim) G.to(st, { drag: 0, duration: 1, ease: 'power3.inOut', onUpdate: need }); });
@@ -2632,13 +2824,14 @@
       const r = view.getBoundingClientRect(); const x = e.clientX - r.left; const y = e.clientY - r.top;
       if (qx) { qx(clamp((x / r.width) * 2 - 1, -1, 1)); qy(clamp((y / r.height) * 2 - 1, -1, 1)); }
       cur = floorAt(x, y); if (st.spot < 1 && anim) G.to(st, { spot: 1, duration: 0.4, overwrite: 'auto', onUpdate: need }); need();
-      const c = pick(x, y);
-      if (c || hovSrc === 'mouse' || !hov) setHov(c, 'mouse');
+      over = true; const c = pick(x, y);
+      if (c) setHov(c, 'mouse'); else if (hovSrc === 'mouse') setHov(pin, 'pin');
+      if (lens === 1) proHov(c && c.open && !iso() ? pickPro(c, x, y) : -1);
       view.classList.toggle('is-over', !!c);
     });
     view.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return;
-      if (hovSrc === 'mouse') setHov(null);
+      over = false; proHov(-1); if (hovSrc === 'mouse') setHov(pin, 'pin');
       view.classList.remove('is-over');
       if (qx) { qx(0); qy(0); }
       if (anim) G.to(st, { spot: 0, duration: 0.6, overwrite: 'auto', onUpdate: need });
@@ -2646,9 +2839,9 @@
     // pelo teclado: as setas andam pelos dias (as de cima e de baixo, uma semana), Home e End vão ao primeiro e ao último
     view.addEventListener('keydown', (e) => {
       const set = sets[mon]; const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-      if (e.key === 'Escape') { if (hov) { setHov(null); e.preventDefault(); } return; }
+      if (e.key === 'Escape') { if (hov) { pin = null; setHov(null); e.preventDefault(); } return; }
       if (step === undefined && e.key !== 'Home' && e.key !== 'End') return;
-      e.preventDefault(); hold();
+      e.preventDefault(); hold(); touched = true; pin = null;
       let d = hov ? hov.d : set.open[0].d - (step || 0);
       if (e.key === 'Home') d = 1; else if (e.key === 'End') d = set.M.days; else d = clamp(d + step, 1, set.M.days);
       setHov(set.cells[d - 1], 'key');
@@ -2656,10 +2849,11 @@
     view.addEventListener('blur', () => { if (hovSrc === 'key') setHov(null); });
 
     // o passeio sozinho: cada jeito de ver por vez, com um toque no que ele tem de melhor, e a troca de mês
-    let stopped = false; let idle = null; let autoFoc = false;
+    let stopped = false; let idle = null; let autoFoc = false; let autoIso = false; let touched = false;
+    const autoPro = (i) => { autoIso = i >= 0; isoPro(i); };
     const autoFocus = (f) => { autoFoc = !!f; setFocus(f); };
     const STEPS = [
-      (t) => { t.add(() => goLens(1), 0).add(() => isoPro(0), 1.8).add(() => isoPro(1), 2.8).add(() => isoPro(2), 3.8).add(() => isoPro(-1), 4.8); return 6.6; },
+      (t) => { t.add(() => goLens(1), 0).add(() => autoPro(0), 1.8).add(() => autoPro(1), 2.8).add(() => autoPro(2), 3.8).add(() => autoPro(-1), 4.8); return 6.6; },
       (t) => { t.add(() => goLens(2), 0).add(() => autoFocus({ t: 'fp', p: 0 }), 2.2).add(() => autoFocus(null), 3.8); return 5.4; },
       (t) => { t.add(() => goLens(3), 0); return 6.6; },
       (t) => { t.add(() => goLens(0), 0).add(() => autoFocus({ t: 'wk', col: 6 }), 1).add(() => autoFocus(null), 2.5).add(() => goMonth(0), 3).add(() => goMonth(1), 6); return 8.4; },
@@ -2667,6 +2861,7 @@
     const stepOf = (k) => (k + 3) % 4;
     const run = (i) => {
       if (cyc) cyc.kill();
+      touched = false; if (pin) { pin = null; setHov(null); }
       cyc = G.timeline({ paused: !onScreen || held });
       cycDur = STEPS[i](cyc);
       cyc.add(() => run((i + 1) % 4), cycDur);
@@ -2674,6 +2869,7 @@
     function hold() {
       held = true; if (cyc) cyc.pause(); if (idle) { idle.kill(); idle = null; }
       if (autoFoc) { autoFoc = false; setFocus(null); }
+      if (autoIso) { autoIso = false; isoPro(-1); }
     }
     const release = (wait) => {
       held = false; if (stopped || !ready) return;
@@ -2682,14 +2878,43 @@
     };
     const stage = $('.gm-stage', sec);
     stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold(); });
-    stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') release(1.6); });
+    stage.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') release(touched ? 12 : 2.4); });
     stage.addEventListener('focusin', hold);
     stage.addEventListener('focusout', (e) => { if (!stage.contains(e.relatedTarget)) release(3); });
 
     // os botões: jeito de ver, mês, dia da semana, profissional e as faltas de cada uma
     const tapHold = () => { if (!canHover) { hold(); release(9); } };
-    lensB.forEach((b, k) => b.addEventListener('click', () => { if (!ready && anim) return; goLens(k); tapHold(); }));
-    monB.forEach((b, m) => b.addEventListener('click', () => { if (!ready && anim) return; goMonth(m); tapHold(); }));
+    // a aba abre com o mouse parado nela (ou depois de um tempo ali); quem só atravessa a lista não troca nada
+    lensB.forEach((b, k) => {
+      let wait = 0; let last = 0; let px = 0; let py = 0; let t0 = 0;
+      const enter = () => { wait = 0; last = performance.now(); touched = true; if (k === lens) again(k); else goLens(k); };
+      const arm = (e) => { px = e.clientX; py = e.clientY; clearTimeout(wait); const w = setTimeout(() => requestAnimationFrame(() => { if (wait === w && b.matches(':hover')) enter(); }), 140); wait = w; };
+      const off = () => { clearTimeout(wait); wait = 0; b.classList.remove('is-hot'); };
+      b.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse' || (!ready && anim)) return;
+        b.classList.add('is-hot'); if (k !== lens) playGlyph(k);
+        t0 = performance.now(); arm(e);
+      });
+      b.addEventListener('pointermove', (e) => {
+        if (!wait || e.pointerType !== 'mouse') return;
+        if (performance.now() - t0 < 420 && Math.hypot(e.clientX - px, e.clientY - py) > 2) arm(e);
+      });
+      b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
+      b.addEventListener('click', () => {
+        if (!ready && anim) return;
+        clearTimeout(wait);
+        if (performance.now() - last > 900) enter();
+        tapHold();
+      });
+    });
+    monB.forEach((b, m) => {
+      b.addEventListener('click', () => { if (!ready && anim) return; touched = true; goMonth(m); tapHold(); });
+      const past = (on) => { if (on && (m === mon || monTl || (!ready && anim))) return; G.to(st, { kPast: on ? 1 : 0, duration: anim ? (on ? 0.8 : 0.3) : 0, ease: 'power2.out', overwrite: 'auto', onUpdate: need }); };
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') past(true); });
+      b.addEventListener('pointerleave', () => past(false));
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) past(true); });
+      b.addEventListener('blur', () => past(false));
+    });
     const hoverish = (b, on, off) => {
       b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); });
       b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
